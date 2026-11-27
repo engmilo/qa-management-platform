@@ -19,3 +19,4 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   }
 }
 export default ErrorBoundary;
+

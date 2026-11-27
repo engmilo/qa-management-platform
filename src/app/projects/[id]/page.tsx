@@ -127,7 +127,7 @@ export default function ProjectDetailsPage() {
             <h1 className="text-base font-bold text-slate-900 dark:text-white mb-5">{project?.name || 'Project Details'}</h1>
 
             {error ? (
-              <section role="alert" className="bg-white dark:bg-[#182232] border border-red-200 dark:border-red-900 rounded-md p-6 shadow-sm dark:shadow-none">
+              <section role="alert" className="bg-white dark:bg-[#182232] border border-red-200 dark:border-red-900 rounded-xl p-6 shadow-sm dark:shadow-none">
                 <p className="text-sm font-normal text-red-600 dark:text-red-400">{error}</p>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">The project may have been removed or may belong to an organization you cannot access.</p>
               </section>
@@ -135,7 +135,7 @@ export default function ProjectDetailsPage() {
               <div className="space-y-6">
                 {/* Main Project Overview Card */}
                 <form onSubmit={save}>
-                  <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
+                  <div className="modern-card rounded-xl shadow-sm overflow-hidden">
                     <div className="px-6 py-4 dark:border-[#28374d]">
                       <div className="flex justify-between items-start"><h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Project Details</h1><button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" /> Delete</button></div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Create a repository for your test suites, runs, and cases</p>

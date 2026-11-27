@@ -139,7 +139,7 @@ export default function TestRunDetailPage() {
       <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
-          <main className="flex-1 overflow-y-auto p-6"><div className="w-full max-w-none"><div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md p-4 text-center text-xs font-normal text-slate-500">Loading test run...</div></div></main>
+          <main className="flex-1 overflow-y-auto p-6"><div className="w-full max-w-none"><div className="modern-card rounded-xl p-4 text-center text-xs font-normal text-slate-500">Loading test run...</div></div></main>
         </div>
       </div>
     );
@@ -166,7 +166,7 @@ export default function TestRunDetailPage() {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 mt-4">
+            <div className="modern-card shadow-sm dark:shadow-none rounded-xl p-4 mt-4">
               <div className="flex justify-between text-xs font-normal"><span>Progress</span><span>{passed + failed + blocked} / {execs.length} · {pct}%</span></div>
               <div className="h-2 bg-slate-100 dark:bg-slate-700 rounded mt-2 overflow-hidden"><div className="h-full bg-green-500" style={{ width: `${pct}%` }} /></div>
               <p className="text-xs font-normal mt-2">Assignee: <span className="text-slate-900 dark:text-white">{run?.assignee_name ?? run?.assignee ?? '—'}</span></p>
@@ -176,7 +176,7 @@ export default function TestRunDetailPage() {
               {isCompleted && <p className="text-xs font-normal text-amber-600 dark:text-amber-400 mt-2">Run is Completed — click Reopen Run to change results.</p>}
             </div>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden mt-4">
+            <div className="modern-card shadow-sm dark:shadow-none rounded-xl overflow-hidden mt-4">
               <h2 className="text-base font-bold px-4 py-3 border-b border-slate-200 dark:border-slate-700/50 text-slate-900 dark:text-white">Execution History — Test Cases</h2>
               <table className="w-full text-xs font-normal">
                 <thead><tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400"><th className="px-4 py-2.5 font-bold">Test Case</th><th className="px-4 py-2.5 font-bold">Result</th><th className="px-4 py-2.5 font-bold">Actions</th></tr></thead>
@@ -243,7 +243,7 @@ export default function TestRunDetailPage() {
 
       {showComplete && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md p-5 w-full max-w-sm">
+          <div className="modern-card rounded-xl p-5 w-full max-w-sm">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Complete this run?</h3>
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1">You can reopen it later to change results.</p>
             <div className="flex gap-2 mt-4">

@@ -60,7 +60,7 @@ export default function NewMilestonePage() {
             <p className="text-xs text-slate-500 mb-5 font-normal">Create a milestone for a project.</p>
             {error && <div role="alert" className="mb-4 p-3 bg-red-50 text-red-700 border border-red-200 rounded text-xs">{error}</div>}
             <form onSubmit={save}>
-              <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-6 space-y-5">
+              <div className="modern-card rounded-xl shadow-sm p-6 space-y-5">
                 <div>
                   <label className="block text-xs font-normal mb-1.5">Project *</label>
                   <select value={form.project_id} onChange={(e) => setForm({ ...form, project_id: e.target.value })} required className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] rounded px-3 py-2 text-xs font-normal">
@@ -122,3 +122,4 @@ export default function NewMilestonePage() {
     </div>
   );
 }
+

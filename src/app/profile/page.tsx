@@ -72,7 +72,7 @@ export default function ProfilePage() {
               <p className="text-xs text-slate-500">Loading profile...</p>
             ) : (
               <form onSubmit={handleSave}>
-                <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-6">
+                <div className="modern-card rounded-xl p-6">
                   <div className="flex items-center gap-3 mb-6">
                     <span className="w-12 h-12 rounded-full bg-[#276fbf] text-white text-sm font-normal flex items-center justify-center">{initials}</span>
                     <div>

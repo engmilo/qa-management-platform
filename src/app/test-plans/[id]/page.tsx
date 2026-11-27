@@ -107,7 +107,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
             {saved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 rounded text-xs">Saved.</div>}
             
             
-            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden mt-3">
+            <div className="modern-card shadow-sm dark:shadow-none rounded-xl overflow-hidden mt-3">
               <div className="flex items-start justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700/50">
                 <div>
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">Test Plan Details</h2>
@@ -133,7 +133,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
+            <div className="modern-card shadow-sm dark:shadow-none rounded-xl p-5 mt-4">
               <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="text-xs font-normal bg-green-600 hover:bg-green-700 text-white rounded px-3 py-1.5">Create Run from Plan</Link></div>
               <div className="mt-3 space-y-2">
                 {runs.map((r: any) => (
@@ -147,7 +147,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
+            <div className="modern-card shadow-sm dark:shadow-none rounded-xl p-5 mt-4">
               <h2 className="text-xs font-normal text-slate-900 dark:text-white">Suites in this Plan</h2>
               <div className="mt-3 space-y-2">
                 {suites.map((s: any) => (

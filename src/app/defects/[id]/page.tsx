@@ -113,7 +113,7 @@ export default function DefectDetailPage() {
             {saved && <div className="mb-4 p-3 bg-green-50 text-green-700 border border-green-200 rounded text-xs">Saved.</div>}
             {defect && (
               <form id="defect-form" onSubmit={save}>
-                <div className="bg-white border rounded-md shadow-sm overflow-hidden">
+                <div className="bg-white border rounded-xl shadow-sm overflow-hidden">
                   <div className="bg-[#f8fafc] px-6 py-4 border-b flex justify-between items-start">
                     <div>
                       <span className="font-mono text-xs font-bold text-[#276fbf] bg-[#eef5fc] border px-2 py-1 rounded">{defect.defect_key}</span>
@@ -153,7 +153,7 @@ export default function DefectDetailPage() {
               </form>
             )}
             {defect && (
-              <section className="mt-6 bg-white border rounded-md p-5">
+              <section className="mt-6 bg-white border rounded-xl p-5">
                 <h3 className="text-sm font-bold mb-3 flex items-center gap-1.5"><Bug className="w-4 h-4" /> Linked From Test Execution</h3>
                 {defect.test_cases ? (
                   <p className="text-xs">Test case: <Link href={`/test-cases/${defect.test_case_id}`} className="text-[#276fbf] hover:underline font-semibold">{defect.test_cases.case_key} — {defect.test_cases.title}</Link></p>

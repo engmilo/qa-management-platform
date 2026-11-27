@@ -166,7 +166,7 @@ export default function AIAssistantPage() {
             </div>
 
             {/* Phase B — Generate + Save */}
-            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 mb-4">
+            <div className="modern-card rounded-xl shadow-sm p-4 mb-4">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white m-0">Generate Test Cases from a Requirement</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-3">Pick Project + Requirement, Generate full coverage, tick the ones you want, Create Selected — they appear in Test Cases, already linked.</p>
               <div className="flex flex-wrap gap-2 items-end">
@@ -202,11 +202,11 @@ export default function AIAssistantPage() {
 
             <div className="flex flex-wrap gap-2 mb-4">
               {prompts.map((p) => (
-                <button key={p} onClick={() => { setInput(p); inputRef.current?.focus(); }} className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal px-3 py-1.5 rounded hover:bg-slate-50 dark:hover:bg-[#1a2636]">{p}</button>
+                <button key={p} onClick={() => { setInput(p); inputRef.current?.focus(); }} className="modern-card text-xs font-normal px-3 py-1.5 rounded hover:bg-slate-50 dark:hover:bg-[#1a2636]">{p}</button>
               ))}
             </div>
 
-            <div className="flex-1 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 space-y-3 min-h-">
+            <div className="flex-1 modern-card rounded-xl shadow-sm p-4 space-y-3 min-h-">
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] px-3 py-2 rounded font-normal text-xs leading-relaxed break-words whitespace-pre-wrap ${m.role === 'user' ? 'bg-[#276fbf] text-white' : 'bg-slate-100 dark:bg-[#1f2c3f] text-slate-800 dark:text-slate-100 border border-[#e2e8f0] dark:border-[#28374d]'}`}>
@@ -218,7 +218,7 @@ export default function AIAssistantPage() {
               <div ref={bottomRef} />
             </div>
 
-            <form onSubmit={send} className="mt-4 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-3 flex items-end gap-2">
+            <form onSubmit={send} className="mt-4 modern-card rounded-xl shadow-sm p-3 flex items-end gap-2">
               <AutoGrowTextarea
                 ref={inputRef}
                 value={input}
@@ -238,3 +238,4 @@ export default function AIAssistantPage() {
     </div>
   );
 }
+

@@ -136,7 +136,7 @@ export default function NewTestCasePage() {
             </div>
 
             <form onSubmit={handleSubmit}>
-            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md overflow-visible">
+            <div className="modern-card rounded-xl overflow-visible">
               <div className="px-6 py-4 dark:border-[#28374d]">
                 <h1 className="text-base font-bold text-white tracking-tight text-left m-0">Add Test Case</h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Define steps to verify a requirement</p>
@@ -290,7 +290,7 @@ export default function NewTestCasePage() {
 
                 {confirmRemoveIdx !== null && (
                   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setConfirmRemoveIdx(null)}>
-                    <div className="w-full max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-xl p-5" onClick={(e) => e.stopPropagation()}>
+                    <div className="w-full max-w-sm modern-card rounded-xl shadow-xl p-5" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-2">
                           <span className="w-8 h-8 rounded-full font-normal bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-red-600" /></span>
@@ -319,3 +319,4 @@ export default function NewTestCasePage() {
     </div>
   );
 }
+

@@ -170,7 +170,7 @@ export default function SettingsPage() {
             <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Organization Settings</h1>
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5 mb-5">Manage your team workspace profile, permissions, and members</p>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 mb-4 flex items-center gap-6">
+            <div className="modern-card rounded-xl shadow-sm p-4 mb-4 flex items-center gap-6">
               <span className="text-xs font-normal text-slate-900 dark:text-white whitespace-nowrap">ACTIVE ORGANIZATION:</span>
               <select value={activeOrg} onChange={(e) => setActiveOrg(e.target.value)} className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal w-full max-w-md">
                 <option value={activeOrg} className="text-xs font-normal">{activeOrg}</option>
@@ -179,7 +179,7 @@ export default function SettingsPage() {
 
             {orgError && <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{orgError}</div>}
             {orgSaved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs">Saved.</div>}
-            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm mb-4 overflow-hidden">
+            <div className="modern-card rounded-xl shadow-sm mb-4 overflow-hidden">
               <div className="p-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-[#276fbf]" />
                 <h2 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white">ORGANIZATION PROFILE</h2>
@@ -209,7 +209,7 @@ export default function SettingsPage() {
             <TwoFactorSetup />
             </div>
             {/* API Keys — REQ-PROD-002 — link to /settings/api-keys */}
-            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm mb-4 overflow-hidden mt-4">
+            <div className="modern-card rounded-xl shadow-sm mb-4 overflow-hidden mt-4">
               <div className="p-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Key className="w-4 h-4 text-[#276fbf]" />
@@ -222,7 +222,7 @@ export default function SettingsPage() {
               </div>
             </div>
             {msg && <div className={msgIsError ? "mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs" : "mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs"}>{msg}</div>}
-            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
+            <div className="modern-card rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex items-center gap-2">
                 <Users className="w-4 h-4 text-green-600" />
                 <h2 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white">TEAM & ACCESS CONTROL</h2>
@@ -306,7 +306,7 @@ export default function SettingsPage() {
       {/* In-app Deactivate confirmation — same style as Test Cases step-remove */}
       {pendingDeactivate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setPendingDeactivate(null)}>
-          <div className="w-full max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-xl p-5" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-sm modern-card rounded-xl shadow-xl p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full font-normal bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-red-600" /></span>

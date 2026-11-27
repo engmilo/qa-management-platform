@@ -130,7 +130,7 @@ export default function ReportsPage() {
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
               {cards.map((c) => (
-                <div key={c.label} className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 text-center">
+                <div key={c.label} className="modern-card shadow-sm dark:shadow-none rounded-xl p-5 text-center">
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{c.label}</p>
                   <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2">{c.value}</p>
                 </div>
@@ -138,7 +138,7 @@ export default function ReportsPage() {
             </div>
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-3">{!loading ? `${totalRequirements} requirements · ${completedRuns} of ${totalRuns} runs completed.` : ''}</p>
             <div className="grid lg:grid-cols-2 gap-4 mt-4">
-              <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5">
+              <div className="modern-card shadow-sm dark:shadow-none rounded-xl p-5">
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white">Defects by Status</h2>
                 {defectsByStatus.length === 0 ? <p className="text-xs font-normal text-slate-500 mt-3">No defects yet.</p> : (
                   <div className="space-y-2 mt-3">{defectsByStatus.map((d) => (
@@ -146,7 +146,7 @@ export default function ReportsPage() {
                   ))}</div>
                 )}
               </div>
-              <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5">
+              <div className="modern-card shadow-sm dark:shadow-none rounded-xl p-5">
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white">Recent Test Runs</h2>
                 {recentRuns.length === 0 ? <p className="text-xs font-normal text-slate-500 mt-3">No test runs yet.</p> : (
                   <div className="divide-y divide-slate-100 dark:divide-slate-700/50 mt-2">{recentRuns.map((r: any) => (

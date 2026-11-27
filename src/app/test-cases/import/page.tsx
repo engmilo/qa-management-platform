@@ -170,7 +170,7 @@ export default function ImportTestCasesPage() {
               </div>
             )}
 
-            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-5 space-y-4 mb-5">
+            <div className="modern-card rounded-xl p-5 space-y-4 mb-5">
               <div>
                 <label className="block text-xs font-normal uppercase mb-1.5">1. Target Project *</label>
                 <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded font-normal px-3 py-2 text-sm text-slate-900 dark:text-white">
@@ -191,7 +191,7 @@ export default function ImportTestCasesPage() {
             </div>
 
             {rows.length > 0 && (
-              <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md overflow-hidden">
+              <div className="modern-card rounded-xl overflow-hidden">
                 <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-[#e2e8f0] dark:border-[#28374d]">
                   <h3 className="text-sm font-normal">Preview</h3>
                   <span className="text-xs text-slate-500">{counts.total} rows · <span className="text-[#48a43f] font-normal">{counts.nNew} new</span> · <span className="text-amber-600">{counts.dup} duplicate (will skip)</span> · <span className="text-red-600">{counts.invalid} invalid</span></span>
@@ -229,3 +229,4 @@ export default function ImportTestCasesPage() {
     </div>
   );
 }
+

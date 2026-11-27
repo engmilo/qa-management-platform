@@ -29,7 +29,7 @@ export function OrganizationSwitcher() {
       </button>
       
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-64 bg-secondary border border-border rounded-md shadow-lg z-50">
+        <div className="absolute right-0 mt-2 w-64 bg-secondary border border-border rounded-xl shadow-lg z-50">
           <div className="p-2">
             {organizations.map((org) => (
               <Link

@@ -158,7 +158,7 @@ export default function TestCaseDetailPage() {
 
             {testCase && (
               <form onSubmit={save}>
-                <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
+                <div className="modern-card rounded-xl shadow-sm overflow-hidden">
                   <div className="dark:bg-[#141d28] px-6 py-4 flex justify-between items-start">
                     <div>
                       <span className="inline-flex bg-[#1e2a3d] text-blue-300 text-xs px-2 py-0.5 rounded font-normal">{caseId}</span>

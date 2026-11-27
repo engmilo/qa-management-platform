@@ -44,7 +44,7 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
   };
 
   return (
-    <div className="mt-6 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-4">
+    <div className="mt-6 modern-card rounded-xl p-4">
       <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Comments ({comments.length})</h3>
 
       {loading ? (

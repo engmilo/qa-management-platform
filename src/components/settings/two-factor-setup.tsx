@@ -84,7 +84,7 @@ export default function TwoFactorSetup() {
   if (isEnabled === null) return <p className="text-xs text-slate-500">Loading 2FA status...</p>;
 
   return (
-    <div className="border rounded-md p-4 bg-white dark:bg-[#182232] border-[#d8dee4] dark:border-[#28374d]">
+    <div className="border rounded-xl p-4 bg-white dark:bg-[#182232] border-[#d8dee4] dark:border-[#28374d]">
       <h3 className="text-sm font-normal">Two-Factor Authentication (2FA)</h3>
       <p className="text-xs text-slate-500 mt-1">
         Status: {isEnabled ? 'Enabled ✅' : 'Disabled'}
@@ -152,3 +152,4 @@ export default function TwoFactorSetup() {
     </div>
   );
 }
+

@@ -129,7 +129,7 @@ export default function TestCasesPage() {
 
             {saveError && <div className="mt-3 p-2 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs font-normal">{saveError}</div>}
 
-            <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">
+            <div className="flex flex-wrap gap-2 items-center modern-card shadow-sm dark:shadow-none rounded-xl p-3 mt-4">
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search case key or title..." className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-56" />
               <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5">
                 <option value="">All Projects</option>
@@ -147,7 +147,7 @@ export default function TestCasesPage() {
               <span className="text-xs font-normal text-slate-500">{filtered.length} of {cases.length}</span>
             </div>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden mt-4">
+            <div className="modern-card shadow-sm dark:shadow-none rounded-xl overflow-hidden mt-4">
               <table className="w-full text-xs font-normal">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
@@ -207,3 +207,4 @@ export default function TestCasesPage() {
     </div>
   );
 }
+

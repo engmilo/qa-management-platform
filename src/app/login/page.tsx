@@ -150,7 +150,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
+        <div className="modern-card rounded-xl shadow-sm overflow-hidden">
           <div className="px-6 pt-6 pb-2">
             <h1 className="text-lg font-bold text-slate-900 dark:text-white">
               {mode === 'forgot' ? 'Forgot password?' : mode === 'signin' ? 'Sign in' : 'Create account'}
@@ -260,3 +260,4 @@ export default function LoginPage() {
     </div>
   );
 }
+
