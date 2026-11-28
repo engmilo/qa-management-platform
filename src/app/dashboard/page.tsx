@@ -215,7 +215,7 @@ export default function DashboardPage() {
                   <Link href="/test-runs/new" className="bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">
                     New Test Run
                   </Link>
-                  <Link href="/defects/new" className="bg-slate-700 text-white text-xs font-normal px-3 py-1.5 rounded">
+                  <Link href="/defects/new" className="bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">
                     New Defect
                   </Link>
                 </div>

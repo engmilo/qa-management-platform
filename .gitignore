@@ -5,3 +5,5 @@ next-env.d.ts
 *.tsbuildinfo
 backup_fix_scripts/
 .env
+
+extracted_qa_*/

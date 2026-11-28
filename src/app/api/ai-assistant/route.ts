@@ -1,17 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-  return createClient(url, key, { auth: { persistSession: false } });
-}
+import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
 async function callClaude(userMessage: string, systemPrompt: string): Promise<string> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not configured on the server. Add it to .env.local and Vercel, then restart.');
+  if (!apiKey) {
+    throw new Error('ANTHROPIC_API_KEY is not configured on the server. Add it to .env.local and Vercel, then restart.');
+  }
+
   const models = ['claude-sonnet-4-5-20250929', 'claude-haiku-4-5-20251001', 'claude-opus-4-1-20250805'];
   let lastError = '';
+
   for (const model of models) {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -27,62 +25,129 @@ async function callClaude(userMessage: string, systemPrompt: string): Promise<st
         messages: [{ role: 'user', content: userMessage }],
       }),
     });
+
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
       const text = data?.content?.[0]?.text || '';
       if (!text) throw new Error('Claude returned no text.');
       return text;
     }
-    lastError = data?.error ? `${data.error.type || 'error'}: ${data.error.message || JSON.stringify(data.error)} (model ${model}, status ${res.status})` : `Claude API error: ${res.status} for model ${model}`;
+
+    lastError = data?.error
+      ? `${data.error.type || 'error'}: ${data.error.message || JSON.stringify(data.error)} (model ${model}, status ${res.status})`
+      : `Claude API error: ${res.status} for model ${model}`;
+
     // Only fallback on model-not-found / not-available errors
     if (!/model|not found|not available|does not exist/i.test(lastError)) break;
   }
+
   throw new Error(lastError || 'Claude API error.');
 }
 
-const QA_SYSTEM = `You are a QA assistant inside a QA Management Platform (Zamir Oy).
+function getSystemPrompt(orgName: string) {
+  return `You are a QA assistant inside the QA Management Platform${orgName ? ` for ${orgName}` : ''}.
 Help with test cases, test plans, test runs summaries, and defect drafts.
 Be concrete, structured, and testable. Use Title Case for statuses/priorities.
 For test cases always include: Title, Preconditions, Steps (numbered), Expected Result.
 Never invent defect IDs, test run names, or requirement keys that were not given to you.`;
+}
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const message = (body.message ?? body.prompt ?? '').toString().trim();
-    if (!message) return NextResponse.json({ error: 'Message is required.' }, { status: 400 });
+    const supabase = createRouteSupabaseClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
 
-    const q = message.toLowerCase();
-    const supabase = getSupabase();
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
+    }
 
-    // Summarize defects — real DB data + Claude summarizes it
+    // Resolve user's active organization for tenant data isolation
+    const { data: membership } = await supabase
+      .from('organization_members')
+      .select('organization_id, organizations(name)')
+      .eq('user_id', user.id)
+      .limit(1)
+      .maybeSingle();
+
+    if (!membership?.organization_id) {
+      return NextResponse.json(
+        { error: 'Forbidden: You do not belong to an active organization.' },
+        { status: 403 }
+      );
+    }
+
+    const organizationId = membership.organization_id;
+    const orgName = (membership as any).organizations?.name || '';
+
+    const body = await req.json().catch(() => ({}));
+    const rawMessage = (body.message ?? body.prompt ?? '').toString().trim();
+
+    if (!rawMessage) {
+      return NextResponse.json({ error: 'Message is required.' }, { status: 400 });
+    }
+
+    if (rawMessage.length > 4000) {
+      return NextResponse.json({ error: 'Message too long (max 4000 characters).' }, { status: 400 });
+    }
+
+    const q = rawMessage.toLowerCase();
+    const systemPrompt = getSystemPrompt(orgName);
+
+    // Summarize defects — isolated strictly to the user's organization
     if (q.includes('defect')) {
-      const { data: defects } = await supabase.from('defects').select('defect_key, summary, status, severity, priority').order('created_at', { ascending: false }).limit(10);
+      const { data: defects } = await supabase
+        .from('defects')
+        .select('defect_key, summary, status, severity, priority')
+        .eq('organization_id', organizationId)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
       const list = defects ?? [];
-      const context = list.map((d: any) => `- ${d.defect_key} — ${d.summary} [status=${d.status} severity=${d.severity} priority=${d.priority}]`).join('\n') || 'No defects found.';
+      const context =
+        list
+          .map(
+            (d: any) =>
+              `- ${d.defect_key} — ${d.summary} [status=${d.status} severity=${d.severity} priority=${d.priority}]`
+          )
+          .join('\n') || 'No defects found.';
+
       const reply = await callClaude(
-        `Summarize these open defects for this week. Group by severity, call out Critical/High first, suggest what to fix/retest first.\n\nDefects (real data from DB):\n${context}\n\nUser request: ${message}`,
-        QA_SYSTEM
+        `Summarize these open defects for this week. Group by severity, call out Critical/High first, suggest what to fix/retest first.\n\nDefects (real data from DB):\n${context}\n\nUser request: ${rawMessage}`,
+        systemPrompt
       );
       return NextResponse.json({ reply });
     }
 
-    // Summarize runs — real DB data + Claude summarizes it
+    // Summarize runs — isolated strictly to the user's organization
     if (q.includes('run') || q.includes('result')) {
-      const { data: runs } = await supabase.from('test_runs').select('name, status').order('created_at', { ascending: false }).limit(10);
+      const { data: runs } = await supabase
+        .from('test_runs')
+        .select('name, status')
+        .eq('organization_id', organizationId)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
       const list = runs ?? [];
-      const context = list.map((r: any) => `- ${r.name} — ${r.status}`).join('\n') || 'No test runs found.';
+      const context =
+        list.map((r: any) => `- ${r.name} — ${r.status}`).join('\n') || 'No test runs found.';
+
       const reply = await callClaude(
-        `Summarize these test runs. Total, how many Completed, recent trend, what to do next.\n\nTest Runs (real data from DB):\n${context}\n\nUser request: ${message}`,
-        QA_SYSTEM
+        `Summarize these test runs. Total, how many Completed, recent trend, what to do next.\n\nTest Runs (real data from DB):\n${context}\n\nUser request: ${rawMessage}`,
+        systemPrompt
       );
       return NextResponse.json({ reply });
     }
 
-    // Everything else — direct Claude call (test cases, test plans, generic)
-    const reply = await callClaude(message, QA_SYSTEM);
+    // Everything else — direct Claude call with QA system instructions
+    const reply = await callClaude(rawMessage, systemPrompt);
     return NextResponse.json({ reply });
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : 'Could not generate reply.' }, { status: 500 });
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : 'Could not generate reply.' },
+      { status: 500 }
+    );
   }
 }

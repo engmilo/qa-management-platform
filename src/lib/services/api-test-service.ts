@@ -37,6 +37,57 @@ export interface APITestResult {
   error?: string;
 }
 
+/**
+ * SSRF Protection Validator
+ * Blocks internal VPC IPs, link-local metadata (169.254.169.254),
+ * loopback, and non-http(s) protocols.
+ */
+export function validateUrlForSSRF(targetUrl: string): { valid: boolean; error?: string } {
+  try {
+    const parsed = new URL(targetUrl);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return { valid: false, error: 'Protocol must be http: or https:' };
+    }
+
+    const allowLocal =
+      process.env.ALLOW_LOCAL_API_TESTS === 'true' ||
+      process.env.NODE_ENV === 'development';
+
+    const hostname = parsed.hostname.toLowerCase();
+    const isLoopback = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+    const isCloudMetadata =
+      hostname === '169.254.169.254' ||
+      hostname === 'metadata.google.internal' ||
+      hostname === 'instance-data';
+
+    if (isCloudMetadata) {
+      return { valid: false, error: 'Target URL is blocked: cloud metadata access is strictly forbidden.' };
+    }
+
+    if (isLoopback && !allowLocal) {
+      return { valid: false, error: 'Target URL is blocked: loopback/localhost access forbidden in production.' };
+    }
+
+    // Check private IPv4 ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16
+    const ipMatch = hostname.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+    if (ipMatch) {
+      const octet1 = parseInt(ipMatch[1], 10);
+      const octet2 = parseInt(ipMatch[2], 10);
+
+      if (octet1 === 10 && !allowLocal) return { valid: false, error: 'Target URL is in a private network (RFC 1918 10.0.0.0/8).' };
+      if (octet1 === 172 && octet2 >= 16 && octet2 <= 31 && !allowLocal) return { valid: false, error: 'Target URL is in a private network (RFC 1918 172.16.0.0/12).' };
+      if (octet1 === 192 && octet2 === 168 && !allowLocal) return { valid: false, error: 'Target URL is in a private network (RFC 1918 192.168.0.0/16).' };
+      if (octet1 === 169 && octet2 === 254) return { valid: false, error: 'Target URL is link-local / cloud metadata (169.254.0.0/16).' };
+      if (octet1 === 127 && !allowLocal) return { valid: false, error: 'Target URL is loopback (127.0.0.0/8).' };
+      if (octet1 === 0) return { valid: false, error: 'Invalid IP address.' };
+    }
+
+    return { valid: true };
+  } catch {
+    return { valid: false, error: 'Invalid URL format.' };
+  }
+}
+
 export async function runAPICollectionRun(runId: string, organizationId: string) {
   const supabase = createRouteSupabaseClient();
 
@@ -75,7 +126,7 @@ export async function runAPICollectionRun(runId: string, organizationId: string)
     let passed = 0, failed = 0, skipped = 0;
 
     for (const testCase of testCases) {
-      const result = await executeAPITestCase(testCase, baseUrl, globalHeaders, authConfig, variables, organizationId);
+      const result = await executeAPITestCase(testCase, baseUrl, globalHeaders, authConfig, variables, organizationId, runId);
       results.push(result);
 
       if (result.status === 'passed') passed++;
@@ -120,7 +171,8 @@ async function executeAPITestCase(
   globalHeaders: Record<string, string>,
   authConfig: Record<string, unknown>,
   variables: Record<string, string>,
-  organizationId: string
+  organizationId: string,
+  runId?: string
 ): Promise<APITestResult> {
   const url = replaceVariables(`${baseUrl}${testCase.path}`, variables);
   const headers = { ...globalHeaders, ...testCase.headers };
@@ -136,6 +188,24 @@ async function executeAPITestCase(
 
   const queryString = new URLSearchParams(queryParams as Record<string, string>).toString();
   const fullUrl = queryString ? `${url}?${queryString}` : url;
+
+  // Enforce SSRF protection before dispatching outbound network request
+  const ssrfCheck = validateUrlForSSRF(fullUrl);
+  if (!ssrfCheck.valid) {
+    return {
+      testCaseId: testCase.id,
+      status: 'error',
+      response: {
+        status: 0,
+        statusText: 'Blocked by SSRF Filter',
+        headers: {},
+        body: null,
+        responseTime: 0,
+      },
+      assertions: [],
+      error: ssrfCheck.error || 'Blocked by security policy.',
+    };
+  }
 
   const startTime = Date.now();
 
@@ -153,9 +223,9 @@ async function executeAPITestCase(
     let responseBody: unknown;
     const contentType = response.headers.get('content-type');
     if (contentType?.includes('application/json')) {
-      responseBody = await response.json();
+      responseBody = await response.json().catch(() => null);
     } else {
-      responseBody = await response.text();
+      responseBody = await response.text().catch(() => null);
     }
 
     // Evaluate assertions
@@ -185,13 +255,13 @@ async function executeAPITestCase(
       return { assertion, passed, actual };
     }) || [];
 
-    const allPassed = assertionResults.every(r => r.passed);
+    const allPassed = assertionResults.every((r: any) => r.passed);
     const status = allPassed ? 'passed' : 'failed';
 
     // Store result
     const supabase = createRouteSupabaseClient();
     await supabase.from('api_test_results').insert({
-      run_id: testCase.collection_id, // This would need run_id
+      run_id: runId || testCase.collection_id,
       test_case_id: testCase.id,
       organization_id: organizationId,
       status,
@@ -199,8 +269,8 @@ async function executeAPITestCase(
       response: { status: response.status, headers: responseHeaders, body: responseBody },
       response_time_ms: responseTime,
       status_code: response.status,
-      assertions_passed: assertionResults.filter(r => r.passed).length,
-      assertions_failed: assertionResults.filter(r => !r.passed).length,
+      assertions_passed: assertionResults.filter((r: any) => r.passed).length,
+      assertions_failed: assertionResults.filter((r: any) => !r.passed).length,
       assertion_details: assertionResults,
     });
 
@@ -283,8 +353,8 @@ export async function importPostmanCollection(collectionJson: any, projectId: st
 
   if (error || !collection) throw new Error('Failed to create collection');
 
-  // Parse items recursively
-  const parseItems = (items: any[], parentId?: string, order = 0) => {
+  // Parse items recursively with explicit return type annotation
+  const parseItems = (items: any[], parentId?: string, order = 0): any[] => {
     return items.flatMap((item, index) => {
       if (item.item) {
         // Folder - recurse

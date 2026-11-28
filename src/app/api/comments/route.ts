@@ -1,65 +1,163 @@
-import { NextResponse } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { NextRequest, NextResponse } from 'next/server';
+import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
-async function getSupabase() {
-  const cookieStore = await cookies();
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
-        },
-      },
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+async function verifyEntityAccess(supabase: any, userId: string, entityType: string, entityId: string): Promise<boolean> {
+  // 1. Get user's organization memberships
+  const { data: memberships } = await supabase
+    .from('organization_members')
+    .select('organization_id')
+    .eq('user_id', userId);
+
+  const orgIds = (memberships ?? []).map((m: any) => m.organization_id).filter(Boolean);
+  if (orgIds.length === 0) return false;
+
+  // 2. Verify target entity belongs to one of user's organizations
+  if (entityType === 'test_case') {
+    const { data: item } = await supabase
+      .from('test_cases')
+      .select('id, organization_id')
+      .eq('id', entityId)
+      .in('organization_id', orgIds)
+      .maybeSingle();
+    return !!item;
+  }
+
+  if (entityType === 'defect') {
+    const { data: item } = await supabase
+      .from('defects')
+      .select('id, organization_id')
+      .eq('id', entityId)
+      .in('organization_id', orgIds)
+      .maybeSingle();
+    return !!item;
+  }
+
+  return false;
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const supabase = createRouteSupabaseClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
     }
-  );
+
+    const { searchParams } = new URL(request.url);
+    const entity_type = searchParams.get('entity_type');
+    const entity_id = searchParams.get('entity_id');
+
+    if (!entity_type || !entity_id) {
+      return NextResponse.json({ error: 'entity_type and entity_id are required.' }, { status: 400 });
+    }
+
+    if (!['test_case', 'defect'].includes(entity_type)) {
+      return NextResponse.json({ error: 'Invalid entity_type. Must be test_case or defect.' }, { status: 400 });
+    }
+
+    if (!UUID_RE.test(entity_id)) {
+      return NextResponse.json({ error: 'Invalid entity_id format.' }, { status: 400 });
+    }
+
+    // Tenant / Organization Access Check
+    const hasAccess = await verifyEntityAccess(supabase, user.id, entity_type, entity_id);
+    if (!hasAccess) {
+      return NextResponse.json({ error: 'Forbidden: Entity not found or access denied.' }, { status: 403 });
+    }
+
+    const { data, error } = await supabase
+      .from('comments')
+      .select('*')
+      .eq('entity_type', entity_type)
+      .eq('entity_id', entity_id)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ comments: data || [] });
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : 'Internal Server Error' },
+      { status: 500 }
+    );
+  }
 }
 
-export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const entity_type = url.searchParams.get('entity_type');
-  const entity_id = url.searchParams.get('entity_id');
-  if (!entity_type || !entity_id) {
-    return NextResponse.json({ error: 'entity_type and entity_id required' }, { status: 400 });
-  }
-  const supabase = await getSupabase();
-  const { data, error } = await supabase
-    .from('comments')
-    .select('*')
-    .eq('entity_type', entity_type)
-    .eq('entity_id', entity_id)
-    .order('created_at', { ascending: true });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ comments: data || [] });
-}
+export async function POST(request: NextRequest) {
+  try {
+    const supabase = createRouteSupabaseClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
 
-export async function POST(request: Request) {
-  const supabase = await getSupabase();
-  const { data: { user } } = await supabase.auth.getUser();
-  const body = await request.json().catch(() => ({}));
-  const entity_type = String(body?.entity_type || '');
-  const entity_id = String(body?.entity_id || '');
-  const content = String(body?.content || '').trim();
-  if (!['test_case', 'defect'].includes(entity_type) || !entity_id || !content) {
-    return NextResponse.json({ error: 'entity_type, entity_id and content required' }, { status: 400 });
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const entity_type = String(body?.entity_type || '');
+    const entity_id = String(body?.entity_id || '');
+    const content = String(body?.content || '').trim();
+
+    if (!['test_case', 'defect'].includes(entity_type)) {
+      return NextResponse.json({ error: 'Invalid entity_type. Must be test_case or defect.' }, { status: 400 });
+    }
+
+    if (!UUID_RE.test(entity_id)) {
+      return NextResponse.json({ error: 'Invalid entity_id format.' }, { status: 400 });
+    }
+
+    if (!content) {
+      return NextResponse.json({ error: 'Comment content cannot be empty.' }, { status: 400 });
+    }
+
+    if (content.length > 5000) {
+      return NextResponse.json({ error: 'Comment too long (max 5000 characters).' }, { status: 400 });
+    }
+
+    // Tenant / Organization Access Check
+    const hasAccess = await verifyEntityAccess(supabase, user.id, entity_type, entity_id);
+    if (!hasAccess) {
+      return NextResponse.json({ error: 'Forbidden: Entity not found or access denied.' }, { status: 403 });
+    }
+
+    const email = user.email || '';
+    const author_name =
+      (user.user_metadata as any)?.full_name ||
+      (user.user_metadata as any)?.name ||
+      (email ? email.split('@')[0] : 'User');
+
+    const { data, error } = await supabase
+      .from('comments')
+      .insert({
+        entity_type,
+        entity_id,
+        author_id: user.id,
+        author_name,
+        author_email: email || null,
+        content,
+      })
+      .select('*')
+      .single();
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ comment: data }, { status: 201 });
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : 'Internal Server Error' },
+      { status: 500 }
+    );
   }
-  const email = user?.email || '';
-  const author_name = (user?.user_metadata as any)?.full_name || (user?.user_metadata as any)?.name || (email ? email.split('@')[0] : 'User');
-  const { data, error } = await supabase
-    .from('comments')
-    .insert({
-      entity_type,
-      entity_id,
-      author_id: user?.id || null,
-      author_name,
-      author_email: email || null,
-      content,
-    })
-    .select()
-    .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ comment: data });
 }
