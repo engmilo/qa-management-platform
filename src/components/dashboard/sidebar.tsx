@@ -15,6 +15,7 @@ import {
   BarChart3,
   Sparkles,
   Settings,
+  ShieldCheck,
 } from 'lucide-react';
 
 const groups = [
@@ -59,25 +60,22 @@ const groups = [
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <aside className="w-60 shrink-0 h-screen flex flex-col bg-[#0B1220] border-r border-[#1E293B] overflow-hidden">
-      {/* Logo - ORIGINAL: blue rounded square with white 2x2 grid */}
+    <aside className="w-64 shrink-0 h-screen flex flex-col bg-[#0B1220] border-r border-[#1E293B] overflow-hidden">
+      {/* Logo - Single row title with blue squircle shield icon */}
       <div className="h-14 shrink-0 flex items-center gap-2.5 px-4 border-b border-[#1E293B]">
-        <div className="w-8 h-8 rounded-md bg-blue-600 flex items-center justify-center shrink-0">
-          <div className="grid grid-cols-2 gap-[2.5px]">
-            <div className="w-[7px] h-[7px] bg-white rounded-[1px]" />
-            <div className="w-[7px] h-[7px] bg-white rounded-[1px]" />
-            <div className="w-[7px] h-[7px] bg-white rounded-[1px]" />
-            <div className="w-[7px] h-[7px] bg-white rounded-[1px]" />
-          </div>
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#2563EB] via-[#3B82F6] to-[#6366F1] flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25">
+          <ShieldCheck className="w-[18px] h-[18px] text-white stroke-[2.2]" />
         </div>
-        <span className="text-[15px] font-bold text-white tracking-tight">QA Management Platform</span>
+        <span className="text-[14.5px] font-bold text-white tracking-tight whitespace-nowrap">
+          QA Management Platform
+        </span>
       </div>
 
       {/* Nav - LARGER fonts to fill entire space, NO scrollbar */}
       <nav className="flex-1 overflow-hidden flex flex-col px-3 py-3 gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {groups.map((g) => (
           <div key={g.label} className="shrink-0">
-            {/* Group header - INCREASED MORE: 11px -> 14px, still bold */}
+            {/* Group header */}
             <p className="text-[14px] font-bold tracking-wider text-slate-500 px-2 mb-1.5">{g.label}</p>
             <div className="flex flex-col gap-1">
               {g.items.map(({ href, label, Icon }) => {
