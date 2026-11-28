@@ -83,7 +83,7 @@ export function Sidebar() {
             {/* Header: Prominent 14px uppercase category anchor */}
             <div className="flex items-center gap-2 px-1 mb-1">
               <span className={`w-2 h-2 rounded-full ${g.dotColor} shrink-0`} />
-              <span className="text-[14px] font-bold tracking-wider uppercase text-slate-700 dark:text-slate-300">
+              <span className="text-[14px] font-bold tracking-normal uppercase text-slate-700 dark:text-slate-300">
                 {g.label}
               </span>
             </div>
