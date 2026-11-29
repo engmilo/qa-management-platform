@@ -60,11 +60,11 @@ export default function ProjectDetailsPage() {
       const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: form.key.trim().toUpperCase(), name: form.name.trim(), description: form.description.trim() }),
+        body: JSON.stringify({ key: form.key.trim().toUpperCase(), name: form.name.trim(), description: form.description.trim(), orgName: form.orgName.trim() }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not save project.');
-      setProject(data.project ?? { ...project, key: form.key.trim().toUpperCase(), name: form.name.trim(), description: form.description.trim() });
+      setProject(data.project ?? { ...project, key: form.key.trim().toUpperCase(), name: form.name.trim(), description: form.description.trim(), orgName: data.project?.orgName ?? form.orgName });
       setSaved(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save.');
@@ -169,8 +169,8 @@ export default function ProjectDetailsPage() {
                   </div>
 
                   <div className="mt-6 flex gap-2">
-                    <button type="submit" disabled={saving} className="flex-1 bg-[#48a43f] hover:bg-[#3c8b34] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
-                    <Link href="/projects" className="flex-1 text-center bg-white dark:bg-[#1e2a3a] border border-[#d8dee4] dark:border-[#28374d] hover:bg-slate-50 dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-xs font-normal py-2 rounded">Cancel</Link>
+                    <button type="submit" disabled={saving} className="flex-1 bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
+                    <Link href="/projects" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-0.5 rounded shadow-sm text-xs font-medium py-2 rounded">Cancel</Link>
                   </div>
                 </form>
               </div>
