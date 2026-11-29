@@ -97,7 +97,7 @@ export function Header() {
     // FIX: theme-aware, like sidebar brand bar.
     // Light: white header + dark text. Dark: dark navy header + white text.
     // Before it was always bg-[#141d28], so it stayed black in light mode.
-    <header className="h-14 bg-white dark:bg-[#141d28] border-b border-[#d8dee4] dark:border-[#222e3e] flex items-center justify-end gap-3 px-4 shrink-0">
+    <header className="h-12 bg-white dark:bg-[#141d28] border-b border-[#d8dee4] dark:border-[#222e3e] flex items-center justify-end gap-3 px-4 shrink-0">
       
 
       <div className="flex items-center gap-2 shrink-0">

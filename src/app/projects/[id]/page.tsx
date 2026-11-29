@@ -141,7 +141,7 @@ export default function ProjectDetailsPage() {
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Create a repository for your test suites, runs, and cases</p>
                     </div>
                     <div className="p-6 space-y-5">
-                      {saved && <div className="p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs">Saved.</div>}
+                      {saved && <div className="px-6 py-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs">Saved.</div>}
                       <div>
                         <label className={labelCls}>ORGANIZATION *</label>
                         <input value={form.orgName} onChange={(e) => setForm({ ...form, orgName: e.target.value })} className={inputCls} />
