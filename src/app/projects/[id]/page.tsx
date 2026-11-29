@@ -65,6 +65,12 @@ export default function ProjectDetailsPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not save project.');
       setProject(data.project ?? { ...project, key: form.key.trim().toUpperCase(), name: form.name.trim(), description: form.description.trim(), orgName: data.project?.orgName ?? form.orgName });
+      setForm({
+  key: data.project?.key ?? form.key,
+  name: data.project?.name ?? form.name,
+  description: data.project?.description ?? form.description,
+  orgName: data.project?.orgName ?? form.orgName,
+});
       setSaved(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save.');
@@ -144,11 +150,11 @@ export default function ProjectDetailsPage() {
                       {saved && <div className="px-6 py-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs">Saved.</div>}
                       <div>
                         <label className={labelCls}>ORGANIZATION *</label>
-                        <input value={form.orgName} onChange={(e) => setForm({ ...form, orgName: e.target.value })} className={inputCls} />
+                        <input value={form.orgName} readOnly className={inputCls} disabled />
                       </div>
                       <div>
                         <label className={labelCls}>PROJECT IDENTIFIER KEY *</label>
-                        <input value={form.key} onChange={(e) => setForm({ ...form, key: e.target.value.toUpperCase() })} placeholder="e.g. MBA, CRM, WEB" className={inputCls} />
+                        <input value={form.key} readOnly className={inputCls} disabled />
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Short uppercase prefix for test case numbers (e.g. MBA-C1, MBA-C2)</p>
                       </div>
                       <div>
