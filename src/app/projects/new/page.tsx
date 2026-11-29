@@ -138,9 +138,9 @@ export default function NewProjectPage() {
                 </div>
               </div>
 
-              <div className="mt-6 flex gap-2">
-                <button type="submit" disabled={saving} className="flex-1 bg-[#48a43f] hover:bg-[#3c8b34] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Adding...' : 'Add Project'}</button>
-                <Link href="/projects" className="flex-1 text-center bg-white dark:bg-[#1e2a3a] border border-[#d8dee4] dark:border-[#28374d] hover:bg-slate-50 dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-xs font-normal py-2 rounded">Cancel</Link>
+              <div className="mt-6 flex gap-3">
+                <button type="submit" disabled={saving} className="flex-1 bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-medium px-4 py-2.5 rounded transition-colors disabled:opacity-50 text-center">{saving ? 'Adding...' : 'Add Project'}</button>
+                <Link href="/projects" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-medium px-4 py-2.5 rounded transition-colors">Cancel</Link>
               </div>
             </form>
           </div>
