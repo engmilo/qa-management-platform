@@ -185,7 +185,10 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
                 {cases.length === 0 && <p className="text-xs font-normal text-slate-500">No test cases in this suite yet.</p>}
               </div>
             </div>
-            <button onClick={save} disabled={saving} className="w-full text-xs font-normal bg-green-600 hover:bg-green-700 text-white rounded px-3 py-2.5 mt-4">{saving ? 'Saving...' : 'Save Changes'}</button>
+            <div className="mt-6 flex gap-2">
+  <button onClick={save} disabled={saving} className="flex-1 bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
+  <Link href="/test-suites" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
+</div>
           </div>
         </main>
       </div>
