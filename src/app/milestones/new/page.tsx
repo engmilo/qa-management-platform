@@ -114,7 +114,10 @@ export default function NewMilestonePage() {
                   <AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={4} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-sm resize-none overflow-hidden" />
                 </div>
               </div>
-              <button disabled={saving} className="mt-6 w-full bg-[#276fbf] hover:bg-[#1e5a9e] disabled:opacity-50 text-white text-xs font-normal py-2 rounded">{saving ? 'Creating...' : 'Create Milestone'}</button>
+              <div className="mt-6 flex gap-2">
+  <button disabled={saving} className="flex-1 bg-[#276fbf] hover:bg-[#1e5a9e] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Creating...' : 'Create Milestone'}</button>
+  <Link href="/milestones" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
+</div>
             </form>
           </div>
         </main>

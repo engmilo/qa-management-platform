@@ -13,18 +13,12 @@ type Plan = { id: string; name: string };
 
 function normalizeProjects(data: any): Project[] {
   const rawList: any[] = Array.isArray(data) ? data : Array.isArray(data?.projects) ? data.projects : Array.isArray(data?.data) ? data.data : [];
-  return rawList.map((raw: any) => ({
-    id: String(raw?.id ?? raw?.project_id ?? ''),
-    name: String(raw?.name ?? raw?.title ?? raw?.key ?? ''),
-  })).filter((p) => p.id && p.name);
+  return rawList.map((raw: any) => ({ id: String(raw?.id ?? raw?.project_id ?? ''), name: String(raw?.name ?? raw?.title ?? raw?.key ?? '') })).filter((p) => p.id && p.name);
 }
 
 function normalizePlans(data: any): Plan[] {
   const rawList: any[] = Array.isArray(data) ? data : Array.isArray(data?.test_plans) ? data.test_plans : Array.isArray(data?.data) ? data.data : [];
-  return rawList.map((raw: any) => ({
-    id: String(raw?.id ?? ''),
-    name: String(raw?.name ?? raw?.title ?? ''),
-  })).filter((p) => p.id && p.name);
+  return rawList.map((raw: any) => ({ id: String(raw?.id ?? ''), name: String(raw?.name ?? raw?.title ?? '') })).filter((p) => p.id && p.name);
 }
 
 export default function NewTestSuitePage() {
@@ -55,13 +49,7 @@ export default function NewTestSuitePage() {
       const res = await fetch('/api/test-suites', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          project_id: projectId,
-          test_plan_id: planId || null,
-          testPlanId: planId || null,
-          name: name.trim(),
-          description: description.trim(),
-        }),
+        body: JSON.stringify({ project_id: projectId, test_plan_id: planId || null, testPlanId: planId || null, name: name.trim(), description: description.trim() }),
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Could not create test suite.');
@@ -81,7 +69,7 @@ export default function NewTestSuitePage() {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
             <div className="flex items-center gap-2 text-xs mb-4">
-              <Link href="/test-suites" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Back to Test Suites</Link>
+              <Link href="/test-suites" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Test Suites</Link>
             </div>
 
             <form onSubmit={handleSubmit}>
@@ -120,13 +108,13 @@ export default function NewTestSuitePage() {
                     <AutoGrowTextarea value={description} onChange={(e) => setDescription(e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={3} placeholder="What does this suite cover?" className={`${inputCls} resize-none overflow-hidden`} />
                   </FormField>
                 </div>
-              </div>
 
-              <div className="mt-6 flex gap-3">
-                <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-green-600 hover:bg-green-700 text-white rounded px-3 py-2.5">{saving ? 'Adding...' : 'Add Test Suite'}</button>
-                <Link href="/test-suites" className="flex-1 text-center text-xs font-normal border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 rounded px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</Link>
               </div>
             </form>
+            <div className="mt-6 flex gap-3">
+              <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#276fbf] hover:bg-[#1f5da3] text-white rounded px-3 py-2.5">{saving ? 'Adding...' : 'Add Test Suite'}</button>
+              <Link href="/test-suites" className="flex-1 text-center text-xs font-normal border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 rounded px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</Link>
+            </div>
           </div>
         </main>
       </div>

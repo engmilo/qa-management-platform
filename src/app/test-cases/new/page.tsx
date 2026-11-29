@@ -309,7 +309,7 @@ export default function NewTestCasePage() {
               </div>
             </div>
             <div className="flex gap-2 mt-4">
-              <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded px-3 py-2.5 text-center">{saving ? 'Adding...' : 'Add Test Case'}</button>
+              <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#276fbf] hover:bg-[#1f5da3] disabled:opacity-50 text-white rounded px-3 py-2.5 text-center">{saving ? 'Adding...' : 'Add Test Case'}</button>
               <Link href="/test-cases" className="flex-1 text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 rounded px-3 py-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</Link>
             </div>
             </form>

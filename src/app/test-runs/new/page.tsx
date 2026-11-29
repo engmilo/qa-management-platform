@@ -274,9 +274,7 @@ export default function NewTestRunPage() {
               </div>
 
               <div className="flex gap-3 mt-6">
-                <button type="submit" disabled={saving} className="flex-1 bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2.5 rounded">
-                  {saving ? 'Creating...' : 'Create Test Run'}
-                </button>
+                <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-normal py-2.5 rounded disabled:opacity-50">{saving ? 'Creating...' : 'Create Test Run'}</button>
                 <Link href="/test-runs" className="flex-1 bg-[#1f2937] hover:bg-[#111827] text-white text-xs font-normal py-2.5 rounded text-center flex items-center justify-center">
                   Cancel
                 </Link>
