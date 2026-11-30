@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -95,7 +95,8 @@ export function Sidebar() {
                         className={`relative flex h-9 items-center rounded-md text-[13px] transition-colors ${collapsed ? 'justify-center px-0' : 'gap-3 px-2.5'} ${
                           active
                             ? 'bg-[var(--qa-primary)] text-white dark:text-[#66d95a] font-medium before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-r before:bg-[var(--qa-primary)] dark:before:bg-[#32722b]'
-                            : 'text-[#4f6174] dark:text-[#64748b] hover:bg-[var(--qa-secondary)] dark:hover:bg-[#28374d]/70 hover:text-[#1d2d3e]'}
+                            : 'text-[#4f6174] dark:text-[#64748b] hover:bg-[var(--qa-secondary)] dark:hover:bg-[#28374d]/70 hover:text-[#1d2d3e]'
+                        }`}
                       >
                         <Icon className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-[var(--qa-primary)] dark:text-[#66d95a]' : 'text-[#64748b] dark:text-[#64748b]'}`} strokeWidth={1.8} />
                         {!collapsed && <span className="truncate">{name}</span>}

@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 /* ==========================================
    QA Platform Design Tokens - UI Consistency
@@ -44,7 +43,7 @@ html {
 .dark .modern-card {
   background: var(--qa-card-bg-dark);
   border: 1px solid var(--qa-border-dark);
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
 .modern-card:hover {
@@ -100,7 +99,7 @@ html:not(.dark) .modern-card:hover {
   border-radius: 10px;
 }
 
-.dark ::webkit-scrollbar-thumb {
+.dark ::-webkit-scrollbar-thumb {
   background: #334155;
 }
 
@@ -141,7 +140,7 @@ html:not(.dark) .modern-card:hover {
 .dark .modern-card {
   background: #0f172a;
   border: 1px solid #1e293b;
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
 .modern-card:hover {
@@ -192,7 +191,7 @@ html:not(.dark) .modern-card:hover {
   border-radius: 10px;
 }
 
-.dark ::webkit-scrollbar-thumb {
+.dark ::-webkit-scrollbar-thumb {
   background: #334155;
 }
 
