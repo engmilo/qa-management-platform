@@ -7,3 +7,7 @@ backup_fix_scripts/
 .env
 
 extracted_qa_*/
+*.bak
+change-blue-buttons.py
+illuminate-text.py
+make-mh-same-blue.py
