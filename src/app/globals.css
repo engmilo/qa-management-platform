@@ -143,3 +143,57 @@ html.dark .text-slate-500 {
 html.dark .text-slate-900 {
   color: #ffffff !important;
 }
+
+/* ILLUMINATE-TEXT-START - brighter text everywhere + button text, light + dark */
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  color: #0f172a;
+  font-weight: 450;
+}
+.dark body { color: #f1f5f9; }
+
+/* All text: slightly bolder + brighter, no dim grey */
+p, span, label, td, th, li, a, div {
+  -webkit-font-smoothing: antialiased;
+}
+.text-slate-400 { color: #94a3b8 !important; }
+.dark .text-slate-400 { color: #cbd5e1 !important; }
+.text-slate-500 { color: #64748b !important; }
+.dark .text-slate-500 { color: #e2e8f0 !important; }
+
+/* Buttons: text bright white, medium weight, soft glow */
+button, [role="button"], a[class*="bg-blue"], a[class*="bg-slate"] {
+  font-weight: 500 !important;
+  letter-spacing: 0.01em;
+}
+button {
+  text-shadow: 0 0 8px rgba(255,255,255,0.15);
+}
+.dark button {
+  text-shadow: 0 0 10px rgba(255,255,255,0.22);
+}
+/* Primary blue buttons - brightest */
+button.bg-blue-600, a.bg-blue-600, button[class*="bg-blue-600"] {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.25), 0 0 12px rgba(147,197,253,0.45);
+}
+/* Secondary / Cancel buttons - bright in both modes */
+button.bg-slate-100, a.bg-slate-100 {
+  color: #0f172a !important;
+  font-weight: 500 !important;
+}
+.dark button.bg-slate-100, .dark a.bg-slate-100, .dark button.bg-\\[\\#1E293B\\] {
+  color: #ffffff !important;
+}
+/* Inputs / textareas - brighter text */
+input, textarea, select {
+  color: #0f172a !important;
+  font-weight: 450;
+}
+.dark input, .dark textarea, .dark select { color: #ffffff !important; }
+input::placeholder, textarea::placeholder { color: #94a3b8 !important; }
+.dark input::placeholder, .dark textarea::placeholder { color: #cbd5e1 !important; }
+/* ILLUMINATE-TEXT-END */
+
