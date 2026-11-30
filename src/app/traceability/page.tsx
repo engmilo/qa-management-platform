@@ -55,7 +55,14 @@ export default function TraceabilityPage() {
               <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{loading ? '—' : `${covered} of ${total} covered · ${pct}%`}</p>
             </div>
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden">
-              <table className="w-full text-xs font-normal">
+              <table className="w-full table-fixed text-xs font-normal">
+                <colgroup>
+                  <col className="w-[40%]" />
+                  <col className="w-[18%]" />
+                  <col className="w-[11%]" />
+                  <col className="w-[19%]" />
+                  <col className="w-[12%]" />
+                </colgroup>
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
                     <th className="px-4 py-2.5">Requirement</th>
@@ -68,26 +75,26 @@ export default function TraceabilityPage() {
                 <tbody>
                   {filtered.map((r) => (
                     <tr key={r.id} className="border-t border-slate-200 dark:border-slate-700/50 align-top">
-                      <td className="px-4 py-3">
-                        <Link href={`/requirements/${r.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <Link href={`/requirements/${r.id}`} title={`${r.code} — ${r.title}`} className="block truncate text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">
                           {r.code} — {r.title}
                         </Link>
                         {r.testCaseList.length > 0 && (
-                          <div className="mt-1 text-slate-500 dark:text-slate-400">
-                            {r.testCaseList.map((c, i) => (<div key={i}><span className="text-sm font-normal text-blue-600 dark:text-blue-400">{c.code}</span> — {c.title}</div>))}
+                          <div className="mt-1 overflow-hidden text-slate-500 dark:text-slate-400">
+                            {r.testCaseList.map((c, i) => (<div key={i} className="truncate" title={`${c.code} — ${c.title}`}><span className="text-sm font-normal text-blue-600 dark:text-blue-400">{c.code}</span> — {c.title}</div>))}
                           </div>
                         )}
                         {r.testCaseList.length === 0 && (
-                          <div className="mt-1 text-slate-500 dark:text-slate-400">No test case linked yet. Edit a test case and tick Requirement = {r.code}.</div>
+                          <div className="mt-1 truncate text-slate-500 dark:text-slate-400" title={`No test case linked yet. Edit a test case and tick Requirement = ${r.code}.`}>No test case linked yet. Edit a test case and tick Requirement = {r.code}.</div>
                         )}
                       </td>
-                      <td className="px-4 py-3">{r.project}</td>
+                      <td className="px-4 py-3"><span className="block truncate whitespace-nowrap" title={r.project}>{r.project}</span></td>
                       <td className="px-4 py-3 text-center">{r.testCases}</td>
                       <td className="px-4 py-3 text-center">
                         {r.defects}
                         {r.defectList.length > 0 && (
                           <div className="text-slate-500 dark:text-slate-400 mt-1">
-                            {r.defectList.map((d, i) => (<div key={i}><span className="text-sm font-normal text-blue-600 dark:text-blue-400">{d.key}</span> — {d.summary}</div>))}
+                            {r.defectList.map((d, i) => (<div key={i} className="truncate whitespace-nowrap" title={`${d.key} — ${d.summary}`}><span className="text-sm font-normal text-blue-600 dark:text-blue-400">{d.key}</span> — {d.summary}</div>))}
                           </div>
                         )}
                       </td>

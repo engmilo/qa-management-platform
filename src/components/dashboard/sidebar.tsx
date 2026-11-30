@@ -67,7 +67,7 @@ export function Sidebar() {
   return (
     <aside className="w-64 shrink-0 h-screen flex flex-col bg-white dark:bg-[#0B1220] border-r border-slate-200 dark:border-[#1E293B] transition-colors duration-200 select-none overflow-hidden">
       {/* Header / Logo */}
-      <div className="h-12 shrink-0 flex items-center gap-2.5 px-3.5 border-b border-slate-200 dark:border-[#1E293B]">
+      <div className="h-16 shrink-0 flex items-center gap-2.5 px-3.5 border-b border-slate-200 dark:border-[#1E293B]">
         <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#2563EB] via-[#3B82F6] to-[#6366F1] flex items-center justify-center shrink-0 shadow-sm">
           <ShieldCheck className="w-4 h-4 text-white stroke-[2.2]" />
         </div>
@@ -77,13 +77,13 @@ export function Sidebar() {
       </div>
 
       {/* Nav items — Proper visual hierarchy: Headers (14px) > Items (13px) */}
-      <nav className="flex-1 overflow-hidden flex flex-col px-3 py-1.5 gap-2 justify-between">
+      <nav className="flex-1 min-h-0 overflow-y-auto flex flex-col px-3 pt-1.5 pb-0 gap-1">
         {groups.map((g) => (
           <div key={g.label} className="shrink-0">
-            {/* Header: Prominent 14px uppercase category anchor */}
+            {/* Header: Prominent 15px uppercase category anchor */}
             <div className="flex items-center gap-2 px-1 mb-1">
               <span className={`w-2 h-2 rounded-full ${g.dotColor} shrink-0`} />
-              <span className="text-[14px] font-bold tracking-normal uppercase text-slate-700 dark:text-slate-300">
+              <span className="text-[15px] font-bold tracking-normal uppercase text-slate-700 dark:text-slate-300">
                 {g.label}
               </span>
             </div>
