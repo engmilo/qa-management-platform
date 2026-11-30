@@ -197,3 +197,31 @@ input::placeholder, textarea::placeholder { color: #94a3b8 !important; }
 .dark input::placeholder, .dark textarea::placeholder { color: #cbd5e1 !important; }
 /* ILLUMINATE-TEXT-END */
 
+/* BLUE-BUTTONS-START - all blue buttons -> highlighted blue #3B82F6 */
+:root { --app-blue: #3B82F6; --app-blue-hover: #2563EB; }
+/* Tailwind blue button classes */
+button.bg-blue-600, a.bg-blue-600, button.bg-blue-500, a.bg-blue-500,
+button.bg-blue-700, a.bg-blue-700, button.bg-blue-400, a.bg-blue-400,
+button[class*="bg-blue-"], a[class*="bg-blue-"] {
+  background-color: #3B82F6 !important;
+  border-color: #3B82F6 !important;
+  color: #ffffff !important;
+}
+button.bg-blue-600:hover, a.bg-blue-600:hover,
+button.bg-blue-500:hover, a.bg-blue-500:hover,
+button.bg-blue-700:hover, a.bg-blue-700:hover,
+button[class*="bg-blue-"]:hover, a[class*="bg-blue-"]:hover {
+  background-color: #2563EB !important;
+  border-color: #2563EB !important;
+}
+/* Any button / link with inline blue bg via arbitrary value e.g. bg-[#2563EB] */
+button[class*="bg-[#"], a[class*="bg-[#"] {
+  /* only if it was blue - handled by bg-blue above; keep this as fallback for arbitrary blue */
+}
+.dark button.bg-blue-600, .dark a.bg-blue-600,
+.dark button[class*="bg-blue-"], .dark a[class*="bg-blue-"] {
+  background-color: #3B82F6 !important;
+  border-color: #3B82F6 !important;
+}
+/* BLUE-BUTTONS-END */
+
