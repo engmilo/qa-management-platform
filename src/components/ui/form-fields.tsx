@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
-
 import Link from 'next/link';
 import { Calendar, ChevronDown } from 'lucide-react';
 
 // EXACT same classes as your working forms — copied, not changed
 export const inputCls =
-  'w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] rounded px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#276fbf] focus:ring-2 focus:ring-blue-500/20';
+  'w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] rounded px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-nonefocus:border-[#276fbf] focus:ring-2 focus:ring-blue-500/20';
 
 export const labelCls =
   'block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5';
@@ -58,12 +57,12 @@ export function FormSelect({
           <ChevronDown className="w-4 h-4 text-[#64748b] dark:text-[#64748b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </button>
         {open && (
-          <ul className={dropUp ? "absolute z-50 left-0 right-0 bottom-full mb-1 border border-[#d8dee4] rounded shadow-lg py-1" : "absolute z-50 left-0 right-0 top-full mt-1 border border-[#d8dee4] rounded shadow-lg py-1"} style={{ backgroundColor: '#ffffff', color: '#0f172a' }}>
+          <ul className={dropUp ? "absolute z-50 left-0 right-0 bottom-full mb-1 border border-[#d8dee4] dark:border-[#28374d] rounded shadow-lg py-1 bg-white dark:bg-[#1e293b] text-slate-900 dark:text-white" : "absolute z-50 left-0 right-0 top-full mt-1 border border-[#d8dee4] dark:border-[#28374d] rounded shadow-lg py-1 bg-white dark:bg-[#1e293b] text-slate-900 dark:text-white"}>
             {placeholder !== undefined && (
-              <li onClick={() => { onChange(''); setOpen(false); }} className="px-3 py-2 text-sm cursor-pointer" style={{ backgroundColor: '#ffffff', color: '#64748b' }}>{placeholder}</li>
+              <li onClick={() => { onChange(''); setOpen(false); }} className="px-3 py-2 text-sm cursor-pointer text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#2b3d51]">{placeholder}</li>
             )}
             {options.map((o) => (
-              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className="px-3 py-2 text-sm cursor-pointer" style={{ backgroundColor: o.value === value ? '#cfe6ff' : '#ffffff', color: '#0f172a' }}>{o.label}</li>
+              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className={o.value === value ? "px-3 py-2 text-sm cursor-pointer bg-[#2563eb] text-white" : "px-3 py-2 text-sm cursor-pointer text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[#2b3d51]"}>{o.label}</li>
             ))}
           </ul>
         )}
@@ -74,11 +73,25 @@ export function FormSelect({
 
 // Same calendar fix as Milestones: our own icon, native icon hidden in globals.css
 export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
   return (
     <FormField label={label}>
       <div className="relative">
-        <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} pr-10 relative dark:[color-scheme:dark]`} />
-        <Calendar className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          ref={inputRef}
+          type="date"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={`${inputCls} pr-11 relative dark:[color-scheme:dark] hide-native-picker`}
+        />
+        <button
+          type="button"
+          onClick={() => (inputRef.current as any)?.showPicker?.()}
+          className="absolute right-0 top-0 bottom-0 w-10 flex items-center justify-center border-l border-[#d8dee4] dark:border-[#28374d] text-slate-500 dark:text-white hover:text-white cursor-pointer bg-transparent"
+          aria-label="Open calendar"
+        >
+          <Calendar className="w-4 h-4" />
+        </button>
       </div>
     </FormField>
   );

@@ -93,13 +93,13 @@ export default function DefectDetailPage() {
     setShowStepConfirm(false);
   };
 
-  if (loading) return <div className="flex h-screen bg-[#f5f7f9]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div></div>;
+  if (loading) return <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#0f172a]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div></div>;
 
   const inputCls = "w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-slate-900 dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]";
   const labelCls = "block text-xs font-normal mb-1.5";
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9]">
+    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#0f172a]">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -113,11 +113,11 @@ export default function DefectDetailPage() {
             {saved && <div className="mb-4 p-3 bg-green-50 text-green-700 border border-green-200 rounded text-xs">Saved.</div>}
             {defect && (
               <form id="defect-form" onSubmit={save}>
-                <div className="bg-white dark:bg-slate-900 border rounded-xl shadow-sm overflow-hidden">
-                  <div className="bg-[#f8fafc] px-6 py-4 border-b flex justify-between items-start">
+                <div className="bg-white dark:bg-slate-900 border border-[#d8dee4] dark:border-[#28374d] rounded-xl shadow-sm overflow-hidden">
+                  <div className="bg-[#f8fafc] dark:bg-[#1e293b] px-6 py-4 border-b border-[#d8dee4] dark:border-[#28374d] flex justify-between items-start">
                     <div>
                       <span className="font-mono text-xs font-bold text-[#276fbf] bg-[#eef5fc] border px-2 py-1 rounded">{defect.defect_key}</span>
-                      <h1 className="text-lg font-bold mt-2">{defect.summary}</h1>
+                      <h1 className="text-lg font-bold mt-2 text-slate-900 dark:text-white">{defect.summary}</h1>
                       <p className="text-xs text-slate-500 mt-1">Created {defect.created_at ? new Date(defect.created_at).toLocaleString() : ''}</p>
                     </div>
                     <button type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1.5 bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-normal px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
@@ -153,7 +153,7 @@ export default function DefectDetailPage() {
               </form>
             )}
             {defect && (
-              <section className="mt-6 bg-white dark:bg-slate-900 border rounded-xl p-5">
+              <section className="mt-6 bg-white dark:bg-slate-900 border border-[#d8dee4] dark:border-[#28374d] rounded-xl p-5">
                 <h3 className="text-sm font-bold mb-3 flex items-center gap-1.5"><Bug className="w-4 h-4" /> Linked From Test Execution</h3>
                 {defect.test_cases ? (
                   <p className="text-xs">Test case: <Link href={`/test-cases/${defect.test_case_id}`} className="text-[#276fbf] hover:underline font-semibold">{defect.test_cases.case_key} — {defect.test_cases.title}</Link></p>
