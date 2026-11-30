@@ -87,7 +87,7 @@ export function DateField({ label, value, onChange }: { label: string; value: st
         <button
           type="button"
           onClick={() => (inputRef.current as any)?.showPicker?.()}
-          className="absolute right-0 top-0 bottom-0 w-10 flex items-center justify-center border-l border-[#d8dee4] dark:border-[#28374d] text-slate-500 dark:text-white hover:text-white cursor-pointer bg-transparent"
+          className="absolute right-0 top-0 bottom-0 w-10 flex items-center justify-center text-slate-500 dark:text-white hover:text-white cursor-pointer bg-transparent"
           aria-label="Open calendar"
         >
           <Calendar className="w-4 h-4" />
