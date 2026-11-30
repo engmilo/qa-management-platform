@@ -12,13 +12,14 @@ export async function GET() {
     { data: links },
     { data: defects },
     { data: projects },
+    { data: executions },
   ] = await Promise.all([
     supabase.from('requirements').select('*'),
     supabase.from('test_cases').select('*'),
-    // FIX1: link lives in JOIN table, not in test_cases.requirement_id
     supabase.from('test_case_requirements').select('*'),
     supabase.from('defects').select('*'),
     supabase.from('projects').select('*'),
+    supabase.from('test_executions').select('*'),
   ]);
 
   const allReqs = reqs ?? [];
@@ -26,13 +27,14 @@ export async function GET() {
   const allLinks = links ?? [];
   const allDefects = defects ?? [];
   const allProjects = projects ?? [];
+  const allExecutions = executions ?? [];
 
   const caseById = new Map(allCases.map((c: any) => [String(c.id), c]));
   const projectById = new Map(allProjects.map((p: any) => [String(p.id), p]));
+  const executionById = new Map(allExecutions.map((e: any) => [String(e.id), e]));
 
   const rows = allReqs.map((req: any) => {
     const reqId = String(req.id);
-    // All test_case_ids linked to this requirement via join table
     const linkedCaseIds = allLinks
       .filter((l: any) => String(l.requirement_id) === reqId)
       .map((l: any) => String(l.test_case_id));
@@ -42,10 +44,16 @@ export async function GET() {
       .sort((a: any, b: any) => String(a.case_key ?? a.key ?? a.code ?? a.id).localeCompare(String(b.case_key ?? b.key ?? b.code ?? b.id), undefined, { numeric: true, sensitivity: 'base' }));
     const linkedSet = new Set(linkedCaseIds);
 
-    // Defects: directly on requirement OR via a linked test case
+    // Defects: linked to test execution / test case, then traced to requirement
+    // A defect is linked to a requirement if:
+    // 1. Its test_case_id is in the requirement's linked test cases, OR
+    // 2. Its test_execution_id belongs to an execution whose test_case_id is in linkedSet
     const linkedDefects = allDefects.filter((d: any) => {
-      if (String(d.requirement_id ?? '') === reqId) return true;
       if (linkedSet.has(String(d.test_case_id ?? ''))) return true;
+      if (d.test_execution_id) {
+        const exec = executionById.get(String(d.test_execution_id));
+        if (exec && linkedSet.has(String(exec.test_case_id ?? ''))) return true;
+      }
       return false;
     });
 

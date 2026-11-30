@@ -4,30 +4,129 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
+/* ==========================================
+   QA Platform Design Tokens - UI Consistency
+   ========================================== */
 :root {
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
-  --border: 214.3 31.8% 91.4%;
-  --ring: 221.2 83.2% 53.3%;
-  --radius: 0.75rem;
+  --qa-primary: #48a43f;
+  --qa-primary-hover: #3d8c36;
+  --qa-secondary: #f5f7f9;
+  --qa-border: #d8dee4;
+  --qa-border-dark: #28374d;
+  --qa-muted: #64748b;
+  --qa-muted-foreground: #64748b;
+  --qa-light-bg: #f8f9fa;
+  --qa-card-bg: white;
+  --qa-card-bg-dark: #0f172a;
 }
 
-.dark {
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
-  --border: 217.2 32.6% 17.5%;
-  --ring: 224.3 76.3% 48%;
+/* Apply design tokens as CSS variables for component usage */
+html {
+  --qa-primary: #48a43f;
+  --qa-primary-hover: #3d8c36;
+  --qa-secondary: #f5f7f9;
+  --qa-border: #d8dee4;
+  --qa-border-dark: #28374d;
+  --qa-muted: #64748b;
 }
 
-body {
-  font-family: 'Inter', sans-serif;
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
-  -webkit-font-smoothing: antialiased;
+/* ==========================================
+   Premium Component Styling with High-Contrast Light Borders
+   ========================================== */
+.modern-card {
+  background: var(--qa-card-bg);
+  border: 1px solid var(--qa-border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 4px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  transition: all 0.2s ease-in-out;
+}
+
+.dark .modern-card {
+  background: var(--qa-card-bg-dark);
+  border: 1px solid var(--qa-border-dark);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+}
+
+.modern-card:hover {
+  border-color: #94a3b8; /* Darkened hover state to slate-400 */
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.12), 0 2px 4px -2px rgba(15, 23, 42, 0.08);
+}
+
+.dark .modern-card:hover {
+  border-color: #334155;
+}
+
+/* Global Light Mode Border Overrides to guarantee crisp card & container outlines */
+html:not(.dark) .modern-card,
+html:not(.dark) [class*="border-slate-100"],
+html:not(.dark) [class*="border-slate-200"],
+html:not(.dark) [class*="border-gray-100"],
+html:not(.dark) [class*="border-gray-200"] {
+  border-color: #cbd5e1 !important;
+}
+
+html:not(.dark) .modern-card:hover {
+  border-color: #94a3b8 !important;
+}
+
+/* ==========================================
+   Glass Panel styling using design tokens
+   ========================================== */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--qa-border);
+}
+
+.dark .glass-panel {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================
+   Custom Scrollbar using design tokens
+   ========================================== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--qa-border);
+  border-radius: 10px;
+}
+
+.dark ::webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+/* ==========================================
+   Accent Glow using primary color token
+   ========================================== */
+.accent-glow {
+  position: relative;
+}
+
+.accent-glow::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  background: linear-gradient(45deg, var(--qa-primary), #a855f7, #ec4899);
+  z-index: -1;
+  border-radius: calc(var(--radius) + 1px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.accent-glow:hover::after {
+  opacity: 0.15;
 }
 
 /* Premium Component Styling with High-Contrast Light Borders */

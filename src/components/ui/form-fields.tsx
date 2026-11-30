@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 
 import Link from 'next/link';
@@ -8,7 +9,7 @@ import { Calendar, ChevronDown } from 'lucide-react';
 
 // EXACT same classes as your working forms — copied, not changed
 export const inputCls =
-  'w-full border border-[#d8dee4] dark:border-[#28374d] bg-white  rounded px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#276fbf]';
+  'w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] rounded px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#276fbf] focus:ring-2 focus:ring-blue-500/20';
 
 export const labelCls =
   'block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5';
@@ -54,7 +55,7 @@ export function FormSelect({
       <div ref={ref} className="relative">
         <button type="button" onClick={() => { if (!open && ref.current) { const r = ref.current.getBoundingClientRect(); setDropUp(r.bottom + 340 > window.innerHeight); } setOpen((v) => !v); }} className={`${inputCls} flex items-center justify-between text-left pr-10 cursor-pointer`}>
           <span className="truncate">{display}</span>
-          <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <ChevronDown className="w-4 h-4 text-[#64748b] dark:text-[#64748b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </button>
         {open && (
           <ul className={dropUp ? "absolute z-50 left-0 right-0 bottom-full mb-1 border border-[#d8dee4] rounded shadow-lg py-1" : "absolute z-50 left-0 right-0 top-full mt-1 border border-[#d8dee4] rounded shadow-lg py-1"} style={{ backgroundColor: '#ffffff', color: '#0f172a' }}>
@@ -76,7 +77,7 @@ export function DateField({ label, value, onChange }: { label: string; value: st
   return (
     <FormField label={label}>
       <div className="relative">
-        <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} pr-10 relative`} />
+        <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} pr-10 relative dark:[color-scheme:dark]`} />
         <Calendar className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       </div>
     </FormField>
@@ -96,17 +97,13 @@ export function FormActions({
   cancelHref: string;
 }) {
   return (
-    <div className="flex items-center gap-2 pt-2 border-t border-[#e2e8f0] dark:border-[#28374d]">
-      <button
-        type="submit"
-        disabled={saving}
-        className="bg-[#48a43f] hover:bg-[#3c8b34] text-white text-sm font-semibold px-4 py-2 rounded disabled:opacity-50"
-      >
+    <div className="flex items-center gap-2 pt-2 border-t border-[#d8dee4] dark:border-[#28374d]">
+      <Button variant="primary" disabled={saving}>
         {saving ? savingLabel : submitLabel}
-      </button>
+      </Button>
       <Link
         href={cancelHref}
-        className="bg-white dark:bg-[#1e2a3a] border border-[#d8dee4] dark:border-[#28374d] hover:bg-slate-50 dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-sm font-normal px-4 py-2 rounded"
+        className="bg-white dark:bg-[#1e2a3a] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#f5f7f9] dark:hover:bg-[#28374d]/70 text-slate-700 dark:text-[#64748b] text-sm font-normal px-4 py-2 rounded"
       >
         Cancel
       </Link>

@@ -272,7 +272,7 @@ export default function NewTestCasePage() {
 
                 <div>
                   <span className={labelCls}>LINKED REQUIREMENTS</span>
-                  <div className="border border-[#d8dee4] dark:border-[#28374d] rounded bg-white dark:bg-[#101622] max-h-40 overflow-y-auto p-2 space-y-1">
+                  <div className="border border-[#d8dee4] dark:border-[#28374d] rounded bg-white dark:bg-[#1f2c3f] max-h-40 overflow-y-auto p-2 space-y-1">
                     {requirements.length === 0 && (
                       <p className="text-xs text-slate-500 dark:text-slate-400 px-1 py-1">No requirements found for this project.</p>
                     )}

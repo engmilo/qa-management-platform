@@ -73,8 +73,8 @@ export default function RequirementsPage() {
                   {filtered.map((r) => (
                     <tr key={r.id} className="border-t border-slate-200 dark:border-slate-700/50">
                       <td className="px-4 py-3">
-                        {/* FIX: Key now matches Test Cases — text-sm font-bold, was text-xs */}
-                        <Link href={`/requirements/${r.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">{r.req_key}</Link>
+                        <Link href={`/requirements/${r.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline font-semibold">{r.req_key}</Link>
+                        <Link href={`/requirements/${r.id}`} className="text-xs font-normal ml-2 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-600/30 border border-blue-500/20 rounded px-1.5 py-0.5 text-blue-600 dark:text-blue-300 capitalize font-normal">Open →</Link>
                       </td>
                       <td className="px-4 py-3">{r.title}</td>
                       <td className="px-4 py-3">{projName(r.project_id)}</td>

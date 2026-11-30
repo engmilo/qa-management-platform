@@ -1,85 +1,118 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, FolderKanban, Flag, FileText,
   Calendar, Layers, CheckSquare,
   PlayCircle, Bug, GitFork,
   BarChart3, Sparkles, Settings, ShieldCheck,
+  PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 
 const groups = [
-  { label: 'Overview', items: [{ name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard }] },
-  { label: 'Workspace', items: [
-    { name: 'Projects', href: '/projects', icon: FolderKanban },
-    { name: 'Milestones', href: '/milestones', icon: Flag },
-    { name: 'Requirements', href: '/requirements', icon: FileText },
-  ]},
-  { label: 'Test Design', items: [
-    { name: 'Test Plans', href: '/test-plans', icon: Calendar },
-    { name: 'Test Suites', href: '/test-suites', icon: Layers },
-    { name: 'Test Cases', href: '/test-cases', icon: CheckSquare },
-  ]},
-  { label: 'Execution', items: [
-    { name: 'Test Runs & Results', href: '/test-runs', icon: PlayCircle },
-    { name: 'Defects', href: '/defects', icon: Bug },
-    { name: 'Traceability', href: '/traceability', icon: GitFork },
-  ]},
-  { label: 'Insights', items: [
-    { name: 'Reports', href: '/reports', icon: BarChart3 },
-    { name: 'AI Assistant', href: '/ai-assistant', icon: Sparkles },
-    { name: 'Settings', href: '/settings', icon: Settings },
-  ]},
+  {
+    label: 'Overview',
+    items: [{ name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard }],
+  },
+  {
+    label: 'Workspace',
+    items: [
+      { name: 'Projects', href: '/projects', icon: FolderKanban },
+      { name: 'Milestones', href: '/milestones', icon: Flag },
+      { name: 'Requirements', href: '/requirements', icon: FileText },
+    ],
+  },
+  {
+    label: 'Test design',
+    items: [
+      { name: 'Test Plans', href: '/test-plans', icon: Calendar },
+      { name: 'Test Suites', href: '/test-suites', icon: Layers },
+      { name: 'Test Cases', href: '/test-cases', icon: CheckSquare },
+    ],
+  },
+  {
+    label: 'Execution',
+    items: [
+      { name: 'Test Runs & Results', href: '/test-runs', icon: PlayCircle },
+      { name: 'Defects', href: '/defects', icon: Bug },
+      { name: 'Traceability', href: '/traceability', icon: GitFork },
+    ],
+  },
+  {
+    label: 'Insights',
+    items: [
+      { name: 'Reports', href: '/reports', icon: BarChart3 },
+      { name: 'AI Assistant', href: '/ai-assistant', icon: Sparkles },
+      { name: 'Settings', href: '/settings', icon: Settings },
+    ],
+  },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
-  return (
-    <aside className="w-64 bg-white dark:bg-[#0b111a] border-r border-slate-200 dark:border-slate-800/60 h-screen flex flex-col justify-between shrink-0 select-none shadow-[1px_0_10px_rgba(0,0,0,0.02)]">
-      <div className="overflow-y-auto">
-        <div className="h-16 px-6 flex items-center gap-3 shrink-0 border-b border-slate-100 dark:border-slate-800/40">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
-            <ShieldCheck className="w-5 h-5 stroke-[2]" />
-          </div>
-          <span className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight truncate">QA Platform</span>
-        </div>
+  const [collapsed, setCollapsed] = useState(false);
 
-        <div className="px-3 pb-6">
+  return (
+    <aside
+      className={`${collapsed ? 'w-[68px]' : 'w-64'} relative h-screen shrink-0 flex flex-col bg-white dark:bg-[#0b111a] border-r border-[#d8dee4] dark:border-[#28374d]/70 transition-[width] duration-200 ease-out select-none`}
+      aria-label="Primary navigation"
+    >
+      <div className={`${collapsed ? 'justify-center px-2' : 'gap-3 px-4'} h-16 shrink-0 flex items-center border-b border-[#d8dee4] dark:border-[#28374d]/70`}>
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-sm shadow-blue-500/20 shrink-0">
+          <ShieldCheck className="w-[18px] h-[18px] stroke-[2]" />
+        </div>
+        {!collapsed && <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-tight text-slate-900 dark:text-white">QA Platform</span>}
+        <Button variant="secondary" size="sm" type="button"
+          onClick={() => setCollapsed((value) => !value)}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+        </Button>
+      </div>
+
+      <nav className="flex-1 min-h-0 overflow-y-auto px-2.5 py-3" aria-label="Workspace">
+        <div className="space-y-4">
           {groups.map((group) => (
-            <div key={group.label} className="pt-6">
-              <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 dark:text-slate-500">{group.label}</p>
+            <section key={group.label}>
+              {!collapsed && (
+                <h2 className="px-2 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-500">
+                  {group.label}
+                </h2>
+              )}
               <ul className="space-y-0.5">
-                {group.items.map((item) => {
-                  const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
-                  const Icon = item.icon;
+                {group.items.map(({ name, href, icon: Icon }) => {
+                  const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(`${href}/`));
                   return (
-                    <li key={item.name}>
-                      <Link href={item.href}
-                        className={`flex items-center gap-3 px-3 py-2 text-[13px] rounded-xl transition-all duration-200 font-medium ${
-                          isActive
-                            ? 'bg-blue-50 dark:bg-blue-900/10 text-blue-600 dark:text-blue-400 shadow-sm border border-blue-100/50 dark:border-blue-900/20'
-                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40 hover:text-slate-900 dark:hover:text-slate-200'
-                        }`}>
-                        <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-600'}`} />
-                        <span>{item.name}</span>
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        title={collapsed ? name : undefined}
+                        aria-current={active ? 'page' : undefined}
+                        className={`relative flex h-9 items-center rounded-md text-[13px] transition-colors ${collapsed ? 'justify-center px-0' : 'gap-3 px-2.5'} ${
+                          active
+                            ? 'bg-[var(--qa-primary)] text-white dark:text-[#66d95a] font-medium before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-r before:bg-[var(--qa-primary)] dark:before:bg-[#32722b]'
+                            : 'text-[#4f6174] dark:text-[#64748b] hover:bg-[var(--qa-secondary)] dark:hover:bg-[#28374d]/70 hover:text-[#1d2d3e]'}
+                      >
+                        <Icon className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-[var(--qa-primary)] dark:text-[#66d95a]' : 'text-[#64748b] dark:text-[#64748b]'}`} strokeWidth={1.8} />
+                        {!collapsed && <span className="truncate">{name}</span>}
                       </Link>
                     </li>
                   );
                 })}
               </ul>
-            </div>
+            </section>
           ))}
         </div>
-      </div>
+      </nav>
 
-      <div className="p-4 mx-3 mb-4 rounded-2xl bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/50">
-        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-bold px-1 uppercase tracking-wider">
-          <span>Version</span>
-          <span className="bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 font-mono shadow-sm">v2.4.0</span>
-        </div>
+      <div className={`${collapsed ? 'justify-center px-1' : 'justify-between px-4'} h-12 shrink-0 border-t border-[#d8dee4] dark:border-[#28374d]/70 flex items-center`}>
+        {!collapsed && <span className="text-[11px] text-slate-500 dark:text-slate-400">QA workspace</span>}
+        <span className="rounded border border-[#d8dee4] dark:border-[#28374d] bg-[#f5f7f9] dark:bg-[#182232] px-1.5 py-0.5 text-[10px] font-medium text-[#64748b] dark:text-[#a3a6b9]">v2.5</span>
       </div>
     </aside>
   );
 }
-

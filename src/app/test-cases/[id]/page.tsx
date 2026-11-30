@@ -218,7 +218,10 @@ export default function TestCaseDetailPage() {
                   </div>
                 </div>
 
-                <button disabled={saving} className="mt-6 w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded">{saving ? "Saving..." : "Save Changes"}</button>
+                <div className="mt-6 flex gap-3">
+                  <button type="submit" disabled={saving} className="flex-1 bg-[#276fbf] hover:bg-[#1e5a9e] text-white text-xs font-normal py-2.5 rounded disabled:opacity-50">{saving ? "Saving..." : "Save Changes"}</button>
+                  <button type="button" onClick={() => router.push("/test-cases")} className="flex-1 text-center bg-white dark:bg-[#1e2a3a] border border-[#d8dee4] dark:border-[#28374d] hover:bg-slate-50 dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-xs font-normal py-2.5 rounded">Cancel</button>
+                </div>
               </form>
             )}
           </div>

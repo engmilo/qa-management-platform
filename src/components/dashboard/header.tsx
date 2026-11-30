@@ -6,6 +6,9 @@ import { usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun, Search } from 'lucide-react';
 
+/* Link style using design tokens: consistent border + hover pattern */
+const linkStyle = 'border border-[var(--qa-border)] dark:border-[var(--qa-border-dark)] hover:bg-[var(--qa-secondary)] dark:hover:bg-[var(--qa-border-dark)]/70 text-sm';
+
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -76,9 +79,9 @@ export function Header() {
   };
 
   return (
-    <header className="h-16 bg-white/80 dark:bg-[#0b111a]/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-6 shrink-0 sticky top-0 z-40">
-      <div className="flex items-center gap-4 text-sm text-slate-500 font-medium">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+    <header className="h-16 bg-white/80 dark:bg-[#0b111a]/80 backdrop-blur-md border-b border-[#d8dee4] dark:border-[#28374d] flex items-center justify-between px-6 shrink-0 sticky top-0 z-40">
+      <div className="flex items-center gap-4 text-sm text-[#64748b] font-medium">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d]">
            <Search size={14} />
            <span className="opacity-70">Search...</span>
         </div>
@@ -86,13 +89,13 @@ export function Header() {
 
       <div className="flex items-center gap-3">
         <Link href="/settings"
-          className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all">
+          className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-bold text-[#4f6174] dark:text-[#64748b] transition-all">
           <Building2 className="w-4 h-4" /> Zamir Oy
         </Link>
 
         {pathname !== '/projects' && (
           <Link href="/projects/new"
-            className="flex items-center gap-2 h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-lg shadow-blue-500/20 transition-all">
+            className="flex items-center gap-2 h-9 px-4 rounded-xl bg-[#48a43f] hover:bg-[#3d8c36] text-white text-xs font-bold shadow-lg shadow-[#48a43f]/20 transition-all">
             <Plus className="w-4 h-4" /> New Project
           </Link>
         )}

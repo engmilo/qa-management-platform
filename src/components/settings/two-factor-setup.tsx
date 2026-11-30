@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 // Two-Factor Setup — Settings page
 // Flow: Enable -> Show QR -> Enter code -> Show recovery codes once
@@ -90,12 +91,12 @@ export default function TwoFactorSetup() {
         Status: {isEnabled ? 'Enabled ✅' : 'Disabled'}
       </p>
 
-      {error && <div className="mt-3 p-2 bg-red-50 text-red-700 border border-red-200 rounded text-xs">{error}</div>}
+      {error && <div className="mt-3 p-2 bg-[var(--qa-primary)]/10 text-[var(--qa-primary)] border border-[var(--qa-primary)] rounded text-xs">{error}</div>}
 
       {!isEnabled && !showSetup && !recoveryCodes.length && (
-        <button onClick={startSetup} disabled={loading} className="mt-3 bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded">
+        <Button variant="primary" disabled={loading}>
           {loading ? 'Starting...' : 'Enable 2FA'}
-        </button>
+        </Button>
       )}
 
       {!isEnabled && showSetup && qrCode && (
@@ -106,9 +107,9 @@ export default function TwoFactorSetup() {
           <p className="text-xs">2. Enter the 6-digit code from your app</p>
           <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" inputMode="numeric" className="w-32 border rounded px-3 py-2 text-sm" />
           <div>
-            <button onClick={verify} disabled={loading || code.length !== 6} className="bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded">
+            <Button variant="primary" disabled={loading || code.length !== 6}>
               {loading ? 'Verifying...' : 'Verify & Enable'}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -122,7 +123,9 @@ export default function TwoFactorSetup() {
               <span key={c} className="bg-white border rounded px-2 py-1">{c}</span>
             ))}
           </div>
-          <button onClick={() => setRecoveryCodes([])} className="mt-3 text-xs bg-slate-800 text-white px-3 py-1.5 rounded">I saved them</button>
+          <Button variant="secondary" size="sm" onClick={() => setRecoveryCodes([])}>
+            I saved them
+          </Button>
         </div>
       )}
 
@@ -140,12 +143,12 @@ export default function TwoFactorSetup() {
           <p className="text-xs font-normal text-red-800 dark:text-red-300">Disable 2FA?</p>
           <p className="text-xs text-red-700 dark:text-red-400">You will no longer be asked for a code on login. Your recovery codes will stop working. You can re-enable it anytime.</p>
           <div className="flex gap-2">
-            <button onClick={disable} disabled={loading} className="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded">
+            <Button variant="danger" disabled={loading}>
               {loading ? 'Disabling...' : 'Yes, disable 2FA'}
-            </button>
-            <button onClick={() => setShowConfirmDisable(false)} disabled={loading} className="bg-white dark:bg-[#101622] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal px-3 py-2 rounded">
+            </Button>
+            <Button variant="secondary" size="sm" disabled={loading} onClick={() => setShowConfirmDisable(false)}>
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}

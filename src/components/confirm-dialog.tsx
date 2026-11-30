@@ -25,19 +25,19 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', c
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onCancel} role="dialog" aria-modal="true" aria-label={title}>
       <div className="w-full max-w-md modern-card rounded-lg shadow-xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <div className="px-5 pt-5 pb-4 flex gap-3">
-          <div className="w-10 h-10 shrink-0 rounded-full bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center">
+          <div className="w-10 h-10 shrink-0 rounded-full bg-[var(--qa-primary)]/10 text-[var(--qa-primary)] dark:bg-[var(--qa-primary)]/90 dark:text-[var(--qa-primary)] flex items-center justify-center">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">{title}</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">{message}</p>
+            <h2 className="text-sm font-bold text-[var(--qa-primary)] dark:text-[var(--qa-primary)]">{title}</h2>
+            <p className="text-xs text-slate-500/80 dark:text-slate-400/80 mt-1 leading-relaxed">{message}</p>
           </div>
         </div>
         <div className="px-5 pb-5 flex justify-end gap-2">
-          <button type="button" onClick={onCancel} disabled={deleting} className="px-3.5 py-2 text-xs font-semibold rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 disabled:opacity-50">
+          <button type="button" onClick={onCancel} disabled={deleting} className="px-3.5 py-2 text-xs font-semibold rounded border border-[var(--qa-border)] dark:border-[var(--qa-border-dark)] bg-white dark:bg-[#182232] text-[var(--qa-muted)] dark:text-[var(--qa-muted-foreground)] hover:bg-[var(--qa-secondary)] disabled:opacity-50">
             {cancelLabel}
           </button>
-          <button type="button" onClick={onConfirm} disabled={deleting} className="px-3.5 py-2 text-xs font-semibold rounded bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white">
+          <button type="button" onClick={onConfirm} disabled={deleting} className="px-3.5 py-2 text-xs font-semibold rounded bg-[var(--qa-primary)] hover:bg-[var(--qa-primary-hover)] disabled:opacity-50 text-white">
             {deleting ? 'Deleting...' : confirmLabel}
           </button>
         </div>
