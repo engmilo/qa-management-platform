@@ -209,7 +209,7 @@ export default function DashboardPage() {
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-4">
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white mb-3">Quick Links</h2>
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/test-cases/new" className="bg-[#3B82F6] text-white text-xs font-normal px-3 py-1.5 rounded">
+                  <Link href="/test-cases/new" className="bg-[#3B82F6] hover:bg-[#2563EB] transition-colors text-white text-xs font-normal px-3 py-1.5 rounded">
                     New Test Case
                   </Link>
                   <Link href="/test-runs/new" className="bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">

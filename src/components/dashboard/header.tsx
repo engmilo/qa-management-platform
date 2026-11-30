@@ -119,8 +119,8 @@ export function Header() {
         </button>
 
         <div ref={menuRef} className="relative ml-1">
-          <button type="button" onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 hover:opacity-90">
-            <span className="w-8 h-8 rounded-full bg-[#3B82F6] text-white text-xs font-normal flex items-center justify-center">{initials}</span>
+          <button type="button" onClick={() => setOpen((v) => !v)} className="group flex items-center gap-1.5">
+            <span className="w-8 h-8 rounded-full bg-[#3B82F6] group-hover:bg-[#1D4ED8] transition-colors text-white text-xs font-normal flex items-center justify-center">{initials}</span>
             <ChevronDown className={`w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
           {open && (
