@@ -216,3 +216,30 @@ html:not(.dark) .modern-card:hover {
 .accent-glow:hover::after {
   opacity: 0.15;
 }
+
+
+/* ===== FIX 1: Native dropdowns look like Milestone dropdown (dark) ===== */
+html.dark { color-scheme: dark; }
+html:not(.dark) { color-scheme: light; }
+
+.dark select { color-scheme: dark; }
+.dark select option,
+.dark select optgroup {
+  background-color: #1e293b;
+  color: #f1f5f9;
+}
+.dark select option:checked {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+/* Light mode stays white */
+select option { background-color: #ffffff; color: #0f172a; }
+.dark select option { background-color: #1e293b; color: #f1f5f9; }
+
+/* ===== FIX 2: Date picker - dark calendar ===== */
+.dark input[type="date"] { color-scheme: dark; }
+.dark input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.75);
+  opacity: 0.9;
+  cursor: pointer;
+}
