@@ -236,5 +236,14 @@ header div[class*="rounded-full"][class*="bg-blue"],
   color: #ffffff !important;
   box-shadow: 0 0 10px rgba(59,130,246,0.35);
 }
+/* Keep the requested hover state above the global avatar and button colors. */
+header button:hover span[class*="rounded-full"][class*="bg-[#3B82F6]"] {
+  background-color: #1D4ED8 !important;
+  border-color: #1D4ED8 !important;
+}
+a[href="/test-cases/new"][class*="bg-[#3B82F6]"]:hover {
+  background-color: #1D4ED8 !important;
+  border-color: #1D4ED8 !important;
+}
 /* MH-AVATAR-BLUE-END */
 
