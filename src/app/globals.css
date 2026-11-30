@@ -225,3 +225,16 @@ button[class*="bg-[#"], a[class*="bg-[#"] {
 }
 /* BLUE-BUTTONS-END */
 
+/* MH-AVATAR-BLUE-START - MH circle -> same highlighted blue #3B82F6 as blue buttons */
+/* MH is the w-8 h-8 rounded-full avatar in the header */
+header .rounded-full.bg-blue-600,
+header span[class*="rounded-full"][class*="bg-blue"],
+header div[class*="rounded-full"][class*="bg-blue"],
+.rounded-full.bg-blue-600 {
+  background-color: #3B82F6 !important;
+  border-color: #3B82F6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 10px rgba(59,130,246,0.35);
+}
+/* MH-AVATAR-BLUE-END */
+
