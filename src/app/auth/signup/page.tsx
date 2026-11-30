@@ -58,7 +58,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f7f9] dark:bg-[#101622] flex flex-col items-center justify-center px-4 py-10">
+    <div className="min-h-screen bg-[#3B82F6] dark:bg-[#101622] flex flex-col items-center justify-center px-4 py-10">
       {/* LOGO - green shield, same as login + sidebar */}
       <div className="flex items-center gap-2 mb-8">
         <div className="w-8 h-8 rounded bg-[#48a43f] flex items-center justify-center text-white shrink-0">

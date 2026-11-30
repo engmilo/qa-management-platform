@@ -229,7 +229,7 @@ export default function VisualTestingPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -246,7 +246,7 @@ export default function VisualTestingPage() {
             </div>
             <button
               onClick={() => setShowCreateProjectModal(true)}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-lg shadow-indigo-500/20"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#3B82F6] hover:bg-[#2563EB] rounded-lg shadow-lg shadow-indigo-500/20"
             >
               <Plus className="w-4 h-4" /> New Project
             </button>
@@ -323,7 +323,7 @@ export default function VisualTestingPage() {
                       <button
                         onClick={() => handleRunVisualTest(selectedProject.id)}
                         disabled={baselines.length === 0}
-                        className="flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-md disabled:opacity-50"
+                        className="flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3B82F6] hover:bg-[#2563EB] rounded-lg shadow-md disabled:opacity-50"
                       >
                         <PlayCircle className="w-4 h-4 fill-current" /> Run Visual Test
                       </button>
@@ -371,7 +371,7 @@ export default function VisualTestingPage() {
                     </button>
                     <button
                       onClick={() => setActiveTab('runs')}
-                      className="px-4 py-2 text-xs font-bold uppercase rounded-lg bg-indigo-600 text-white"
+                      className="px-4 py-2 text-xs font-bold uppercase rounded-lg bg-[#3B82F6] text-white"
                     >
                       Runs
                     </button>
@@ -496,7 +496,7 @@ export default function VisualTestingPage() {
                     </button>
                     <button
                       type="submit"
-                      className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg"
+                      className="px-4 py-2 text-sm font-medium text-white bg-[#3B82F6] hover:bg-[#2563EB] rounded-lg"
                     >
                       Create
                     </button>
@@ -586,7 +586,7 @@ export default function VisualTestingPage() {
                     </button>
                     <button
                       type="submit"
-                      className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg"
+                      className="px-4 py-2 text-sm font-medium text-white bg-[#3B82F6] hover:bg-[#2563EB] rounded-lg"
                     >
                       Add Baseline
                     </button>

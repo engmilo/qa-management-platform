@@ -187,7 +187,7 @@ export default function PerformanceTestingPage() {
   const isLive = selectedTest?.status === 'running';
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -204,7 +204,7 @@ export default function PerformanceTestingPage() {
             </div>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-lg shadow-indigo-500/20 transition-all"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#3B82F6] hover:bg-[#2563EB] rounded-lg shadow-lg shadow-indigo-500/20 transition-all"
             >
               <Plus className="w-4 h-4" /> New Test
             </button>
@@ -336,7 +336,7 @@ export default function PerformanceTestingPage() {
                           {selectedTest.status === 'pending' || selectedTest.status === 'completed' || selectedTest.status === 'failed' ? (
                             <button
                               onClick={() => handleRunTest(selectedTest.id)}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-lg shadow-indigo-500/20 transition-all"
+                              className="w-full flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-white bg-[#3B82F6] hover:bg-[#2563EB] rounded-lg shadow-lg shadow-indigo-500/20 transition-all"
                             >
                               <PlayCircle className="w-4 h-4 fill-current" /> Run Test
                             </button>
@@ -518,7 +518,7 @@ export default function PerformanceTestingPage() {
                     </button>
                     <button
                       type="submit"
-                      className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg"
+                      className="px-4 py-2 text-sm font-medium text-white bg-[#3B82F6] hover:bg-[#2563EB] rounded-lg"
                     >
                       Create Test
                     </button>

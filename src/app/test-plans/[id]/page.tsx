@@ -93,10 +93,10 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
   const inputCls = "text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full";
   const labelCls = "text-xs font-normal text-slate-500 dark:text-slate-400 uppercase tracking-wide";
 
-  if (loading) return (<div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
+  if (loading) return (<div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -140,7 +140,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                   <div key={r.id} className="flex items-center justify-between border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
                     <Link href={`/test-runs/${r.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">{r.name}</Link>
                     {/* FIX 3: In Progress pill, not raw in_progress */}
-                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-normal ${String(r.status) === "completed" || String(r.status) === "active" ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" : String(r.status) === "in_progress" || String(r.status) === "planning" ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"}`}>{formatStatus(r.status)}</span>
+                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-normal ${String(r.status) === "completed" || String(r.status) === "active" ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" : String(r.status) === "in_progress" || String(r.status) === "planning" ? "bg-blue-100 text-blue-700 dark:bg-[#3B82F6]/40 dark:text-blue-300" : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"}`}>{formatStatus(r.status)}</span>
                   </div>
                 ))}
                 {runs.length === 0 && <p className="text-xs font-normal text-slate-500">No runs in this plan yet.</p>}
@@ -162,7 +162,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                 {suites.length === 0 && <p className="text-xs font-normal text-slate-500">No suites linked to this plan.</p>}
               </div>
             </div>
-            <div className="mt-6 flex gap-2"><button onClick={save} disabled={saving} className="flex-1 bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button><Link href="/test-plans" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link></div>
+            <div className="mt-6 flex gap-2"><button onClick={save} disabled={saving} className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button><Link href="/test-plans" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link></div>
           </div>
         </main>
       </div>

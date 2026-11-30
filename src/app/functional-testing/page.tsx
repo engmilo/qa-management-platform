@@ -25,7 +25,7 @@ export default function FunctionalTestingPage() {
   ];
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -40,7 +40,7 @@ export default function FunctionalTestingPage() {
                 Verify business logic, user flows, and application integrity.
               </p>
             </div>
-            <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-lg shadow-indigo-500/20 transition-all">
+            <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#3B82F6] hover:bg-[#2563EB] rounded-lg shadow-lg shadow-indigo-500/20 transition-all">
               <PlayCircle className="w-4 h-4 fill-current" /> Run Selected
             </button>
           </div>

@@ -94,7 +94,7 @@ export default function NewProjectPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -139,7 +139,7 @@ export default function NewProjectPage() {
               </div>
 
               <div className="mt-6 flex gap-3">
-                <button type="submit" disabled={saving} className="flex-1 bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-medium px-4 py-2.5 rounded transition-colors disabled:opacity-50 text-center">{saving ? 'Adding...' : 'Add Project'}</button>
+                <button type="submit" disabled={saving} className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-medium px-4 py-2.5 rounded transition-colors disabled:opacity-50 text-center">{saving ? 'Adding...' : 'Add Project'}</button>
                 <Link href="/projects" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-medium px-4 py-2.5 rounded transition-colors">Cancel</Link>
               </div>
             </form>

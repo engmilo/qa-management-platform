@@ -108,7 +108,7 @@ export function Header() {
 
         {pathname !== '/projects' && (
           <Link href="/projects/new"
-            className="flex items-center gap-1 h-8 px-3 rounded bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-semibold">
+            className="flex items-center gap-1 h-8 px-3 rounded bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-semibold">
             <Plus className="w-3.5 h-3.5" /> New Project
           </Link>
         )}
@@ -120,7 +120,7 @@ export function Header() {
 
         <div ref={menuRef} className="relative ml-1">
           <button type="button" onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 hover:opacity-90">
-            <span className="w-8 h-8 rounded-full bg-[#276fbf] text-white text-xs font-normal flex items-center justify-center">{initials}</span>
+            <span className="w-8 h-8 rounded-full bg-[#3B82F6] text-white text-xs font-normal flex items-center justify-center">{initials}</span>
             <ChevronDown className={`w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
           {open && (

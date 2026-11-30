@@ -149,7 +149,7 @@ export default function ImportTestCasesPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -199,7 +199,7 @@ export default function ImportTestCasesPage() {
                 </div>
                 <div className="overflow-x-auto max-h- overflow-y-auto">
                   <table className="w-full min-w- text-left">
-                    <thead className="bg-[#f8fafc] dark:bg-[#141d28] border-b"><tr>
+                    <thead className="bg-[#3B82F6] dark:bg-[#141d28] border-b"><tr>
                       <th className="px-4 py-2 text- font-bold text-slate-500 uppercase">Key</th>
                       <th className="px-4 py-2 text- font-bold text-slate-500 uppercase">Title</th>
                       <th className="px-4 py-2 text- font-bold text-slate-500 uppercase">Type / Priority</th>

@@ -107,7 +107,7 @@ export default function NewTestPlanPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -174,7 +174,7 @@ export default function NewTestPlanPage() {
               </div>
 
               <div className="mt-6 flex gap-3">
-                <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#276fbf] hover:bg-[#1f5da3] text-white rounded px-3 py-2.5">{saving ? 'Adding...' : 'Add Test Plan'}</button>
+                <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded px-3 py-2.5">{saving ? 'Adding...' : 'Add Test Plan'}</button>
                 <Link href="/test-plans" className="flex-1 text-center text-xs font-normal border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 rounded px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</Link>
               </div>
             </form>

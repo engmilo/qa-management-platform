@@ -133,14 +133,14 @@ export default function LoginPage() {
 
   if (checking) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f7f9] dark:bg-[#101622] text-xs text-slate-500 dark:text-slate-400">
+      <div className="min-h-screen flex items-center justify-center bg-[#3B82F6] dark:bg-[#101622] text-xs text-slate-500 dark:text-slate-400">
         Checking session...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100 p-6">
+    <div className="min-h-screen flex items-center justify-center bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100 p-6">
       <div className="w-full max-w-sm">
         <div className="flex items-center justify-center gap-2 mb-6">
           <div className="w-9 h-9 rounded bg-[#48a43f] text-white flex items-center justify-center"><CheckSquare className="w-5 h-5" /></div>

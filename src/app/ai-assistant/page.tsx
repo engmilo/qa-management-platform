@@ -152,7 +152,7 @@ export default function AIAssistantPage() {
   ];
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
         <main className="flex-1 overflow-y-auto p-6">
@@ -183,7 +183,7 @@ export default function AIAssistantPage() {
                     {filteredReqs.map((r) => (<option key={r.id} value={r.id}>{r.label}</option>))}
                   </select>
                 </div>
-                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#276fbf] hover:bg-[#1e5a9e] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded inline-flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? 'Generating...' : 'Generate'}</button>
+                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded inline-flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? 'Generating...' : 'Generate'}</button>
               </div>
               {genError && (<p className="text-xs text-red-600 dark:text-red-400 mt-2">{genError}</p>)}
               {genMsg && (<p className="text-xs text-green-700 dark:text-green-400 mt-2">{genMsg}</p>)}
@@ -209,7 +209,7 @@ export default function AIAssistantPage() {
             <div className="flex-1 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 space-y-3 min-h-">
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[80%] px-3 py-2 rounded font-normal text-xs leading-relaxed break-words whitespace-pre-wrap ${m.role === 'user' ? 'bg-[#276fbf] text-white' : 'bg-slate-100 dark:bg-[#1f2c3f] text-slate-800 dark:text-slate-100 border border-[#e2e8f0] dark:border-[#28374d]'}`}>
+                  <div className={`max-w-[80%] px-3 py-2 rounded font-normal text-xs leading-relaxed break-words whitespace-pre-wrap ${m.role === 'user' ? 'bg-[#3B82F6] text-white' : 'bg-slate-100 dark:bg-[#1f2c3f] text-slate-800 dark:text-slate-100 border border-[#e2e8f0] dark:border-[#28374d]'}`}>
                     {m.text}
                   </div>
                 </div>
@@ -229,7 +229,7 @@ export default function AIAssistantPage() {
                 className="flex-1 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-sm overflow-hidden resize-none"
                 style={{ scrollbarWidth: 'none' }}
               />
-              <button disabled={sending || !input.trim()} className="bg-[#276fbf] hover:bg-[#1e5a9e] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded inline-flex items-center gap-1 shrink-0"><Send className="w-3.5 h-3.5" /> Send</button>
+              <button disabled={sending || !input.trim()} className="bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded inline-flex items-center gap-1 shrink-0"><Send className="w-3.5 h-3.5" /> Send</button>
             </form>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Enter to send · Shift + Enter for new line</p>
           </div>

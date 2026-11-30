@@ -112,7 +112,7 @@ export default function ReportsPage() {
   const statusTextColor = (s: string) => { const v = s.toLowerCase(); if (v === 'open') return 'text-red-400'; if (v.includes('progress')) return 'text-yellow-400'; if (v === 'fixed' || v === 'closed' || v === 'resolved') return 'text-green-400'; return 'text-slate-300'; };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -150,7 +150,7 @@ export default function ReportsPage() {
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white">Recent Test Runs</h2>
                 {recentRuns.length === 0 ? <p className="text-xs font-normal text-slate-500 mt-3">No test runs yet.</p> : (
                   <div className="divide-y divide-slate-100 dark:divide-slate-700/50 mt-2">{recentRuns.map((r: any) => (
-                    <div key={r.id} className="flex items-center justify-between gap-2 py-2.5"><span className="text-xs font-normal truncate">{r.name ?? r.title ?? 'Run'}</span><span className={`text-xs font-normal shrink-0 px-2 py-0.5 rounded ${runStatus(r) === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'}`}>{formatStatus(r.status ?? 'In Progress')}</span></div>
+                    <div key={r.id} className="flex items-center justify-between gap-2 py-2.5"><span className="text-xs font-normal truncate">{r.name ?? r.title ?? 'Run'}</span><span className={`text-xs font-normal shrink-0 px-2 py-0.5 rounded ${runStatus(r) === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-blue-100 text-blue-700 dark:bg-[#3B82F6]/40 dark:text-blue-300'}`}>{formatStatus(r.status ?? 'In Progress')}</span></div>
                   ))}</div>
                 )}
               </div>

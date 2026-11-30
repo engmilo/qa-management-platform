@@ -37,7 +37,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#f0f2f5] px-4 py-12">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
       {/* TestRail Brand Header */}
       <div className="mb-6 flex items-center gap-3">
         <div className="w-10 h-10 flex items-center justify-center text-white font-normal text-lg">

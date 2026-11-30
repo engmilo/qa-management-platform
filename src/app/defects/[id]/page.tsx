@@ -93,13 +93,13 @@ export default function DefectDetailPage() {
     setShowStepConfirm(false);
   };
 
-  if (loading) return <div className="flex h-screen bg-[#f5f7f9]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div></div>;
+  if (loading) return <div className="flex h-screen bg-[#3B82F6]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div></div>;
 
   const inputCls = "w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]";
   const labelCls = "block text-xs font-normal mb-1.5";
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9]">
+    <div className="flex h-screen bg-[#3B82F6]">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -114,9 +114,9 @@ export default function DefectDetailPage() {
             {defect && (
               <form id="defect-form" onSubmit={save}>
                 <div className="bg-white border rounded-md shadow-sm overflow-hidden">
-                  <div className="bg-[#f8fafc] px-6 py-4 border-b flex justify-between items-start">
+                  <div className="bg-[#3B82F6] px-6 py-4 border-b flex justify-between items-start">
                     <div>
-                      <span className="font-mono text-xs font-bold text-[#276fbf] bg-[#eef5fc] border px-2 py-1 rounded">{defect.defect_key}</span>
+                      <span className="font-mono text-xs font-bold text-[#276fbf] bg-[#3B82F6] border px-2 py-1 rounded">{defect.defect_key}</span>
                       <h1 className="text-lg font-bold mt-2">{defect.summary}</h1>
                       <p className="text-xs text-slate-500 mt-1">Created {defect.created_at ? new Date(defect.created_at).toLocaleString() : ''}</p>
                     </div>
@@ -164,7 +164,7 @@ export default function DefectDetailPage() {
             )}
             {defect && (
               <div className="mt-6 flex gap-2">
-                <button type="submit" disabled={saving} className="flex-1 bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
+                <button type="submit" disabled={saving} className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
                 <Link href="/defects" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
               </div>
             )}

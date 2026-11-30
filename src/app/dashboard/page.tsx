@@ -114,7 +114,7 @@ export default function DashboardPage() {
   })();
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -209,13 +209,13 @@ export default function DashboardPage() {
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-4">
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white mb-3">Quick Links</h2>
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/test-cases/new" className="bg-[#276fbf] text-white text-xs font-normal px-3 py-1.5 rounded">
+                  <Link href="/test-cases/new" className="bg-[#3B82F6] text-white text-xs font-normal px-3 py-1.5 rounded">
                     New Test Case
                   </Link>
-                  <Link href="/test-runs/new" className="bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">
+                  <Link href="/test-runs/new" className="bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">
                     New Test Run
                   </Link>
-                  <Link href="/defects/new" className="bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">
+                  <Link href="/defects/new" className="bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">
                     New Defect
                   </Link>
                 </div>

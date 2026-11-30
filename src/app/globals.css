@@ -174,7 +174,7 @@ button {
   text-shadow: 0 0 10px rgba(255,255,255,0.22);
 }
 /* Primary blue buttons - brightest */
-button.bg-blue-600, a.bg-blue-600, button[class*="bg-blue-600"] {
+button.bg-[#3B82F6], a.bg-[#3B82F6], button[class*="bg-[#3B82F6]"] {
   color: #ffffff !important;
   font-weight: 600 !important;
   text-shadow: 0 1px 2px rgba(0,0,0,0.25), 0 0 12px rgba(147,197,253,0.45);
@@ -200,25 +200,25 @@ input::placeholder, textarea::placeholder { color: #94a3b8 !important; }
 /* BLUE-BUTTONS-START - all blue buttons -> highlighted blue #3B82F6 */
 :root { --app-blue: #3B82F6; --app-blue-hover: #2563EB; }
 /* Tailwind blue button classes */
-button.bg-blue-600, a.bg-blue-600, button.bg-blue-500, a.bg-blue-500,
-button.bg-blue-700, a.bg-blue-700, button.bg-blue-400, a.bg-blue-400,
+button.bg-[#3B82F6], a.bg-[#3B82F6], button.bg-blue-500, a.bg-blue-500,
+button.bg-[#3B82F6], a.bg-[#3B82F6], button.bg-blue-400, a.bg-blue-400,
 button[class*="bg-blue-"], a[class*="bg-blue-"] {
   background-color: #3B82F6 !important;
   border-color: #3B82F6 !important;
   color: #ffffff !important;
 }
-button.bg-blue-600:hover, a.bg-blue-600:hover,
+button.bg-[#3B82F6]:hover, a.bg-[#3B82F6]:hover,
 button.bg-blue-500:hover, a.bg-blue-500:hover,
-button.bg-blue-700:hover, a.bg-blue-700:hover,
+button.bg-[#3B82F6]:hover, a.bg-[#3B82F6]:hover,
 button[class*="bg-blue-"]:hover, a[class*="bg-blue-"]:hover {
-  background-color: #2563EB !important;
+  background-color: #3B82F6 !important;
   border-color: #2563EB !important;
 }
-/* Any button / link with inline blue bg via arbitrary value e.g. bg-[#2563EB] */
+/* Any button / link with inline blue bg via arbitrary value e.g. bg-[#3B82F6] */
 button[class*="bg-[#"], a[class*="bg-[#"] {
   /* only if it was blue - handled by bg-blue above; keep this as fallback for arbitrary blue */
 }
-.dark button.bg-blue-600, .dark a.bg-blue-600,
+.dark button.bg-[#3B82F6], .dark a.bg-[#3B82F6],
 .dark button[class*="bg-blue-"], .dark a[class*="bg-blue-"] {
   background-color: #3B82F6 !important;
   border-color: #3B82F6 !important;
@@ -227,10 +227,10 @@ button[class*="bg-[#"], a[class*="bg-[#"] {
 
 /* MH-AVATAR-BLUE-START - MH circle -> same highlighted blue #3B82F6 as blue buttons */
 /* MH is the w-8 h-8 rounded-full avatar in the header */
-header .rounded-full.bg-blue-600,
+header .rounded-full.bg-[#3B82F6],
 header span[class*="rounded-full"][class*="bg-blue"],
 header div[class*="rounded-full"][class*="bg-blue"],
-.rounded-full.bg-blue-600 {
+.rounded-full.bg-[#3B82F6] {
   background-color: #3B82F6 !important;
   border-color: #3B82F6 !important;
   color: #ffffff !important;

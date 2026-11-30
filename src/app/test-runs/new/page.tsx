@@ -180,7 +180,7 @@ export default function NewTestRunPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -274,7 +274,7 @@ export default function NewTestRunPage() {
               </div>
 
               <div className="flex gap-3 mt-6">
-                <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-normal py-2.5 rounded disabled:opacity-50">{saving ? 'Creating...' : 'Create Test Run'}</button>
+                <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal py-2.5 rounded disabled:opacity-50">{saving ? 'Creating...' : 'Create Test Run'}</button>
                 <Link href="/test-runs" className="flex-1 bg-[#1f2937] hover:bg-[#111827] text-white text-xs font-normal py-2.5 rounded text-center flex items-center justify-center">
                   Cancel
                 </Link>

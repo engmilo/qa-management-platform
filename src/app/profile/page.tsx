@@ -76,7 +76,7 @@ export default function ProfilePage() {
   })();
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -98,7 +98,7 @@ export default function ProfilePage() {
               <form onSubmit={handleSave}>
                 <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-6">
                   <div className="flex items-center gap-3 mb-6">
-                    <span className="w-12 h-12 rounded-full bg-[#276fbf] text-white text-sm font-normal flex items-center justify-center">
+                    <span className="w-12 h-12 rounded-full bg-[#3B82F6] text-white text-sm font-normal flex items-center justify-center">
                       {initials}
                     </span>
                     <div>
@@ -151,7 +151,7 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="flex-1 bg-[#276fbf] hover:bg-[#1f5da3] text-white text-xs font-medium px-4 py-2.5 rounded transition-colors disabled:opacity-50 text-center"
+                    className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-medium px-4 py-2.5 rounded transition-colors disabled:opacity-50 text-center"
                   >
                     {saving ? 'Saving...' : 'Save Changes'}
                   </button>

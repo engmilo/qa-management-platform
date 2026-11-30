@@ -50,7 +50,7 @@ export default function NewOrganizationPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100 transition-colors">
+    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100 transition-colors">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -73,7 +73,7 @@ export default function NewOrganizationPage() {
               </div>
               <Link
                 href="/settings"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#f5f7f9] text-[#4f6174] text-xs font-normal rounded shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#2563EB] text-[#4f6174] text-xs font-normal rounded shadow-sm transition"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Cancel
@@ -129,7 +129,7 @@ export default function NewOrganizationPage() {
               <div className="pt-3 border-t border-[#e5e9ec] flex items-center justify-end gap-3">
                 <Link
                   href="/settings"
-                  className="px-4 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#f5f7f9] text-[#4f6174] text-xs font-normal rounded shadow-sm transition"
+                  className="px-4 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#2563EB] text-[#4f6174] text-xs font-normal rounded shadow-sm transition"
                 >
                   Cancel
                 </Link>
