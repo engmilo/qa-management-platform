@@ -108,7 +108,7 @@ export function Header() {
 
         {pathname !== '/projects' && (
           <Link href="/projects/new"
-            className="flex items-center gap-1 h-8 px-3 rounded bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-semibold">
+              className="flex items-center gap-1 h-8 px-3 rounded bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal">
             <Plus className="w-3.5 h-3.5" /> New Project
           </Link>
         )}
