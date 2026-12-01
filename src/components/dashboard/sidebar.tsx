@@ -97,7 +97,7 @@ export function Sidebar() {
                     href={href}
                     className={`h-[33px] flex items-center gap-2.5 px-2.5 rounded-md text-[13px] font-normal transition-colors outline-none shrink-0 ${
                       active
-                        ? 'bg-slate-100 dark:bg-[#1E293B] text-blue-600 dark:text-blue-400 font-medium'
+                        ? 'bg-[#84C341] dark:bg-[#84C341] text-white dark:text-white font-normal'
                         : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-[#1E293B]/70 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -106,7 +106,7 @@ export function Sidebar() {
                       strokeWidth={1.8}
                       className={`shrink-0 ${
                         active
-                          ? 'text-blue-600 dark:text-blue-400'
+                          ? 'text-white dark:text-white'
                           : 'text-slate-400 dark:text-slate-400'
                       }`}
                     />
