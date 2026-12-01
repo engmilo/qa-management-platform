@@ -18,7 +18,7 @@ export default function ApiKeysPage() {
   const doRevoke = async () => { if (!pendingRevokeId) return; setRevoking(true); setError(""); try { const res = await fetch(`/api/api-keys/${pendingRevokeId}`, { method: "DELETE" }); const j = await res.json().catch(() => ({})); if (!res.ok) { setError(j.error || "Could not revoke key."); setPendingRevokeId(null); return; } setPendingRevokeId(null); if (newKey) setNewKey(null); await load(); } catch { setError("Could not revoke key."); setPendingRevokeId(null); } finally { setRevoking(false); } };
   const pendingKey = keys.find((k) => k.id === pendingRevokeId);
   return (
-    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100 transition-colors">
+    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100 transition-colors">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
