@@ -5,6 +5,7 @@ import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
+import { DateField } from '@/components/ui/form-fields';
 
 // FIX 3: format DB status values: in_progress -> In Progress, under_review -> Under Review, etc.
 const formatStatus = (s: any) => {
@@ -93,10 +94,10 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
   const inputCls = "text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full";
   const labelCls = "text-xs font-normal text-slate-500 dark:text-slate-400 uppercase tracking-wide";
 
-  if (loading) return (<div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
+  if (loading) return (<div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
 
   return (
-    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -125,8 +126,8 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   <div><label className={labelCls}>Status</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls + ' mt-1'}><option value="planning">Planning</option><option value="active">Active</option><option value="completed">Completed</option><option value="archived">Archived</option></select></div>
-                  <div><label className={labelCls}>Start</label><input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} className={inputCls + ' mt-1'} /></div>
-                  <div><label className={labelCls}>End</label><input type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} className={inputCls + ' mt-1'} /></div>
+                  <DateField label="Start" value={form.start_date} onChange={(v) => setForm({ ...form, start_date: v })} />
+                  <DateField label="End" value={form.end_date} onChange={(v) => setForm({ ...form, end_date: v })} />
                 </div>
                 <div><label className={labelCls}>Milestone (Release)</label><select value={form.milestone_id} onChange={(e) => setForm({ ...form, milestone_id: e.target.value })} className={inputCls + ' mt-1'}><option value="">—</option>{releases.map((r: any) => (<option key={r.id} value={String(r.id)}>{r.version_name ?? r.name} — {formatStatus(r.status)}</option>))}</select></div>
                 

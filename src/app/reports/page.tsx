@@ -112,7 +112,7 @@ export default function ReportsPage() {
   const statusTextColor = (s: string) => { const v = s.toLowerCase(); if (v === 'open') return 'text-red-400'; if (v.includes('progress')) return 'text-yellow-400'; if (v === 'fixed' || v === 'closed' || v === 'resolved') return 'text-green-400'; return 'text-slate-300'; };
 
   return (
-    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -142,7 +142,7 @@ export default function ReportsPage() {
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white">Defects by Status</h2>
                 {defectsByStatus.length === 0 ? <p className="text-xs font-normal text-slate-500 mt-3">No defects yet.</p> : (
                   <div className="space-y-2 mt-3">{defectsByStatus.map((d) => (
-                    <div key={d.status} className="flex items-center gap-2"><span className={`w-2 h-2 rounded-full ${statusColor(d.status)}`} /><span className={`text-xs font-normal ${statusTextColor(d.status)} flex-1`}>{d.status}</span><span className="text-xs font-normal">{d.count}</span><div className="w-24 bg-slate-100 dark:bg-slate-700 rounded h-1.5 overflow-hidden"><div className={`h-full ${statusColor(d.status)}`} style={{ width: `${(d.count / maxDefect) * 100}%` }} /></div></div>
+                    <div key={d.status} className="flex items-center gap-2"><span className={`w-2 h-2 rounded-full ${statusColor(d.status)}`} /><span className={`text-xs font-normal text-slate-900 dark:text-white flex-1`}>{d.status}</span><span className="text-xs font-normal">{d.count}</span><div className="w-24 bg-slate-100 dark:bg-slate-700 rounded h-1.5 overflow-hidden"><div className={`h-full ${statusColor(d.status)}`} style={{ width: `${(d.count / maxDefect) * 100}%` }} /></div></div>
                   ))}</div>
                 )}
               </div>

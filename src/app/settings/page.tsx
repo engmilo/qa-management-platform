@@ -162,7 +162,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
         <main className="flex-1 overflow-y-auto p-6">
@@ -194,7 +194,7 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">SUBSCRIPTION PLAN</label>
-                  <div className="bg-[#3B82F6] dark:bg-[#141d28] border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 flex items-center justify-between">
+                  <div className="bg-white dark:bg-[#182232] border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 flex items-center justify-between">
                     <div>
                       <p className="text-xs font-normal text-slate-900 dark:text-white">Enterprise QA Tier</p>
                       <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Unlimited test repositories, suites, executions, and AI assistant access</p>

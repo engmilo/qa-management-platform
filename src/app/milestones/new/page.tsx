@@ -48,7 +48,7 @@ export default function NewMilestonePage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
         <main className="flex-1 overflow-y-auto p-6">
@@ -95,7 +95,7 @@ export default function NewMilestonePage() {
                         value={form.due_date}
                         onChange={(e) => setForm({ ...form, due_date: e.target.value })}
                         onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
-                        style={{ colorScheme: 'dark' }}
+                        style={{ colorScheme: 'light dark' }}
                         className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded pl-3 pr-10 py-2 text-sm cursor-pointer [color-scheme:dark] [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                       />
                       <button

@@ -64,7 +64,7 @@ export default function NewDefectPage() {
   const labelCls = 'block text-xs font-semibold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-slate-300';
 
   return (
-    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100 transition-colors">
+    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100 transition-colors">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -75,7 +75,7 @@ export default function NewDefectPage() {
             </div>
             <form onSubmit={submit}>
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
-                <div className="bg-[#3B82F6] dark:bg-[#141d28] px-6 py-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex items-center gap-2.5">
+                <div className="bg-white dark:bg-[#182232] px-6 py-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex items-center gap-2.5">
                   <div className="w-7 h-7 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center"><Bug className="w-4 h-4" /></div>
                   <div><h1 className="text-base font-bold text-white tracking-tight text-left m-0">Report Defect</h1><p className="text-xs text-slate-500 dark:text-slate-400 font-normal">Record an issue, steps to reproduce, and impact details</p></div>
                 </div>

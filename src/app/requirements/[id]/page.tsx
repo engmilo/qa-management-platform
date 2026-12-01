@@ -77,7 +77,7 @@ export default function RequirementDetailPage() {
   };
 
   if (loading) return (
-    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div>
     </div>
@@ -87,7 +87,7 @@ export default function RequirementDetailPage() {
   const labelCls = "block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5";
 
   return (
-    <div className="flex h-screen bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden"><Header />
         <main className="flex-1 overflow-y-auto p-6"><div className="w-full max-w-none">
@@ -101,9 +101,9 @@ export default function RequirementDetailPage() {
           {req && (
             <form onSubmit={save}>
               <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md shadow-sm dark:shadow-none overflow-hidden">
-                <div className="bg-[#3B82F6] dark:bg-[#141d28] px-6 py-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex justify-between items-start">
+                <div className="bg-white dark:bg-[#182232] px-6 py-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex justify-between items-start">
                   <div>
-                    <span className="font-mono text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] bg-[#3B82F6] dark:bg-[#172739] border border-[#d2e3f5] dark:border-[#233f5d] px-2 py-1 rounded">{req.req_key}</span>
+                    <span className="font-mono text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] bg-[#eff6ff] dark:bg-[#172739] border border-[#d2e3f5] dark:border-[#233f5d] px-2 py-1 rounded">{req.req_key}</span>
                     
                     <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1">This page is already in edit mode — change any field and click Save Changes. There is no separate Edit button.</p>
                   </div>
