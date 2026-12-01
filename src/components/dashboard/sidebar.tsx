@@ -111,8 +111,8 @@ export function Sidebar() {
       </nav>
 
       <div className={`${collapsed ? 'justify-center px-1' : 'justify-between px-4'} h-12 shrink-0 border-t border-[#d8dee4] dark:border-[#28374d]/70 flex items-center`}>
-        {!collapsed && <span className="text-[11px] text-slate-500 dark:text-slate-400">QA workspace</span>}
-        <span className="rounded border border-[#d8dee4] dark:border-[#28374d] bg-[#f5f7f9] dark:bg-[#182232] px-1.5 py-0.5 text-[10px] font-medium text-[#64748b] dark:text-[#a3a6b9]">v2.5</span>
+        {!collapsed && <span className="text-[11px] text-slate-500 dark:text-slate-400">QA Platform</span>}
+        <span className="rounded border border-[#d8dee4] dark:border-[#28374d] bg-[#f5f7f9] dark:bg-[#182232] px-1.5 py-0.5 text-[10px] font-medium text-[#64748b] dark:text-[#a3a6b9]">v1.0</span>
       </div>
     </aside>
   );

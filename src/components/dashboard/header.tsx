@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
-import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun, Search } from 'lucide-react';
+import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun } from 'lucide-react';
 
 /* Link style using design tokens: consistent border + hover pattern */
 const linkStyle = 'border border-[var(--qa-border)] dark:border-[var(--qa-border-dark)] hover:bg-[var(--qa-secondary)] dark:hover:bg-[var(--qa-border-dark)]/70 text-sm';
@@ -98,13 +98,9 @@ export function Header() {
 
   return (
     <header className="h-16 bg-white/80 dark:bg-[#0b111a]/80 backdrop-blur-md border-b border-[#d8dee4] dark:border-[#28374d] flex items-center justify-between px-6 shrink-0 sticky top-0 z-40">
-      <div className="flex items-center gap-4 text-sm text-[#64748b] font-medium">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d]">
-           <Search size={14} />
-           <span className="opacity-70">Search...</span>
-        </div>
+      <div className="flex-1">
+        {/* Page title could go here if needed */}
       </div>
-
       <div className="flex items-center gap-3">
         <Link href="/settings"
           className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-bold text-[#4f6174] dark:text-[#64748b] transition-all">
