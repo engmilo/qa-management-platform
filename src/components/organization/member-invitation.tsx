@@ -6,7 +6,7 @@ interface MemberInvitationProps {
   organizationId: string;
 }
 
-export function MemberInvitation({ organizationId }: MemberInvitationProps) {
+export function MemberInvitation({ organizationId: _organizationId }: MemberInvitationProps) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('qa_engineer');
   const [loading, setLoading] = useState(false);

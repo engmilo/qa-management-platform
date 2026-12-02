@@ -169,7 +169,7 @@ async function executeAPITestCase(
   testCase: any,
   baseUrl: string,
   globalHeaders: Record<string, string>,
-  authConfig: Record<string, unknown>,
+  authConfig: Record<string, string>,
   variables: Record<string, string>,
   organizationId: string,
   runId?: string
