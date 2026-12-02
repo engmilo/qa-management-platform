@@ -1,6 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
+interface TestCaseRow {
+  case_key?: string;
+  title?: string;
+  test_type?: string;
+  priority?: string;
+  category?: string;
+  automation_status?: string;
+  status?: string;
+  description?: string;
+  preconditions?: string;
+  estimate_minutes?: number;
+  tags?: string[];
+}
+
 function csvCell(value: unknown): string {
   if (value === null || value === undefined) return '';
   const s = Array.isArray(value) ? value.join('; ') : String(value);
@@ -37,7 +51,7 @@ export async function GET(request: NextRequest) {
 
   const header = ['Key', 'Title', 'Type', 'Priority', 'Category', 'Automation', 'Status', 'Description', 'Preconditions', 'Estimate (min)', 'Tags'];
   const lines = [header.join(',')];
-  for (const c of (data ?? []) as any[]) {
+  for (const c of (data ?? []) as TestCaseRow[]) {
     lines.push([
       csvCell(c.case_key),
       csvCell(c.title),
@@ -54,7 +68,7 @@ export async function GET(request: NextRequest) {
   }
 
   // BOM so Excel opens UTF-8 correctly
-  const body = '\uFEFF' + lines.join('\r\n');
+  const body = '﻿' + lines.join('\r\n');
   return new NextResponse(body, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',

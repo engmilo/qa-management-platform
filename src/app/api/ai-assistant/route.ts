@@ -1,6 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
+interface MembershipWithOrg {
+  organization_id: string;
+  organizations?: { name: string }[] | null;
+}
+
+interface DefectRow {
+  defect_key: string;
+  summary: string;
+  status: string;
+  severity: string;
+  priority: string;
+}
+
+interface TestRunRow {
+  name: string;
+  status: string;
+}
+
 async function callClaude(userMessage: string, systemPrompt: string): Promise<string> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
@@ -44,7 +62,7 @@ async function callClaude(userMessage: string, systemPrompt: string): Promise<st
   throw new Error(lastError || 'Claude API error.');
 }
 
-function getSystemPrompt(orgName: string) {
+function getSystemPrompt(orgName: string): string {
   return `You are a QA assistant inside the QA Management Platform${orgName ? ` for ${orgName}` : ''}.
 Help with test cases, test plans, test runs summaries, and defect drafts.
 Be concrete, structured, and testable. Use Title Case for statuses/priorities.
@@ -80,7 +98,7 @@ export async function POST(req: NextRequest) {
     }
 
     const organizationId = membership.organization_id;
-    const orgName = (membership as any).organizations?.name || '';
+    const orgName = (membership as MembershipWithOrg).organizations?.[0]?.name || '';
 
     const body = await req.json().catch(() => ({}));
     const rawMessage = (body.message ?? body.prompt ?? '').toString().trim();
@@ -105,11 +123,11 @@ export async function POST(req: NextRequest) {
         .order('created_at', { ascending: false })
         .limit(10);
 
-      const list = defects ?? [];
+      const list = (defects ?? []) as DefectRow[];
       const context =
         list
           .map(
-            (d: any) =>
+            (d) =>
               `- ${d.defect_key} — ${d.summary} [status=${d.status} severity=${d.severity} priority=${d.priority}]`
           )
           .join('\n') || 'No defects found.';
@@ -130,9 +148,9 @@ export async function POST(req: NextRequest) {
         .order('created_at', { ascending: false })
         .limit(10);
 
-      const list = runs ?? [];
+      const list = (runs ?? []) as TestRunRow[];
       const context =
-        list.map((r: any) => `- ${r.name} — ${r.status}`).join('\n') || 'No test runs found.';
+        list.map((r) => `- ${r.name} — ${r.status}`).join('\n') || 'No test runs found.';
 
       const reply = await callClaude(
         `Summarize these test runs. Total, how many Completed, recent trend, what to do next.\n\nTest Runs (real data from DB):\n${context}\n\nUser request: ${rawMessage}`,

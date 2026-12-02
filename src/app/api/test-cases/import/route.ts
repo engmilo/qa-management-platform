@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  let body: any;
+  let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 }); }
   const projectId = typeof body.projectId === 'string' ? body.projectId : '';
   const incoming = Array.isArray(body.cases) ? body.cases : [];
@@ -23,11 +23,11 @@ export async function POST(request: NextRequest) {
 
   const { data: project } = await supabase.from('projects').select('id, organization_id').eq('id', projectId).maybeSingle();
   if (!project) return NextResponse.json({ error: 'Select a project you can access.' }, { status: 400 });
-  try { await requireOrgPermission(supabase, user.id, (project as any).organization_id, 'canEditTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  try { await requireOrgPermission(supabase, user.id, project.organization_id, 'canEditTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
 
   // Existing keys — to skip duplicates
   const { data: existing } = await supabase.from('test_cases').select('case_key').eq('project_id', projectId);
-  const existingKeys = new Set((existing ?? []).map((r: any) => String(r.case_key).trim().toLowerCase()));
+  const existingKeys = new Set((existing ?? []).map((r: { case_key: string }) => String(r.case_key).trim().toLowerCase()));
 
   let added = 0;
   const skipped: string[] = [];
@@ -46,11 +46,11 @@ export async function POST(request: NextRequest) {
     const priority = PRIORITIES.includes(String(raw.priority ?? '').toLowerCase()) ? String(raw.priority).toLowerCase() : 'medium';
     const automation = AUTOMATIONS.includes(String(raw.automation_status ?? '').toLowerCase()) ? String(raw.automation_status).toLowerCase() : 'manual';
     const est = raw.estimate_minutes === '' || raw.estimate_minutes == null ? null : Number(raw.estimate_minutes);
-    const tags = Array.isArray(raw.tags) ? raw.tags.filter((t: any) => typeof t === 'string' && t.trim()).map((t: string) => t.trim()) : [];
+    const tags = Array.isArray(raw.tags) ? raw.tags.filter((t: unknown) => typeof t === 'string' && t.trim()).map((t: string) => t.trim()) : [];
 
     const { error: insErr } = await supabase.from('test_cases').insert({
       project_id: projectId,
-      organization_id: (project as any).organization_id,
+      organization_id: project.organization_id,
       case_key: key,
       title,
       description: String(raw.description ?? '').trim() || null,

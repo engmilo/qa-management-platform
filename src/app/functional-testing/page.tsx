@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import {
@@ -8,8 +7,6 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Play,
-  ListChecks,
   ChevronRight,
   Filter,
   PlayCircle

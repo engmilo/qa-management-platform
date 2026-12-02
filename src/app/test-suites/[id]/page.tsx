@@ -6,6 +6,30 @@ import { Header } from '@/components/dashboard/header';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 import { AlertTriangle } from 'lucide-react';
 
+interface TestCase {
+  id: string;
+  case_key?: string;
+  code?: string;
+  title: string;
+  suite_id?: string;
+  test_suite_id?: string;
+  suiteId?: string;
+  suite_ids?: string[];
+  suites?: unknown[];
+  suiteIds?: unknown[];
+  suite?: { id: string } | string;
+}
+
+interface SuiteData {
+  name?: string;
+  description?: string;
+  cases?: TestCase[];
+  testCases?: TestCase[];
+  test_cases?: TestCase[];
+  testCaseIds?: string[];
+  case_ids?: string[];
+}
+
 const BinIcon = () => (
   <span aria-hidden="true" className="text-sm leading-none">🗑</span>
 );
@@ -17,16 +41,16 @@ const errorBannerCls = "w-full bg-red-500/10 border border-red-500/30 text-red-4
 
 export default function TestSuiteDetailPage({ params }: { params: { id: string } }) {
   const id = params.id;
-  const [suite, setSuite] = useState<any>(null);
-  const [cases, setCases] = useState<any[]>([]);
-  const [allCases, setAllCases] = useState<any[]>([]);
+  const [suite, setSuite] = useState<SuiteData | null>(null);
+  const [cases, setCases] = useState<TestCase[]>([]);
+  const [allCases, setAllCases] = useState<TestCase[]>([]);
   const [selected, setSelected] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [showRemove, setShowRemove] = useState(false);
-  const [caseToRemove, setCaseToRemove] = useState<any>(null);
+  const [caseToRemove, setCaseToRemove] = useState<TestCase | null>(null);
   const [form, setForm] = useState({ name: '', description: '' });
   const [inlineError, setInlineError] = useState('');
 

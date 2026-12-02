@@ -2,12 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomBytes } from "crypto";
 import { createRouteSupabaseClient } from "@/lib/supabase/route-client";
 import { permissionError } from "@/lib/auth/require-org-permission";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-function hashKey(v: string) {
+function hashKey(v: string): string {
   return createHash("sha256").update(v).digest("hex");
 }
 
-async function getOrgAndCheck(supabase: any, userId: string) {
+async function getOrgAndCheck(supabase: SupabaseClient, userId: string): Promise<string> {
   const { data: membership } = await supabase
     .from("organization_members")
     .select("organization_id, role")
@@ -21,7 +22,7 @@ async function getOrgAndCheck(supabase: any, userId: string) {
   return membership.organization_id as string;
 }
 
-export async function GET(_req: NextRequest) {
+export async function GET() {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -42,6 +43,12 @@ export async function GET(_req: NextRequest) {
   return NextResponse.json({ apiKeys: data ?? [] });
 }
 
+interface CreateApiKeyBody {
+  name: string;
+  scopes: string[];
+  expires_at?: string;
+}
+
 export async function POST(req: NextRequest) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -53,11 +60,11 @@ export async function POST(req: NextRequest) {
     const pe = permissionError(e);
     return NextResponse.json({ error: pe.message }, { status: pe.status });
   }
-  let body: any = {};
+  let body: CreateApiKeyBody = { name: "", scopes: [] };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
   const name = typeof body.name === "string" ? body.name.trim() : "";
   if (!name) return NextResponse.json({ error: "Key name is required." }, { status: 400 });
-  const scopes = Array.isArray(body.scopes) ? body.scopes.filter((s: any) => typeof s === "string") : [];
+  const scopes = Array.isArray(body.scopes) ? body.scopes.filter((s): s is string => typeof s === "string") : [];
   if (!scopes.length) return NextResponse.json({ error: "Pick at least one scope." }, { status: 400 });
   let expires_at: string | null = null;
   if (body.expires_at) {

@@ -21,26 +21,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Select a supported report type.' }, { status: 400 });
   }
 
-  let query: any;
-  switch (kind) {
-    case 'projects':
-      query = supabase.from('projects').select('*').order('created_at', { ascending: false });
-      break;
-    case 'requirements':
-      query = supabase.from('requirements').select('*').order('created_at', { ascending: false });
-      break;
-    case 'testCases':
-      query = supabase.from('test_cases').select('*').order('created_at', { ascending: false });
-      break;
-    case 'testPlans':
-      query = supabase.from('test_plans').select('*').order('created_at', { ascending: false });
-      break;
-    case 'testRuns':
-      query = supabase.from('test_runs').select('*').order('started_at', { ascending: false });
-      break;
-    case 'defects':
-      query = supabase.from('defects').select('*').order('created_at', { ascending: false });
-      break;
+  let query = supabase.from(reportTables[kind]).select('*');
+  if (kind === 'testRuns') {
+    query = query.order('started_at', { ascending: false });
+  } else {
+    query = query.order('created_at', { ascending: false });
   }
 
   if (projectId) {

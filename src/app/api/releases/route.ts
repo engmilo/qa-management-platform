@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
+
+interface ProjectRow {
+  id: string;
+  organization_id: string;
+}
+
 // Releases = Milestones in TestRail terms.
 // GET /api/releases?projectId=
 export async function GET(request: NextRequest) {
@@ -14,6 +20,7 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.json({ error: 'Could not load milestones.' }, { status: 500 });
   return NextResponse.json({ releases: data ?? [] });
 }
+
 // POST /api/releases { projectId, versionName, description?, startDate?, releaseDate?, status? }
 export async function POST(request: NextRequest) {
   const supabase = createRouteSupabaseClient();
@@ -26,9 +33,10 @@ export async function POST(request: NextRequest) {
   if (!projectId || !versionName) return NextResponse.json({ error: 'Project and milestone name are required.' }, { status: 400 });
   const { data: project } = await supabase.from('projects').select('id, organization_id').eq('id', projectId).maybeSingle();
   if (!project) return NextResponse.json({ error: 'Select a project you can access.' }, { status: 400 });
-  try { await requireOrgPermission(supabase, user.id, (project as any).organization_id, 'canCreateTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  const projectRow = project as ProjectRow;
+  try { await requireOrgPermission(supabase, user.id, projectRow.organization_id, 'canCreateTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const { data: rel, error } = await supabase.from('releases').insert({
-    project_id: project.id, organization_id: (project as any).organization_id, version_name: versionName,
+    project_id: projectRow.id, organization_id: projectRow.organization_id, version_name: versionName,
     description: typeof body.description === 'string' ? body.description.trim() || null : null,
     start_date: typeof body.startDate === 'string' ? body.startDate || null : null,
     release_date: typeof body.releaseDate === 'string' ? body.releaseDate || null : null,

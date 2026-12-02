@@ -2,6 +2,37 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { createClient } from '@supabase/supabase-js';
 
+interface MembershipRow {
+  organization_id: string;
+  role: string;
+  user_id: string;
+}
+
+interface ProfileRow {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+}
+
+interface AuthUser {
+  id: string;
+  email: string | null;
+  user_metadata: {
+    full_name?: string;
+    display_name?: string;
+    name?: string;
+  };
+}
+
+interface MemberOutput {
+  user_id: string;
+  organization_id: string;
+  role: string;
+  full_name: string | null;
+  email: string | null;
+  displayName: string;
+}
+
 export async function GET() {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -9,12 +40,12 @@ export async function GET() {
 
   // 1. Orgs this user belongs to — anon client, RLS-safe
   const { data: myMemberships } = await supabase.from('organization_members').select('organization_id').eq('user_id', user.id);
-  const orgIds = [...new Set((myMemberships ?? []).map((m: any) => m.organization_id))];
+  const orgIds = [...new Set((myMemberships ?? []).map((m) => m.organization_id))];
   if (!orgIds.length) return NextResponse.json({ members: [] });
 
   // 2. Members in those orgs
   const { data: members } = await supabase.from('organization_members').select('user_id, organization_id, role').in('organization_id', orgIds);
-  const userIds = [...new Set((members ?? []).map((m: any) => m.user_id))];
+  const userIds = [...new Set((members ?? []).map((m) => m.user_id))];
   if (!userIds.length) return NextResponse.json({ members: [] });
 
   // 3. Names — try service-role first (bypasses profiles RLS, same as organizations POST)
@@ -29,11 +60,11 @@ export async function GET() {
       const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
       // Profiles first
       const { data: profiles } = await admin.from('profiles').select('id, email, full_name').in('id', userIds);
-      (profiles ?? []).forEach((p: any) => nameById.set(p.id, { full_name: p.full_name ?? null, email: p.email ?? null }));
+      (profiles ?? []).forEach((p: ProfileRow) => nameById.set(p.id, { full_name: p.full_name ?? null, email: p.email ?? null }));
       // Auth metadata as backup — this is where "Zam..." in your header comes from
       // even if no profiles row exists
       const { data: listed } = await admin.auth.admin.listUsers({ page: 1, perPage: 100 });
-      (listed?.users ?? []).forEach((u: any) => {
+      (listed?.users ?? []).forEach((u) => {
         if (!userIds.includes(u.id)) return;
         const existing = nameById.get(u.id);
         const metaName = u.user_metadata?.full_name || u.user_metadata?.name || null;
@@ -47,10 +78,10 @@ export async function GET() {
 
   if (!usedAdmin) {
     const { data: profiles } = await supabase.from('profiles').select('id, email, full_name').in('id', userIds);
-    (profiles ?? []).forEach((p: any) => nameById.set(p.id, { full_name: p.full_name ?? null, email: p.email ?? null }));
+    (profiles ?? []).forEach((p: ProfileRow) => nameById.set(p.id, { full_name: p.full_name ?? null, email: p.email ?? null }));
   }
 
-  const out = (members ?? []).map((m: any) => {
+  const out = (members ?? []).map((m: MembershipRow) => {
     const p = nameById.get(m.user_id);
     return {
       user_id: m.user_id,
@@ -59,7 +90,7 @@ export async function GET() {
       full_name: p?.full_name || null,
       email: p?.email || null,
       displayName: p?.full_name || p?.email || 'Assigned',
-    };
+    } as MemberOutput;
   });
 
   return NextResponse.json({ members: out });
@@ -95,11 +126,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'You do not belong to an organization.' }, { status: 403 });
   }
   const orgIdFromBody = typeof body.organization_id === 'string' ? body.organization_id : '';
-  const organizationId = orgIdFromBody
-    || (myMemberships as any[]).find((m) => ['org_admin', 'super_admin'].includes(m.role))?.organization_id
-    || (myMemberships as any[])[0].organization_id;
+  const firstAdminOrg = (myMemberships as MembershipRow[]).find((m) => ['org_admin', 'super_admin'].includes(m.role))?.organization_id;
+  const organizationId = orgIdFromBody !== ''
+    || firstAdminOrg !== undefined
+      ? orgIdFromBody !== '' ? orgIdFromBody : firstAdminOrg
+      : ((myMemberships as MembershipRow[])[0]?.organization_id ?? '');
 
-  const isAdmin = (myMemberships as any[]).some((m) => m.organization_id === organizationId && ['org_admin', 'super_admin'].includes(m.role));
+  const isAdmin = (myMemberships as MembershipRow[]).some((m) => m.organization_id === organizationId && ['org_admin', 'super_admin'].includes(m.role));
   if (!isAdmin) {
     return NextResponse.json({ error: 'Only org admins can invite members.' }, { status: 403 });
   }
@@ -118,16 +151,16 @@ export async function POST(request: NextRequest) {
     .select('id, email, full_name')
     .ilike('email', email)
     .maybeSingle();
-  if (profile) target = profile as any;
+  if (profile) target = profile as { id: string; email: string | null; full_name: string | null };
 
   // Fallback: exists in Auth but no profiles row yet (like your first Mailo Add user) -> bootstrap profiles
   if (!target) {
     const { data: listed } = await admin.auth.admin.listUsers({ page: 1, perPage: 100 });
-    const authUser = (listed?.users ?? []).find((u: any) => (u.email || '').toLowerCase() === email);
+    const authUser = (listed?.users ?? []).find((u) => (u.email?.toLowerCase() || '').toLowerCase() === email.toLowerCase());
     if (authUser) {
       const fullName = String(authUser.user_metadata?.full_name || authUser.user_metadata?.display_name || authUser.user_metadata?.name || email.split('@')[0] || 'Member').trim();
-      await admin.from('profiles').upsert({ id: authUser.id, email: authUser.email, full_name: fullName }, { onConflict: 'id' });
-      target = { id: authUser.id, email: authUser.email, full_name: fullName };
+      await admin.from('profiles').upsert({ id: authUser.id, email: authUser.email ?? null, full_name: fullName }, { onConflict: 'id' });
+      target = { id: authUser.id, email: authUser.email ?? null, full_name: fullName };
     }
   }
 
@@ -169,8 +202,8 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid user, organization, or role.' }, { status: 400 });
   }
 
-  const { data: myMemberships } = await supabase.from('organization_members').select('organization_id, role').eq('user_id', user.id);
-  const isAdmin = (myMemberships ?? []).some((m: any) => m.organization_id === organizationId && ['org_admin', 'super_admin'].includes(m.role));
+  const { data: myMemberships } = await supabase.from('organization_members').select('user_id, organization_id, role').eq('user_id', user.id);
+  const isAdmin = (myMemberships ?? []).some((m: MembershipRow) => m.organization_id === organizationId && ['org_admin', 'super_admin'].includes(m.role));
   if (!isAdmin) return NextResponse.json({ error: 'Only org admins can change roles.' }, { status: 403 });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;

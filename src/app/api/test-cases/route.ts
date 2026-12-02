@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
+interface StepInput {
+  action: string;
+  expected_result: string;
+}
+
 export async function GET(request: NextRequest) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -31,7 +36,7 @@ export async function POST(request: NextRequest) {
   const rawRequirementIds = Array.isArray(body.requirementIds) ? body.requirementIds : Array.isArray(body.requirement_ids) ? body.requirement_ids : [];
   const testType = typeof body.testType === 'string' ? body.testType : typeof body.type === 'string' ? body.type : 'functional';
   const status = typeof body.status === 'string' ? body.status : 'draft';
-  const stepsInput = Array.isArray(body.steps) ? body.steps : [];
+  const stepsInput = Array.isArray(body.steps) ? body.steps : [] as StepInput[];
   const requirementIds = [...new Set(rawRequirementIds.filter((id): id is string => typeof id === 'string'))];
   if (!projectId || !caseKey || !title) {
     return NextResponse.json({ error: 'Project, test case key, and title are required.' }, { status: 400 });
@@ -88,7 +93,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (stepsInput.length) {
-    const stepRows = stepsInput.map((s: any, i: number) => ({ test_case_id: testCase.id, step_number: i + 1, action: s.action ?? '', expected_result: s.expected_result ?? '' }));
+    const stepRows = stepsInput.map((s: StepInput, i: number) => ({ test_case_id: testCase.id, step_number: i + 1, action: s.action ?? '', expected_result: s.expected_result ?? '' }));
     const { error: stepsError } = await supabase.from('test_case_steps').insert(stepRows);
     if (stepsError) {
       // don't fail the whole create if steps table is missing - test case itself is saved

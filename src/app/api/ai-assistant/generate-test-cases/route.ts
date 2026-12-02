@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
+interface ClaudeResponse {
+  content?: Array<{ text: string }>;
+  error?: { type: string; message: string };
+}
+
 async function callClaude(userMessage: string, systemPrompt: string): Promise<string> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not configured on the server.');
@@ -12,7 +17,7 @@ async function callClaude(userMessage: string, systemPrompt: string): Promise<st
       headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({ model, max_tokens: 8000, system: systemPrompt, messages: [{ role: 'user', content: userMessage }] }),
     });
-    const data = await res.json().catch(() => ({}));
+    const data = (await res.json().catch(() => ({}))) as ClaudeResponse;
     if (res.ok) {
       const text = data?.content?.[0]?.text || '';
       if (text) return text;
@@ -26,7 +31,16 @@ async function callClaude(userMessage: string, systemPrompt: string): Promise<st
   throw new Error(lastError || 'Claude API error.');
 }
 
-function repairJson(raw: string): any[] {
+interface GeneratedCase {
+  title: string;
+  description: string;
+  preconditions: string;
+  steps: Array<{ action: string; expected_result: string }>;
+  priority: string;
+  test_type: string;
+}
+
+function repairJson(raw: string): GeneratedCase[] {
   const start = raw.indexOf('[');
   const end = raw.lastIndexOf(']');
   if (start === -1 || end === -1 || end <= start) throw new Error('Claude did not return a JSON array.');
@@ -38,13 +52,13 @@ function repairJson(raw: string): any[] {
   try {
     const v = JSON.parse(s);
     if (!Array.isArray(v)) throw new Error('Not an array');
-    return v;
-  } catch (e1) {
+    return v as GeneratedCase[];
+  } catch {
     // Second try: strip control chars that break JSON strings (safe regex without literal null bytes)
     const s2 = s.replace(/[\u0000-\u001F\u007F-\u009F]+/g, ' ');
     const v2 = JSON.parse(s2);
     if (!Array.isArray(v2)) throw new Error('Not an array');
-    return v2;
+    return v2 as GeneratedCase[];
   }
 }
 
@@ -108,10 +122,14 @@ export async function POST(req: NextRequest) {
     if (!reqRow) return NextResponse.json({ error: 'Requirement not found in this project.' }, { status: 404 });
 
     // Find next case_key — TC-001, TC-002, ... — so Save never collides
-    const { data: existing } = await supabase.from('test_cases').select('case_key').eq('project_id', projectId);
+    interface TestCaseKeyRow {
+  case_key: string;
+}
+
+const { data: existing } = await supabase.from('test_cases').select('case_key').eq('project_id', projectId);
     let maxNum = 0;
-    for (const r of existing ?? []) {
-      const m = String((r as any).case_key || '').match(/(\d+)\s*$/);
+    for (const r of (existing ?? []) as TestCaseKeyRow[]) {
+      const m = String(r.case_key || '').match(/(\d+)\s*$/);
       if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
     }
     const nextNum = maxNum + 1;
@@ -119,10 +137,18 @@ export async function POST(req: NextRequest) {
 
     const system = `You are a QA assistant. Return ONLY a JSON array, no markdown, no extra text, no code fences. Each item must be: {"title": string, "description": string, "preconditions": string, "steps": [{"action": string, "expected_result": string}], "priority": "low"|"medium"|"high"|"critical", "test_type": "functional"|"regression"|"smoke"|"negative"|"edge"}. Titles must be Title Case, unique, testable. Steps must be numbered logically, 3-8 steps each.`;
 
-    const userMsg = `Generate ALL test cases needed for complete coverage of this requirement. Do not limit to a fixed number — typically 12-25. Stop only when every scenario type is covered.\n\nRequirement: ${reqRow.req_key || ''} — ${reqRow.title || ''}\nDescription: ${reqRow.description || ''}\nAcceptance Criteria: ${(reqRow as any).acceptance_criteria || (reqRow as any).acceptanceCriteria || ''}\n\nCover: happy path, invalid/negative, edge, empty, expired/lockout, resend/retry, cancel, timeout where relevant. Keep each field concise: description 1 sentence, preconditions 1 sentence, each step action and expected_result 1 sentence, max 5 steps per case. Escape all double-quotes inside strings. Return ONLY JSON array.`;
+    interface RequirementRow {
+  req_key?: string;
+  title?: string;
+  description?: string;
+  acceptance_criteria?: string;
+  acceptanceCriteria?: string;
+}
+
+const userMsg = `Generate ALL test cases needed for complete coverage of this requirement. Do not limit to a fixed number — typically 12-25. Stop only when every scenario type is covered.\n\nRequirement: ${reqRow.req_key || ''} — ${reqRow.title || ''}\nDescription: ${reqRow.description || ''}\nAcceptance Criteria: ${(reqRow as RequirementRow).acceptance_criteria || (reqRow as RequirementRow).acceptanceCriteria || ''}\n\nCover: happy path, invalid/negative, edge, empty, expired/lockout, resend/retry, cancel, timeout where relevant. Keep each field concise: description 1 sentence, preconditions 1 sentence, each step action and expected_result 1 sentence, max 5 steps per case. Escape all double-quotes inside strings. Return ONLY JSON array.`;
 
     let raw = await callClaude(userMsg, system);
-    let cases: any[];
+    let cases: GeneratedCase[];
     try {
       cases = repairJson(raw);
     } catch {
@@ -138,25 +164,30 @@ Previous output (first 8000 chars): ${raw.slice(0, 8000)}`;
       throw new Error('Claude returned no cases. Try again.');
     }
 
-    const cleaned = cases.slice(0, 25).map((c: any, i: number) => ({
+    interface CaseStep {
+      action: string;
+      expected_result: string;
+    }
+
+    const cleaned = cases.slice(0, 25).map((c: GeneratedCase, i: number) => ({
       title: String(c.title || `Test Case ${i + 1}`).trim(),
       description: String(c.description || '').trim(),
       preconditions: String(c.preconditions || '').trim(),
       steps: Array.isArray(c.steps)
         ? c.steps
-            .map((s: any) => ({
+            .map((s: CaseStep) => ({
               action: String(s.action || '').trim(),
-              expected_result: String(s.expected_result || s.expectedResult || '').trim(),
+              expected_result: String(s.expected_result || '').trim(),
             }))
-            .filter((s: any) => s.action)
+            .filter((s) => s.action)
         : [],
       priority: ['low', 'medium', 'high', 'critical'].includes(String(c.priority || '').toLowerCase())
         ? String(c.priority).toLowerCase()
         : 'medium',
       test_type: ['functional', 'regression', 'integration', 'system', 'api', 'ui', 'performance', 'security', 'exploratory', 'uat'].includes(
-        String(c.test_type || c.type || 'functional').toLowerCase()
+        String(c.test_type || 'functional').toLowerCase()
       )
-        ? String(c.test_type || c.type || 'functional').toLowerCase()
+        ? String(c.test_type || 'functional').toLowerCase()
         : 'functional',
       suggestedCaseKey: `TC-${String(nextNum + i).padStart(3, '0')}`,
     }));

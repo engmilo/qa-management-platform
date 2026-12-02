@@ -4,7 +4,23 @@ import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 
-type Dash = {
+interface TestCaseRow {
+  automation_status?: string;
+  automationStatus?: string;
+  is_automated?: boolean;
+}
+
+interface TestExecutionRow {
+  status?: string;
+}
+
+interface DefectRow {
+  status?: string;
+  severity?: string;
+  priority?: string;
+}
+
+interface DashboardData {
   testCases: number;
   manual: number;
   automated: number;
@@ -29,7 +45,7 @@ type Dash = {
     runName: string;
   } | null;
   recent: { type: string; title: string; date: string }[];
-};
+}
 
 function Donut({ value }: { value: number | null }) {
   const pct = value ?? 0;
@@ -63,7 +79,7 @@ function Donut({ value }: { value: number | null }) {
 }
 
 export default function DashboardPage() {
-  const [d, setD] = useState<Dash | null>(null);
+  const [d, setD] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -100,8 +116,8 @@ export default function DashboardPage() {
     })();
   }, []);
 
-  const runPct = d && d.testRuns ? Math.round((d.completedRuns / d.testRuns) * 100) : 0;
-  const caseAutoPct = d && d.testCases ? Math.round((d.automated / d.testCases) * 100) : 0;
+  const runPct = (d ?? {}).testRuns ? Math.round(((d ?? {}).completedRuns / (d ?? {}).testRuns) * 100) : 0;
+  const caseAutoPct = (d ?? {}).testCases ? Math.round(((d ?? {}).automated / (d ?? {}).testCases) * 100) : 0;
 
   // Format: "TC-PROD-005 Login with recovery code" - code + SPACE + title, no dash
   // If title already starts with the code, don't add it twice
@@ -229,7 +245,7 @@ export default function DashboardPage() {
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-4">
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white mb-3">Recent Activity</h2>
                 {d?.recent?.length ? (
-                  d.recent.map((a, i) => (
+                  d.recent.map((a: { type: string; title: string; date: string }, i: number) => (
                     <div
                       key={i}
                       className="flex justify-between gap-2 py-1.5 border-b border-slate-100 dark:border-slate-700/50 last:border-0"

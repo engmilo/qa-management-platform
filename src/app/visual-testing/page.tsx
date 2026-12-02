@@ -297,7 +297,7 @@ export default function VisualTestingPage() {
                   <div className="flex justify-between items-center">
                     <div className="flex gap-2">
                       <button
-                        onClick={() => setActiveTab('baselines')}
+                        onClick={() => setActiveTab('baselines' as 'baselines' | 'runs' | 'results')}
                         className={`px-4 py-2 text-xs font-bold uppercase rounded-lg transition-colors ${
                           activeTab === 'baselines' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                         }`}
@@ -305,7 +305,7 @@ export default function VisualTestingPage() {
                         Baselines ({baselines.length})
                       </button>
                       <button
-                        onClick={() => setActiveTab('runs')}
+                        onClick={() => setActiveTab('runs' as 'baselines' | 'runs' | 'results')}
                         className={`px-4 py-2 text-xs font-bold uppercase rounded-lg transition-colors ${
                           activeTab === 'runs' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                         }`}

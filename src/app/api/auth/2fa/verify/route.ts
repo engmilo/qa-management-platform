@@ -3,6 +3,11 @@ import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import speakeasy from 'speakeasy';
 import crypto from 'crypto';
 
+interface User2FARow {
+  secret: string | null;
+  is_enabled: boolean;
+}
+
 // POST /api/auth/2fa/verify — Step 2 of REQ-PROD-001
 // Body: { code: "123456" }
 // Verifies the TOTP code against the stored secret, enables 2FA, generates recovery codes (shown once)
@@ -36,12 +41,14 @@ export async function POST(req: NextRequest) {
     .eq('user_id', user.id)
     .maybeSingle();
 
-  if (fetchErr || !row || !(row as any).secret) {
+  const rowData = row as User2FARow | null;
+
+  if (fetchErr || !rowData || !rowData.secret) {
     return NextResponse.json({ error: 'No 2FA setup found. Click Enable 2FA first.' }, { status: 400 });
   }
 
   const valid = speakeasy.totp.verify({
-    secret: (row as any).secret as string,
+    secret: rowData.secret,
     encoding: 'base32',
     token: code,
     window: 1, // allow 1 step (±30s) clock drift

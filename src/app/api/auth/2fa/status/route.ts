@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
+interface User2FAStatusRow {
+  is_enabled: boolean;
+}
+
 // GET /api/auth/2fa/status — for Settings UI to show Enabled / Disabled
 export async function GET() {
   const supabase = createRouteSupabaseClient();
@@ -13,5 +17,6 @@ export async function GET() {
     .eq('user_id', user.id)
     .maybeSingle();
 
-  return NextResponse.json({ is_enabled: (data as any)?.is_enabled ?? false });
+  const rowData = data as User2FAStatusRow | null;
+  return NextResponse.json({ is_enabled: rowData?.is_enabled ?? false });
 }

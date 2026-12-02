@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { Database } from '@/types/supabase';
 
-export async function GET(request: NextRequest) {
+interface MembershipRow {
+  organization_id: string;
+}
+
+export async function GET(_request: NextRequest) {
+  void _request;
   const cookieStore = cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -39,7 +43,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ projects: [] });
   }
 
-  const orgIds = memberships.map(m => m.organization_id);
+  const orgIds = (memberships as MembershipRow[]).map(m => m.organization_id);
 
   // Fetch projects with RLS enforcement
   const { data: projects, error } = await supabase
@@ -53,6 +57,15 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.json({ projects });
+}
+
+interface CreateProjectBody {
+  key: string;
+  name: string;
+  description?: string;
+  organizationId?: string;
+  organization_id?: string;
+  orgId?: string;
 }
 
 export async function POST(request: NextRequest) {
@@ -81,7 +94,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const body = await request.json();
+  const body = (await request.json()) as CreateProjectBody;
   const { key, name, description } = body;
   const organizationId = body.organizationId ?? body.organization_id ?? body.orgId ?? '';
 

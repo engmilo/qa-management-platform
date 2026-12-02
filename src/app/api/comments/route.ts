@@ -1,16 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+interface MembershipRow {
+  organization_id: string;
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-async function verifyEntityAccess(supabase: any, userId: string, entityType: string, entityId: string): Promise<boolean> {
+async function verifyEntityAccess(supabase: SupabaseClient, userId: string, entityType: string, entityId: string): Promise<boolean> {
   // 1. Get user's organization memberships
   const { data: memberships } = await supabase
     .from('organization_members')
     .select('organization_id')
     .eq('user_id', userId);
 
-  const orgIds = (memberships ?? []).map((m: any) => m.organization_id).filter(Boolean);
+  const orgIds = (memberships ?? []).map((m: MembershipRow) => m.organization_id).filter(Boolean);
   if (orgIds.length === 0) return false;
 
   // 2. Verify target entity belongs to one of user's organizations
@@ -132,8 +137,8 @@ export async function POST(request: NextRequest) {
 
     const email = user.email || '';
     const author_name =
-      (user.user_metadata as any)?.full_name ||
-      (user.user_metadata as any)?.name ||
+      (user.user_metadata as { full_name?: string; name?: string } | undefined)?.full_name ||
+      (user.user_metadata as { full_name?: string; name?: string } | undefined)?.name ||
       (email ? email.split('@')[0] : 'User');
 
     const { data, error } = await supabase

@@ -2,12 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomBytes } from "crypto";
 import { createRouteSupabaseClient } from "@/lib/supabase/route-client";
 
-function hashKey(v: string) {
+interface ApiKeyRow {
+  id: string;
+  organization_id: string;
+  user_id: string | null;
+  created_by: string | null;
+  name: string | null;
+  scopes: string[] | null;
+  status: string | null;
+  revoked_at: string | null;
+}
+
+function hashKey(v: string): string {
   return createHash("sha256").update(v).digest("hex");
 }
 
 export async function POST(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
@@ -34,14 +45,16 @@ export async function POST(
       return NextResponse.json({ error: "Key not found" }, { status: 404 });
     }
 
+    const oldKeyRow = oldKey as ApiKeyRow;
+
     // 2. Owner check, this was the 403 before
     // Settings keys use created_by, REQ-107 keys use user_id, check both
-    const ownerId = (oldKey as any).user_id || (oldKey as any).created_by;
+    const ownerId = oldKeyRow.user_id || oldKeyRow.created_by;
     if (ownerId && ownerId !== user.id) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    if ((oldKey as any).status === "grace" || (oldKey as any).revoked_at) {
+    if (oldKeyRow.status === "grace" || oldKeyRow.revoked_at) {
       return NextResponse.json(
         { error: "Key already rotated or revoked" },
         { status: 400 }
@@ -54,8 +67,8 @@ export async function POST(
     const keyPrefix = rawNewKey.slice(0, 12);
     const last4 = rawNewKey.slice(-4);
     const graceEndsAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    const oldName = (oldKey as any).name || "API Key";
-    const oldScopes = (oldKey as any).scopes || ["runs:write"];
+    const oldName = oldKeyRow.name || "API Key";
+    const oldScopes = oldKeyRow.scopes || ["runs:write"];
 
     // 4. Create K2
     // FIX for 500: must set name + key_prefix + key_last4 + prefix + last_4
@@ -63,7 +76,7 @@ export async function POST(
     const { data: newKey, error: insertError } = await supabase
       .from("api_keys")
       .insert({
-        organization_id: (oldKey as any).organization_id,
+        organization_id: oldKeyRow.organization_id,
         user_id: user.id,
         created_by: user.id,
         created_by_email: user.email || "",
@@ -97,7 +110,7 @@ export async function POST(
         status: "grace",
         grace_ends_at: graceEndsAt,
       })
-      .eq("id", oldKey.id);
+      .eq("id", oldKeyRow.id);
 
     if (updateError) {
       return NextResponse.json(
@@ -112,13 +125,13 @@ export async function POST(
     // 6. Audit log, do not fail rotate if audit table has different columns
     try {
       await supabase.from("api_key_audit_log").insert({
-        organization_id: (oldKey as any).organization_id,
+        organization_id: oldKeyRow.organization_id,
         user_id: user.id,
-        api_key_id: oldKey.id,
+        api_key_id: oldKeyRow.id,
         action: "rotated",
         details: {
-          old_key_id: oldKey.id,
-          new_key_id: (newKey as any).id,
+          old_key_id: oldKeyRow.id,
+          new_key_id: newKey.id,
           grace_ends_at: graceEndsAt,
         },
       });
@@ -130,18 +143,18 @@ export async function POST(
     return NextResponse.json(
       {
         new_key: rawNewKey,
-        new_key_id: (newKey as any).id,
+        new_key_id: newKey.id,
         new_key_prefix: keyPrefix,
         new_key_last_4: last4,
-        old_key_id: oldKey.id,
+        old_key_id: oldKeyRow.id,
         old_key_status: "grace",
         grace_ends_at: graceEndsAt,
       },
       { status: 201 }
     );
-  } catch (e: any) {
+  } catch (e) {
     return NextResponse.json(
-      { error: "Could not rotate key", detail: e?.message || String(e) },
+      { error: "Could not rotate key", detail: e instanceof Error ? e.message : String(e) },
       { status: 500 }
     );
   }

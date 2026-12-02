@@ -1,16 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError, UUID_RE } from '@/lib/auth/require-org-permission';
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+
+interface ProjectRow {
+  id: string;
+  organization_id: string;
+}
+
+export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
   const { data: project, error } = await supabase.from('projects').select('*').eq('id', params.id).maybeSingle();
   if (error || !project) return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
-  try { await requireOrgPermission(supabase, user.id, (project as any).organization_id, 'canViewReports'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  const projectRow = project as ProjectRow;
+  try { await requireOrgPermission(supabase, user.id, projectRow.organization_id, 'canViewReports'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   return NextResponse.json({ project });
 }
+
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -19,7 +27,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 }); }
   const { data: project } = await supabase.from('projects').select('id, organization_id').eq('id', params.id).maybeSingle();
   if (!project) return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
-  try { await requireOrgPermission(supabase, user.id, (project as any).organization_id, 'canEditProject'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  const projectRow = project as ProjectRow;
+  try { await requireOrgPermission(supabase, user.id, projectRow.organization_id, 'canEditProject'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const patch: Record<string, unknown> = {};
   if (typeof body.name === 'string' && body.name.trim()) patch.name = body.name.trim();
   if (typeof body.description === 'string') patch.description = body.description.trim() || null;
@@ -29,13 +38,15 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ project: updated });
 }
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { data: project } = await supabase.from('projects').select('id, organization_id').eq('id', params.id).maybeSingle();
   if (!project) return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
-  try { await requireOrgPermission(supabase, user.id, (project as any).organization_id, 'canDeleteProject'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  const projectRow = project as ProjectRow;
+  try { await requireOrgPermission(supabase, user.id, projectRow.organization_id, 'canDeleteProject'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const { error } = await supabase.from('projects').delete().eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ deleted: true });

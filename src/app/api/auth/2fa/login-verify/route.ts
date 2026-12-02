@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import speakeasy from 'speakeasy';
 
+interface User2FARow {
+  secret: string;
+  is_enabled: boolean;
+  recovery_codes: string[] | null;
+}
+
 // POST /api/auth/2fa/login-verify — Step 5 of REQ-PROD-001
 // Body: { code: "123456" } — can be a 6-digit TOTP code OR a recovery code like "A3F9-K7Q2"
 // Called AFTER password login, BEFORE letting user into Dashboard
@@ -25,13 +31,15 @@ export async function POST(req: NextRequest) {
     .eq('user_id', user.id)
     .maybeSingle();
 
-  if (!row || !(row as any).is_enabled) {
+  const rowData = row as User2FARow | null;
+
+  if (!rowData || !rowData.is_enabled) {
     // 2FA not enabled — no second factor needed
     return NextResponse.json({ ok: true, method: 'none' });
   }
 
-  const secret = (row as any).secret as string;
-  const recoveryCodes = ((row as any).recovery_codes ?? []) as string[];
+  const secret = rowData.secret;
+  const recoveryCodes = (rowData.recovery_codes ?? []) as string[];
 
   // Case 1: Recovery code (format XXXX-XXXX, contains a dash)
   if (code.includes('-')) {

@@ -2,22 +2,52 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError, UUID_RE } from '@/lib/auth/require-org-permission';
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+interface TestCaseRow {
+  id: string;
+  organization_id: string;
+  project_id?: string;
+}
+
+interface TestCaseStepRow {
+  test_case_id: string;
+  step_number: number;
+  action: string;
+  expected_result: string;
+  status: string;
+}
+
+interface StepInput {
+  action: string;
+  expected: string;
+  expectedResult?: string;
+  expected_result?: string;
+  status?: string;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+type StepInputWithStatus = StepInput & { status?: string };
+
+export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  void authError;
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
   const { data: tc, error } = await supabase.from('test_cases').select('*').eq('id', params.id).maybeSingle();
   if (error || !tc) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
-  try { await requireOrgPermission(supabase, user.id, (tc as any).organization_id, 'canViewReports'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  const testCaseRow = tc as TestCaseRow;
+  try { await requireOrgPermission(supabase, user.id, testCaseRow.organization_id, 'canViewReports'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const [{ data: steps }, { data: links }, { data: recent }, { data: project }] = await Promise.all([
     supabase.from('test_case_steps').select('*').eq('test_case_id', params.id).order('step_number'),
     supabase.from('test_case_requirements').select('requirement_id, requirements(req_key,title)').eq('test_case_id', params.id),
     supabase.from('test_executions').select('id,status,executed_at,test_runs(name)').eq('test_case_id', params.id).order('executed_at', { ascending: false }).limit(5),
-    (tc as any).project_id ? supabase.from('projects').select('id,name,key').eq('id', (tc as any).project_id).maybeSingle() : Promise.resolve({ data: null }),
+    testCaseRow.project_id ? supabase.from('projects').select('id,name,key').eq('id', testCaseRow.project_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  const requirements = (links ?? []).map((l: any) => ({ id: l.requirement_id, req_key: l.requirements?.req_key, title: l.requirements?.title }));
-  return NextResponse.json({ testCase: tc, steps: steps ?? [], requirements, linkedRequirementIds: (links ?? []).map((l: any) => String(l.requirement_id)), recentExecutions: recent ?? [], project: project ?? null });
+  const requirements = (links ?? []).map((l: { requirement_id: string; requirements?: { req_key?: string; title?: string }[] }) => {
+      const req = l.requirements?.[0];
+      return { id: l.requirement_id, req_key: req?.req_key, title: req?.title };
+    });
+  return NextResponse.json({ testCase: tc, steps: steps ?? [], requirements, linkedRequirementIds: (links ?? []).map((l: { requirement_id: string }) => String(l.requirement_id)), recentExecutions: recent ?? [], project: project ?? null });
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
@@ -25,11 +55,12 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
-  let body: Record<string, any>;
+  let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 }); }
   const { data: tc, error } = await supabase.from('test_cases').select('id, organization_id, project_id').eq('id', params.id).maybeSingle();
   if (error || !tc) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
-  try { await requireOrgPermission(supabase, user.id, (tc as any).organization_id, 'canEditTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  const testCaseRow = tc as TestCaseRow;
+  try { await requireOrgPermission(supabase, user.id, testCaseRow.organization_id, 'canEditTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
 
   const patch: Record<string, unknown> = {};
   if (typeof body.title === 'string' && body.title.trim()) patch.title = body.title.trim();
@@ -68,7 +99,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
 
   if (Array.isArray(body.steps)) {
     await supabase.from('test_case_steps').delete().eq('test_case_id', params.id);
-    const steps = (body.steps as any[]).filter((s) => s && (String(s.action ?? '').trim() || String(s.expected ?? s.expectedResult ?? s.expected_result ?? '').trim() || String(s.status ?? '').trim())).map((s, i) => ({
+    const steps = (body.steps as StepInput[]).filter((s) => s && (String(s.action ?? '').trim() || String(s.expected ?? s.expectedResult ?? s.expected_result ?? '').trim() || String(s.status ?? '').trim())).map((s, i) => ({
       test_case_id: params.id, step_number: i + 1,
       action: String(s.action ?? '').trim(),
       expected_result: String(s.expected ?? s.expectedResult ?? s.expected_result ?? '').trim(),
@@ -77,7 +108,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     if (steps.length) {
       const { error: sErr } = await supabase.from('test_case_steps').insert(steps);
       if (sErr) {
-        const withoutStatus = steps.map(({ status, ...rest }: any) => rest);
+        const withoutStatus = steps.map(({ status: _status, ...rest }: TestCaseStepRow) => rest);
         const retry = await supabase.from('test_case_steps').insert(withoutStatus);
         if (retry.error) return NextResponse.json({ error: retry.error.message }, { status: 400 });
       }
@@ -89,10 +120,11 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     const ids = [...new Set(incomingReqIds.filter((x): x is string => typeof x === 'string'))];
     await supabase.from('test_case_requirements').delete().eq('test_case_id', params.id);
     if (ids.length) {
-      const { data: reqs } = await supabase.from('requirements').select('id').eq('project_id', (tc as any).project_id).in('id', ids);
+      const { data: reqs } = await supabase.from('requirements').select('id').eq('project_id', (tc as TestCaseRow).project_id).in('id', ids);
       if ((reqs ?? []).length !== ids.length) return NextResponse.json({ error: 'Choose requirements from the same project.' }, { status: 400 });
       const { error: lErr } = await supabase.from('test_case_requirements').insert(ids.map((id) => ({ test_case_id: params.id, requirement_id: id })));
       if (lErr) return NextResponse.json({ error: lErr.message }, { status: 400 });
+      void lErr;
     }
   }
 
@@ -101,14 +133,15 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   return NextResponse.json({ ok: true, testCase: updated, steps: updatedSteps ?? [] });
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
   const { data: tc } = await supabase.from('test_cases').select('id, organization_id').eq('id', params.id).maybeSingle();
   if (!tc) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
-  try { await requireOrgPermission(supabase, user.id, (tc as any).organization_id, 'canDeleteTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  const testCaseRow = tc as TestCaseRow;
+  try { await requireOrgPermission(supabase, user.id, testCaseRow.organization_id, 'canDeleteTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   await supabase.from('test_case_steps').delete().eq('test_case_id', params.id);
   await supabase.from('test_case_requirements').delete().eq('test_case_id', params.id);
   await supabase.from('test_executions').delete().eq('test_case_id', params.id);

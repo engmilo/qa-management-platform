@@ -1,6 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
+interface ProjectRow {
+  id: string;
+  organization_id: string;
+}
+
+interface CreateMilestoneBody {
+  projectId?: string;
+  project_id?: string;
+  project?: string;
+  versionName?: string;
+  version_name?: string;
+  name?: string;
+  title?: string;
+  description?: string;
+  status?: string;
+  releaseDate?: string;
+  release_date?: string;
+  dueDate?: string;
+  due_date?: string;
+  startDate?: string;
+  start_date?: string;
+}
+
 // FIX: The live UI posts to /api/milestones with { project, name, status: "Planned", dueDate }
 // but the real Supabase table is called `releases` (not `milestones`) and its
 // columns are version_name / status: planning / release_date.
@@ -47,7 +70,7 @@ export async function POST(req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  let body: Record<string, unknown>;
+  let body: CreateMilestoneBody;
   try {
     body = await req.json();
   } catch {
@@ -55,12 +78,12 @@ export async function POST(req: NextRequest) {
   }
 
   // Accept every variant the UI has ever sent
-  const projectId = (body.projectId as string) || (body.project_id as string) || (body.project as string) || '';
+  const projectId = body.projectId || body.project_id || body.project || '';
   const versionName =
-    (body.versionName as string) ||
-    (body.version_name as string) ||
-    (body.name as string) ||
-    (body.title as string) ||
+    body.versionName ||
+    body.version_name ||
+    body.name ||
+    body.title ||
     '';
   const description = typeof body.description === 'string' ? body.description.trim() || null : null;
   const status = mapStatus(body.status);
@@ -82,9 +105,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Project not found. Please re-select the project.' }, { status: 400 });
   }
 
+  const projectRow = project as ProjectRow;
+
   const insertRow = {
     project_id: projectId,
-    organization_id: (project as any).organization_id,
+    organization_id: projectRow.organization_id,
     version_name: versionName.trim(),
     description,
     status,

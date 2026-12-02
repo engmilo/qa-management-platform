@@ -3,6 +3,9 @@
 
 import type { UserRole } from '@/types/supabase';
 
+export type PermissionKey = keyof UserPermissions;
+export type ModuleKey = 'projects' | 'requirements' | 'test-cases' | 'test-plans' | 'test-execution' | 'defects' | 'reports' | 'ai-assistant' | 'settings';
+
 export interface UserPermissions {
   role: UserRole;
   canCreateProject: boolean;

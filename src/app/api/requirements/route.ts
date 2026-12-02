@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { Database } from '@/types/supabase';
 
 export async function GET(request: NextRequest) {
   const cookieStore = cookies();
@@ -23,9 +22,9 @@ export async function GET(request: NextRequest) {
     }
   );
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user }, error } = await supabase.auth.getUser();
 
-  if (!user) {
+  if (error || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -38,10 +37,10 @@ export async function GET(request: NextRequest) {
     query = query.eq('project_id', projectId);
   }
 
-  const { data: requirements, error } = await query;
+  const { data: requirements, error: queryError } = await query;
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  if (queryError) {
+    return NextResponse.json({ error: queryError.message }, { status: 500 });
   }
 
   return NextResponse.json({ requirements });
@@ -67,9 +66,9 @@ export async function POST(request: NextRequest) {
     }
   );
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user }, error } = await supabase.auth.getUser();
 
-  if (!user) {
+  if (error || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -97,6 +96,7 @@ export async function POST(request: NextRequest) {
   if (projectError || !project) {
     return NextResponse.json({ error: 'Select a project you can access.' }, { status: 400 });
   }
+  const projectRow = project as { id: string; organization_id: string };
 
   const validPriorities = ['low', 'medium', 'high', 'critical'];
   const validStatuses = ['draft', 'under_review', 'approved', 'implemented', 'verified', 'rejected'];
@@ -105,9 +105,9 @@ export async function POST(request: NextRequest) {
   const status = typeof body.status === 'string' && validStatuses.includes(body.status) ? body.status : 'draft';
   const type = typeof body.type === 'string' && validTypes.includes(body.type) ? body.type : 'functional';
 
-  const { data: requirement, error } = await supabase.from('requirements').insert([{
-    project_id: project.id,
-    organization_id: project.organization_id,
+  const { data: requirement, error: insertError } = await supabase.from('requirements').insert([{
+    project_id: projectRow.id,
+    organization_id: projectRow.organization_id,
     req_key: reqKey,
     title,
     description: typeof body.description === 'string' ? body.description.trim() || null : null,
@@ -115,12 +115,12 @@ export async function POST(request: NextRequest) {
     status,
     type,
     owner_id: user.id,
-  }] as any).select().single();
+  }]).select().single();
 
-  if (error) {
+  if (insertError) {
     return NextResponse.json(
-      { error: error.code === '23505' ? 'That requirement key is already used in this project.' : error.message },
-      { status: error.code === '23505' ? 409 : 400 }
+      { error: insertError.code === '23505' ? 'That requirement key is already used in this project.' : insertError.message },
+      { status: insertError.code === '23505' ? 409 : 400 }
     );
   }
 

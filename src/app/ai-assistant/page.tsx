@@ -10,17 +10,46 @@ type Project = { id: string; name: string };
 type Requirement = { id: string; label: string; project_id: string };
 type GenCase = { title: string; description: string; preconditions: string; steps: { action: string; expected_result: string }[]; priority: string; test_type: string; suggestedCaseKey: string };
 
-function normProjects(data: any): Project[] {
-  const raw: any[] = Array.isArray(data) ? data : Array.isArray(data?.projects) ? data.projects : Array.isArray(data?.data) ? data.data : [];
-  return raw.map((r: any) => ({ id: String(r?.id ?? ''), name: String(r?.name ?? r?.title ?? '') })).filter((x) => x.id && x.name);
+interface RawApiResponse {
+  id?: unknown;
+  name?: unknown;
+  title?: unknown;
+  projects?: unknown[];
+  requirements?: unknown[];
+  data?: unknown[];
+  project_id?: unknown;
+  projectId?: unknown;
+  req_key?: unknown;
 }
-function normReqs(data: any): Requirement[] {
-  const raw: any[] = Array.isArray(data) ? data : Array.isArray(data?.requirements) ? data.requirements : Array.isArray(data?.data) ? data.data : [];
-  return raw.map((r: any) => ({
-    id: String(r?.id ?? ''),
-    project_id: String(r?.project_id ?? r?.projectId ?? ''),
-    label: String(r?.req_key ? `${r.req_key} — ${r.title || r.name || ''}` : (r?.title ?? r?.name ?? '')),
-  })).filter((x) => x.id && x.label);
+
+function normProjects(data: unknown): Project[] {
+  const raw: RawApiResponse[] = Array.isArray(data)
+    ? (data as RawApiResponse[])
+    : Array.isArray((data as RawApiResponse)?.projects)
+    ? ((data as RawApiResponse).projects as RawApiResponse[])
+    : Array.isArray((data as RawApiResponse)?.data)
+    ? ((data as RawApiResponse).data as RawApiResponse[])
+    : [];
+  return raw
+    .map((r) => ({ id: String(r?.id ?? ''), name: String(r?.name ?? r?.title ?? '') }))
+    .filter((x) => x.id && x.name);
+}
+
+function normReqs(data: unknown): Requirement[] {
+  const raw: RawApiResponse[] = Array.isArray(data)
+    ? (data as RawApiResponse[])
+    : Array.isArray((data as RawApiResponse)?.requirements)
+    ? ((data as RawApiResponse).requirements as RawApiResponse[])
+    : Array.isArray((data as RawApiResponse)?.data)
+    ? ((data as RawApiResponse).data as RawApiResponse[])
+    : [];
+  return raw
+    .map((r) => ({
+      id: String(r?.id ?? ''),
+      project_id: String(r?.project_id ?? r?.projectId ?? ''),
+      label: String(r?.req_key ? `${r.req_key} — ${r.title ?? r.name ?? ''}` : (r?.title ?? r?.name ?? '')),
+    }))
+    .filter((x) => x.id && x.label);
 }
 
 export default function AIAssistantPage() {
@@ -66,7 +95,14 @@ export default function AIAssistantPage() {
   useEffect(() => { autoGrow(); }, [input]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
 
-  const send = async (e?: React.FormEvent) => {
+  interface AiResponse {
+  reply?: string;
+  message?: string;
+  answer?: string;
+  error?: string;
+}
+
+const send = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const q = input.trim();
     if (!q || sending) return;
@@ -76,7 +112,7 @@ export default function AIAssistantPage() {
     try {
       const res = await fetch('/api/ai-assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: q }) });
       const text = await res.text();
-      let data: any = {};
+      let data: AiResponse = {};
       try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
       if (!res.ok) throw new Error(data.error || 'Could not get a reply.');
       const reply = data.reply || data.message || data.answer || 'No reply.';
@@ -93,16 +129,21 @@ export default function AIAssistantPage() {
     setMessages([{ role: 'assistant', text: 'Cleared. What do you want to do next?' }]);
   };
 
-  const generate = async () => {
+  interface GenerateResponse {
+  cases?: GenCase[];
+  error?: string;
+}
+
+const generate = async () => {
     setGenError(''); setGenMsg(''); setGenCases([]); setGenSelected([]);
     if (!genProjectId) { setGenError('Select a project.'); return; }
     if (!genReqId) { setGenError('Select a requirement.'); return; }
     setGenLoading(true);
     try {
       const res = await fetch('/api/ai-assistant/generate-test-cases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: genProjectId, requirementId: genReqId }) });
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => ({}))) as GenerateResponse;
       if (!res.ok) throw new Error(data.error || 'Could not generate test cases.');
-      const cases = (data.cases || []) as GenCase[];
+      const cases = data.cases || [];
       setGenCases(cases);
       setGenSelected(cases.map((c) => c.suggestedCaseKey));
       setGenMsg(`${cases.length} cases generated. Tick the ones you want, then Create Selected.`);

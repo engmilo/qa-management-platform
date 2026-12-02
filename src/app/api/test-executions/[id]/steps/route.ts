@@ -1,13 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
+interface TestCaseStepRow {
+  id: string;
+  step_number: number;
+  action: string;
+  expected_result: string;
+  status?: string;
+  actual_result?: string;
+  comments?: string;
+  test_case_step_id?: string;
+}
+
+interface ExecutionStepRow {
+  test_execution_id: string;
+  test_case_step_id: string | null;
+  step_number: number;
+  action: string;
+  expected_result: string;
+  status: string;
+  actual_result: string;
+  comments: string;
+}
+
 // P1.3 Per-step execution — API only
 // GET  /api/test-executions/[id]/steps  — returns steps for one execution
 // PATCH /api/test-executions/[id]/steps — saves per-step results + updates overall execution status
 // AUTO-COMPLETE: if every execution in the run is decided (not not_run),
 // the run is marked completed automatically.
 
-function overallFromSteps(steps: { status: string }[]) {
+function overallFromSteps(steps: { status: string }[]): string {
   if (steps.length === 0) return 'not_run';
   if (steps.some((s) => s.status === 'failed')) return 'failed';
   if (steps.some((s) => s.status === 'blocked')) return 'blocked';
@@ -19,8 +41,8 @@ function overallFromSteps(steps: { status: string }[]) {
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = createRouteSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const { data: exec, error: execErr } = await supabase
     .from('test_executions')
@@ -34,17 +56,20 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     supabase.from('test_execution_steps').select('*').eq('test_execution_id', params.id).order('step_number'),
   ]);
 
-  const savedByNumber = new Map((execSteps ?? []).map((s: any) => [s.step_number, s]));
+  const savedByNumber = new Map<number, TestCaseStepRow>((execSteps ?? []).map((s: TestCaseStepRow) => [s.step_number, s]));
   const base = (caseSteps ?? []).length > 0 ? caseSteps : (execSteps ?? []);
-  const steps = base.map((s: any) => {
+  if (!base || base.length === 0) {
+    return NextResponse.json({ execution: exec, steps: [] });
+  }
+  const steps = base.map((s: TestCaseStepRow) => {
     const saved = savedByNumber.get(s.step_number);
     return {
       step_number: s.step_number,
       action: saved?.action ?? s.action ?? '',
       expected_result: saved?.expected_result ?? s.expected_result ?? '',
-      status: saved?.status ?? 'not_run',
-      actual_result: saved?.actual_result ?? '',
-      comments: saved?.comments ?? '',
+      status: saved?.status ?? s.status ?? 'not_run',
+      actual_result: saved?.actual_result ?? s.actual_result ?? '',
+      comments: saved?.comments ?? s.comments ?? '',
       test_case_step_id: s.id ?? saved?.test_case_step_id ?? null,
     };
   });
@@ -54,10 +79,10 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = createRouteSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  let body: any;
+  let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }); }
   if (!Array.isArray(body.steps)) return NextResponse.json({ error: 'steps array required' }, { status: 400 });
 
@@ -68,16 +93,19 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     .maybeSingle();
   if (execErr || !exec) return NextResponse.json({ error: 'Execution not found.' }, { status: 404 });
 
-  const rows = body.steps.map((s: any) => ({
-    test_execution_id: params.id,
-    test_case_step_id: s.test_case_step_id ?? null,
-    step_number: Number(s.step_number),
-    action: s.action ?? '',
-    expected_result: s.expected_result ?? '',
-    status: ['not_run', 'passed', 'failed', 'blocked', 'retest', 'not_applicable'].includes(s.status) ? s.status : 'not_run',
-    actual_result: s.actual_result ?? '',
-    comments: s.comments ?? '',
-  }));
+  const rows: ExecutionStepRow[] = (body.steps as unknown[]).map((s: unknown) => {
+    const step = s as Record<string, unknown>;
+    return {
+      test_execution_id: params.id,
+      test_case_step_id: (step.test_case_step_id as string) ?? null,
+      step_number: Number(step.step_number),
+      action: (step.action as string) ?? '',
+      expected_result: (step.expected_result as string) ?? '',
+      status: ['not_run', 'passed', 'failed', 'blocked', 'retest', 'not_applicable'].includes(step.status as string) ? step.status as string : 'not_run',
+      actual_result: (step.actual_result as string) ?? '',
+      comments: (step.comments as string) ?? '',
+    };
+  });
 
   const { error: upErr } = await supabase
     .from('test_execution_steps')
@@ -96,28 +124,28 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   // If every execution in this run is decided (passed / failed / blocked / retest / not_applicable),
   // mark the run completed automatically.
   let autoCompleted = false;
-  if (overall !== 'not_run' && (exec as any).test_run_id) {
+  if (overall !== 'not_run' && exec.test_run_id) {
     const { data: allExecs } = await supabase
       .from('test_executions')
       .select('status')
-      .eq('test_run_id', (exec as any).test_run_id);
+      .eq('test_run_id', exec.test_run_id);
 
     const allDecided =
       (allExecs ?? []).length > 0 &&
-      (allExecs ?? []).every((e: any) => e.status !== 'not_run');
+      (allExecs ?? []).every((e: { status: string }) => e.status !== 'not_run');
 
     if (allDecided) {
       const { data: run } = await supabase
         .from('test_runs')
         .select('id, status')
-        .eq('id', (exec as any).test_run_id)
+        .eq('id', exec.test_run_id)
         .maybeSingle();
 
-      if (run && (run as any).status !== 'completed') {
+      if (run && run.status !== 'completed') {
         const { error: runErr } = await supabase
           .from('test_runs')
           .update({ status: 'completed', completed_at: new Date().toISOString() })
-          .eq('id', (exec as any).test_run_id);
+          .eq('id', exec.test_run_id);
         if (!runErr) autoCompleted = true;
       }
     }

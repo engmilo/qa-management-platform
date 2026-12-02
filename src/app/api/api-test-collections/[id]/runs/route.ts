@@ -1,8 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
-import { validateApiKey, hasScope } from '@/lib/api-key-auth';
-import { checkApiKeyRateLimit } from '@/lib/rate-limit';
+
+interface CollectionRow {
+  organization_id: string;
+  base_url?: string;
+  headers?: Record<string, string>;
+  auth_config?: Record<string, unknown>;
+  variables?: Record<string, string>;
+}
+
+interface TestCaseRow {
+  id: string;
+  path: string;
+  method: string;
+  headers: Record<string, string>;
+  query_params: Record<string, string>;
+  body: unknown;
+  assertions: AssertionRow[];
+}
+
+interface AssertionRow {
+  type: string;
+  operator: string;
+  value: string | number;
+  target?: string;
+}
+
+interface AssertionResult {
+  assertion: AssertionRow;
+  passed: boolean;
+  actual: unknown;
+}
+
+interface RunSummary {
+  total: number;
+  passed: number;
+  failed: number;
+  skipped: number;
+  passRate: number;
+}
 
 export async function GET(
   request: NextRequest,
@@ -94,9 +131,10 @@ async function executeRunInBackground(runId: string, organizationId: string) {
 
     if (!testCases?.length) throw new Error('No test cases in collection');
 
-    const baseUrl = run.api_test_collections.base_url || '';
-    const globalHeaders = run.api_test_collections.headers || {};
-    const authConfig = run.api_test_collections.auth_config || {};
+    const collectionData = run.api_test_collections as CollectionRow;
+    const baseUrl = collectionData.base_url || '';
+    const globalHeaders = collectionData.headers || {};
+    const authConfig = collectionData.auth_config || {};
     const variables = run.variables || {};
 
     let passed = 0, failed = 0, skipped = 0;
@@ -109,7 +147,7 @@ async function executeRunInBackground(runId: string, organizationId: string) {
       else skipped++;
     }
 
-    const summary = {
+    const summary: RunSummary = {
       total: testCases.length,
       passed,
       failed,
@@ -126,7 +164,7 @@ async function executeRunInBackground(runId: string, organizationId: string) {
       })
       .eq('id', runId);
 
-  } catch (error) {
+  } catch {
     await supabase
       .from('api_test_runs')
       .update({
@@ -138,7 +176,7 @@ async function executeRunInBackground(runId: string, organizationId: string) {
 }
 
 async function executeAPITestCase(
-  testCase: any,
+  testCase: TestCaseRow,
   baseUrl: string,
   globalHeaders: Record<string, string>,
   authConfig: Record<string, unknown>,
@@ -181,7 +219,7 @@ async function executeAPITestCase(
       responseBody = await response.text();
     }
 
-    const assertionResults = testCase.assertions?.map((assertion: any) => {
+    const assertionResults: AssertionResult[] = testCase.assertions?.map((assertion: AssertionRow) => {
       let actual: unknown;
       let passed = false;
 

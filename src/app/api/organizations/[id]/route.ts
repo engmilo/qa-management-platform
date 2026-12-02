@@ -2,11 +2,74 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
-import type { Database } from '@/types/supabase';
+
+interface ProfileRow {
+  id: string;
+  email: string;
+  full_name: string | null;
+}
+
+interface OrgMembershipRow {
+  role: string;
+}
+
+
+interface MemberOutput {
+  userId: string;
+  role: string;
+  email: string;
+  fullName: string;
+  isCurrentUser: boolean;
+}
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
   const cookieStore = cookies();
-  const supabase = createServerClient<Database>(
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value;
+        },
+        set(name: string, value: string, options: CookieOptions) {
+          cookieStore.set({ name, value, ...options });
+        },
+        remove(name: string, options: CookieOptions) {
+          cookieStore.set({ name, value: '', ...options });
+        },
+      },
+    }
+  );
+
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const { name } = await request.json();
+
+  if (!name) {
+    return NextResponse.json({ error: 'Name is required' }, { status: 400 });
+  }
+
+  const { data: org, error: updateError } = await supabase
+    .from('organizations')
+    .update({ name })
+    .eq('id', params.id)
+    .select()
+    .single();
+
+  if (updateError) {
+    return NextResponse.json({ error: updateError.message }, { status: 400 });
+  }
+
+  return NextResponse.json({ organization: org });
+}
+
+export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+  const cookieStore = cookies();
+  const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -25,64 +88,16 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   );
 
   const { data: { user } } = await supabase.auth.getUser();
-
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { name } = await request.json();
-
-  if (!name) {
-    return NextResponse.json({ error: 'Name is required' }, { status: 400 });
-  }
-
-  // The hand-maintained Database type omits generated table metadata, so
-  // Supabase infers this update as `never`; keep the cast scoped to this query.
-  const organizationQuery = supabase.from('organizations') as any;
-  const { data: org, error } = await organizationQuery
-    .update({ name })
-    .eq('id', params.id)
-    .select()
-    .single();
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
-  }
-
-  return NextResponse.json({ organization: org });
-}
-
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
-  const cookieStore = cookies();
-  const supabase = createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value;
-        },
-        set(name: string, value: string, options: CookieOptions) {
-          cookieStore.set({ name, value, ...options });
-        },
-        remove(name: string, options: CookieOptions) {
-          cookieStore.set({ name, value: '', ...options });
-        },
-      },
-    }
-  );
-
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  const memberQuery = supabase.from('organization_members') as any;
-  const { data: membership, error: membershipError } = await memberQuery
-    .select('role')
-    .eq('organization_id', params.id)
-    .eq('user_id', user.id)
-    .maybeSingle();
+  const { data: membership, error: membershipError } = await supabase
+      .from('organization_members')
+      .select('role')
+      .eq('organization_id', params.id)
+      .eq('user_id', user.id)
+      .maybeSingle<OrgMembershipRow>();
 
   if (membershipError) {
     return NextResponse.json({ error: 'Could not verify your organization access.' }, { status: 500 });
@@ -90,7 +105,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   if (!membership) {
     return NextResponse.json({ error: 'Organization not found.' }, { status: 404 });
   }
-  if (membership.role !== 'org_admin' && membership.role !== 'super_admin') {
+  const membershipRow = membership as OrgMembershipRow;
+  if (membershipRow.role !== 'org_admin' && membershipRow.role !== 'super_admin') {
     return NextResponse.json({ error: 'Only organization admins can add members.' }, { status: 403 });
   }
 
@@ -155,7 +171,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
 export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
   const cookieStore = cookies();
-  const supabase = createServerClient<Database>(
+  const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -167,17 +183,17 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
     }
   );
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const membershipQuery = supabase.from('organization_members') as any;
-  const { data: membership, error: membershipError } = await membershipQuery
-    .select('role')
-    .eq('organization_id', params.id)
-    .eq('user_id', user.id)
-    .maybeSingle();
+  const { data: membership, error: membershipError } = await supabase
+      .from('organization_members')
+      .select('role')
+      .eq('organization_id', params.id)
+      .eq('user_id', user.id)
+      .maybeSingle<OrgMembershipRow>();
 
   if (membershipError) {
     return NextResponse.json({ error: 'Could not verify your organization access.' }, { status: 500 });
@@ -185,7 +201,8 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
   if (!membership) {
     return NextResponse.json({ error: 'Organization not found.' }, { status: 404 });
   }
-  if (membership.role !== 'org_admin' && membership.role !== 'super_admin') {
+  const membershipRow = membership as OrgMembershipRow;
+  if (membershipRow.role !== 'org_admin' && membershipRow.role !== 'super_admin') {
     return NextResponse.json({ error: 'Only organization admins can view members.' }, { status: 403 });
   }
 
@@ -199,7 +216,7 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
-  const { data: rows, error: membersError } = await (admin.from('organization_members') as any)
+  const { data: rows, error: membersError } = await admin.from('organization_members')
     .select('user_id, role')
     .eq('organization_id', params.id);
 
@@ -212,7 +229,7 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
     return NextResponse.json({ members: [] }, { headers: { 'Cache-Control': 'no-store' } });
   }
 
-  const { data: profiles, error: profilesError } = await (admin.from('profiles') as any)
+  const { data: profiles, error: profilesError } = await admin.from('profiles')
     .select('id, email, full_name')
     .in('id', memberships.map((item) => item.user_id));
 
@@ -220,8 +237,8 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
     return NextResponse.json({ error: 'Could not load member profiles.' }, { status: 500 });
   }
 
-  const profileById = new Map<string, { id: string; email: string; full_name: string | null }>();
-  for (const profile of (profiles ?? []) as Array<{ id: string; email: string; full_name: string | null }>) {
+  const profileById = new Map<string, ProfileRow>();
+  for (const profile of (profiles ?? []) as ProfileRow[]) {
     profileById.set(profile.id, profile);
   }
 
@@ -233,7 +250,7 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
       email: profile?.email ?? '',
       fullName: profile?.full_name || profile?.email || 'Unknown user',
       isCurrentUser: item.user_id === user.id,
-    };
+    } as MemberOutput;
   });
 
   return NextResponse.json({ members }, { headers: { 'Cache-Control': 'no-store' } });
@@ -241,7 +258,7 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
 
 export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
   const cookieStore = cookies();
-  const supabase = createServerClient<Database>(
+  const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -253,17 +270,18 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
     }
   );
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const membershipQuery = supabase.from('organization_members') as any;
-  const { data: membership, error: membershipError } = await membershipQuery
+  
+const { data: membership, error: membershipError } = await supabase
+    .from('organization_members')
     .select('role')
     .eq('organization_id', params.id)
     .eq('user_id', user.id)
-    .maybeSingle();
+    .maybeSingle<OrgMembershipRow>();
 
   if (membershipError) {
     return NextResponse.json({ error: 'Could not verify your organization access.' }, { status: 500 });
@@ -271,7 +289,8 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
   if (!membership) {
     return NextResponse.json({ error: 'Organization not found.' }, { status: 404 });
   }
-  if (membership.role !== 'org_admin' && membership.role !== 'super_admin') {
+  const membershipRow = membership as OrgMembershipRow;
+  if (membershipRow.role !== 'org_admin' && membershipRow.role !== 'super_admin') {
     return NextResponse.json({ error: 'Only organization admins can deactivate members.' }, { status: 403 });
   }
 
@@ -299,8 +318,8 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
-  const adminMembershipQuery = admin.from('organization_members') as any;
-  const { data: target, error: targetError } = await adminMembershipQuery
+  const { data: target, error: targetError } = await admin
+    .from('organization_members')
     .select('user_id, role')
     .eq('organization_id', params.id)
     .eq('user_id', userId)
@@ -312,11 +331,13 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
   if (!target) {
     return NextResponse.json({ error: 'That user is not a member of this organization.' }, { status: 404 });
   }
-  if (target.role === 'org_admin' || target.role === 'super_admin') {
+  const targetRow = target as { user_id: string; role: string };
+  if (targetRow.role === 'org_admin' || targetRow.role === 'super_admin') {
     return NextResponse.json({ error: 'Organization administrators cannot be deactivated.' }, { status: 403 });
   }
 
-  const { error: deactivateError } = await adminMembershipQuery
+  const { error: deactivateError } = await admin
+    .from('organization_members')
     .delete()
     .eq('organization_id', params.id)
     .eq('user_id', userId);
