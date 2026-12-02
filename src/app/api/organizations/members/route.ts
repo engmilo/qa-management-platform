@@ -14,16 +14,6 @@ interface ProfileRow {
   full_name: string | null;
 }
 
-interface AuthUser {
-  id: string;
-  email: string | null;
-  user_metadata: {
-    full_name?: string;
-    display_name?: string;
-    name?: string;
-  };
-}
-
 interface MemberOutput {
   user_id: string;
   organization_id: string;
