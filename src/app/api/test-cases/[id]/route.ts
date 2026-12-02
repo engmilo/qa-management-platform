@@ -108,7 +108,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     if (steps.length) {
       const { error: sErr } = await supabase.from('test_case_steps').insert(steps);
       if (sErr) {
-        const withoutStatus = steps.map(({ status: _status, ...rest }: TestCaseStepRow) => rest);
+        const withoutStatus = steps.map(({ status, ...rest }: TestCaseStepRow) => rest);
         const retry = await supabase.from('test_case_steps').insert(withoutStatus);
         if (retry.error) return NextResponse.json({ error: retry.error.message }, { status: 400 });
       }

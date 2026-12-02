@@ -2,11 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
 
-interface ProjectRow {
-  id: string;
-  organization_id: string;
-}
-
 // GET /api/test-suites?projectId= & testPlanId=
 export async function GET(request: NextRequest) {
   const supabase = createRouteSupabaseClient();
