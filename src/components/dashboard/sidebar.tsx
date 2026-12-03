@@ -65,7 +65,7 @@ export function Sidebar() {
           <ShieldCheck className="w-[18px] h-[18px] stroke-[2]" />
         </div>
         {!collapsed && <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-tight text-slate-900 dark:text-white">QA Platform</span>}
-        <Button variant="secondary" size="sm" type="button"
+                <Button variant="ghost" size="sm" type="button" className="border-0 shadow-none outline-none ring-0 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
           onClick={() => setCollapsed((value) => !value)}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
