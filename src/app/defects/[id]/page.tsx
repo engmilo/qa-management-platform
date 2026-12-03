@@ -8,6 +8,27 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ArrowLeft, Trash2, Bug } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
+interface DefectRow {
+  id: string;
+  defect_key?: string;
+  summary?: string;
+  description?: string | null;
+  severity?: string;
+  priority?: string;
+  status?: string;
+  environment?: string | null;
+  expected_result?: string | null;
+  actual_result?: string | null;
+  steps?: unknown;
+  steps_to_reproduce?: unknown;
+  created_at?: string;
+  test_case_id?: string | null;
+  test_execution_id?: string | null;
+  test_cases?: { case_key?: string; title?: string } | null;
+  test_executions?: { status?: string } | null;
+  [key: string]: unknown;
+}
+
 export default function DefectDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -15,7 +36,7 @@ export default function DefectDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
-  const [defect, setDefect] = useState<any>(null);
+  const [defect, setDefect] = useState<DefectRow | null>(null);
   const [saving, setSaving] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -27,7 +48,7 @@ export default function DefectDetailPage() {
   });
   const [steps, setSteps] = useState<string[]>([]);
 
-  const parseDefectSteps = (d: any): string[] => {
+  const parseDefectSteps = (d: DefectRow | null | undefined): string[] => {
     const raw = d?.steps ?? d?.steps_to_reproduce ?? '';
     if (Array.isArray(raw)) return raw.filter(Boolean);
     if (typeof raw === 'string' && raw.trim()) {
