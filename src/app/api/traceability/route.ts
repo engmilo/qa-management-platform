@@ -1,6 +1,53 @@
 import { NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
+interface RequirementRow {
+  id: unknown;
+  req_key?: unknown;
+  code?: unknown;
+  key?: unknown;
+  title?: unknown;
+  name?: unknown;
+  project_id?: unknown;
+  project_name?: unknown;
+  [key: string]: unknown;
+}
+
+interface TestCaseRow {
+  id: unknown;
+  case_key?: unknown;
+  key?: unknown;
+  code?: unknown;
+  title?: unknown;
+  name?: unknown;
+  [key: string]: unknown;
+}
+
+interface LinkRow {
+  requirement_id: unknown;
+  test_case_id: unknown;
+  [key: string]: unknown;
+}
+
+interface DefectRow {
+  id: unknown;
+  requirement_id?: unknown;
+  test_case_id?: unknown;
+  defect_key?: unknown;
+  key?: unknown;
+  code?: unknown;
+  summary?: unknown;
+  title?: unknown;
+  [key: string]: unknown;
+}
+
+interface ProjectRow {
+  id: unknown;
+  name?: unknown;
+  title?: unknown;
+  [key: string]: unknown;
+}
+
 export async function GET() {
   const supabase = createRouteSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -21,29 +68,29 @@ export async function GET() {
     supabase.from('projects').select('*'),
   ]);
 
-  const allReqs = reqs ?? [];
-  const allCases = cases ?? [];
-  const allLinks = links ?? [];
-  const allDefects = defects ?? [];
-  const allProjects = projects ?? [];
+  const allReqs = (reqs ?? []) as RequirementRow[];
+  const allCases = (cases ?? []) as TestCaseRow[];
+  const allLinks = (links ?? []) as LinkRow[];
+  const allDefects = (defects ?? []) as DefectRow[];
+  const allProjects = (projects ?? []) as ProjectRow[];
 
-  const caseById = new Map(allCases.map((c: any) => [String(c.id), c]));
-  const projectById = new Map(allProjects.map((p: any) => [String(p.id), p]));
+  const caseById = new Map(allCases.map((c: TestCaseRow) => [String(c.id), c]));
+  const projectById = new Map(allProjects.map((p: ProjectRow) => [String(p.id), p]));
 
-  const rows = allReqs.map((req: any) => {
+  const rows = allReqs.map((req: RequirementRow) => {
     const reqId = String(req.id);
     // All test_case_ids linked to this requirement via join table
     const linkedCaseIds = allLinks
-      .filter((l: any) => String(l.requirement_id) === reqId)
-      .map((l: any) => String(l.test_case_id));
+      .filter((l: LinkRow) => String(l.requirement_id) === reqId)
+      .map((l: LinkRow) => String(l.test_case_id));
     const linkedCases = linkedCaseIds
       .map((id) => caseById.get(id))
-      .filter(Boolean)
-      .sort((a: any, b: any) => String(a.case_key ?? a.key ?? a.code ?? a.id).localeCompare(String(b.case_key ?? b.key ?? b.code ?? b.id), undefined, { numeric: true, sensitivity: 'base' }));
+      .filter((c): c is TestCaseRow => Boolean(c))
+      .sort((a: TestCaseRow, b: TestCaseRow) => String(a.case_key ?? a.key ?? a.code ?? a.id).localeCompare(String(b.case_key ?? b.key ?? b.code ?? b.id), undefined, { numeric: true, sensitivity: 'base' }));
     const linkedSet = new Set(linkedCaseIds);
 
     // Defects: directly on requirement OR via a linked test case
-    const linkedDefects = allDefects.filter((d: any) => {
+    const linkedDefects = allDefects.filter((d: DefectRow) => {
       if (String(d.requirement_id ?? '') === reqId) return true;
       if (linkedSet.has(String(d.test_case_id ?? ''))) return true;
       return false;
@@ -59,12 +106,12 @@ export async function GET() {
       project,
       projectId: req.project_id ?? null,
       testCases: linkedCases.length,
-      testCaseList: linkedCases.map((c: any) => ({
+      testCaseList: linkedCases.map((c: TestCaseRow) => ({
         code: c.case_key ?? c.key ?? c.code ?? c.id,
         title: c.title ?? c.name ?? '',
       })),
       defects: linkedDefects.length,
-      defectList: linkedDefects.map((d: any) => ({
+      defectList: linkedDefects.map((d: DefectRow) => ({
         key: d.defect_key ?? d.key ?? d.code ?? d.id,
         summary: d.summary ?? d.title ?? '',
       })),
