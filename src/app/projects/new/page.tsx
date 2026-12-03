@@ -11,29 +11,36 @@ import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 type Org = { id: string; name: string };
 
 // Same normalize as your working Projects page — unchanged
-function normalizeOrgs(data: any): Org[] {
-  const rawList: any[] = Array.isArray(data)
-    ? data
-    : Array.isArray(data?.organizations)
-      ? data.organizations
-      : Array.isArray(data?.data)
-        ? data.data
-        : Array.isArray(data?.orgs)
-          ? data.orgs
+type RawRecord = Record<string, unknown>;
+
+function normalizeOrgs(data: unknown): Org[] {
+  const obj = data as { organizations?: unknown; data?: unknown; orgs?: unknown } | null;
+  const rawList: RawRecord[] = Array.isArray(data)
+    ? (data as RawRecord[])
+    : Array.isArray(obj?.organizations)
+      ? (obj.organizations as RawRecord[])
+      : Array.isArray(obj?.data)
+        ? (obj.data as RawRecord[])
+        : Array.isArray(obj?.orgs)
+          ? (obj.orgs as RawRecord[])
           : [];
   return rawList
-    .map((raw: any) => ({
-      id: String(raw?.id ?? raw?.organization_id ?? raw?.org_id ?? raw?.organization?.id ?? ''),
-      name: String(
-        raw?.name ??
-        raw?.organization_name ??
-        raw?.title ??
-        raw?.label ??
-        raw?.organization?.name ??
-        raw?.organizations?.name ??
-        'Zamir Oy'
-      ),
-    }))
+    .map((raw: RawRecord) => {
+      const org = raw.organization as { id?: unknown; name?: unknown } | undefined;
+      const orgs = raw.organizations as { name?: unknown } | undefined;
+      return {
+        id: String(raw.id ?? raw.organization_id ?? raw.org_id ?? org?.id ?? ''),
+        name: String(
+          raw.name ??
+          raw.organization_name ??
+          raw.title ??
+          raw.label ??
+          org?.name ??
+          orgs?.name ??
+          'Zamir Oy'
+        ),
+      };
+    })
     .filter((o) => o.id && o.name);
 }
 
