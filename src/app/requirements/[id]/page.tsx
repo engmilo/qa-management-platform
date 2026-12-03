@@ -8,6 +8,25 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
+interface RequirementRow {
+  id: string;
+  req_key?: string;
+  title?: string;
+  description?: string | null;
+  priority?: string;
+  status?: string;
+  type?: string;
+  project_id?: string;
+  [key: string]: unknown;
+}
+
+interface ProjectRow {
+  id: string;
+  name?: string;
+  key?: string;
+  [key: string]: unknown;
+}
+
 export default function RequirementDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -15,8 +34,8 @@ export default function RequirementDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
-  const [req, setReq] = useState<any>(null);
-  const [projects, setProjects] = useState<any[]>([]);
+  const [req, setReq] = useState<RequirementRow | null>(null);
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [saving, setSaving] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -115,7 +134,7 @@ export default function RequirementDetailPage() {
                     <label className={labelCls}>Project *</label>
                     <select value={form.project_id} onChange={(e) => setForm({ ...form, project_id: e.target.value })} required className={inputCls}>
                       <option value="">Select project…</option>
-                      {projects.map((p: any) => (<option key={p.id} value={p.id}>{p.name}</option>))}
+                      {projects.map((p: ProjectRow) => (<option key={p.id} value={p.id}>{p.name}</option>))}
                     </select>
                     <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1 whitespace-nowrap">Zamir Oy in the header is your organization. Project is the project below it — here it is “QA Management Platform”.</p>
                   </div>
