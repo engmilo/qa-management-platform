@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
     if (!hasScope(auth.scopes || [], 'performance:write')) return NextResponse.json({ error: `Forbidden: scope required: performance:write` }, { status: 403 });
 
-    const rateLimit = checkApiKeyRateLimit(auth.apiKey?.id, auth.organization_id, 'performance-tests:POST');
+    const rateLimit = checkApiKeyRateLimit(auth.apiKey?.id, auth.organization_id ?? '', 'performance-tests:POST');
     if (!rateLimit.allowed) {
       return NextResponse.json({ error: `Rate limit exceeded. Try again in ${rateLimit.retryAfter} seconds.` }, { status: 429, headers: { 'Retry-After': String(rateLimit.retryAfter) } });
     }

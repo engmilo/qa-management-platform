@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
+import { validateApiKey, hasScope, checkApiKeyRateLimit } from '@/lib/api-key-auth';
 
 export async function GET(request: NextRequest) {
   const supabase = createRouteSupabaseClient();
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
     if (!hasScope(auth.scopes || [], 'visual-tests:write')) return NextResponse.json({ error: `Forbidden: scope required: visual-tests:write` }, { status: 403 });
 
-    const rateLimit = checkApiKeyRateLimit(auth.apiKey?.id, auth.organization_id, 'visual-test-projects:POST');
+    const rateLimit = checkApiKeyRateLimit(auth.apiKey?.id, auth.organization_id ?? '', 'visual-test-projects:POST');
     if (!rateLimit.allowed) {
       return NextResponse.json({ error: `Rate limit exceeded. Try again in ${rateLimit.retryAfter} seconds.` }, { status: 429, headers: { 'Retry-After': String(rateLimit.retryAfter) } });
     }

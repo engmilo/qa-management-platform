@@ -100,8 +100,8 @@ export default function DashboardPage() {
     })();
   }, []);
 
-  const runPct = (d ?? {}).testRuns ? Math.round(((d ?? {}).completedRuns / (d ?? {}).testRuns) * 100) : 0;
-  const caseAutoPct = (d ?? {}).testCases ? Math.round(((d ?? {}).automated / (d ?? {}).testCases) * 100) : 0;
+  const runPct = d?.testRuns ? Math.round(((d.completedRuns ?? 0) / d.testRuns) * 100) : 0;
+  const caseAutoPct = d?.testCases ? Math.round(((d.automated ?? 0) / d.testCases) * 100) : 0;
 
   // Format: "TC-PROD-005 Login with recovery code" - code + SPACE + title, no dash
   // If title already starts with the code, don't add it twice
@@ -184,7 +184,7 @@ export default function DashboardPage() {
               >
                 <p className="text- font-normal text-slate-500 text-center">PASS RATE</p>
                 <p className="text-4xl font-normal text-slate-900 dark:text-white mt-2 leading-none text-center">
-                  {loading ? '—' : d?.passRate === null ? '—' : `${d.passRate}%`}
+                  {loading ? '—' : !d || d.passRate == null ? '—' : `${d.passRate}%`}
                 </p>
                 <p className="text-xs font-normal text-slate-500 mt-2 text-center">
                   {loading ? '' : `${d?.passed} passed · ${d?.failed} failed`}

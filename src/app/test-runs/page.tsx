@@ -86,7 +86,7 @@ export default function TestRunsPage() {
                       <td className="px-4 py-3">
                         <StatusBadge tone={getTestRunStatusTone(r.status)}>{formatBadgeLabel(r.status)}</StatusBadge>
                       </td>
-                      <td className="px-4 py-3">{(r.started_at || r.created_at || r.completed_at) ? new Date(r.started_at || r.created_at || r.completed_at).toLocaleDateString() : ''}</td>
+                      <td className="px-4 py-3">{(() => { const dateStr = r.started_at || r.created_at || r.completed_at; return dateStr ? new Date(dateStr).toLocaleDateString() : ''; })()}</td>
                     </tr>
                   ))}
                   {filtered.length === 0 && !loading && (

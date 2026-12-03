@@ -16,6 +16,7 @@ export default function UpdatePasswordPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!supabase) return;
@@ -45,6 +46,12 @@ export default function UpdatePasswordPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!supabase) {
+      toast.error('Could not connect to authentication. Please try again.');
+      return;
+    }
+        setError('');
 
     if (password.length < 8) {
       toast.error('Your password must be at least 8 characters.');
