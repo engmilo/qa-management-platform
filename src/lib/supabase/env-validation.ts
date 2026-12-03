@@ -2,7 +2,7 @@
 // Centralized Supabase environment variable validation for production readiness
 // Prevents "Invalid supabaseUrl" errors by validating URLs at import time
 
-import { createClient } from '@supabase/supabase-js';
+import { createBrowserClient } from '@supabase/ssr';
 import type { Database } from '@/types/supabase';
 
 /**
@@ -78,14 +78,14 @@ export function createSupabaseBrowserClient() {
   if (!supabaseUrl || !supabaseAnonKey) {
     // Return a mock client that will fail gracefully at runtime
     // This avoids TypeScript errors while still catching issues at runtime
-    return createClient<Database>('https://placeholder.supabase.co', 'placeholder-key');
+    return createBrowserClient<Database>('https://placeholder.supabase.co', 'placeholder-key');
   }
 
   // Validate at creation time
   validateSupabaseUrl(supabaseUrl);
   // Anon key validation is optional as some setups use different patterns
 
-  return createClient<Database>(supabaseUrl, supabaseAnonKey);
+  return createBrowserClient<Database>(supabaseUrl, supabaseAnonKey);
 }
 
 /**
@@ -99,7 +99,7 @@ export function createSupabaseServerClient() {
   validateSupabaseUrl(supabaseUrl!);
   validateServiceKey(supabaseSecretKey);
 
-  return createClient<Database>(
+  return createBrowserClient<Database>(
     supabaseUrl,
     supabaseSecretKey,
     {

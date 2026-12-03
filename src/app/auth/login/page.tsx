@@ -12,12 +12,14 @@ export default function LoginPage() {
   const supabase = getSupabaseBrowserClient();
   const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(false);
 
   // 2FA — REQ-PROD-001
   const [show2FA, setShow2FA] = useState(false);
@@ -26,10 +28,14 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!supabase) { setChecking(false); return; }
+    let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; setChecking(false); } }, 2000);
     supabase.auth.getSession().then(({ data }) => {
+      if (done) return; done = true; clearTimeout(timer);
       if (data.session) router.replace('/dashboard');
       else setChecking(false);
-    });
+    }).catch(() => { if (!done) { done = true; clearTimeout(timer); setChecking(false); } });
+    return () => clearTimeout(timer);
   }, [router, supabase]);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -54,7 +60,7 @@ export default function LoginPage() {
           const status = await statusRes.json();
           if (!status.is_enabled) {
             toast.success('Signed in!');
-            router.replace('/dashboard');
+            window.location.href = "/dashboard";
             router.refresh();
             return;
           }
@@ -62,7 +68,7 @@ export default function LoginPage() {
           return;
         } catch {
           toast.success('Signed in!');
-          router.replace('/dashboard');
+          window.location.href = "/dashboard";
           router.refresh();
           return;
         }
@@ -112,7 +118,7 @@ export default function LoginPage() {
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || 'Invalid code.');
-      router.replace('/dashboard');
+      window.location.href = "/dashboard";
       router.refresh();
     } catch (err) {
       setTwoFAError(err instanceof Error ? err.message : 'Invalid code.');
@@ -121,19 +127,19 @@ export default function LoginPage() {
     }
   };
 
-  const inputCls = 'w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-[#276fbf]';
+  const inputCls = 'w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-gray-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-[#276fbf]';
   const labelCls = 'block text-xs font-semibold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-slate-300';
 
   if (checking) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#3B82F6] dark:bg-[#101622] text-xs text-slate-500 dark:text-slate-400">
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-slate-900 dark:bg-[#101622] text-xs text-slate-500 dark:text-slate-400">
         Checking session...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#3B82F6] dark:bg-[#101622] text-slate-800 dark:text-slate-100 p-6">
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-[#101622] text-slate-800 dark:text-slate-100 p-6">
       <div className="w-full max-w-sm">
         <div className="flex items-center justify-center gap-2 mb-6">
           <div className="w-9 h-9 rounded bg-[#48a43f] text-white flex items-center justify-center"><CheckSquare className="w-5 h-5" /></div>
