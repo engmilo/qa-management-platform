@@ -8,11 +8,17 @@ import { StatusBadge, getPriorityTone, getTestCaseStatusTone, getTestCaseTypeTon
 
 const formatTestCaseStatus = (s?: string | null) => { const m: Record<string, string> = { draft: 'Draft', in_review: 'In Review', ready: 'Ready', approved: 'Approved', archived: 'Archived' }; return m[s ?? ''] ?? (s ?? ''); };
 
+interface ProjectRow {
+  id: string;
+  name?: string;
+  [key: string]: unknown;
+}
+
 type TC = { id: string; case_key?: string; code?: string; title: string; priority: string; test_type?: string; type?: string; category: string; status?: string; automation_status?: string; automationStatus?: string; project_id?: string };
 
 export default function TestCasesPage() {
   const [cases, setCases] = useState<TC[]>([]);
-  const [projects, setProjects] = useState<any[]>([]);
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState('');
@@ -48,9 +54,9 @@ export default function TestCasesPage() {
     try {
       const res = await fetch(`/api/test-cases/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: newStatus }) });
       if (!res.ok) throw new Error('Could not save status');
-    } catch (e: any) {
+    } catch (e: unknown) {
       setCases((prev) => prev.map((c) => (c.id === id ? { ...c, status: old } : c)));
-      setSaveError(e.message || 'Could not save status');
+      setSaveError(e instanceof Error ? e.message : 'Could not save status');
     } finally { setSavingId(null); }
   };
 
@@ -63,9 +69,9 @@ export default function TestCasesPage() {
     try {
       const res = await fetch(`/api/test-cases/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ automation_status: newAutomation, automationStatus: newAutomation }) });
       if (!res.ok) throw new Error('Could not save automation');
-    } catch (e: any) {
+    } catch (e: unknown) {
       setCases((prev) => prev.map((c) => (c.id === id ? { ...c, automation_status: old, automationStatus: old } : c)));
-      setSaveError(e.message || 'Could not save automation');
+      setSaveError(e instanceof Error ? e.message : 'Could not save automation');
     } finally { setSavingId(null); }
   };
 
@@ -100,7 +106,7 @@ export default function TestCasesPage() {
 
             <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search key or title..." className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-56" />
-              <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5"><option value="">All Projects</option>{projects.map((p: any) => (<option key={p.id} value={String(p.id)}>{p.name}</option>))}</select>
+              <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5"><option value="">All Projects</option>{projects.map((p: ProjectRow) => (<option key={p.id} value={String(p.id)}>{p.name}</option>))}</select>
               <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5">
                 <option value="">All Status</option><option value="draft">Draft</option><option value="in_review">In Review</option><option value="ready">Ready</option><option value="approved">Approved</option><option value="archived">Archived</option>
               </select>
