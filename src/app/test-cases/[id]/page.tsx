@@ -9,6 +9,64 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
+interface ProjectRow {
+  id: string;
+  name?: string;
+  key?: string;
+  [key: string]: unknown;
+}
+
+interface RequirementRow {
+  id: string;
+  req_key?: string;
+  title?: string;
+  [key: string]: unknown;
+}
+
+type StepRaw = string | {
+  action?: string;
+  step?: string;
+  description?: string;
+  expected?: string;
+  expectedResult?: string;
+  expected_result?: string;
+  result?: string;
+  status?: string;
+  [key: string]: unknown;
+};
+
+interface TestCaseRow {
+  id?: string;
+  case_key?: string;
+  key?: string;
+  case_id?: string;
+  test_case_key?: string;
+  title?: string;
+  project_id?: string;
+  project?: { id?: string; [key: string]: unknown };
+  priority?: string;
+  status?: string;
+  type?: string;
+  test_type?: string;
+  category?: string;
+  preconditions?: string;
+  description?: string;
+  comment?: string;
+  comments?: string;
+  steps?: StepRaw[];
+  [key: string]: unknown;
+}
+
+interface TestCaseApiResponse {
+  testCase?: TestCaseRow;
+  test_case?: TestCaseRow;
+  steps?: StepRaw[];
+  linkedRequirementIds?: unknown[];
+  requirements?: RequirementRow[];
+  error?: string;
+  [key: string]: unknown;
+}
+
 export default function TestCaseDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -17,8 +75,8 @@ export default function TestCaseDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
-  const [testCase, setTestCase] = useState<any>(null);
-  const [projects, setProjects] = useState<any[]>([]);
+  const [testCase, setTestCase] = useState<TestCaseRow | null>(null);
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -40,12 +98,12 @@ export default function TestCaseDetailPage() {
   });
   const [steps, setSteps] = useState<{ action: string; expected: string; status: string }[]>([]);
   const [linkedIds, setLinkedIds] = useState<string[]>([]);
-  const [allRequirements, setAllRequirements] = useState<any[]>([]);
+  const [allRequirements, setAllRequirements] = useState<RequirementRow[]>([]);
 
   // AUTO_DISMISS_BANNERS - success banners disappear after 4s, no refresh needed
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 4000); return () => clearTimeout(t); }, [saved]);
   useEffect(() => {
-    const projId = (testCase as any)?.project_id ?? (testCase as any)?.project?.id ?? '';
+    const projId = testCase?.project_id ?? testCase?.project?.id ?? '';
     if (!projId) return;
     fetch(`/api/requirements?projectId=${projId}`, { cache: 'no-store' }).then((r) => r.json()).then((rd) => setAllRequirements(rd.requirements ?? [])).catch(() => {});
   }, [testCase?.project_id, testCase?.project?.id]);
@@ -63,12 +121,12 @@ export default function TestCaseDetailPage() {
     const res = await fetch(`/api/test-cases/${id}`, { cache: "no-store" });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Could not load test case.");
-    const d = data.testCase ?? data.test_case ?? data;
+    const d = (data.testCase ?? data.test_case ?? (data as unknown as TestCaseRow)) as TestCaseRow;
     setTestCase(d);
-    setLinkedIds(((data as any).linkedRequirementIds ?? (data as any).requirements?.map((r: any) => String(r.id)) ?? []).map((x: any) => String(x)));
+    setLinkedIds(((data.linkedRequirementIds ?? data.requirements?.map((r: RequirementRow) => String(r.id)) ?? []).map((x: unknown) => String(x))));
     setForm({
       title: d.title ?? "",
-      project: d.project_id ?? d.project?.id ?? d.project ?? "",
+      project: d.project_id ?? d.project?.id ?? "",
       priority: d.priority ?? "medium",
       status: d.status ?? "approved",
       type: d.type ?? d.test_type ?? "functional",
@@ -80,7 +138,7 @@ export default function TestCaseDetailPage() {
     const s = data.steps ?? d.steps ?? [];
     setSteps(
       Array.isArray(s)
-        ? s.map((x: any) =>
+        ? s.map((x: StepRaw) =>
             typeof x === "string"
               ? { action: x, expected: "", status: "not_run" }
               : {
@@ -170,7 +228,7 @@ export default function TestCaseDetailPage() {
 
                   <div className="p-6 space-y-5">
                     <div><label className="block text-xs font-normal mb-1.5">Title *</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]" /></div>
-                    <div><label className="block text-xs font-normal mb-1.5">Project</label><select value={form.project} onChange={(e) => setForm({ ...form, project: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200">{projects.map((p: any) => (<option key={String(p.id)} value={String(p.id)}>{p.key ? `${p.key} — ${p.name}` : p.name}</option>))}</select></div>
+                    <div><label className="block text-xs font-normal mb-1.5">Project</label><select value={form.project} onChange={(e) => setForm({ ...form, project: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200">{projects.map((p: ProjectRow) => (<option key={String(p.id)} value={String(p.id)}>{p.key ? `${p.key} — ${p.name}` : p.name}</option>))}</select></div>
                     <div className="grid grid-cols-3 gap-4">
                       <div><label className="block text-xs font-normal mb-1.5">Priority</label><select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option><option value="critical">Critical</option></select></div>
                       <div><label className="block text-xs font-normal mb-1.5">Status</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200">
@@ -200,7 +258,7 @@ export default function TestCaseDetailPage() {
                       </div>
                     </div>
 
-                    <div><label className="block text-xs font-normal mb-1.5">Linked Requirements</label><div className="border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] space-y-1">{allRequirements.length === 0 ? (<p className="text-xs text-slate-500">No requirements in this project.</p>) : (allRequirements.map((req: any) => (<label key={String(req.id)} className="flex items-center gap-2 text-xs font-normal"><input type="checkbox" checked={linkedIds.includes(String(req.id))} onChange={(e) => { const rid = String(req.id); setLinkedIds((prev) => e.target.checked ? [...prev, rid] : prev.filter((x) => x !== rid)); }} className="accent-[#276fbf]" /> {req.req_key} — {req.title}</label>)))}</div></div>
+                    <div><label className="block text-xs font-normal mb-1.5">Linked Requirements</label><div className="border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] space-y-1">{allRequirements.length === 0 ? (<p className="text-xs text-slate-500">No requirements in this project.</p>) : (allRequirements.map((req: RequirementRow) => (<label key={String(req.id)} className="flex items-center gap-2 text-xs font-normal"><input type="checkbox" checked={linkedIds.includes(String(req.id))} onChange={(e) => { const rid = String(req.id); setLinkedIds((prev) => e.target.checked ? [...prev, rid] : prev.filter((x) => x !== rid)); }} className="accent-[#276fbf]" /> {req.req_key} — {req.title}</label>)))}</div></div>
 
                     <div>
                       <label className="block text-xs font-normal mb-1.5">Comment</label>
