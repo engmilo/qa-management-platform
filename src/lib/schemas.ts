@@ -71,3 +71,13 @@ export const updateTestRunSchema = z.object({
 }).passthrough();
 
 export type UpdateTestRunInput = z.infer<typeof updateTestRunSchema>;
+
+// --- Test Suites / Cases ---
+
+export const addTestSuiteCaseSchema = z.object({
+  testCaseId: z.string().optional(),
+  test_case_id: z.string().optional(),
+  caseId: z.string().optional(),
+}).passthrough();
+
+export type AddTestSuiteCaseInput = z.infer<typeof addTestSuiteCaseSchema>;
