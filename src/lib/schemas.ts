@@ -35,3 +35,39 @@ export const createDefectSchema = z.object({
 });
 
 export type CreateDefectInput = z.infer<typeof createDefectSchema>;
+
+// --- Test Runs ---
+
+export const testRunExecutionStatusMap = {
+  passed: 'passed',
+  pass: 'passed',
+  failed: 'failed',
+  fail: 'failed',
+  blocked: 'blocked',
+  block: 'blocked',
+  not_run: 'not_run',
+  notrun: 'not_run',
+  retest: 'retest',
+  not_applicable: 'not_applicable',
+  skipped: 'not_applicable',
+  skip: 'not_applicable',
+} as const;
+
+export type TestRunExecutionStatus = (typeof testRunExecutionStatusMap)[keyof typeof testRunExecutionStatusMap];
+
+export function normalizeExecutionStatus(raw: string): TestRunExecutionStatus {
+  return (testRunExecutionStatusMap[raw as keyof typeof testRunExecutionStatusMap] ?? 'not_run') as TestRunExecutionStatus;
+}
+
+export const updateTestRunSchema = z.object({
+  test_case_id: z.string().optional(),
+  execution_id: z.string().optional(),
+  status: z.string().optional(),
+  result: z.string().optional(),
+  name: z.string().optional(),
+  description: z.string().optional(),
+  configuration: z.string().optional(),
+  assignedTo: z.string().optional(),
+}).passthrough();
+
+export type UpdateTestRunInput = z.infer<typeof updateTestRunSchema>;
