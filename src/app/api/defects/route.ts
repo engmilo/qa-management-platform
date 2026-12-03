@@ -1,30 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
-
-const severities = ['trivial', 'minor', 'major', 'critical', 'blocker'] as const;
-const priorities = ['low', 'medium', 'high', 'critical'] as const;
+import { createDefectSchema } from '@/lib/schemas';
 
 interface ProjectRow {
   id: string;
   organization_id: string;
   key: string;
-}
-
-interface CreateDefectBody {
-  projectId: string;
-  summary: string;
-  defectKey?: string;
-  severity?: string;
-  priority?: string;
-  description?: string;
-  environment?: string;
-  stepsToReproduce?: string;
-  expectedResult?: string;
-  actualResult?: string;
-  testCaseId?: string;
-  testExecutionId?: string;
-  assignedTo?: string;
 }
 
 export async function GET(request: NextRequest) {
@@ -43,17 +25,19 @@ export async function POST(request: NextRequest) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  let body: CreateDefectBody;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 }); }
+  let raw: unknown;
+  try { raw = await request.json(); } catch { return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 }); }
+  const parsed = createDefectSchema.safeParse(raw);
+  if (!parsed.success) return NextResponse.json({ error: 'Project and summary are required.', details: parsed.error.issues }, { status: 400 });
+  const body = parsed.data;
   const projectId = body.projectId;
-  const summary = body.summary?.trim() ?? '';
-  if (!projectId || !summary) return NextResponse.json({ error: 'Project and summary are required.' }, { status: 400 });
+  const summary = body.summary;
   const { data: project, error: projectError } = await supabase.from('projects').select('id, organization_id, key').eq('id', projectId).maybeSingle();
   if (projectError || !project) return NextResponse.json({ error: 'Select a project you can access.' }, { status: 400 });
   const projectRow = project as ProjectRow;
   try { await requireOrgPermission(supabase, user.id, projectRow.organization_id, 'canCreateDefect'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   // Auto-generate key if caller did not supply one (execution page + new defect page can omit it)
-  let defectKey = body.defectKey?.trim().toUpperCase() ?? '';
+  let defectKey = body.defectKey ?? '';
   if (!defectKey) {
     const prefix = `${projectRow.key ?? 'BUG'}-`;
     const { count } = await supabase.from('defects').select('id', { count: 'exact', head: true }).eq('project_id', projectId);
@@ -66,8 +50,8 @@ export async function POST(request: NextRequest) {
     }
     if (!defectKey) defectKey = `${prefix}${Date.now().toString().slice(-6)}`;
   }
-  const severity = typeof body.severity === 'string' && severities.includes(body.severity as typeof severities[number]) ? body.severity : 'major';
-  const priority = typeof body.priority === 'string' && priorities.includes(body.priority as typeof priorities[number]) ? body.priority : 'medium';
+  const severity = body.severity;
+  const priority = body.priority;
   // Validate linked execution / case belong to this project
   let testCaseId: string | null = null;
   let testExecutionId: string | null = null;
