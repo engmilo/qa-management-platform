@@ -13,27 +13,32 @@ type Project = { id: string; name: string };
 type Plan = { id: string; name: string };
 type Requirement = { id: string; name: string };
 
-function normalizeProjects(data: any): Project[] {
-  const rawList: any[] = Array.isArray(data) ? data : Array.isArray(data?.projects) ? data.projects : Array.isArray(data?.data) ? data.data : [];
-  return rawList.map((raw: any) => ({
+type RawRecord = Record<string, unknown>;
+
+function normalizeProjects(data: unknown): Project[] {
+  const obj = data as { projects?: unknown; data?: unknown } | null;
+  const rawList: RawRecord[] = Array.isArray(data) ? (data as RawRecord[]) : Array.isArray(obj?.projects) ? (obj.projects as RawRecord[]) : Array.isArray(obj?.data) ? (obj.data as RawRecord[]) : [];
+  return rawList.map((raw: RawRecord) => ({
     id: String(raw?.id ?? raw?.project_id ?? ''),
     name: String(raw?.name ?? raw?.title ?? raw?.key ?? ''),
   })).filter((p) => p.id && p.name);
 }
 
-function normalizePlans(data: any): Plan[] {
-  const rawList: any[] = Array.isArray(data) ? data : Array.isArray(data?.test_plans) ? data.test_plans : Array.isArray(data?.data) ? data.data : [];
-  return rawList.map((raw: any) => ({
+function normalizePlans(data: unknown): Plan[] {
+  const obj = data as { test_plans?: unknown; data?: unknown } | null;
+  const rawList: RawRecord[] = Array.isArray(data) ? (data as RawRecord[]) : Array.isArray(obj?.test_plans) ? (obj.test_plans as RawRecord[]) : Array.isArray(obj?.data) ? (obj.data as RawRecord[]) : [];
+  return rawList.map((raw: RawRecord) => ({
     id: String(raw?.id ?? ''),
     name: String(raw?.name ?? raw?.title ?? ''),
   })).filter((p) => p.id && p.name);
 }
 
-function normalizeReqs(data: any): Requirement[] {
-  const rawList: any[] = Array.isArray(data) ? data : Array.isArray(data?.requirements) ? data.requirements : Array.isArray(data?.data) ? data.data : [];
-  return rawList.map((raw: any) => ({
+function normalizeReqs(data: unknown): Requirement[] {
+  const obj = data as { requirements?: unknown; data?: unknown } | null;
+  const rawList: RawRecord[] = Array.isArray(data) ? (data as RawRecord[]) : Array.isArray(obj?.requirements) ? (obj.requirements as RawRecord[]) : Array.isArray(obj?.data) ? (obj.data as RawRecord[]) : [];
+  return rawList.map((raw: RawRecord) => ({
     id: String(raw?.id ?? ''),
-    name: String(raw?.key ? `${raw.key} — ${raw.title || raw.name || ''}` : (raw?.title ?? raw?.name ?? '')),
+    name: String(raw?.key ? `${String(raw.key)} — ${String(raw.title ?? raw.name ?? '')}` : (raw?.title ?? raw?.name ?? '')),
   })).filter((r) => r.id && r.name);
 }
 
