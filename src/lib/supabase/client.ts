@@ -4,22 +4,30 @@
 import { createBrowserClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/supabase';
+import { createSupabaseBrowserClient as createValidatedBrowserClient, createSupabaseServerClient as createValidatedServerClient } from './env-validation';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-key';
+type SupabaseBrowserClient = ReturnType<typeof createBrowserClient<Database>>;
 
 // Browser client (client components) - automatically manages cookies for SSR and middleware
-export const supabase = createBrowserClient<Database>(supabaseUrl, supabaseAnonKey);
+// Uses lazy initialization to avoid build-time errors
+let _supabase: SupabaseBrowserClient | null = null;
+export const getSupabaseBrowserClient = (): SupabaseBrowserClient | null => {
+  if (!_supabase) {
+    _supabase = createValidatedBrowserClient();
+  }
+  return _supabase;
+};
+
+// Legacy export for backward compatibility - will be lazily initialized
+export const supabase = new Proxy<SupabaseBrowserClient>({} as SupabaseBrowserClient, {
+  get(_target, prop) {
+    const client = getSupabaseBrowserClient();
+    if (!client) return undefined;
+    return client[prop as keyof SupabaseBrowserClient];
+  }
+}) as SupabaseBrowserClient;
 
 // Server client (server components / route handlers)
 export const createServerSupabaseClient = () => {
-  return createClient<Database>(
-    supabaseUrl,
-    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder-key',
-    {
-      auth: {
-        persistSession: false,
-      },
-    }
-  );
+  return createValidatedServerClient();
 };

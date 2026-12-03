@@ -3,42 +3,47 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { createBrowserClient } from '@supabase/ssr';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { ShieldCheck } from 'lucide-react';
+import { toast } from 'sonner';
 
-function getSupabase() {
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-}
+export const dynamic = 'force-dynamic';
 
 export default function SignupPage() {
+  const supabase = getSupabaseBrowserClient();
   const router = useRouter();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
+  if (!supabase) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
+        <div className="w-full max-w-md bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-8">
+          <div className="text-center text-red-500">
+            <p className="text-sm">Supabase not configured. Please check your .env.local file.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // If already logged in, go to dashboard
   useEffect(() => {
-    const supabase = getSupabase();
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) router.replace('/dashboard');
     });
-  }, [router]);
+  }, [router, supabase]);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    if (password.length < 6) { setError('Password must be at least 6 characters.'); return; }
-    if (password !== confirm) { setError('Passwords do not match.'); return; }
+    if (password.length < 6) { toast.error('Password must be at least 6 characters.'); return; }
+    if (password !== confirm) { toast.error('Passwords do not match.'); return; }
 
     setLoading(true);
-    const supabase = getSupabase();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -46,10 +51,11 @@ export default function SignupPage() {
     });
     setLoading(false);
 
-    if (error) { setError(error.message); return; }
+    if (error) { toast.error(error.message); return; }
 
     // If email confirmation is OFF, Supabase returns a session right away
     if (data.session) {
+      toast.success('Account created!');
       router.replace('/dashboard');
       return;
     }
@@ -73,10 +79,6 @@ export default function SignupPage() {
       <div className="w-full max-w-sm dark:bg-[#182232] dark:border-[#28374d] p-6">
         <h1 className="text-base font-bold text-white tracking-tight text-left m-0">Create an account</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5 font-normal">Enter your details below to get started</p>
-
-        {error && (
-          <div className="mb-4 p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{error}</div>
-        )}
 
         {sent ? (
           <div className="p-3 text-xs bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded">

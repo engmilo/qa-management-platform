@@ -1,6 +1,7 @@
 // src/lib/api-key-auth.ts — v3 with scopes
 // REQ-PROD-002 TC-PROD-010 — returns scopes so Delete Suite can enforce 403
 import { createHash } from 'crypto';
+import { validateEnvVarsSafe } from '@/lib/supabase/env-validation';
 
 interface ApiKeyRow {
   id: string;
@@ -23,6 +24,12 @@ interface ValidateApiKeyResult {
 }
 
 export async function validateApiKey(req: Request): Promise<ValidateApiKeyResult> {
+  // Validate Supabase env vars at startup to prevent cascading failures
+  const envValidation = validateEnvVarsSafe();
+  if (!envValidation.valid) {
+    return { valid: false, organization_id: null, apiKey: null, scopes: [], error: envValidation.error };
+  }
+
   const header = req.headers.get('x-api-key') || req.headers.get('X-API-Key') || '';
   const authHeader = req.headers.get('authorization') || req.headers.get('Authorization') || '';
   const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
@@ -59,4 +66,30 @@ export async function validateApiKey(req: Request): Promise<ValidateApiKeyResult
 // Helper: does this key have the required scope?
 export function hasScope(scopes: string[], required: string): boolean {
   return scopes.includes(required) || scopes.includes('*') || scopes.includes('admin');
+}
+
+// Simple in-memory rate limiter (replace with Redis in production)
+const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
+
+export function checkApiKeyRateLimit(keyId: string | undefined, orgId: string, operation: string): { allowed: boolean; retryAfter: number } {
+  if (!keyId) return { allowed: true, retryAfter: 0 };
+
+  const key = `${orgId}:${keyId}:${operation}`;
+  const now = Date.now();
+  const windowMs = 60 * 1000; // 1 minute
+  const maxRequests = 60; // 60 requests per minute
+
+  const existing = rateLimitStore.get(key);
+  if (!existing || now > existing.resetAt) {
+    rateLimitStore.set(key, { count: 1, resetAt: now + windowMs });
+    return { allowed: true, retryAfter: 0 };
+  }
+
+  if (existing.count >= maxRequests) {
+    const retryAfter = Math.ceil((existing.resetAt - now) / 1000);
+    return { allowed: false, retryAfter };
+  }
+
+  existing.count++;
+  return { allowed: true, retryAfter: 0 };
 }

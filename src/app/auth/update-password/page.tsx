@@ -3,16 +3,31 @@
 import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase/client';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { toast } from 'sonner';
+
+export const dynamic = 'force-dynamic';
 
 export default function UpdatePasswordPage() {
+  const supabase = getSupabaseBrowserClient();
   const router = useRouter();
   const [checkingSession, setCheckingSession] = useState(true);
   const [hasSession, setHasSession] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+
+  if (!supabase) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
+        <div className="w-full max-w-md bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-8">
+          <div className="text-center text-red-500">
+            <p className="text-sm">Supabase not configured. Please check your .env.local file.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   useEffect(() => {
     let active = true;
@@ -41,15 +56,14 @@ export default function UpdatePasswordPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError('');
 
     if (password.length < 8) {
-      setError('Your password must be at least 8 characters.');
+      toast.error('Your password must be at least 8 characters.');
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('The passwords do not match.');
+      toast.error('The passwords do not match.');
       return;
     }
 
@@ -57,10 +71,11 @@ export default function UpdatePasswordPage() {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) {
-        setError(updateError.message);
+        toast.error(updateError.message);
         return;
       }
 
+      toast.success('Password updated!');
       router.replace('/dashboard');
       router.refresh();
     } catch {

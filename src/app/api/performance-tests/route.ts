@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
+import { validateApiKey, hasScope, checkApiKeyRateLimit } from '@/lib/api-key-auth';
 
 export async function GET(request: NextRequest) {
   const supabase = createRouteSupabaseClient();

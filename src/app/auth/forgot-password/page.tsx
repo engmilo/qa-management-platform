@@ -2,18 +2,32 @@
 
 import { FormEvent, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase/client';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { toast } from 'sonner';
+
+export const dynamic = 'force-dynamic';
 
 export default function ForgotPasswordPage() {
+  const supabase = getSupabaseBrowserClient();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState('');
+
+  if (!supabase) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
+        <div className="w-full max-w-md bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-8">
+          <div className="text-center text-red-500">
+            <p className="text-sm">Supabase not configured. Please check your .env.local file.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleReset = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoading(true);
-    setError('');
 
     try {
       const redirectTo = `${window.location.origin}/auth/update-password`;
@@ -22,13 +36,14 @@ export default function ForgotPasswordPage() {
       });
 
       if (resetError) {
-        setError(resetError.message);
+        toast.error(resetError.message);
         return;
       }
 
+      toast.success('Reset link sent! Check your email.');
       setSent(true);
     } catch {
-      setError('Could not reach the authentication service. Please try again.');
+      toast.error('Could not reach the authentication service. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -73,12 +88,6 @@ export default function ForgotPasswordPage() {
           </div>
         ) : (
           <form onSubmit={handleReset} className="space-y-4">
-            {error && (
-              <div role="alert" className="p-3 rounded bg-red-50 border border-red-200 text-red-700 text-xs font-normal">
-                {error}
-              </div>
-            )}
-
             <div>
               <label htmlFor="email" className="block text-xs font-normal text-[#4f6174] uppercase tracking-wide mb-1.5">
                 Email Address

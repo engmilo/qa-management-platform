@@ -2,17 +2,14 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { createBrowserClient } from '@supabase/ssr';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { CheckSquare } from 'lucide-react';
+import { toast } from 'sonner';
 
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  return createBrowserClient(url, key);
-}
+export const dynamic = 'force-dynamic';
 
 export default function LoginPage() {
+  const supabase = getSupabaseBrowserClient();
   const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [email, setEmail] = useState('');
@@ -21,8 +18,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
 
   // 2FA — REQ-PROD-001
   const [show2FA, setShow2FA] = useState(false);
@@ -30,23 +25,20 @@ export default function LoginPage() {
   const [twoFAError, setTwoFAError] = useState('');
 
   useEffect(() => {
-    const supabase = getSupabase();
     if (!supabase) { setChecking(false); return; }
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) router.replace('/dashboard');
       else setChecking(false);
     });
-  }, [router]);
+  }, [router, supabase]);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(''); setMessage(''); setTwoFAError('');
-    const supabase = getSupabase();
     if (!supabase) {
-      setError('Missing NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local. Restart npm run dev after adding them.');
+      toast.error('Supabase not configured. Check .env.local.');
       return;
     }
-    if (!email.trim() || !password) { setError('Enter your email and password.'); return; }
+    if (!email.trim() || !password) { toast.error('Enter your email and password.'); return; }
     setLoading(true);
     try {
       if (mode === 'signin') {
@@ -61,6 +53,7 @@ export default function LoginPage() {
           const statusRes = await fetch('/api/auth/2fa/status', { cache: 'no-store' });
           const status = await statusRes.json();
           if (!status.is_enabled) {
+            toast.success('Signed in!');
             router.replace('/dashboard');
             router.refresh();
             return;
@@ -68,6 +61,7 @@ export default function LoginPage() {
           setShow2FA(true);
           return;
         } catch {
+          toast.success('Signed in!');
           router.replace('/dashboard');
           router.refresh();
           return;
@@ -79,11 +73,11 @@ export default function LoginPage() {
           options: { data: { full_name: fullName.trim() || email.trim().split('@')[0] } },
         });
         if (signUpError) throw signUpError;
-        setMessage('Account created. Check your email to confirm, then sign in.');
+        toast.success('Account created! Check your email to confirm.');
         setMode('signin');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not sign in. Try again.');
+      toast.error(err instanceof Error ? err.message : 'Could not sign in. Try again.');
     } finally {
       setLoading(false);
     }
@@ -93,7 +87,6 @@ export default function LoginPage() {
   const handleForgot = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(''); setMessage('');
-    const supabase = getSupabase();
     if (!supabase) { setError('Missing Supabase env vars in .env.local.'); return; }
     if (!email.trim()) { setError('Enter your email address first.'); return; }
     setLoading(true);

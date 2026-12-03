@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
-import { validateApiKey, hasScope } from '@/lib/api-key-auth';
-import { checkApiKeyRateLimit } from '@/lib/rate-limit';
 
 // In production, this would be a server action or background job
 // For now, we'll simulate the test execution
@@ -50,7 +48,6 @@ async function executeTestInBackground(testId: string, organizationId: string) {
   try {
     // Simulate test execution with progress updates
     const steps = 10;
-    const durationSeconds = 300; // Would come from test config
     const virtualUsers = 100;
 
     for (let i = 1; i <= steps; i++) {
@@ -115,7 +112,7 @@ async function executeTestInBackground(testId: string, organizationId: string) {
       })
       .eq('id', testId);
 
-  } catch (error) {
+  } catch {
     await supabase
       .from('performance_tests')
       .update({

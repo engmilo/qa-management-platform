@@ -4,12 +4,22 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import type { Database } from '@/types/supabase';
+import { validateEnvVarsSafe } from '@/lib/supabase/env-validation';
 
 function createRequestSupabaseClient() {
+  const envValidation = validateEnvVarsSafe();
+  if (!envValidation.valid) {
+    // Return 503 so the UI can display a helpful message instead of crashing
+    return new Response(JSON.stringify({ error: 'Supabase not configured: ' + envValidation.error }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
   const cookieStore = cookies();
 
   return createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    envValidation.supabaseUrl,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
@@ -28,7 +38,12 @@ function createRequestSupabaseClient() {
 }
 
 export async function GET() {
-  const supabase = createRequestSupabaseClient();
+  const supabaseOrResponse = createRequestSupabaseClient();
+  // Check if it's a Response (error case)
+  if (supabaseOrResponse instanceof Response) {
+    return supabaseOrResponse;
+  }
+  const supabase = supabaseOrResponse;
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
   if (authError || !user) {
@@ -77,7 +92,11 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const supabase = createRequestSupabaseClient();
+  const supabaseOrResponse = createRequestSupabaseClient();
+  if (supabaseOrResponse instanceof Response) {
+    return supabaseOrResponse;
+  }
+  const supabase = supabaseOrResponse;
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
   if (authError || !user) {
