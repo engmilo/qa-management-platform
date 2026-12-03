@@ -52,7 +52,7 @@ export function FormSelect({
   return (
     <FormField label={label}>
       <div ref={ref} className="relative">
-        <button type="button" onClick={() => { if (!open && ref.current) { const r = ref.current.getBoundingClientRect(); setDropUp(r.bottom + 340 > window.innerHeight); } setOpen((v) => !v); }} className={`${inputCls} flex items-center justify-between text-left pr-10 cursor-pointer`}>
+        <button type="button" onClick={() => { setDropUp(false); setOpen((v) => !v); }} className={`${inputCls} flex items-center justify-between text-left pr-10 cursor-pointer`}>
           <span className="truncate">{display}</span>
           <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </button>

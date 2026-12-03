@@ -112,13 +112,13 @@ export default function NewTestPlanPage() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
-          <div className="w-full max-w-none">
+          <div className="w-full max-w-none pb-48">
             <div className="flex items-center gap-2 text-xs mb-4">
               <Link href="/test-plans" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Back to Test Plans</Link>
             </div>
 
             <form onSubmit={handleSubmit}>
-              <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md overflow-hidden">
+              <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md overflow-visible">
                 <div className="px-6 py-4 dark:border-[#28374d]">
                   <h1 className="text-base font-bold text-white tracking-tight text-left m-0">Add Test Plan</h1>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Plan a set of test cases for a release</p>
