@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { createServerClient } from '@supabase/ssr';
+import { createServerClient, type CookieOptions } from '@supabase/ssr';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -24,9 +24,9 @@ export async function GET(request: Request) {
           return cookieStore.getAll();
         },
         // FIX: explicit type, was (cookiesToSet) with no type -> TS7006 / TS7031 x4
-        setAll(cookiesToSet: Array<{ name: string; value: string; options: any }>) {
+        setAll(cookiesToSet: Array<{ name: string; value: string; options: CookieOptions }>) {
           try {
-            cookiesToSet.forEach(({ name, value, options }: { name: string; value: string; options: any }) =>
+            cookiesToSet.forEach(({ name, value, options }: { name: string; value: string; options: CookieOptions }) =>
               cookieStore.set(name, value, options)
             );
           } catch {
