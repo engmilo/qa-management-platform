@@ -54,7 +54,7 @@ export default function TestRunsPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Test Runs &amp; Results</h1>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Execute test cases and track results.</p>
               </div>
-              <Link href="/test-runs/new" className="text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded px-3 py-1.5">+ New Test Run</Link>
+             <Link href="/test-runs/new" className="text-xs font-normal bg-qa-blue hover:bg-qa-blueHover text-white rounded px-3 py-1.5">+ New Test Run</Link>
             </div>
 
             <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">

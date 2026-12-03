@@ -16,16 +16,38 @@ const config: Config = {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          DEFAULT: "#48a43f",
+          foreground: "#ffffff",
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
+          DEFAULT: "#f5f7f9",
+          foreground: "#4f6174",
         },
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          DEFAULT: "#64748b",
+          foreground: "#64748b",
+        },
+        // Canonical QA tokens — use these, not raw hex in pages
+        qa: {
+          primary: "#48a43f",
+          primaryHover: "#3d8c36",
+          primaryActive: "#32722b",
+          // Blue used today for "+ New" list buttons — kept as legacy, migrate to qa.primary over time
+          blue: "#3B82F6",
+          blueHover: "#2563EB",
+          blueDark: "#276fbf",
+          pageBg: "#f5f7f9",
+          pageBgDark: "#101622",
+          cardBg: "#ffffff",
+          cardBgDark: "#182232",
+          cardBgDarkAlt: "#1a2639",
+          border: "#d8dee4",
+          borderDark: "#28374d",
+          borderMuted: "#cbd5e1",
+          borderInput: "#b6c2cf",
+          textMuted: "#4f6174",
+          textFaint: "#6e7d8c",
+          textTitle: "#1d2d3e",
         },
         testrail: {
           header: "#1d2d3e",
@@ -56,9 +78,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        // TestRail app: "Helvetica Neue", Helvetica, Arial, sans-serif
         sans: ['"Helvetica Neue"', "Helvetica", "Arial", "sans-serif"],
-        // TestRail app: Menlo, Monaco, Consolas, "Courier New", monospace
         mono: ["Menlo", "Monaco", "Consolas", '"Courier New"', "monospace"],
       },
     },

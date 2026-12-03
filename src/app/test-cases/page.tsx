@@ -92,7 +92,7 @@ export default function TestCasesPage() {
               </div>
               <div className="flex gap-2">
                 <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-1.5">Export CSV</a>
-                <Link href="/test-cases/new" className="text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded px-3 py-1.5">+ New Test Case</Link>
+                <Link href="/test-cases/new" className="text-xs font-normal bg-qa-blue hover:bg-qa-blueHover text-white rounded px-3 py-1.5">+ New Test Case</Link>
               </div>
             </div>
 
