@@ -125,7 +125,15 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                   <AutoGrowTextarea ref={scopeRef} value={form.scope} onChange={(e) => { setForm({ ...form, scope: e.target.value }); autoGrow(e.target); }} onFocus={(e) => autoGrow(e.target)} rows={3} style={{ overflow: 'hidden', resize: 'none' }} className={inputCls + ' mt-1 leading-relaxed'} placeholder="Scope: ..." />
                 </div>
                 <div className="grid grid-cols-3 gap-3">
-                  <div><label className={labelCls}>Status</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls + ' mt-1'}><option value="planning">Planning</option><option value="active">Active</option><option value="completed">Completed</option><option value="archived">Archived</option></select></div>
+                  <div><label className={labelCls}>Status</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls + ' mt-1'}>
+  <option value="active">Active</option>
+  <option value="draft">Draft</option>
+  <option value="planning">Planning</option>
+  <option value="in_progress">In Progress</option>
+  <option value="completed">Completed</option>
+  <option value="archived">Archived</option>
+  <option value="cancelled">Cancelled</option>
+</select></div>
                   <DateField label="Start" value={form.start_date} onChange={(v) => setForm({ ...form, start_date: v })} />
                   <DateField label="End" value={form.end_date} onChange={(v) => setForm({ ...form, end_date: v })} />
                 </div>

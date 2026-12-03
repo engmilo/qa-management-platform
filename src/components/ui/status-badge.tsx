@@ -93,3 +93,15 @@ export function getRequirementStatusTone(status?: string | null): BadgeTone {
   if (s === 'rejected') return 'red';
   return 'slate';
 }
+
+export function getTestPlanStatusTone(status?: string | null): BadgeTone {
+  const s = String(status ?? '').toLowerCase();
+  if (s === 'active') return 'blue';
+  if (s === 'draft') return 'amber';
+  if (s === 'planning') return 'slate';
+  if (s === 'in_progress') return 'teal';
+  if (s === 'completed') return 'green';
+  if (s === 'archived') return 'violet';
+  if (s === 'cancelled') return 'red';
+  return 'slate';
+}
