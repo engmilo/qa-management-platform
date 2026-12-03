@@ -55,7 +55,7 @@ export default function ImportTestCasesPage() {
     if (!projectId) { setExistingKeys(new Set()); return; }
     fetch(`/api/test-cases?projectId=${projectId}`, { cache: 'no-store' }).then(async (r) => {
       const d = await r.json();
-      if (r.ok) setExistingKeys(new Set((d.testCases ?? []).map((c: any) => String(c.case_key).trim().toLowerCase())));
+      if (r.ok) setExistingKeys(new Set((d.testCases ?? []).map((c: { case_key?: unknown }) => String(c.case_key ?? '').trim().toLowerCase())));
     }).catch(() => {});
   }, [projectId]);
 
