@@ -17,6 +17,9 @@ type Project = {
   description: string | null;
   status: string;
   created_at: string;
+  organization_name?: string;
+  organization?: { name?: string };
+  organizations?: { name?: string };
 };
 
 export default function ProjectDetailsPage() {
@@ -34,10 +37,10 @@ export default function ProjectDetailsPage() {
   useEffect(() => {
     if (project) {
       setForm({
-        key: (project as any)?.key ?? '',
-        name: (project as any)?.name ?? '',
-        description: (project as any)?.description ?? '',
-        orgName: (project as any)?.organization_name ?? (project as any)?.organization?.name ?? (project as any)?.organizations?.name ?? 'Zamir Oy',
+        key: project?.key ?? '',
+        name: project?.name ?? '',
+        description: project?.description ?? '',
+        orgName: project?.organization_name ?? project?.organization?.name ?? project?.organizations?.name ?? 'Zamir Oy',
       });
     }
   }, [project]);
