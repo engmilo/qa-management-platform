@@ -10,19 +10,25 @@ import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
 type Project = { id: string; name: string };
 
-function normalizeProjects(data: any): Project[] {
-  const rawList: any[] = Array.isArray(data)
-    ? data
-    : Array.isArray(data?.projects)
-      ? data.projects
-      : Array.isArray(data?.data)
-        ? data.data
+type RawRecord = Record<string, unknown>;
+
+function normalizeProjects(data: unknown): Project[] {
+  const obj = data as { projects?: unknown; data?: unknown } | null;
+  const rawList: RawRecord[] = Array.isArray(data)
+    ? (data as RawRecord[])
+    : Array.isArray(obj?.projects)
+      ? (obj.projects as RawRecord[])
+      : Array.isArray(obj?.data)
+        ? (obj.data as RawRecord[])
         : [];
   return rawList
-    .map((raw: any) => ({
-      id: String(raw?.id ?? raw?.project_id ?? ''),
-      name: String(raw?.name ?? raw?.title ?? raw?.key ?? raw?.project?.name ?? ''),
-    }))
+    .map((raw: RawRecord) => {
+      const proj = raw.project as { name?: unknown } | undefined;
+      return {
+        id: String(raw.id ?? raw.project_id ?? ''),
+        name: String(raw.name ?? raw.title ?? raw.key ?? proj?.name ?? ''),
+      };
+    })
     .filter((p) => p.id && p.name);
 }
 
