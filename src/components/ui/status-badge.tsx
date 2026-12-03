@@ -145,3 +145,12 @@ export function getAutomationTone(status?: string | null): BadgeTone {
   if (s === 'to_automate') return 'amber';
   return 'slate';
 }
+
+export function getTestRunStatusTone(status?: string | null): BadgeTone {
+  const s = String(status ?? '').toLowerCase();
+  if (s === 'completed' || s === 'passed') return 'green';
+  if (s === 'in_progress' || s === 'running') return 'blue';
+  if (s === 'failed') return 'red';
+  if (s === 'blocked') return 'orange';
+  return 'slate';
+}
