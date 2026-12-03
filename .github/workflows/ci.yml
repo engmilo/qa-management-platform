@@ -112,6 +112,8 @@ jobs:
     needs: build
     if: github.event_name == 'pull_request'
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
       - name: Deploy to Vercel Preview
         uses: amondnet/vercel-action@v25
         with:
@@ -132,6 +134,8 @@ jobs:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
       - name: Deploy to Vercel Production
         uses: amondnet/vercel-action@v25
         with:
