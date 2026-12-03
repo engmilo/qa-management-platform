@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-export type BadgeTone = 'slate' | 'green' | 'red' | 'blue' | 'orange' | 'yellow' | 'amber' | 'teal' | 'violet' | 'purple' | 'cyan' | 'pink' | 'indigo' | 'emerald';
+export type BadgeTone = 'slate' | 'green' | 'red' | 'blue' | 'orange' | 'yellow' | 'amber' | 'teal' | 'violet' | 'purple' | 'cyan' | 'pink' | 'indigo' | 'emerald' | 'fuchsia' | 'rose';
 
 const toneClasses: Record<BadgeTone, string> = {
   slate: 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
@@ -18,7 +18,13 @@ const toneClasses: Record<BadgeTone, string> = {
   pink: 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300',
   indigo: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
   emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+  fuchsia: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300',
+  rose: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
 };
+
+export function getToneClass(tone: BadgeTone): string {
+  return toneClasses[tone];
+}
 
 export function StatusBadge({ tone, children, className }: { tone: BadgeTone; children: ReactNode; className?: string }) {
   return <span className={cn('inline-block px-2 py-0.5 rounded capitalize font-normal', toneClasses[tone], className)}>{children}</span>;
@@ -103,5 +109,39 @@ export function getTestPlanStatusTone(status?: string | null): BadgeTone {
   if (s === 'completed') return 'green';
   if (s === 'archived') return 'violet';
   if (s === 'cancelled') return 'red';
+  return 'slate';
+}
+
+export function getTestCaseStatusTone(status?: string | null): BadgeTone {
+  const s = String(status ?? '').toLowerCase();
+  if (s === 'approved') return 'green';
+  if (s === 'ready') return 'blue';
+  if (s === 'in_review' || s === 'review') return 'violet';
+  if (s === 'draft') return 'amber';
+  return 'slate';
+}
+
+export function getTestCaseTypeTone(type?: string | null): BadgeTone {
+  const s = String(type ?? '').toLowerCase();
+  if (s === 'functional') return 'blue';
+  if (s === 'regression') return 'pink';
+  if (s === 'smoke') return 'amber';
+  if (s === 'usability') return 'violet';
+  if (s === 'security') return 'purple';
+  if (s === 'performance') return 'orange';
+  if (s === 'integration') return 'teal';
+  if (s === 'exploratory') return 'emerald';
+  if (s === 'ui') return 'cyan';
+  if (s === 'api') return 'indigo';
+  if (s === 'automation') return 'green';
+  if (s === 'e2e') return 'fuchsia';
+  if (s === 'uat') return 'rose';
+  return 'slate';
+}
+
+export function getAutomationTone(status?: string | null): BadgeTone {
+  const s = String(status ?? 'manual').toLowerCase();
+  if (s === 'automated') return 'green';
+  if (s === 'to_automate') return 'amber';
   return 'slate';
 }
