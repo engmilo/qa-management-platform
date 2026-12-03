@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-export type BadgeTone = 'slate' | 'green' | 'red' | 'blue' | 'orange' | 'yellow' | 'amber' | 'teal' | 'violet';
+export type BadgeTone = 'slate' | 'green' | 'red' | 'blue' | 'orange' | 'yellow' | 'amber' | 'teal' | 'violet' | 'purple' | 'cyan' | 'pink' | 'indigo' | 'emerald';
 
 const toneClasses: Record<BadgeTone, string> = {
   slate: 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
@@ -13,6 +13,11 @@ const toneClasses: Record<BadgeTone, string> = {
   amber: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
   teal: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300',
   violet: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
+  purple: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
+  cyan: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300',
+  pink: 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300',
+  indigo: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
+  emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
 };
 
 export function StatusBadge({ tone, children, className }: { tone: BadgeTone; children: ReactNode; className?: string }) {
@@ -52,5 +57,39 @@ export function getMilestoneTone(status?: string | null): BadgeTone {
   if (s === 'released') return 'teal';
   if (s === 'cancelled') return 'red';
   if (s === 'archived') return 'violet';
+  return 'slate';
+}
+
+export function getRequirementTypeTone(type?: string | null): BadgeTone {
+  const s = String(type ?? '').toLowerCase();
+  if (s === 'functional') return 'blue';
+  if (s === 'business') return 'teal';
+  if (s === 'performance') return 'orange';
+  if (s === 'security') return 'purple';
+  if (s === 'technical') return 'cyan';
+  if (s === 'user_story') return 'amber';
+  if (s === 'automation') return 'green';
+  if (s === 'regression') return 'pink';
+  if (s === 'e2e') return 'indigo';
+  return 'slate';
+}
+
+export function getPriorityTone(priority?: string | null): BadgeTone {
+  const s = String(priority ?? '').toLowerCase();
+  if (s === 'critical') return 'red';
+  if (s === 'high') return 'orange';
+  if (s === 'medium') return 'amber';
+  if (s === 'low') return 'green';
+  return 'slate';
+}
+
+export function getRequirementStatusTone(status?: string | null): BadgeTone {
+  const s = String(status ?? '').toLowerCase();
+  if (s === 'under_review') return 'violet';
+  if (s === 'in_review') return 'blue';
+  if (s === 'approved') return 'green';
+  if (s === 'implemented') return 'teal';
+  if (s === 'verified') return 'emerald';
+  if (s === 'rejected') return 'red';
   return 'slate';
 }
