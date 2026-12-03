@@ -17,19 +17,8 @@ export default function UpdatePasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [saving, setSaving] = useState(false);
 
-  if (!supabase) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
-        <div className="w-full max-w-md bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-8">
-          <div className="text-center text-red-500">
-            <p className="text-sm">Supabase not configured. Please check your .env.local file.</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   useEffect(() => {
+    if (!supabase) return;
     let active = true;
 
     const checkSession = async () => {
@@ -52,7 +41,7 @@ export default function UpdatePasswordPage() {
       active = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [supabase]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

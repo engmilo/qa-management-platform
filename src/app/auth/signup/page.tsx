@@ -19,6 +19,14 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
+  // If already logged in, go to dashboard
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) router.replace('/dashboard');
+    });
+  }, [router, supabase]);
+
   if (!supabase) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
@@ -30,13 +38,6 @@ export default function SignupPage() {
       </div>
     );
   }
-
-  // If already logged in, go to dashboard
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace('/dashboard');
-    });
-  }, [router, supabase]);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();

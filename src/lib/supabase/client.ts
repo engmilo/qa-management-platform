@@ -2,7 +2,6 @@
 // Supports both browser and server contexts for Next.js
 
 import { createBrowserClient } from '@supabase/ssr';
-import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/supabase';
 import { createSupabaseBrowserClient as createValidatedBrowserClient, createSupabaseServerClient as createValidatedServerClient } from './env-validation';
 

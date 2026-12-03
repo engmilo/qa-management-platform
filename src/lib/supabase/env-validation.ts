@@ -163,4 +163,5 @@ export function validateEnvVarsSafe(): EnvValidationResult {
   return { valid: true, supabaseUrl: url, serviceKey };
 }
 
-export default { createSupabaseBrowserClient, createSupabaseServerClient, validateEnvVarsSafe };
+// Named exports are preferred; default export removed
+export const envValidationUtils = { createSupabaseBrowserClient, createSupabaseServerClient, validateEnvVarsSafe };

@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
-import { validateApiKey, hasScope } from '@/lib/api-key-auth';
-import { checkApiKeyRateLimit } from '@/lib/rate-limit';
 
 export async function GET(
   request: NextRequest,
@@ -154,7 +152,7 @@ async function executeRunInBackground(runId: string, organizationId: string) {
       })
       .eq('id', runId);
 
-  } catch (error) {
+  } catch {
     await supabase
       .from('visual_test_runs')
       .update({
