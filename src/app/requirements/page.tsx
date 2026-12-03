@@ -5,9 +5,28 @@ import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 
+interface RequirementRow {
+  id: string;
+  req_key?: string;
+  title?: string;
+  type?: string;
+  priority?: string;
+  status?: string;
+  project_id?: string | null;
+  project_name?: string;
+  [key: string]: unknown;
+}
+
+interface ProjectRow {
+  id: string;
+  key?: string;
+  name?: string;
+  [key: string]: unknown;
+}
+
 export default function RequirementsPage() {
-  const [reqs, setReqs] = useState<any[]>([]);
-  const [projects, setProjects] = useState<any[]>([]);
+  const [reqs, setReqs] = useState<RequirementRow[]>([]);
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState('');
@@ -24,7 +43,7 @@ export default function RequirementsPage() {
         const list = rJ.requirements ?? rJ ?? [];
         const arr = Array.isArray(list) ? list : [];
         const sorted = [...arr].sort((a, b) =>
-          String((a as any).req_key ?? '').localeCompare(String((b as any).req_key ?? ''), undefined, { numeric: true })
+          String(a.req_key ?? '').localeCompare(String(b.req_key ?? ''), undefined, { numeric: true })
         );
         setReqs(sorted);
         setProjects(pJ.projects ?? pJ ?? []);
@@ -32,8 +51,8 @@ export default function RequirementsPage() {
     })();
   }, []);
 
-  const projName = (id: string) => {
-    const p = projects.find((x: any) => String(x.id) === String(id));
+  const projName = (id: string | null | undefined) => {
+    const p = projects.find((x: ProjectRow) => String(x.id) === String(id));
     return p ? `${p.key} — ${p.name}` : '';
   };
 
@@ -62,7 +81,7 @@ export default function RequirementsPage() {
             </div>
             <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search key or title..." className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-56" />
-              <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5"><option value="">All Projects</option>{projects.map((p: any) => (<option key={p.id} value={String(p.id)}>{p.name}</option>))}</select>
+              <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5"><option value="">All Projects</option>{projects.map((p: ProjectRow) => (<option key={p.id} value={String(p.id)}>{p.name}</option>))}</select>
               <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5"><option value="">All Status</option><option value="draft">Draft</option><option value="under_review">Under Review</option><option value="approved">Approved</option><option value="implemented">Implemented</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select>
               <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5"><option value="">All Priority</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select>
               <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5"><option value="">All Types</option><option value="functional">Functional</option><option value="non_functional">Non-functional</option><option value="business">Business</option><option value="performance">Performance</option><option value="security">Security</option><option value="technical">Technical</option><option value="user_story">User Story</option><option value="automation">Automation</option><option value="regression">Regression</option><option value="e2e">E2E</option></select>
