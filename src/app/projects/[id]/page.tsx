@@ -7,7 +7,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { inputCls, labelCls } from '@/components/ui/form-fields';
-import { FolderKanban, ArrowLeft, CheckSquare, PlayCircle, Plus, Trash2} from 'lucide-react';
+import { _FolderKanban, ArrowLeft, _CheckSquare, _PlayCircle, Plus, _Trash2} from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
 type Project = {
@@ -79,7 +79,7 @@ export default function ProjectDetailsPage() {
     }
   };
 
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   // AUTO_DISMISS_BANNERS - success banners disappear after 4s, no refresh needed

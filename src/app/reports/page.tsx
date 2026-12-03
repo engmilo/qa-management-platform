@@ -3,27 +3,28 @@ import { useEffect, useState } from 'react';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 
-function asArray(j: any, keys: string[]): any[] {
+function asArray(j: unknown, keys: string[]): unknown[] {
   if (Array.isArray(j)) return j;
   if (!j || typeof j !== 'object') return [];
   for (const k of keys) {
-    if (Array.isArray(j[k])) return j[k];
+    if (Array.isArray((j as Record<string, unknown>)[k])) return (j as Record<string, unknown>)[k] as unknown[];
   }
   return [];
 }
-function formatStatus(s: any): string {
+function formatStatus(s: unknown): string {
   return String(s ?? '').replace(/[_-]+/g, ' ').trim().split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') || 'Open';
 }
 
 export default function ReportsPage() {
-  const [reqs, setReqs] = useState<any[]>([]);
-  const [cases, setCases] = useState<any[]>([]);
-  const [defects, setDefects] = useState<any[]>([]);
-  const [runs, setRuns] = useState<any[]>([]);
-  const [projects, setProjects] = useState<any[]>([]);
-  const [traceRows, setTraceRows] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [reqs, setReqs] = useState<unknown[]>([]);
+  const [cases, setCases] = useState<unknown[]>([]);
+  const [defects, setDefects] = useState<unknown[]>([]);
+  const [runs, setRuns] = useState<unknown[]>([]);
+  const [projects, setProjects] = useState<unknown[]>([]);
+  const [traceRows, setTraceRows] = useState<unknown[]>([]);
+  const [_loading, setLoading] = useState(true);
   const [projectFilter, setProjectFilter] = useState('');
+  const loading = _loading;
 
   useEffect(() => {
     (async () => {

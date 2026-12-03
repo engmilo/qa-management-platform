@@ -4,22 +4,6 @@ import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 
-interface TestCaseRow {
-  automation_status?: string;
-  automationStatus?: string;
-  is_automated?: boolean;
-}
-
-interface TestExecutionRow {
-  status?: string;
-}
-
-interface DefectRow {
-  status?: string;
-  severity?: string;
-  priority?: string;
-}
-
 interface DashboardData {
   testCases: number;
   manual: number;
@@ -47,7 +31,7 @@ interface DashboardData {
   recent: { type: string; title: string; date: string }[];
 }
 
-function Donut({ value }: { value: number | null }) {
+function _Donut({ value }: { value: number | null }) {
   const pct = value ?? 0;
   const r = 24;
   const C = 2 * Math.PI * r;
