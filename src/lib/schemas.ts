@@ -81,3 +81,12 @@ export const addTestSuiteCaseSchema = z.object({
 }).passthrough();
 
 export type AddTestSuiteCaseInput = z.infer<typeof addTestSuiteCaseSchema>;
+
+// --- Test Suites ---
+
+export const updateTestSuiteSchema = z.object({
+  name: z.string().optional(),
+  description: z.string().optional(),
+}).passthrough();
+
+export type UpdateTestSuiteInput = z.infer<typeof updateTestSuiteSchema>;
