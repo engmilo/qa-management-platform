@@ -32,6 +32,7 @@ export function StatusBadge({ tone, children, className }: { tone: BadgeTone; ch
 
 export function formatBadgeLabel(value?: string | null): string {
   if (!value) return '';
+  if (String(value).toLowerCase() === 'e2e') return 'E2E';
   return String(value).replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
