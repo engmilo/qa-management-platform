@@ -18,7 +18,6 @@ const formatStatus = (s: unknown) => {
 const TrashIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /></svg>
 );
-const plainRedBtn = "inline-flex items-center gap-1 text-xs font-normal text-red-500 hover:text-red-400 !bg-transparent !border-0 border-0 bg-transparent shadow-none p-0 m-0 cursor-pointer";
 
 type Plan = { id?: string; title?: string; name?: string; scope?: string; description?: string; status?: string; start_date?: string; end_date?: string; milestone_id?: string; release_id?: string; project_id?: string; };
 type Project = { id: string; key?: string; name?: string; };
