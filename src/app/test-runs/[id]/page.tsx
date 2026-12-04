@@ -51,6 +51,7 @@ export default function TestRunDetailPage() {
       } catch {}
     } catch {} finally { setLoading(false); }
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (id) load(); }, [id]);
 
   const isCompleted = String(run?.status ?? '').toLowerCase() === 'completed';
