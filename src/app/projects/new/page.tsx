@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { inputCls, labelCls, FormField, FormSelect } from '@/components/ui/form-fields';
+import { inputCls, FormField, FormSelect } from '@/components/ui/form-fields';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
 type Org = { id: string; name: string };
