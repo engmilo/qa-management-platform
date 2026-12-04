@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 type CommentRow = {
   id: string;
@@ -17,16 +17,15 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const load = () => {
+  const load = useCallback(() => {
     fetch(`/api/comments?entity_type=${entityType}&entity_id=${entityId}`, { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => setComments(d.comments || []))
       .catch(() => {})
       .finally(() => setLoading(false));
-  };
+  }, [entityType, entityId]);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { load(); }, [entityType, entityId]);
+  useEffect(() => { load(); }, [load]);
 
   const addComment = async () => {
     if (!text.trim() || saving) return;
