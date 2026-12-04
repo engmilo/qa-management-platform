@@ -74,7 +74,7 @@ export default function ReportsPage() {
   const traceTotal = fTrace.length;
 
   // Fallback only if /api/traceability returned nothing (e.g. API down)
-  const isCaseLinked = (tc: any, req: any) => {
+  const isCaseLinked = (tc: Row, req: Row) => {
     const reqId = String(req.id ?? '');
     const reqCode = String(req.requirement_id ?? req.req_key ?? req.code ?? req.key ?? '');
     const vals: string[] = [];
@@ -103,7 +103,7 @@ export default function ReportsPage() {
   const runStatus = (r: Row) => String(r.status ?? r.state ?? '').toLowerCase().trim();
   const completedRuns = fRuns.filter((r: Row) => runStatus(r) === 'completed').length;
   const totalRuns = fRuns.length;
-  const sortedRuns = [...fRuns].sort((a: Row, b: Row) => new Date(String(b.created_at ?? b.date ?? 0)).getTime() - new Date(a.created_at || a.date || 0).getTime());
+  const sortedRuns = [...fRuns].sort((a: Row, b: Row) => new Date(String(b.created_at ?? b.date ?? 0)).getTime() - new Date(String(a.created_at ?? a.date ?? 0)).getTime());
   const recentRuns = sortedRuns.slice(0, 5);
   const cards = [
     { label: 'TOTAL REQUIREMENTS', value: loading ? '—' : String(totalRequirements) },
