@@ -8,7 +8,7 @@ import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 import { DateField } from '@/components/ui/form-fields';
 
 // FIX 3: format DB status values: in_progress -> In Progress, under_review -> Under Review, etc.
-const formatStatus = (s: any) => {
+const formatStatus = (s: unknown) => {
   if (!s) return '';
   return String(s).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 };
@@ -20,20 +20,26 @@ const TrashIcon = () => (
 );
 const plainRedBtn = "inline-flex items-center gap-1 text-xs font-normal text-red-500 hover:text-red-400 !bg-transparent !border-0 border-0 bg-transparent shadow-none p-0 m-0 cursor-pointer";
 
+type Plan = { id?: string; title?: string; name?: string; scope?: string; description?: string; status?: string; start_date?: string; end_date?: string; milestone_id?: string; release_id?: string; project_id?: string; };
+type Project = { id: string; key?: string; name?: string; };
+type Release = { id: string; version_name?: string; name?: string; status?: string; };
+type Run = { id: string; name?: string; status?: string; test_plan_id?: string; plan_id?: string; };
+type Suite = { id: string; name?: string; description?: string; test_plan_id?: string; plan_id?: string; };
+
 export default function TestPlanDetailPage({ params }: { params: { id: string } }) {
   const id = params.id;
-  const [plan, setPlan] = useState<any>(null);
-  const [projects, setProjects] = useState<any[]>([]);
-  const [releases, setReleases] = useState<any[]>([]);
-  const [runs, setRuns] = useState<any[]>([]);
-  const [suites, setSuites] = useState<any[]>([]);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [releases, setReleases] = useState<Release[]>([]);
+  const [runs, setRuns] = useState<Run[]>([]);
+  const [suites, setSuites] = useState<Suite[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
   const [showDelete, setShowDelete] = useState(false);
   const [showRemove, setShowRemove] = useState(false);
-  const [suiteToRemove, setSuiteToRemove] = useState<any>(null);
+  const [suiteToRemove, setSuiteToRemove] = useState<Suite | null>(null);
   const [form, setForm] = useState({ title: '', scope: '', status: 'planning', start_date: '', end_date: '', milestone_id: '', project_id: '' });
 
   // FIX 1: auto-grow for SCOPE textarea — no scrollbar
@@ -52,7 +58,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
           fetch('/api/test-suites', { cache: 'no-store' }),
         ]);
         const pJ = await pRes.json().catch(() => ({}));
-        const p = pJ.testPlan ?? pJ.plan ?? pJ ?? null;
+        const p = (pJ.testPlan ?? pJ.plan ?? pJ ?? null) as Plan | null;
         setPlan(p);
         if (p) setForm({
           title: p.title ?? p.name ?? '',
@@ -63,21 +69,21 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
           milestone_id: p.milestone_id ?? p.release_id ?? '',
           project_id: p.project_id ?? '',
         });
-        const prJ = await prRes.json().catch(() => ({})); setProjects(prJ.projects ?? prJ ?? []);
-        const rJ = await rRes.json().catch(() => ({})); setReleases(rJ.releases ?? rJ.milestones ?? rJ ?? []);
+        const prJ = await prRes.json().catch(() => ({})); setProjects((prJ.projects ?? prJ ?? []) as Project[]);
+        const rJ = await rRes.json().catch(() => ({})); setReleases((rJ.releases ?? rJ.milestones ?? rJ ?? []) as Release[]);
         const runJ = await runRes.json().catch(() => ({}));
-        const allRuns = runJ.testRuns ?? runJ.runs ?? runJ ?? [];
-        setRuns(Array.isArray(allRuns) ? allRuns.filter((r: any) => String(r.test_plan_id ?? r.plan_id ?? '') === String(id)) : []);
+        const allRuns = (runJ.testRuns ?? runJ.runs ?? runJ ?? []) as Run[];
+        setRuns(Array.isArray(allRuns) ? allRuns.filter((r: Run) => String(r.test_plan_id ?? r.plan_id ?? '') === String(id)) : []);
         const sJ = await sRes.json().catch(() => ({}));
-        const allSuites = sJ.testSuites ?? sJ.suites ?? sJ ?? [];
+        const allSuites = (sJ.testSuites ?? sJ.suites ?? sJ ?? []) as Suite[];
         // Suites linked to this plan: either via plan_id or via plan_suites join — show those that reference this plan, fallback to all if no link field
-        setSuites(Array.isArray(allSuites) ? allSuites.filter((s: any) => String(s.test_plan_id ?? s.plan_id ?? '') === String(id)) : []);
+        setSuites(Array.isArray(allSuites) ? allSuites.filter((s: Suite) => String(s.test_plan_id ?? s.plan_id ?? '') === String(id)) : []);
       } catch {} finally { setLoading(false); }
     })();
   }, [id]);
 
-  const projectName = (pid: string) => { const p = projects.find((x: any) => String(x.id) === String(pid)); return p ? `${p.key} — ${p.name}` : ''; };
-  const releaseName = (rid: string) => { const r = releases.find((x: any) => String(x.id) === String(rid)); return r ? (r.version_name ?? r.name ?? '') : ''; };
+  const projectName = (pid: string) => { const p = projects.find((x: Project) => String(x.id) === String(pid)); return p ? `${p.key} — ${p.name}` : ''; };
+  const releaseName = (rid: string) => { const r = releases.find((x: Release) => String(x.id) === String(rid)); return r ? (r.version_name ?? r.name ?? '') : ''; };
 
   const save = async () => {
     setSaving(true);
@@ -137,7 +143,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                   <DateField label="Start" value={form.start_date} onChange={(v) => setForm({ ...form, start_date: v })} />
                   <DateField label="End" value={form.end_date} onChange={(v) => setForm({ ...form, end_date: v })} />
                 </div>
-                <div><label className={labelCls}>Milestone (Release)</label><select value={form.milestone_id} onChange={(e) => setForm({ ...form, milestone_id: e.target.value })} className={inputCls + ' mt-1'}><option value="">—</option>{releases.map((r: any) => (<option key={r.id} value={String(r.id)}>{r.version_name ?? r.name} — {formatStatus(r.status)}</option>))}</select></div>
+                <div><label className={labelCls}>Milestone (Release)</label><select value={form.milestone_id} onChange={(e) => setForm({ ...form, milestone_id: e.target.value })} className={inputCls + ' mt-1'}><option value="">—</option>{releases.map((r: Release) => (<option key={r.id} value={String(r.id)}>{r.version_name ?? r.name} — {formatStatus(r.status)}</option>))}</select></div>
                 
               </div>
             </div>
@@ -145,7 +151,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
               <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="text-xs font-normal bg-green-600 hover:bg-green-700 text-white rounded px-3 py-1.5">Create Run from Plan</Link></div>
               <div className="mt-3 space-y-2">
-                {runs.map((r: any) => (
+                {runs.map((r: Run) => (
                   <div key={r.id} className="flex items-center justify-between border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
                     <Link href={`/test-runs/${r.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">{r.name}</Link>
                     {/* FIX 3: In Progress pill, not raw in_progress */}
@@ -159,7 +165,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
               <h2 className="text-xs font-normal text-slate-900 dark:text-white">Suites in this Plan</h2>
               <div className="mt-3 space-y-2">
-                {suites.map((s: any) => (
+                {suites.map((s: Suite) => (
                   <div key={s.id} className="border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex-1 min-w-0 text-xs font-normal">{s.name} — <span className="text-slate-500">{s.description}</span></span>
@@ -176,7 +182,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
         </main>
       </div>
       <ConfirmDialog open={showDelete} title="Delete this test plan?" message="This will permanently delete this test plan. This cannot be undone." confirmLabel="Delete" deleting={false} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
-      <ConfirmDialog open={showRemove && !!suiteToRemove} title="Remove suite from plan?" message={suiteToRemove ? `Remove ${suiteToRemove.name} from this plan? The suite itself will not be deleted.` : ''} confirmLabel="Remove" deleting={false} onConfirm={async () => { const sid = suiteToRemove.id; setShowRemove(false); try { const res = await fetch(`/api/test-suites/${sid}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_plan_id: null, plan_id: null }) }); if (!res.ok) throw new Error(); setSuites(suites.filter((x: any) => x.id !== sid)); setSaved(true); setTimeout(() => setSaved(false), 3000); } catch { setError('Remove failed'); } setSuiteToRemove(null); }} onCancel={() => { setShowRemove(false); setSuiteToRemove(null); }} />
+      <ConfirmDialog open={showRemove && !!suiteToRemove} title="Remove suite from plan?" message={suiteToRemove ? `Remove ${suiteToRemove.name} from this plan? The suite itself will not be deleted.` : ''} confirmLabel="Remove" deleting={false} onConfirm={async () => { const sid = suiteToRemove?.id; if (!sid) return; setShowRemove(false); try { const res = await fetch(`/api/test-suites/${sid}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_plan_id: null, plan_id: null }) }); if (!res.ok) throw new Error(); setSuites(suites.filter((x: Suite) => x.id !== sid)); setSaved(true); setTimeout(() => setSaved(false), 3000); } catch { setError('Remove failed'); } setSuiteToRemove(null); }} onCancel={() => { setShowRemove(false); setSuiteToRemove(null); }} />
     </div>
   );
 }
