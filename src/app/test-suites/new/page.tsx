@@ -11,14 +11,18 @@ import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 type Project = { id: string; name: string };
 type Plan = { id: string; name: string };
 
-function normalizeProjects(data: any): Project[] {
-  const rawList: any[] = Array.isArray(data) ? data : Array.isArray(data?.projects) ? data.projects : Array.isArray(data?.data) ? data.data : [];
-  return rawList.map((raw: any) => ({ id: String(raw?.id ?? raw?.project_id ?? ''), name: String(raw?.name ?? raw?.title ?? raw?.key ?? '') })).filter((p) => p.id && p.name);
+type Row = Record<string, unknown>;
+
+function normalizeProjects(data: unknown): Project[] {
+  const obj = data as Record<string, unknown>;
+  const rawList: Row[] = Array.isArray(data) ? (data as Row[]) : Array.isArray(obj?.projects) ? (obj.projects as Row[]) : Array.isArray(obj?.data) ? (obj.data as Row[]) : [];
+  return rawList.map((raw: Row) => ({ id: String(raw?.id ?? raw?.project_id ?? ''), name: String(raw?.name ?? raw?.title ?? raw?.key ?? '') })).filter((p) => p.id && p.name);
 }
 
-function normalizePlans(data: any): Plan[] {
-  const rawList: any[] = Array.isArray(data) ? data : Array.isArray(data?.test_plans) ? data.test_plans : Array.isArray(data?.data) ? data.data : [];
-  return rawList.map((raw: any) => ({ id: String(raw?.id ?? ''), name: String(raw?.name ?? raw?.title ?? '') })).filter((p) => p.id && p.name);
+function normalizePlans(data: unknown): Plan[] {
+  const obj2 = data as Record<string, unknown>;
+  const rawList: Row[] = Array.isArray(data) ? (data as Row[]) : Array.isArray(obj2?.test_plans) ? (obj2.test_plans as Row[]) : Array.isArray(obj2?.data) ? (obj2.data as Row[]) : [];
+  return rawList.map((raw: Row) => ({ id: String(raw?.id ?? ''), name: String(raw?.name ?? raw?.title ?? '') })).filter((p) => p.id && p.name);
 }
 
 export default function NewTestSuitePage() {
