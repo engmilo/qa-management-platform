@@ -13,53 +13,60 @@ type Plan = { id: string; name: string; project_id?: string };
 type Suite = { id: string; name: string; test_plan_id?: string; project_id?: string };
 type TestCase = { id: string; name: string; test_plan_id?: string; suite_id?: string; project_id?: string };
 
-function extractList(data: any): any[] {
+type Row = Record<string, unknown>;
+
+function extractList(data: unknown): Row[] {
   if (!data) return [];
-  if (Array.isArray(data)) return data;
+  if (Array.isArray(data)) return data as Row[];
   if (typeof data !== 'object') return [];
   const keys = ['data', 'test_plans', 'testPlans', 'plans', 'projects', 'test_suites', 'testSuites', 'suites', 'test_cases', 'testCases', 'cases', 'items', 'results', 'rows'];
   for (const k of keys) {
-    const v = (data as any)[k];
-    if (Array.isArray(v)) return v;
+    const v = (data as Record<string, unknown>)[k];
+    if (Array.isArray(v)) return v as Row[];
     if (v && typeof v === 'object') {
       const nested = extractList(v);
       if (nested.length > 0) return nested;
     }
   }
-  for (const v of Object.values(data as any)) {
-    if (Array.isArray(v)) return v;
+  for (const v of Object.values(data as Record<string, unknown>)) {
+    if (Array.isArray(v)) return v as Row[];
   }
   return [];
 }
 
-function normalizeProjects(data: any): Project[] {
-  return extractList(data).map((r: any) => ({
-    id: String(r?.id ?? r?.project_id ?? ''),
-    name: String(r?.name ?? r?.title ?? r?.key ?? ''),
+const asStr = (v: unknown): string | undefined =>
+  v == null ? undefined : String(v);
+
+function normalizeProjects(data: unknown): Project[] {
+  return extractList(data).map((r) => ({
+    id: String(r.id ?? r.project_id ?? ''),
+    name: String(r.name ?? r.title ?? r.key ?? ''),
   })).filter((p) => p.id && p.name);
 }
-function normalizePlans(data: any): Plan[] {
-  return extractList(data).map((r: any) => ({
-    id: String(r?.id ?? r?.plan_id ?? r?.test_plan_id ?? ''),
-    name: String(r?.name ?? r?.title ?? r?.plan_name ?? ''),
-    project_id: r?.project_id ?? r?.projectId ?? r?.project_id,
+function normalizePlans(data: unknown): Plan[] {
+  return extractList(data).map((r) => ({
+    id: String(r.id ?? r.plan_id ?? r.test_plan_id ?? ''),
+    name: String(r.name ?? r.title ?? r.plan_name ?? ''),
+    project_id: asStr(r.project_id ?? r.projectId),
   })).filter((p) => p.id && p.name);
 }
-function normalizeSuites(data: any): Suite[] {
-  return extractList(data).map((r: any) => ({
-    id: String(r?.id ?? r?.suite_id ?? ''),
-    name: String(r?.name ?? r?.title ?? r?.suite_name ?? ''),
-    test_plan_id: r?.test_plan_id ?? r?.testPlanId ?? r?.plan_id,
-    project_id: r?.project_id ?? r?.projectId,
+function normalizeSuites(data: unknown): Suite[] {
+  return extractList(data).map((r) => ({
+    id: String(r.id ?? r.suite_id ?? ''),
+    name: String(r.name ?? r.title ?? r.suite_name ?? ''),
+    test_plan_id: asStr(r.test_plan_id ?? r.testPlanId ?? r.plan_id),
+    project_id: asStr(r.project_id ?? r.projectId),
   })).filter((s) => s.id && s.name);
 }
-function normalizeCases(data: any): TestCase[] {
-  return extractList(data).map((r: any) => ({
-    id: String(r?.id ?? r?.case_id ?? r?.test_case_id ?? ''),
-    name: String(r?.key ? `${r.key} — ${r.title || r.name || ''}` : (r?.title ?? r?.name ?? r?.case_name ?? '')),
-    test_plan_id: r?.test_plan_id ?? r?.testPlanId,
-    project_id: r?.project_id ?? r?.projectId,
-    suite_id: r?.suite_id ?? r?.suiteId,
+function normalizeCases(data: unknown): TestCase[] {
+  return extractList(data).map((r) => ({
+    id: String(r.id ?? r.case_id ?? r.test_case_id ?? ''),
+    name: r.key
+      ? String(r.key) + ' - ' + String(r.title ?? r.name ?? '')
+      : String(r.title ?? r.name ?? r.case_name ?? ''),
+    test_plan_id: asStr(r.test_plan_id ?? r.testPlanId),
+    project_id: asStr(r.project_id ?? r.projectId),
+    suite_id: asStr(r.suite_id ?? r.suiteId),
   })).filter((c) => c.id && c.name);
 }
 
