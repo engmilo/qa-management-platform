@@ -112,7 +112,6 @@ export default function ReportsPage() {
     { label: 'OPEN DEFECTS', value: loading ? '—' : String(openDefects) },
   ];
   const statusColor = (s: string) => { const v = s.toLowerCase(); if (v === 'open') return 'bg-red-500'; if (v.includes('progress')) return 'bg-yellow-400'; if (v === 'fixed' || v === 'closed' || v === 'resolved') return 'bg-green-500'; return 'bg-slate-400'; };
-  const statusTextColor = (s: string) => { const v = s.toLowerCase(); if (v === 'open') return 'text-red-400'; if (v.includes('progress')) return 'text-yellow-400'; if (v === 'fixed' || v === 'closed' || v === 'resolved') return 'text-green-400'; return 'text-slate-300'; };
 
   return (
     <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
