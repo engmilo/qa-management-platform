@@ -39,8 +39,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   if (typeof body.status === 'string') patch.status = body.status;
   if (typeof body.startDate === 'string') patch.start_date = body.startDate || null;
   if (typeof body.endDate === 'string') patch.end_date = body.endDate || null;
-  const _rel = body.release_id ?? body.releaseId ?? body.milestone_id ?? body.milestoneId;
-  if (typeof _rel === 'string') patch.release_id = _rel || null;
+  const rel = body.release_id ?? body.releaseId ?? body.milestone_id ?? body.milestoneId;
+  if (typeof rel === 'string') patch.release_id = rel || null;
   if (!Object.keys(patch).length) return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 });
   if (patch.release_id) {
     const { data: rel } = await supabase.from('releases').select('id').eq('id', patch.release_id as string).eq('project_id', testPlanRow.project_id).maybeSingle();
