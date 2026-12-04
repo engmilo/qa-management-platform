@@ -6,7 +6,6 @@ import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { StatusBadge, getPriorityTone, getTestCaseStatusTone, getTestCaseTypeTone, getAutomationTone, getToneClass, formatBadgeLabel } from '@/components/ui/status-badge';
 
-const formatTestCaseStatus = (s?: string | null) => { const m: Record<string, string> = { draft: 'Draft', in_review: 'In Review', ready: 'Ready', approved: 'Approved', archived: 'Archived' }; return m[s ?? ''] ?? (s ?? ''); };
 
 interface ProjectRow {
   id: string;
