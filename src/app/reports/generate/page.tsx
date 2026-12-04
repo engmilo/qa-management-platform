@@ -8,21 +8,23 @@ import { FormSelect, DateField, FormActions } from '@/components/ui/form-fields'
 
 type Project = { id: string; name: string };
 
-function extractList(data: any): any[] {
+type Row = Record<string, unknown>;
+
+function extractList(data: unknown): Row[] {
   if (!data) return [];
-  if (Array.isArray(data)) return data;
+  if (Array.isArray(data)) return data as Row[];
   if (typeof data !== 'object') return [];
   const keys = ['data', 'projects', 'items', 'results', 'rows'];
   for (const k of keys) {
-    const v = (data as any)[k];
-    if (Array.isArray(v)) return v;
+    const v = (data as Record<string, unknown>)[k];
+    if (Array.isArray(v)) return v as Row[];
     if (v && typeof v === 'object') {
       const nested = extractList(v);
       if (nested.length > 0) return nested;
     }
   }
-  for (const v of Object.values(data as any)) {
-    if (Array.isArray(v)) return v;
+  for (const v of Object.values(data as Record<string, unknown>)) {
+    if (Array.isArray(v)) return v as Row[];
   }
   return [];
 }
@@ -39,7 +41,7 @@ export default function GenerateReportPage() {
 
   useEffect(() => {
     fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
-      const list = extractList(d).map((r: any) => ({ id: String(r?.id ?? ''), name: String(r?.name ?? r?.title ?? '') })).filter((p) => p.id && p.name);
+      const list = extractList(d).map((r: Row) => ({ id: String(r?.id ?? ''), name: String(r?.name ?? r?.title ?? '') })).filter((p) => p.id && p.name);
       setProjects(list); if (list.length > 0) setProjectId(list[0].id);
     }).catch(() => {});
   }, []);
@@ -75,10 +77,11 @@ export default function GenerateReportPage() {
         const text = await res.text();
         if (text.trim().startsWith('{') || text.trim().startsWith('[')) {
           const data = JSON.parse(text);
-          const rows: any[] = Array.isArray(data) ? data : data?.rows || data?.reports || [];
+          const parsed: unknown = data;
+          const rows: Row[] = Array.isArray(parsed) ? (parsed as Row[]) : ((parsed as Record<string, unknown>)?.rows as Row[] | undefined) ?? ((parsed as Record<string, unknown>)?.reports as Row[] | undefined) ?? [];
           csv = 'Project,Report Type,Start Date,End Date\n' +
             `${projects.find((p) => p.id === projectId)?.name || ''},${reportType},${startDate || ''},${endDate || ''}\n\n` +
-            (rows.length ? Object.keys(rows[0]).join(',') + '\n' + rows.map((r: any) => Object.values(r).join(',')).join('\n') : 'No rows');
+            (rows.length ? Object.keys(rows[0]).join(',') + '\n' + rows.map((r: Row) => Object.values(r).join(',')).join('\n') : 'No rows');
         } else {
           csv = text;
         }
