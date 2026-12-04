@@ -7,7 +7,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { inputCls, labelCls } from '@/components/ui/form-fields';
-import { FolderKanban, ArrowLeft, CheckSquare, PlayCircle, Plus, Trash2} from 'lucide-react';
+import { ArrowLeft, Trash2} from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
 type Project = {
