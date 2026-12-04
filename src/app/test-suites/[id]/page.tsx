@@ -93,7 +93,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               return false;
             });
           }
-          setCases(found);
+          setCases([...found].sort((a, b) => String(a.case_key ?? a.code ?? '').localeCompare(String(b.case_key ?? b.code ?? ''), undefined, { numeric: true })));
         }
       } catch {} finally { setLoading(false); }
     })();
@@ -136,7 +136,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'Could not add case.');
-      setCases([...cases, found]);
+      setCases([...cases, found].sort((a, b) => String(a.case_key ?? a.code ?? '').localeCompare(String(b.case_key ?? b.code ?? ''), undefined, { numeric: true })));
       setSelected('');
     } catch (e: unknown) {
       setInlineError(e instanceof Error ? e.message : 'Could not add case.');
