@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { Header } from "@/components/dashboard/header";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -108,7 +108,7 @@ export default function TestCaseDetailPage() {
   };
   useEffect(() => { autoGrowComment(); }, [form.comment, loading]);
   useEffect(() => { fetch('/api/projects', { cache: 'no-store' }).then(r => r.json()).then(j => setProjects(j.projects ?? j.data ?? j ?? [])).catch(() => {}); }, []);
-  const load = async () => {
+  const load = useCallback(async () => {
     const res = await fetch(`/api/test-cases/${id}`, { cache: "no-store" });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Could not load test case.");
@@ -140,14 +140,13 @@ export default function TestCaseDetailPage() {
           )
         : []
     );
-  };
+  }, [id]);
 
   useEffect(() => {
     (async () => {
       try { await load(); } catch (e) { setError(e instanceof Error ? e.message : "Could not load test case."); } finally { setLoading(false); }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [load]);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
