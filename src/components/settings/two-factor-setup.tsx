@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 
 // Two-Factor Setup — Settings page
 // Flow: Enable -> Show QR -> Enter code -> Show recovery codes once
@@ -101,8 +102,7 @@ export default function TwoFactorSetup() {
       {!isEnabled && showSetup && qrCode && (
         <div className="mt-4 space-y-3">
           <p className="text-xs">1. Scan this QR with Google / Microsoft Authenticator</p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qrCode} alt="2FA QR code" className="w-40 h-40 border rounded bg-white p-2" />
+          <Image src={qrCode} alt="2FA QR code" width={160} height={160} unoptimized className="w-40 h-40 border rounded bg-white p-2" />
           <p className="text-xs">2. Enter the 6-digit code from your app</p>
           <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" inputMode="numeric" className="w-32 border rounded px-3 py-2 text-sm" />
           <div>
