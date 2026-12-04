@@ -396,6 +396,7 @@ export interface Database {
           sort_order: number;
           created_at: string;
           updated_at: string | null;
+          deleted_at: string | null;
         };
         Insert: {
           project_id?: string | null;
@@ -410,6 +411,7 @@ export interface Database {
           description?: string | null;
           sort_order?: number;
           test_plan_id?: string | null;
+          deleted_at?: string | null;
         };
       };
       test_suite_cases: {
