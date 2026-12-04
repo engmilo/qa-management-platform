@@ -24,8 +24,6 @@ interface StepInput {
   status?: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-type StepInputWithStatus = StepInput & { status?: string };
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = createRouteSupabaseClient();
@@ -73,9 +71,9 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   const incomingAutomation = body.automation_status ?? body.automationStatus ?? null;
   if (typeof incomingAutomation === 'string') patch.automation_status = incomingAutomation;
   if (typeof body.status === 'string') {
-    const _raw = body.status;
-    const _mapped = _raw === 'review' ? 'in_review' : _raw === 'deprecated' ? 'archived' : _raw;
-    if (['draft', 'in_review', 'ready', 'approved', 'archived'].includes(_mapped)) patch.status = _mapped;
+    const raw = body.status;
+    const mapped = raw === 'review' ? 'in_review' : raw === 'deprecated' ? 'archived' : raw;
+    if (['draft', 'in_review', 'ready', 'approved', 'archived'].includes(mapped)) patch.status = mapped;
   }
   if (typeof body.estimateMinutes === 'number') patch.estimate_minutes = body.estimateMinutes;
   if (typeof body.estimate_minutes === 'number') patch.estimate_minutes = body.estimate_minutes;
