@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 
-function asArray(j: unknown, keys: string[]): unknown[] {
+type Row = Record<string, unknown>;
+
+function asArray(j: unknown, keys: string[]): Row[] {
   if (Array.isArray(j)) return j;
   if (!j || typeof j !== 'object') return [];
   for (const k of keys) {
-    if (Array.isArray((j as Record<string, unknown>)[k])) return (j as Record<string, unknown>)[k] as unknown[];
+    if (Array.isArray((j as Record<string, unknown>)[k])) return (j as Record<string, unknown>)[k] as Row[];
   }
   return [];
 }
@@ -16,12 +18,12 @@ function formatStatus(s: unknown): string {
 }
 
 export default function ReportsPage() {
-  const [reqs, setReqs] = useState<unknown[]>([]);
-  const [cases, setCases] = useState<unknown[]>([]);
-  const [defects, setDefects] = useState<unknown[]>([]);
-  const [runs, setRuns] = useState<unknown[]>([]);
-  const [projects, setProjects] = useState<unknown[]>([]);
-  const [traceRows, setTraceRows] = useState<unknown[]>([]);
+  const [reqs, setReqs] = useState<Row[]>([]);
+  const [cases, setCases] = useState<Row[]>([]);
+  const [defects, setDefects] = useState<Row[]>([]);
+  const [runs, setRuns] = useState<Row[]>([]);
+  const [projects, setProjects] = useState<Row[]>([]);
+  const [traceRows, setTraceRows] = useState<Row[]>([]);
   const [_loading, setLoading] = useState(true);
   const [projectFilter, setProjectFilter] = useState('');
   const loading = _loading;
@@ -57,18 +59,18 @@ export default function ReportsPage() {
     })();
   }, []);
 
-  const fReqs = projectFilter ? reqs.filter((r: any) => String(r.project_id) === projectFilter) : reqs;
-  const fDefects = projectFilter ? defects.filter((d: any) => String(d.project_id) === projectFilter) : defects;
-  const fRuns = projectFilter ? runs.filter((r: any) => String(r.project_id) === projectFilter) : runs;
-  const fCases = projectFilter ? cases.filter((c: any) => String(c.project_id) === projectFilter) : cases;
+  const fReqs = projectFilter ? reqs.filter((r: Row) => String(r.project_id) === projectFilter) : reqs;
+  const fDefects = projectFilter ? defects.filter((d: Row) => String(d.project_id) === projectFilter) : defects;
+  const fRuns = projectFilter ? runs.filter((r: Row) => String(r.project_id) === projectFilter) : runs;
+  const fCases = projectFilter ? cases.filter((c: Row) => String(c.project_id) === projectFilter) : cases;
 
   // COVERAGE - always from Traceability rows, filtered by project.
   // This is the fix: previously traceCoverage was only used when NO project was selected,
   // so picking "QA Management Platform" fell back to the broken local calc -> 0%.
   const fTrace = projectFilter
-    ? traceRows.filter((r: any) => String(r.projectId ?? r.project_id ?? '') === projectFilter)
+    ? traceRows.filter((r: Row) => String(r.projectId ?? r.project_id ?? '') === projectFilter)
     : traceRows;
-  const traceCovered = fTrace.filter((r: any) => Number(r.testCases ?? r.test_cases ?? 0) > 0 || String(r.coverage ?? '') === 'Covered').length;
+  const traceCovered = fTrace.filter((r: Row) => Number(r.testCases ?? r.test_cases ?? 0) > 0 || String(r.coverage ?? '') === 'Covered').length;
   const traceTotal = fTrace.length;
 
   // Fallback only if /api/traceability returned nothing (e.g. API down)
@@ -76,7 +78,7 @@ export default function ReportsPage() {
     const reqId = String(req.id ?? '');
     const reqCode = String(req.requirement_id ?? req.req_key ?? req.code ?? req.key ?? '');
     const vals: string[] = [];
-    const push = (v: any) => { if (v !== null && v !== undefined && v !== '') vals.push(String(v)); };
+    const push = (v: unknown) => { if (v !== null && v !== undefined && v !== '') vals.push(String(v)); };
     push(tc.requirement_id); push(tc.requirement_code); push(tc.requirement); push(tc.requirements);
     if (Array.isArray(tc.requirement_ids)) tc.requirement_ids.forEach(push);
     if (Array.isArray(tc.requirements)) tc.requirements.forEach(push);
@@ -84,24 +86,24 @@ export default function ReportsPage() {
     const flat = vals.join(',').split(',').map((s) => s.trim()).filter(Boolean);
     return flat.includes(reqId) || (reqCode !== '' && flat.includes(reqCode));
   };
-  const fallbackCovered = fReqs.filter((req: any) => fCases.some((tc: any) => isCaseLinked(tc, req))).length;
+  const fallbackCovered = fReqs.filter((req: Row) => fCases.some((tc: Row) => isCaseLinked(tc, req))).length;
 
   // Use Traceability when available, otherwise fallback. Total shown = same denominator as Coverage.
   const totalRequirements = traceTotal > 0 ? traceTotal : fReqs.length;
   const covered = traceTotal > 0 ? traceCovered : fallbackCovered;
   const coverage = totalRequirements > 0 ? Math.round((covered / totalRequirements) * 100) : 0;
 
-  const defectStatus = (d: any) => String(d.status ?? '').toLowerCase().trim();
-  const fixedDefects = fDefects.filter((d: any) => ['fixed', 'closed', 'resolved'].includes(defectStatus(d))).length;
-  const openDefects = fDefects.filter((d: any) => !['fixed', 'closed', 'resolved', 'rejected'].includes(defectStatus(d))).length;
+  const defectStatus = (d: Row) => String(d.status ?? '').toLowerCase().trim();
+  const fixedDefects = fDefects.filter((d: Row) => ['fixed', 'closed', 'resolved'].includes(defectStatus(d))).length;
+  const openDefects = fDefects.filter((d: Row) => !['fixed', 'closed', 'resolved', 'rejected'].includes(defectStatus(d))).length;
   const byStatus: Record<string, number> = {};
-  fDefects.forEach((d: any) => { const key = formatStatus(d.status ?? 'Open'); byStatus[key] = (byStatus[key] || 0) + 1; });
+  fDefects.forEach((d: Row) => { const key = formatStatus(d.status ?? 'Open'); byStatus[key] = (byStatus[key] || 0) + 1; });
   const defectsByStatus = Object.entries(byStatus).map(([status, count]) => ({ status, count }));
   const maxDefect = Math.max(1, ...defectsByStatus.map((x) => x.count));
-  const runStatus = (r: any) => String(r.status ?? r.state ?? '').toLowerCase().trim();
-  const completedRuns = fRuns.filter((r: any) => runStatus(r) === 'completed').length;
+  const runStatus = (r: Row) => String(r.status ?? r.state ?? '').toLowerCase().trim();
+  const completedRuns = fRuns.filter((r: Row) => runStatus(r) === 'completed').length;
   const totalRuns = fRuns.length;
-  const sortedRuns = [...fRuns].sort((a: any, b: any) => new Date(b.created_at || b.date || 0).getTime() - new Date(a.created_at || a.date || 0).getTime());
+  const sortedRuns = [...fRuns].sort((a: Row, b: Row) => new Date(String(b.created_at ?? b.date ?? 0)).getTime() - new Date(a.created_at || a.date || 0).getTime());
   const recentRuns = sortedRuns.slice(0, 5);
   const cards = [
     { label: 'TOTAL REQUIREMENTS', value: loading ? '—' : String(totalRequirements) },
@@ -126,7 +128,7 @@ export default function ReportsPage() {
               </div>
               <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#182232] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5">
                 <option value="">All Projects</option>
-                {projects.map((p: any) => (<option key={p.id} value={String(p.id)}>{p.name ?? p.title}</option>))}
+                {projects.map((p: Row) => (<option key={String(p.id)} value={String(p.id)}>{String(p.name ?? p.title ?? "")}</option>))}
               </select>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
@@ -150,8 +152,8 @@ export default function ReportsPage() {
               <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5">
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white">Recent Test Runs</h2>
                 {recentRuns.length === 0 ? <p className="text-xs font-normal text-slate-500 mt-3">No test runs yet.</p> : (
-                  <div className="divide-y divide-slate-100 dark:divide-slate-700/50 mt-2">{recentRuns.map((r: any) => (
-                    <div key={r.id} className="flex items-center justify-between gap-2 py-2.5"><span className="text-xs font-normal truncate">{r.name ?? r.title ?? 'Run'}</span><span className={`text-xs font-normal shrink-0 px-2 py-0.5 rounded ${runStatus(r) === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-blue-100 text-blue-700 dark:bg-[#3B82F6]/40 dark:text-blue-300'}`}>{formatStatus(r.status ?? 'In Progress')}</span></div>
+                  <div className="divide-y divide-slate-100 dark:divide-slate-700/50 mt-2">{recentRuns.map((r: Row) => (
+                    <div key={String(r.id)} className="flex items-center justify-between gap-2 py-2.5"><span className="text-xs font-normal truncate">{String(r.name ?? r.title ?? 'Run')}</span><span className={`text-xs font-normal shrink-0 px-2 py-0.5 rounded ${runStatus(r) === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-blue-100 text-blue-700 dark:bg-[#3B82F6]/40 dark:text-blue-300'}`}>{formatStatus(r.status ?? 'In Progress')}</span></div>
                   ))}</div>
                 )}
               </div>
