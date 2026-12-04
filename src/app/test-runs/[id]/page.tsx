@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Trash2 } from 'lucide-react';
@@ -34,7 +34,7 @@ export default function TestRunDetailPage() {
 
   useEffect(() => { if (!runMsg) return; const t = setTimeout(() => setRunMsg(''), 4000); return () => clearTimeout(t); }, [runMsg]);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const res = await fetch(`/api/test-runs/${id}`, { cache: 'no-store' });
       const j = await res.json().catch(() => ({}));
@@ -50,9 +50,8 @@ export default function TestRunDetailPage() {
         setCaseById(map);
       } catch {}
     } catch {} finally { setLoading(false); }
-  };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { if (id) load(); }, [id]);
+  }, [id]);
+  useEffect(() => { if (id) load(); }, [id, load]);
 
   const isCompleted = String(run?.status ?? '').toLowerCase() === 'completed';
 
