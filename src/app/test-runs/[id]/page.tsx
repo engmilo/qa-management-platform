@@ -8,16 +8,18 @@ import { Header } from '@/components/dashboard/header';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
-type Exec = { id: string; test_case_id: string; test_run_id: string; status: string; test_case?: any };
+type TestCaseInfo = { id?: string; case_key?: string; code?: string; title?: string; };
+type Run = { id?: string; name?: string; status?: string; project_name?: string; created_at?: string; description?: string; assignee_name?: string; assignee?: string; };
+type Exec = { id: string; test_case_id: string; test_run_id: string; status: string; test_case?: TestCaseInfo };
 type StepRow = { step_number: number; action: string; expected_result: string; status: string; actual_result: string; comments: string; test_case_step_id: string | null };
 
 export default function TestRunDetailPage() {
   const params = useParams();
   const id = String(params?.id ?? '');
   const [loading, setLoading] = useState(true);
-  const [run, setRun] = useState<any>(null);
+  const [run, setRun] = useState<Run | null>(null);
   const [execs, setExecs] = useState<Exec[]>([]);
-  const [caseById, setCaseById] = useState<Record<string, any>>({});
+  const [caseById, setCaseById] = useState<Record<string, TestCaseInfo>>({});
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [stepsByExec, setStepsByExec] = useState<Record<string, StepRow[]>>({});
   const [loadingSteps, setLoadingSteps] = useState<Record<string, boolean>>({});
@@ -42,9 +44,9 @@ export default function TestRunDetailPage() {
         const tcRes = await fetch('/api/test-cases', { cache: 'no-store' });
         const tcJ = await tcRes.json().catch(() => ({}));
         const list = tcJ.testCases ?? tcJ.test_cases ?? tcJ ?? [];
-        const map: Record<string, any> = {};
-        (Array.isArray(list) ? list : []).forEach((c: any) => { map[String(c.id)] = c; });
-        (j.executions ?? []).forEach((e: any) => { if (e.test_case) map[String(e.test_case_id)] = e.test_case; });
+        const map: Record<string, TestCaseInfo> = {};
+        (Array.isArray(list) ? list : []).forEach((c: TestCaseInfo) => { map[String(c.id)] = c; });
+        (j.executions ?? []).forEach((e: Exec) => { if (e.test_case) map[String(e.test_case_id)] = e.test_case; });
         setCaseById(map);
       } catch {}
     } catch {} finally { setLoading(false); }
@@ -82,8 +84,8 @@ export default function TestRunDetailPage() {
       setStepMsg((p) => ({ ...p, [execId]: `Saved. Overall: ${String(j.overall ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}` }));
       setTimeout(() => { setStepMsg((p) => { const n = { ...p }; delete n[execId]; return n; }); }, 4000);
       await load();
-    } catch (e: any) {
-      setStepMsg((p) => ({ ...p, [execId]: e.message || 'Save failed' }));
+    } catch (e: unknown) {
+      setStepMsg((p) => ({ ...p, [execId]: e instanceof Error ? e.message : 'Save failed' }));
     } finally { setSavingSteps((p) => ({ ...p, [execId]: false })); }
   };
 
@@ -98,7 +100,7 @@ export default function TestRunDetailPage() {
       if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.error || 'Reopen failed — run stayed Completed, steps stay locked.'); }
       if (closeModal) setShowComplete(false);
       await load();
-    } catch (e: any) { setRunMsg(e.message || 'Failed'); } finally { setCompleting(false); setReopening(false); }
+    } catch (e: unknown) { setRunMsg(e instanceof Error ? e.message : 'Failed'); } finally { setCompleting(false); setReopening(false); }
   };
 
   const doDelete = async () => {
@@ -107,7 +109,7 @@ export default function TestRunDetailPage() {
       const res = await fetch(`/api/test-runs/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Delete failed');
       window.location.href = '/test-runs';
-    } catch (e: any) { setRunMsg(e.message || 'Delete failed'); setShowDelete(false); } finally { setDeleting(false); }
+    } catch (e: unknown) { setRunMsg(e instanceof Error ? e.message : 'Delete failed'); setShowDelete(false); } finally { setDeleting(false); }
   };
 
   const passed = execs.filter((e) => e.status === 'passed').length;
@@ -120,7 +122,7 @@ export default function TestRunDetailPage() {
   // numeric: true makes 002 come before 010
   const sortedExecs = [...execs].sort((a, b) => {
     const getCode = (e: Exec) => {
-      const tc = caseById[String(e.test_case_id)] ?? (e as any).test_case ?? {};
+      const tc: TestCaseInfo = caseById[String(e.test_case_id)] ?? e.test_case ?? {};
       return String(tc.case_key ?? tc.code ?? tc.title ?? '');
     };
     return getCode(a).localeCompare(getCode(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -182,7 +184,7 @@ export default function TestRunDetailPage() {
                 <thead><tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400"><th className="px-4 py-2.5 font-bold">Test Case</th><th className="px-4 py-2.5 font-bold">Result</th><th className="px-4 py-2.5 font-bold">Actions</th></tr></thead>
                 <tbody>
                   {sortedExecs.map((ex) => {
-                    const tc = caseById[String(ex.test_case_id)] ?? ex.test_case ?? {};
+                    const tc: TestCaseInfo = caseById[String(ex.test_case_id)] ?? ex.test_case ?? {};
                     const code = tc.case_key ?? tc.code ?? '';
                     const title = tc.title ?? (code ? '' : ex.test_case_id);
                     const open = !!expanded[ex.id];
@@ -226,7 +228,7 @@ export default function TestRunDetailPage() {
             </div>
 
             {!isCompleted && sortedExecs.filter((ex) => expanded[ex.id] && (stepsByExec[ex.id]?.length ?? 0) > 0).map((ex) => {
-              const tc = caseById[String(ex.test_case_id)] ?? ex.test_case ?? {};
+              const tc: TestCaseInfo = caseById[String(ex.test_case_id)] ?? ex.test_case ?? {};
               const code = tc.case_key ?? tc.code ?? '';
               return (
                 <div key={ex.id}>
