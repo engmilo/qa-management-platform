@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react';
 export function AutoGrowTextarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: React.Ref<HTMLTextAreaElement> }) {
   const innerRef = useRef<HTMLTextAreaElement>(null);
   const value = props.value;
-  const { ref: forwardedRef, ...rest } = props as any;
+  const { ref: forwardedRef, ...rest } = props;
 
   useEffect(() => {
     const el = innerRef.current;
@@ -18,9 +18,9 @@ export function AutoGrowTextarea(props: React.TextareaHTMLAttributes<HTMLTextAre
   }, [value]);
 
   const setRefs = (el: HTMLTextAreaElement | null) => {
-    (innerRef as any).current = el;
+    (innerRef as React.MutableRefObject<HTMLTextAreaElement | null>).current = el;
     if (typeof forwardedRef === 'function') forwardedRef(el);
-    else if (forwardedRef && typeof forwardedRef === 'object') (forwardedRef as any).current = el;
+    else if (forwardedRef && typeof forwardedRef === 'object') (forwardedRef as React.MutableRefObject<HTMLTextAreaElement | null>).current = el;
   };
 
   return (
