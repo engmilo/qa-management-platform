@@ -31,8 +31,8 @@ export default function TestRunDetailPage() {
   const [showDelete, setShowDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [runMsg, setRunMsg] = useState('');
-  const savedBannerCls = "w-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-normal rounded px-3 py-2.5";
-  const errorBannerCls = "w-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-normal rounded px-3 py-2.5";
+  const savedBannerCls = "mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs";
+  const errorBannerCls = "mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs";
 
   useEffect(() => { if (!runMsg) return; const t = setTimeout(() => setRunMsg(''), 4000); return () => clearTimeout(t); }, [runMsg]);
 
@@ -83,7 +83,7 @@ export default function TestRunDetailPage() {
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'Save failed');
-      setStepMsg((p) => ({ ...p, [execId]: `Saved. Overall: ${String(j.overall ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}` }));
+      setStepMsg((p) => ({ ...p, [execId]: 'Saved.' }));
       setTimeout(() => { setStepMsg((p) => { const n = { ...p }; delete n[execId]; return n; }); }, 4000);
       await load();
     } catch (e: unknown) {
