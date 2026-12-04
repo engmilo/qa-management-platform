@@ -57,15 +57,6 @@ interface TestCaseRow {
   [key: string]: unknown;
 }
 
-interface TestCaseApiResponse {
-  testCase?: TestCaseRow;
-  test_case?: TestCaseRow;
-  steps?: StepRaw[];
-  linkedRequirementIds?: unknown[];
-  requirements?: RequirementRow[];
-  error?: string;
-  [key: string]: unknown;
-}
 
 export default function TestCaseDetailPage() {
   const params = useParams<{ id: string }>();
@@ -155,6 +146,7 @@ export default function TestCaseDetailPage() {
     (async () => {
       try { await load(); } catch (e) { setError(e instanceof Error ? e.message : "Could not load test case."); } finally { setLoading(false); }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const save = async (e: React.FormEvent) => {
