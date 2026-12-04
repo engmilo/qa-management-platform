@@ -6,27 +6,6 @@ import { usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun } from 'lucide-react';
 
-/* Link style using design tokens: consistent border + hover pattern */
-const linkStyle = 'border border-[var(--qa-border)] dark:border-[var(--qa-border-dark)] hover:bg-[var(--qa-secondary)] dark:hover:bg-[var(--qa-border-dark)]/70 text-sm';
-
-function getTitle(pathname: string): string {
-  if (pathname === '/dashboard') return "";
-  if (pathname.startsWith('/projects')) return 'Projects';
-  if (pathname.startsWith('/milestones')) return 'Milestones';
-  if (pathname.startsWith('/requirements')) return 'Requirements';
-  if (pathname.startsWith('/test-plans')) return 'Test Plans';
-  if (pathname.startsWith('/test-suites')) return 'Test Suites';
-  if (pathname.startsWith('/test-cases')) return 'Test Cases';
-  if (pathname.startsWith('/test-runs')) return 'Test Runs & Results';
-  if (pathname.startsWith('/defects')) return 'Defects';
-  if (pathname.startsWith('/traceability')) return 'Traceability';
-  if (pathname.startsWith('/reports')) return 'Reports';
-  if (pathname.startsWith('/ai-assistant')) return 'AI Assistant';
-  if (pathname.startsWith('/settings')) return 'Settings';
-  if (pathname.startsWith('/profile')) return 'My Profile';
-  return '';
-}
-
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
