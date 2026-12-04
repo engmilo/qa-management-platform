@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -108,13 +108,13 @@ export default function NewTestRunPage() {
   }, []);
 
   // Plans for selected project — if plans carry project_id, filter; if not, show all
-  const plansForProject = (() => {
+  const plansForProject = useMemo(() => {
     if (!projectId) return allPlans;
     const withProject = allPlans.filter((p) => p.project_id);
     if (withProject.length === 0) return allPlans;
     const filtered = allPlans.filter((p) => p.project_id === projectId);
     return filtered.length > 0 ? filtered : allPlans;
-  })();
+  }, [projectId, allPlans]);
 
   // Keep planId valid when project changes
   useEffect(() => {
@@ -123,8 +123,7 @@ export default function NewTestRunPage() {
       setSelectedSuites([]);
       setSelectedCases([]);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, allPlans]);
+  }, [plansForProject, planId]);
 
   const handleProjectChange = (v: string) => {
     setProjectId(v);
