@@ -61,13 +61,17 @@ export default function ImportTestCasesPage() {
 
   // Re-classify rows when project changes
   useEffect(() => {
-    if (!rows.length) return;
-    setRows((cur) => cur.map((r) => {
-      if (!r.case_key || !r.title) return { ...r, status: 'invalid' as const };
-      return { ...r, status: existingKeys.has(r.case_key.toLowerCase()) ? 'duplicate' as const : 'new' as const };
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [existingKeys]);
+    setRows((cur) => {
+      if (!cur.length) return cur;
+      let changed = false;
+      const next = cur.map((r) => {
+        const nextStatus = !r.case_key || !r.title ? 'invalid' as const : existingKeys.has(r.case_key.toLowerCase()) ? 'duplicate' as const : 'new' as const;
+        if (nextStatus !== r.status) { changed = true; return { ...r, status: nextStatus }; }
+        return r;
+      });
+      return changed ? next : cur;
+    });
+  }, [existingKeys, rows]);
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
