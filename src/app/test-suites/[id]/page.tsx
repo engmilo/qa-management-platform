@@ -41,7 +41,7 @@ const errorBannerCls = "w-full bg-red-500/10 border border-red-500/30 text-red-4
 
 export default function TestSuiteDetailPage({ params }: { params: { id: string } }) {
   const id = params.id;
-  const [suite, setSuite] = useState<SuiteData | null>(null);
+  const [_suite, setSuite] = useState<SuiteData | null>(null);
   const [cases, setCases] = useState<TestCase[]>([]);
   const [allCases, setAllCases] = useState<TestCase[]>([]);
   const [selected, setSelected] = useState('');
