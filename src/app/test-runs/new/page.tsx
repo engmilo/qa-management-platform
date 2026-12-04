@@ -99,7 +99,6 @@ export default function NewTestRunPage() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d?.error || `Test Plans API failed: ${r.status}`);
       const list = normalizePlans(d);
-      if (list.length === 0) console.log('[test-runs/new] /api/test-plans raw:', d);
       setAllPlans(list);
       if (list.length === 0) setPlansError('No test plans found. Create a Test Plan first.');
     }).catch((e) => setPlansError(e instanceof Error ? e.message : 'Could not load test plans.')).finally(() => setPlansLoading(false));
