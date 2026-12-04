@@ -11,21 +11,23 @@ import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 type Project = { id: string; name: string };
 type Milestone = { id: string; name: string };
 
-function extractList(data: any): any[] {
+type Row = Record<string, unknown>;
+
+function extractList(data: unknown): Row[] {
   if (!data) return [];
-  if (Array.isArray(data)) return data;
+  if (Array.isArray(data)) return data as Row[];
   if (typeof data !== 'object') return [];
   const keys = ['data', 'projects', 'milestones', 'test_plans', 'plans', 'items', 'results', 'rows'];
   for (const k of keys) {
-    const v = (data as any)[k];
-    if (Array.isArray(v)) return v;
+    const v = (data as Record<string, unknown>)[k];
+    if (Array.isArray(v)) return v as Row[];
     if (v && typeof v === 'object') {
       const nested = extractList(v);
       if (nested.length > 0) return nested;
     }
   }
-  for (const v of Object.values(data as any)) {
-    if (Array.isArray(v)) return v;
+  for (const v of Object.values(data as Record<string, unknown>)) {
+    if (Array.isArray(v)) return v as Row[];
   }
   return [];
 }
@@ -46,11 +48,11 @@ export default function NewTestPlanPage() {
 
   useEffect(() => {
     fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
-      const list = extractList(d).map((r: any) => ({ id: String(r?.id ?? ''), name: String(r?.name ?? r?.title ?? '') })).filter((p) => p.id && p.name);
+      const list = extractList(d).map((r: Row) => ({ id: String(r?.id ?? ''), name: String(r?.name ?? r?.title ?? '') })).filter((p) => p.id && p.name);
       setProjects(list); if (list.length > 0) setProjectId(list[0].id);
     }).catch(() => {});
     fetch('/api/milestones', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
-      const list = extractList(d).map((r: any) => ({ id: String(r?.id ?? ''), name: String(r?.name ?? r?.title ?? '') })).filter((m) => m.id && m.name);
+      const list = extractList(d).map((r: Row) => ({ id: String(r?.id ?? ''), name: String(r?.name ?? r?.title ?? '') })).filter((m) => m.id && m.name);
       setMilestones(list);
     }).catch(() => {});
   }, []);
