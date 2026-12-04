@@ -73,22 +73,22 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
           setForm({ name: s.name ?? '', description: s.description ?? '' });
           const scJ = await suiteCasesRes.json().catch(() => ({}));
           const fromCasesEndpoint = scJ.cases ?? scJ.testCases ?? scJ.test_cases ?? null;
-          let found: any[] = [];
+          let found: TestCase[] = [];
           if (Array.isArray(fromCasesEndpoint) && fromCasesEndpoint.length > 0) {
             found = fromCasesEndpoint;
           } else {
             const raw = s.cases ?? s.testCases ?? s.test_cases ?? s.testCaseIds ?? s.case_ids ?? null;
             if (Array.isArray(raw) && raw.length > 0) {
               if (typeof raw[0] === 'object') found = raw;
-              else found = raw.map((cid: any) => allArr.find((c: any) => String(c.id) === String(cid))).filter(Boolean);
+              else found = raw.map((cid: unknown) => allArr.find((c: TestCase) => String(c.id) === String(cid))).filter(Boolean);
             }
           }
           if (found.length === 0) {
-            found = allArr.filter((c: any) => {
+            found = allArr.filter((c: TestCase) => {
               const sid = c.suite_id ?? c.test_suite_id ?? c.suiteId;
               if (sid && String(sid) === String(id)) return true;
               const arr = c.suite_ids ?? c.suites ?? c.suiteIds ?? [];
-              if (Array.isArray(arr) && arr.some((x: any) => String(typeof x === 'object' ? x.id : x) === String(id))) return true;
+              if (Array.isArray(arr) && arr.some((x: unknown) => String(typeof x === 'object' && x !== null ? (x as { id?: unknown }).id : x) === String(id))) return true;
               if (c.suite && String(typeof c.suite === 'object' ? c.suite.id : c.suite) === String(id)) return true;
               return false;
             });
@@ -108,8 +108,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
       if (!res.ok) throw new Error(j.error || 'Save failed');
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 3000);
-    } catch (e: any) {
-      setInlineError(e?.message || 'Save failed');
+    } catch (e: unknown) {
+      setInlineError(e instanceof Error ? e.message : 'Save failed');
     } finally { setSaving(false); }
   };
   const doDelete = async () => {
@@ -118,15 +118,15 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'Delete failed');
       window.location.href = '/test-suites';
-    } catch (e: any) {
-      setInlineError(e?.message || 'Delete failed');
+    } catch (e: unknown) {
+      setInlineError(e instanceof Error ? e.message : 'Delete failed');
     }
   };
   const addCase = async () => {
     if (!selected) return;
-    const found = allCases.find((c: any) => String(c.id) === String(selected));
+    const found = allCases.find((c: TestCase) => String(c.id) === String(selected));
     if (!found) return;
-    if (cases.find((c: any) => String(c.id) === String(found.id))) { setSelected(''); return; }
+    if (cases.find((c: TestCase) => String(c.id) === String(found.id))) { setSelected(''); return; }
     setInlineError('');
     try {
       const res = await fetch(`/api/test-suites/${id}/cases`, {
@@ -138,24 +138,24 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
       if (!res.ok) throw new Error(j.error || 'Could not add case.');
       setCases([...cases, found]);
       setSelected('');
-    } catch (e: any) {
-      setInlineError(e?.message || 'Could not add case.');
+    } catch (e: unknown) {
+      setInlineError(e instanceof Error ? e.message : 'Could not add case.');
     }
   };
   const doRemove = async () => {
     if (!caseToRemove) return;
     const keep = cases;
     const removeId = String(caseToRemove.id);
-    setCases(cases.filter((x: any) => String(x.id) !== removeId));
+    setCases(cases.filter((x: TestCase) => String(x.id) !== removeId));
     setShowRemove(false);
     setCaseToRemove(null);
     try {
       const res = await fetch(`/api/test-suites/${id}/cases?testCaseId=${encodeURIComponent(removeId)}`, { method: 'DELETE' });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'Could not remove case.');
-    } catch (e: any) {
+    } catch (e: unknown) {
       setCases(keep);
-      setInlineError(e?.message || 'Could not remove case.');
+      setInlineError(e instanceof Error ? e.message : 'Could not remove case.');
     }
   };
 
@@ -191,11 +191,11 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
               <h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Cases in this Suite</h2>
               <div className="flex gap-2 mt-3">
-                <select value={selected} onChange={(e) => setSelected(e.target.value)} className={inputCls + ' flex-1'}><option value="">Select a test case to add...</option>{allCases.map((c: any) => (<option key={c.id} value={String(c.id)}>{c.case_key ?? c.code} - {c.title}</option>))}</select>
+                <select value={selected} onChange={(e) => setSelected(e.target.value)} className={inputCls + ' flex-1'}><option value="">Select a test case to add...</option>{allCases.map((c: TestCase) => (<option key={c.id} value={String(c.id)}>{c.case_key ?? c.code} - {c.title}</option>))}</select>
                 <button onClick={addCase} className="text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white rounded px-3.5 py-2 shrink-0">Add Case</button>
               </div>
               <div className="mt-3 space-y-2">
-                {cases.map((c: any) => (
+                {cases.map((c: TestCase) => (
                   <div key={c.id} className="flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
                     <Link href={`/test-cases/${c.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline flex-1 min-w-0 truncate">{c.case_key ?? c.code} - {c.title}</Link>
                     <button onClick={() => { setCaseToRemove(c); setShowRemove(true); }} className={removeSolidBtn}>Remove</button>
