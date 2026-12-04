@@ -117,7 +117,6 @@ export async function POST(req: NextRequest) {
     release_date: releaseDate,
   };
 
-  console.log('[POST /api/milestones] Inserting:', insertRow);
 
   const { data, error } = await supabase.from('releases').insert(insertRow).select('*').single();
 
