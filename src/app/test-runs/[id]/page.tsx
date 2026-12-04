@@ -175,6 +175,10 @@ export default function TestRunDetailPage() {
               </div>
             </div>
 
+            {Object.entries(stepMsg).filter(([, msg]) => !!msg).map(([execId, msg]) => {
+              const isErr = msg.toLowerCase().includes('fail') || msg.toLowerCase().includes('error');
+              return <div key={execId} className={isErr ? errorBannerCls : savedBannerCls}>{msg}</div>;
+            })}
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 mt-4">
               <div className="flex justify-between text-xs font-normal"><span>Progress</span><span>{passed + failed + blocked} / {execs.length} · {pct}%</span></div>
               <div className="h-2 bg-slate-100 dark:bg-slate-700 rounded mt-2 overflow-hidden"><div className="h-full bg-green-500" style={{ width: `${pct}%` }} /></div>
@@ -240,7 +244,6 @@ export default function TestRunDetailPage() {
               const isError = (stepMsg[ex.id] ?? '').toLowerCase().includes('fail') || (stepMsg[ex.id] ?? '').toLowerCase().includes('error');
               return (
                 <div key={ex.id} className="mt-6 space-y-2">
-                  {stepMsg[ex.id] && <div className={isError ? errorBannerCls : savedBannerCls}>{stepMsg[ex.id]}</div>}
                   <div className="flex gap-2">
                     <button onClick={() => saveSteps(ex.id)} disabled={!!savingSteps[ex.id]} className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white text-xs font-normal py-2 rounded">
                       {savingSteps[ex.id] ? 'Saving...' : code ? `Save Steps — ${code}` : 'Save Steps'}
