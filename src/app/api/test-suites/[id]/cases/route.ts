@@ -53,7 +53,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { data: linksData, error } = await supabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const links = (linksData ?? []) as TestSuiteCaseLink[];
-  const cases = links.map((l) => l.test_cases).filter(Boolean);
+  const cases = links.flatMap((l) => (Array.isArray(l.test_cases) ? l.test_cases : l.test_cases ? [l.test_cases] : [])).sort((a, b) => String(a.case_key ?? '').localeCompare(String(b.case_key ?? ''), undefined, { numeric: true }));
   return NextResponse.json({ cases, testCases: cases, test_cases: cases });
 }
 
