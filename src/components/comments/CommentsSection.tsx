@@ -25,6 +25,7 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
       .finally(() => setLoading(false));
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [entityType, entityId]);
 
   const addComment = async () => {
