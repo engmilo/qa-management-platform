@@ -27,7 +27,7 @@ type Suite = { id: string; name?: string; description?: string; test_plan_id?: s
 
 export default function TestPlanDetailPage({ params }: { params: { id: string } }) {
   const id = params.id;
-  const [_plan, setPlan] = useState<Plan | null>(null);
+  const [, setPlan] = useState<Plan | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [releases, setReleases] = useState<Release[]>([]);
   const [runs, setRuns] = useState<Run[]>([]);
@@ -35,7 +35,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [_error, setError] = useState('');
+  const [error, setError] = useState('');
   const [showDelete, setShowDelete] = useState(false);
   const [showRemove, setShowRemove] = useState(false);
   const [suiteToRemove, setSuiteToRemove] = useState<Suite | null>(null);
@@ -85,7 +85,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
   const releaseName = (rid: string) => { const r = releases.find((x: Release) => String(x.id) === String(rid)); return r ? (r.version_name ?? r.name ?? '') : ''; };
 
   const save = async () => {
-    setSaving(true);
+    setSaving(true); setError('');
     try {
       const res = await fetch(`/api/test-plans/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
       if (!res.ok) throw new Error('Save failed');
@@ -111,6 +111,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
             <div className="mb-5"><Link href="/test-plans" className="text-xs font-normal text-blue-600 dark:text-blue-400 hover:underline">← Test Plans</Link></div>
             <h1 className="text-base font-bold text-slate-900 dark:text-white mb-5">{form.title}</h1>
             {saved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 rounded text-xs">Saved.</div>}
+            {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 rounded text-xs">{error}</div>}
             
             
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-visible mt-3">
