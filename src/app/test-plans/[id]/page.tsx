@@ -28,7 +28,7 @@ type Suite = { id: string; name?: string; description?: string; test_plan_id?: s
 
 export default function TestPlanDetailPage({ params }: { params: { id: string } }) {
   const id = params.id;
-  const [plan, setPlan] = useState<Plan | null>(null);
+  const [_plan, setPlan] = useState<Plan | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [releases, setReleases] = useState<Release[]>([]);
   const [runs, setRuns] = useState<Run[]>([]);
@@ -36,7 +36,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [error, setError] = useState('');
+  const [_error, setError] = useState('');
   const [showDelete, setShowDelete] = useState(false);
   const [showRemove, setShowRemove] = useState(false);
   const [suiteToRemove, setSuiteToRemove] = useState<Suite | null>(null);
