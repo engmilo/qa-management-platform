@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { Send, Sparkles, Trash2 } from 'lucide-react';
@@ -78,12 +78,11 @@ export default function AIAssistantPage() {
     fetch('/api/requirements', { cache: 'no-store' }).then((r) => r.json()).then((d) => setRequirements(normReqs(d))).catch(() => {});
   }, []);
 
-  const filteredReqs = genProjectId ? requirements.filter((r) => !r.project_id || r.project_id === genProjectId) : requirements;
+  const filteredReqs = useMemo(() => genProjectId ? requirements.filter((r) => !r.project_id || r.project_id === genProjectId) : requirements, [genProjectId, requirements]);
   useEffect(() => {
     if (filteredReqs.length && !filteredReqs.some((r) => r.id === genReqId)) setGenReqId(filteredReqs[0].id);
     if (!filteredReqs.length) setGenReqId('');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [genProjectId, requirements]);
+  }, [filteredReqs, genReqId]);
 
   const autoGrow = () => {
     const el = inputRef.current;
