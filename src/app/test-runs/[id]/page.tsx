@@ -241,7 +241,6 @@ export default function TestRunDetailPage() {
             {!isCompleted && sortedExecs.filter((ex) => expanded[ex.id] && (stepsByExec[ex.id]?.length ?? 0) > 0).map((ex) => {
               const tc: TestCaseInfo = caseById[String(ex.test_case_id)] ?? ex.test_case ?? {};
               const code = tc.case_key ?? tc.code ?? '';
-              const isError = (stepMsg[ex.id] ?? '').toLowerCase().includes('fail') || (stepMsg[ex.id] ?? '').toLowerCase().includes('error');
               return (
                 <div key={ex.id} className="mt-6 space-y-2">
                   <div className="flex gap-2">
