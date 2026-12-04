@@ -272,7 +272,7 @@ export default function SettingsPage() {
                           ) : (
                             <select value={m.role} onChange={async (e) => {
                               const newRole = e.target.value;
-                              const res = await fetch('/api/organizations/members', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: (m as any).user_id || id, organization_id: (m as any).organization_id || orgId, role: newRole }) });
+                              const res = await fetch('/api/organizations/members', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: m.user_id || id, organization_id: m.organization_id || orgId, role: newRole }) });
                               const d = await res.json().catch(() => ({}));
                               if (!res.ok) { setMsg(d.error || 'Could not change role.'); setMsgIsError(true); return; }
                               setMembers((cur) => cur.map((x) => (idOf(x) === id ? { ...x, role: newRole } : x)));
