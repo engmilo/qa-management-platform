@@ -31,6 +31,8 @@ export default function TestRunDetailPage() {
   const [showDelete, setShowDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [runMsg, setRunMsg] = useState('');
+  const savedBannerCls = "w-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-normal rounded px-3 py-2.5";
+  const errorBannerCls = "w-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-normal rounded px-3 py-2.5";
 
   useEffect(() => { if (!runMsg) return; const t = setTimeout(() => setRunMsg(''), 4000); return () => clearTimeout(t); }, [runMsg]);
 
@@ -89,6 +91,11 @@ export default function TestRunDetailPage() {
     } finally { setSavingSteps((p) => ({ ...p, [execId]: false })); }
   };
 
+  const cancelSteps = (execId: string) => {
+    setExpanded((p) => ({ ...p, [execId]: false }));
+    setStepsByExec((p) => { const n = { ...p }; delete n[execId]; return n; });
+    setStepMsg((p) => { const n = { ...p }; delete n[execId]; return n; });
+  };
   const setRunStatus = async (status: string, closeModal = false) => {
     if (status === 'completed') setCompleting(true); else setReopening(true);
     setRunMsg('');
@@ -230,12 +237,16 @@ export default function TestRunDetailPage() {
             {!isCompleted && sortedExecs.filter((ex) => expanded[ex.id] && (stepsByExec[ex.id]?.length ?? 0) > 0).map((ex) => {
               const tc: TestCaseInfo = caseById[String(ex.test_case_id)] ?? ex.test_case ?? {};
               const code = tc.case_key ?? tc.code ?? '';
+              const isError = (stepMsg[ex.id] ?? '').toLowerCase().includes('fail') || (stepMsg[ex.id] ?? '').toLowerCase().includes('error');
               return (
-                <div key={ex.id}>
-                  <button onClick={() => saveSteps(ex.id)} disabled={!!savingSteps[ex.id]} className="mt-6 w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2.5 rounded">
-                    {savingSteps[ex.id] ? 'Saving...' : code ? `Save Steps — ${code}` : 'Save Steps'}
-                  </button>
-                  {stepMsg[ex.id] && <span className={`inline-block w-full mt-2 p-2 border rounded text-xs font-normal ${stepMsg[ex.id].toLowerCase().includes('fail') || stepMsg[ex.id].toLowerCase().includes('error') ? 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-900' : 'bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border-green-200 dark:border-green-900'}`}>{stepMsg[ex.id]}</span>}
+                <div key={ex.id} className="mt-6 space-y-2">
+                  {stepMsg[ex.id] && <div className={isError ? errorBannerCls : savedBannerCls}>{stepMsg[ex.id]}</div>}
+                  <div className="flex gap-2">
+                    <button onClick={() => saveSteps(ex.id)} disabled={!!savingSteps[ex.id]} className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white text-xs font-normal py-2 rounded">
+                      {savingSteps[ex.id] ? 'Saving...' : code ? `Save Steps — ${code}` : 'Save Steps'}
+                    </button>
+                    <button onClick={() => cancelSteps(ex.id)} className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded text-xs font-normal">Cancel</button>
+                  </div>
                 </div>
               );
             })}
