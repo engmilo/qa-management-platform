@@ -30,19 +30,20 @@ async function updateSuite(req: Request, id: string) {
     if (!scopes.includes('suites:write') && !scopes.includes('*')) {
       return NextResponse.json({ error: `Forbidden: scope required: suites:write, key has only: ${scopes.join(', ') || 'none'}` }, { status: 403 });
     }
-    const { data, error } = await supabase.from('test_suites').update({ name: body.name, description: body.description, updated_at: new Date().toISOString() }).eq('id', id).eq('organization_id', auth.organization_id).select('*').single();
+    const { data, error } = await supabase.from('test_suites').update({ name: body.name, description: body.description, updated_at: new Date().toISOString() }).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null).select('*').single();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ suite: data, test_suite: data, data, ...data });
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
-  const { data, error } = await supabase.from('test_suites').update({ name: body.name, description: body.description, updated_at: new Date().toISOString() }).eq('id', id).select('*').single();
+  const { data, error } = await supabase.from('test_suites').update({ name: body.name, description: body.description, updated_at: new Date().toISOString() }).eq('id', id).is('deleted_at', null).select('*').single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ suite: data, test_suite: data, data, ...data });
 }
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const includeDeleted = new URL(req.url).searchParams.get('include_deleted') === 'true';
   const supabase = await getSupabase();
   const apiKeyHeader = req.headers.get('x-api-key') || req.headers.get('X-API-Key') || req.headers.get('authorization');
   if (apiKeyHeader) {
@@ -54,12 +55,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     }
     const { data, error } = await supabase.from('test_suites').select('*').eq('id', id).eq('organization_id', auth.organization_id).single();
     if (error) return NextResponse.json({ error: error.message }, { status: 404 });
+  if ((data as any)?.deleted_at && !includeDeleted) return NextResponse.json({ error: 'Suite is in Trash.' }, { status: 404 });
     const { data: links } = await supabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
     const cases = (links ?? []).map((l: { test_cases: unknown }) => l.test_cases).filter(Boolean);
     return NextResponse.json({ suite: data, test_suite: data, cases, data, ...data });
   }
   const { data, error } = await supabase.from('test_suites').select('*').eq('id', id).single();
   if (error) return NextResponse.json({ error: error.message }, { status: 404 });
+  if ((data as any)?.deleted_at && !includeDeleted) return NextResponse.json({ error: 'Suite is in Trash.' }, { status: 404 });
   const { data: links } = await supabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
   const cases = (links ?? []).map((l: { test_cases: unknown }) => l.test_cases).filter(Boolean);
   return NextResponse.json({ suite: data, test_suite: data, cases, data, ...data });
@@ -77,6 +80,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const permanent = new URL(req.url).searchParams.get('permanent') === 'true';
+  const now = new Date().toISOString();
   const supabase = await getSupabase();
   const apiKeyHeader = req.headers.get('x-api-key') || req.headers.get('X-API-Key') || req.headers.get('authorization');
   if (apiKeyHeader) {
@@ -87,13 +92,23 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     if (!canDeleteSuite) {
       return NextResponse.json({ error: `Forbidden: scope required: suites:write, key has only: ${scopes.join(', ') || 'none'}` }, { status: 403 });
     }
-    const { error } = await supabase.from('test_suites').delete().eq('id', id).eq('organization_id', auth.organization_id);
+    if (permanent) {
+      const { error } = await supabase.from('test_suites').delete().eq('id', id).eq('organization_id', auth.organization_id);
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ deleted: true, permanent: true });
+    }
+    const { error } = await supabase.from('test_suites').update({ deleted_at: now, updated_at: now }).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ deleted: true });
+    return NextResponse.json({ deleted: true, trashed: true });
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
-  const { error } = await supabase.from('test_suites').delete().eq('id', id);
+  if (permanent) {
+    const { error } = await supabase.from('test_suites').delete().eq('id', id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ deleted: true, permanent: true });
+  }
+  const { error } = await supabase.from('test_suites').update({ deleted_at: now, updated_at: now }).eq('id', id).is('deleted_at', null);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ deleted: true });
+  return NextResponse.json({ deleted: true, trashed: true });
 }
