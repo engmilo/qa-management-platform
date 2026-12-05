@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { validateApiKey } from '@/lib/api-key-auth';
+import { logAudit } from '@/lib/audit-log';
 
 async function getSupabase() {
   const cookieStore = await cookies();
@@ -83,6 +84,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const permanent = new URL(req.url).searchParams.get('permanent') === 'true';
   const now = new Date().toISOString();
   const supabase = await getSupabase();
+  const { data: suiteRow } = await supabase.from('test_suites').select('id, name, organization_id').eq('id', id).maybeSingle();
   const apiKeyHeader = req.headers.get('x-api-key') || req.headers.get('X-API-Key') || req.headers.get('authorization');
   if (apiKeyHeader) {
     const auth = await validateApiKey(req);
@@ -95,10 +97,12 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     if (permanent) {
       const { error } = await supabase.from('test_suites').delete().eq('id', id).eq('organization_id', auth.organization_id);
       if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      await logAudit(supabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? auth.organization_id, userId: null, userEmail: 'api-key', action: 'test_suite.delete_forever', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: true } });
       return NextResponse.json({ deleted: true, permanent: true });
     }
     const { error } = await supabase.from('test_suites').update({ deleted_at: now, updated_at: now }).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    await logAudit(supabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? auth.organization_id, userId: null, userEmail: 'api-key', action: 'test_suite.move_to_trash', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: false } });
     return NextResponse.json({ deleted: true, trashed: true });
   }
   const { data: { user } } = await supabase.auth.getUser();
@@ -106,9 +110,11 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (permanent) {
     const { error } = await supabase.from('test_suites').delete().eq('id', id);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    await logAudit(supabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? null, userId: user?.id ?? null, userEmail: user?.email ?? null, action: 'test_suite.delete_forever', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: true } });
     return NextResponse.json({ deleted: true, permanent: true });
   }
   const { error } = await supabase.from('test_suites').update({ deleted_at: now, updated_at: now }).eq('id', id).is('deleted_at', null);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  await logAudit(supabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? null, userId: user?.id ?? null, userEmail: user?.email ?? null, action: 'test_suite.move_to_trash', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: false } });
   return NextResponse.json({ deleted: true, trashed: true });
 }
