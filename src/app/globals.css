@@ -190,25 +190,25 @@ p, span, label, td, th, li, a, div {
 
 /* Buttons: text bright white, medium weight, soft glow */
 button, [role="button"], a[class*="bg-blue"], a[class*="bg-slate"] {
-  font-weight: 500 !important;
+  font-weight: 400;
   letter-spacing: 0.01em;
 }
 button {
-  text-shadow: 0 0 8px rgba(255,255,255,0.15);
+  text-shadow: none;
 }
 .dark button {
-  text-shadow: 0 0 10px rgba(255,255,255,0.22);
+  text-shadow: none;
 }
 /* Primary blue buttons - brightest */
 button.bg-[#3B82F6], a.bg-[#3B82F6], button[class*="bg-[#3B82F6]"] {
   color: #ffffff !important;
-  font-weight: 600 !important;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.25), 0 0 12px rgba(147,197,253,0.45);
+  font-weight: 400;
+  text-shadow: none;
 }
 /* Secondary / Cancel buttons - bright in both modes */
 button.bg-slate-100, a.bg-slate-100 {
   color: #0f172a !important;
-  font-weight: 500 !important;
+  font-weight: 400;
 }
 .dark button.bg-slate-100, .dark a.bg-slate-100, .dark button.bg-\\[\\#1E293B\\] {
   color: #ffffff !important;
