@@ -82,13 +82,13 @@ export function Header() {
       </div>
       <div className="flex items-center gap-3">
         <Link href="/settings"
-          className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-bold text-[#4f6174] dark:text-[#64748b] transition-all">
+          className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all">
           <Building2 className="w-4 h-4" /> Zamir Oy
         </Link>
 
         {pathname !== '/projects' && (
           <Link href="/projects/new"
-            className="flex items-center gap-2 h-9 px-4 rounded-xl bg-[#48a43f] hover:bg-[#3d8c36] text-white text-xs font-bold shadow-lg shadow-[#48a43f]/20 transition-all">
+            className="flex items-center gap-2 h-9 px-4 rounded-xl bg-[#48a43f] hover:bg-[#3d8c36] text-white text-xs font-normal shadow-lg shadow-[#48a43f]/20 transition-all">
             <Plus className="w-4 h-4" /> New Project
           </Link>
         )}
@@ -112,11 +112,11 @@ export function Header() {
                 {email && <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{email}</p>}
               </div>
               <button type="button" onClick={goToProfile}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-left transition-colors">
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-normal text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-left transition-colors">
                 <User className="w-4 h-4" /> My Profile
               </button>
               <button type="button" onClick={() => void handleSignOut()} disabled={signingOut}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg text-left transition-colors">
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-normal text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg text-left transition-colors">
                 <LogOut className="w-4 h-4" /> {signingOut ? 'Signing out...' : 'Sign Out'}
               </button>
             </div>
