@@ -149,7 +149,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
-              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="text-xs font-normal bg-green-600 hover:bg-green-700 text-white rounded px-3 py-1.5">Create Run from Plan</Link></div>
+              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded px-3 py-1.5">Create Run from Plan</Link></div>
               <div className="mt-3 space-y-2">
                 {runs.map((r: Run) => (
                   <div key={r.id} className="flex items-center justify-between border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
