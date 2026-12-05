@@ -9,9 +9,13 @@ export async function GET(request: NextRequest) {
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const projectId = request.nextUrl.searchParams.get('projectId');
   const testPlanId = request.nextUrl.searchParams.get('testPlanId');
+  const trashOnly = request.nextUrl.searchParams.get('trash') === 'true';
+  const includeDeleted = request.nextUrl.searchParams.get('include_deleted') === 'true';
   let q = supabase.from('test_suites').select('*, test_suite_cases(test_case_id)').order('sort_order');
   if (projectId) q = q.eq('project_id', projectId);
   if (testPlanId) q = q.eq('test_plan_id', testPlanId);
+  if (trashOnly) q = q.not('deleted_at', 'is', null);
+  else if (!includeDeleted) q = q.is('deleted_at', null);
   const { data, error } = await q;
   if (error) return NextResponse.json({ error: 'Could not load suites.' }, { status: 500 });
   return NextResponse.json({ testSuites: (data ?? []).map((s: { test_suite_cases?: Array<unknown> }) => ({ ...s, caseCount: s.test_suite_cases?.length ?? 0 })) });
