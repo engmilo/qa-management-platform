@@ -8,7 +8,7 @@ import {
   LayoutDashboard, FolderKanban, Flag, FileText,
   Calendar, Layers, CheckSquare,
   PlayCircle, Bug, GitFork,
-  BarChart3, Sparkles, Settings, ShieldCheck,
+  BarChart3, Sparkles, ScrollText, Settings, ShieldCheck,
   PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 
@@ -46,6 +46,7 @@ const groups = [
     items: [
       { name: 'Reports', href: '/reports', icon: BarChart3 },
       { name: 'AI Assistant', href: '/ai-assistant', icon: Sparkles },
+      { name: 'Audit Log', href: '/audit-log', icon: ScrollText },
       { name: 'Settings', href: '/settings', icon: Settings },
     ],
   },
