@@ -53,7 +53,12 @@ async function clearCart(page: any) {
   await goToCart(page);
   for (let i = 0; i < 10; i++) {
     const count = await page.locator('#tbodyid tr').count();
-    if (count === 0) break;
+    if (count === 0) {
+      await page.waitForTimeout(1500);
+      const count2 = await page.locator('#tbodyid tr').count();
+      if (count2 === 0) break;
+      continue;
+    }
     await page.getByRole('link', { name: 'Delete' }).first().click();
     await expect(page.locator('#tbodyid tr')).toHaveCount(count - 1, { timeout: 15000 });
     await page.waitForTimeout(500);
