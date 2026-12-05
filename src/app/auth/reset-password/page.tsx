@@ -152,12 +152,12 @@ export default function ResetPasswordPage() {
                   {resendMessage}
                 </div>
               )}
-              <button type="submit" disabled={resendLoading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] text-white text-sm font-semibold py-2 rounded disabled:opacity-50">
+              <button type="submit" disabled={resendLoading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] text-white text-sm font-normal py-2 rounded disabled:opacity-50">
                 {resendLoading ? 'Sending...' : 'Send new reset link'}
               </button>
             </form>
             <div className="mt-5 text-center">
-              <Link href="/auth/login" className="text-xs font-medium text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Back to Log In</Link>
+              <Link href="/auth/login" className="text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Back to Log In</Link>
             </div>
           </>
         )}
@@ -175,7 +175,7 @@ export default function ResetPasswordPage() {
               <input type="password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="••••••••"
                 className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#276fbf]" />
             </div>
-            <button type="submit" disabled={loading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] text-white text-sm font-semibold py-2 rounded disabled:opacity-50">
+            <button type="submit" disabled={loading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] text-white text-sm font-normal py-2 rounded disabled:opacity-50">
               {loading ? 'Updating...' : 'Update password'}
             </button>
           </form>

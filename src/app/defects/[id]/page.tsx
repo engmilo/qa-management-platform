@@ -155,7 +155,7 @@ export default function DefectDetailPage() {
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <label className="text-xs font-normal">Steps to Reproduce</label>
-                        <button type="button" onClick={addStep} className="text-xs text-[#276fbf] font-semibold">+ Add Step</button>
+                        <button type="button" onClick={addStep} className="text-xs text-[#276fbf] font-normal">+ Add Step</button>
                       </div>
                       {steps.length === 0 ? <p className="text-xs text-slate-500 dark:text-slate-400">No steps yet. Click + Add Step.</p> : steps.map((step, index) => (
                         <div key={index} className="flex items-start gap-2 mb-2">
@@ -177,7 +177,7 @@ export default function DefectDetailPage() {
               <section className="mt-6 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-5">
                 <h3 className="text-sm font-bold mb-3 flex items-center gap-1.5"><Bug className="w-4 h-4" /> Linked From Test Execution</h3>
                 {defect.test_cases ? (
-                  <p className="text-xs">Test case: <Link href={`/test-cases/${defect.test_case_id}`} className="text-[#276fbf] hover:underline font-semibold">{defect.test_cases.case_key} — {defect.test_cases.title}</Link></p>
+                  <p className="text-xs">Test case: <Link href={`/test-cases/${defect.test_case_id}`} className="text-[#276fbf] hover:underline font-normal">{defect.test_cases.case_key} — {defect.test_cases.title}</Link></p>
                 ) : <p className="text-xs text-slate-400">No test case linked. Created manually, or from the Defects page.</p>}
                 {defect.test_execution_id && <p className="text-xs mt-2 text-slate-500">Execution: <span className="font-mono">{String(defect.test_execution_id).slice(0, 8)}</span> · Status: {defect.test_executions?.status ?? '—'}</p>}
                 {!defect.test_execution_id && defect.test_cases && <p className="text-xs mt-2 text-slate-400">No execution linked.</p>}

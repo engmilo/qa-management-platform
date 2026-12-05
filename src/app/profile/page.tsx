@@ -151,14 +151,14 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-medium px-4 py-2.5 rounded transition-colors disabled:opacity-50 text-center"
+                    className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal px-4 py-2.5 rounded transition-colors disabled:opacity-50 text-center"
                   >
                     {saving ? 'Saving...' : 'Save Changes'}
                   </button>
                   <button
                     type="button"
                     onClick={handleCancel}
-                    className="flex-1 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-medium px-4 py-2.5 rounded transition-colors text-center"
+                    className="flex-1 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-normal px-4 py-2.5 rounded transition-colors text-center"
                   >
                     Cancel
                   </button>

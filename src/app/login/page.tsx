@@ -181,7 +181,7 @@ export default function LoginPage() {
                 <label className={labelCls}>Email</label>
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" required autoComplete="email" className={inputCls} />
               </div>
-              <button disabled={loading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-semibold py-2 rounded shadow-sm">
+              <button disabled={loading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded shadow-sm">
                 {loading ? 'Sending...' : 'Send reset link'}
               </button>
               <button type="button" onClick={() => { setMode('signin'); setError(''); setMessage(''); }} className="w-full text-xs font-medium text-[#276fbf] dark:text-[#4da3ff] hover:underline">
@@ -233,7 +233,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={verify2FA}
                     disabled={loading || !twoFACode.trim()}
-                    className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-semibold py-2 rounded shadow-sm"
+                    className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded shadow-sm"
                   >
                     {loading ? 'Verifying...' : 'Verify'}
                   </button>
@@ -241,7 +241,7 @@ export default function LoginPage() {
               )}
 
               {!show2FA && (
-                <button disabled={loading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-semibold py-2 rounded shadow-sm">
+                <button disabled={loading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded shadow-sm">
                   {loading ? 'Please wait...' : mode === 'signin' ? 'Sign in' : 'Create account'}
                 </button>
               )}
