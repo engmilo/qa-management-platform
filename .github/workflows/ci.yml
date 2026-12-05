@@ -106,6 +106,26 @@ jobs:
   #     - name: Run Playwright tests
   #       run: npx playwright test
 
+
+  verify-production:
+    name: Verify Production
+    runs-on: ubuntu-latest
+    needs: [build, test]
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+    steps:
+      - name: Wait for Vercel deploy then check prod is up
+        run: |
+          PROD_URL="https://qa-management-platform.vercel.app/login"
+          echo "Checking $PROD_URL ..."
+          for i in $(seq 1 30); do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" -L "$PROD_URL" || echo "000")
+            echo "Attempt $i: HTTP $CODE"
+            case "$CODE" in 2*|3*) echo "Prod is up (HTTP $CODE)"; exit 0;; esac
+            sleep 20
+          done
+          echo "Prod did not return 2xx/3xx in 10 min"
+          exit 1
+
   # Deploys are handled by Vercel's GitHub integration on push to main.
   # The Vercel CLI deploy jobs were removed: they duplicated the
   # Vercel integration and hit the free-tier api-upload-free rate limit.
