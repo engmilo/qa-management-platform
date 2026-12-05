@@ -45,6 +45,7 @@ export default function NewTestPlanPage() {
   const [endDate, setEndDate] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
@@ -60,6 +61,7 @@ export default function NewTestPlanPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSaved(false);
     if (!projectId) { setError('Select a project.'); return; }
     if (!name.trim()) { setError('Test Plan Name is required.'); return; }
 
@@ -100,7 +102,8 @@ export default function NewTestPlanPage() {
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Could not create test plan.');
-      router.push('/test-plans');
+      setSaved(true);
+      setTimeout(() => router.push('/test-plans'), 1200);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create test plan.');
     } finally {
@@ -118,6 +121,10 @@ export default function NewTestPlanPage() {
             <div className="flex items-center gap-2 text-xs mb-4">
               <Link href="/test-plans" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Back to Test Plans</Link>
             </div>
+
+            {saved && (
+              <div className="mb-4 p-2.5 text-xs bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded">Saved.</div>
+            )}
 
             <form onSubmit={handleSubmit}>
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md overflow-visible">
