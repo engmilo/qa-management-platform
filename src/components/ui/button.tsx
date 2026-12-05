@@ -12,8 +12,8 @@ export function Button({
   ...props 
 }: ButtonProps) {
   const baseStyles = variant === 'ghost'
-    ? 'inline-flex items-center justify-center rounded font-semibold transition-colors focus:outline-none disabled:opacity-50 disabled:pointer-events-none'
-    : 'inline-flex items-center justify-center rounded font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-qa-primary focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none shadow-sm';
+    ? 'inline-flex items-center justify-center rounded font-normal transition-colors focus:outline-none disabled:opacity-50 disabled:pointer-events-none'
+    : 'inline-flex items-center justify-center rounded font-normal transition-colors focus:outline-none focus:ring-2 focus:ring-qa-primary focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none shadow-sm';
   
   const variants = {
     primary: 'bg-qa-primary text-white hover:bg-qa-primaryHover active:bg-qa-primaryActive',

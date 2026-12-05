@@ -184,7 +184,7 @@ export default function LoginPage() {
               <button disabled={loading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded shadow-sm">
                 {loading ? 'Sending...' : 'Send reset link'}
               </button>
-              <button type="button" onClick={() => { setMode('signin'); setError(''); setMessage(''); }} className="w-full text-xs font-medium text-[#276fbf] dark:text-[#4da3ff] hover:underline">
+              <button type="button" onClick={() => { setMode('signin'); setError(''); setMessage(''); }} className="w-full text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] hover:underline">
                 ← Back to Log In
               </button>
             </form>
@@ -211,7 +211,7 @@ export default function LoginPage() {
                 </label>
                 {mode === 'signin' && (
                   <div className="flex justify-end mt-2">
-                    <button type="button" onClick={() => { setMode('forgot'); setError(''); setMessage(''); }} className="text-xs text-[#276fbf] dark:text-[#4da3ff] font-semibold hover:underline">
+                    <button type="button" onClick={() => { setMode('forgot'); setError(''); setMessage(''); }} className="text-xs text-[#276fbf] dark:text-[#4da3ff] font-normal hover:underline">
                       Forgot password?
                     </button>
                   </div>
@@ -247,7 +247,7 @@ export default function LoginPage() {
               )}
               <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
                 {mode === 'signin' ? 'No account yet? ' : 'Already have an account? '}
-                <button type="button" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')} className="text-[#276fbf] dark:text-[#4da3ff] font-semibold hover:underline">
+                <button type="button" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')} className="text-[#276fbf] dark:text-[#4da3ff] font-normal hover:underline">
                   {mode === 'signin' ? 'Create one' : 'Sign in'}
                 </button>
               </p>

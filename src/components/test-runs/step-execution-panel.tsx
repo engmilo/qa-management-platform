@@ -109,7 +109,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
     return (
       <div className="px-3 py-2 border-t border-[#e2e8f0] dark:border-[#28374d] flex flex-wrap items-center gap-2">
         <p className="text-xs text-slate-500 dark:text-slate-400">No steps defined for this test case — steps are stored in the test case, not in the description text.</p>
-        {testCaseId && (<Link href={`/test-cases/${testCaseId}`} className="text-xs font-semibold text-[#276fbf] dark:text-[#4da3ff] hover:underline">Add steps in test case →</Link>)}
+        {testCaseId && (<Link href={`/test-cases/${testCaseId}`} className="text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] hover:underline">Add steps in test case →</Link>)}
       </div>
     );
   }
