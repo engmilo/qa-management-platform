@@ -235,7 +235,7 @@ const generate = async () => {
                       <span><b>{c.suggestedCaseKey}</b> — {c.title} <span className="text-slate-500">[{c.priority} / {c.test_type}] — {c.steps.length} steps</span><br /><span className="text-slate-500">{c.description}</span></span>
                     </label>
                   ))}
-                  <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded mt-2">{genCreating ? 'Creating...' : `Create Selected (${genSelected.length})`}</button>
+                  <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded mt-2">{genCreating ? 'Creating...' : `Create Selected (${genSelected.length})`}</button>
                 </div>
               )}
             </div>
