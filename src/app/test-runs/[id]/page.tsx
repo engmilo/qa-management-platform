@@ -263,7 +263,7 @@ export default function TestRunDetailPage() {
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1">You can reopen it later to change results.</p>
             <div className="flex gap-2 mt-4">
               <button onClick={() => setShowComplete(false)} className="flex-1 text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2">Cancel</button>
-              <button onClick={() => setRunStatus('completed', true)} disabled={completing} className="flex-1 text-xs font-normal bg-green-600 text-white rounded px-3 py-2 disabled:opacity-50">{completing ? 'Completing...' : 'Complete Run'}</button>
+              <button onClick={() => setRunStatus('completed', true)} disabled={completing} className="flex-1 text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded px-3 py-2 disabled:opacity-50">{completing ? 'Completing...' : 'Complete Run'}</button>
             </div>
           </div>
         </div>
