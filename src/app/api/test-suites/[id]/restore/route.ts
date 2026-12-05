@@ -1,0 +1,39 @@
+import { NextResponse } from 'next/server';
+import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import { cookies } from 'next/headers';
+import { validateApiKey } from '@/lib/api-key-auth';
+
+async function getSupabase() {
+  const cookieStore = await cookies();
+  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookies: {
+      getAll() { return cookieStore.getAll(); },
+      setAll(cookiesToSet: Array<{ name: string; value: string; options?: CookieOptions }>) {
+        try { cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); } catch {}
+      },
+    },
+  });
+}
+
+// POST /api/test-suites/[id]/restore — restore a trashed suite
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await getSupabase();
+  const apiKeyHeader = req.headers.get('x-api-key') || req.headers.get('X-API-Key') || req.headers.get('authorization');
+  if (apiKeyHeader) {
+    const auth = await validateApiKey(req);
+    if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
+    const scopes = auth.scopes || [];
+    if (!scopes.includes('suites:write') && !scopes.includes('*')) {
+      return NextResponse.json({ error: `Forbidden: scope required: suites:write, key has only: ${scopes.join(', ') || 'none'}` }, { status: 403 });
+    }
+    const { data, error } = await supabase.from('test_suites').update({ deleted_at: null, updated_at: new Date().toISOString() }).eq('id', id).eq('organization_id', auth.organization_id).not('deleted_at', 'is', null).select('*').single();
+    if (error) return NextResponse.json({ error: 'Suite not found in Trash.' }, { status: 404 });
+    return NextResponse.json({ restored: true, suite: data });
+  }
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+  const { data, error } = await supabase.from('test_suites').update({ deleted_at: null, updated_at: new Date().toISOString() }).eq('id', id).not('deleted_at', 'is', null).select('*').single();
+  if (error) return NextResponse.json({ error: 'Suite not found in Trash.' }, { status: 404 });
+  return NextResponse.json({ restored: true, suite: data });
+}
