@@ -100,7 +100,7 @@ export function FormActions({
       <button
         type="submit"
         disabled={saving}
-        className="bg-[#48a43f] hover:bg-[#3c8b34] text-white text-sm font-semibold px-4 py-2 rounded disabled:opacity-50"
+        className="bg-[#667eea] hover:bg-[#5a6fd6] text-white text-sm font-semibold px-4 py-2 rounded disabled:opacity-50"
       >
         {saving ? savingLabel : submitLabel}
       </button>

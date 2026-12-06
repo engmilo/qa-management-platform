@@ -94,7 +94,7 @@ export default function TwoFactorSetup() {
       {error && <div className="mt-3 p-2 bg-red-50 text-red-700 border border-red-200 rounded text-xs">{error}</div>}
 
       {!isEnabled && !showSetup && !recoveryCodes.length && (
-        <button onClick={startSetup} disabled={loading} className="mt-3 bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded">
+        <button onClick={startSetup} disabled={loading} className="mt-3 bg-[#667eea] hover:bg-[#5a6fd6] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded">
           {loading ? 'Starting...' : 'Enable 2FA'}
         </button>
       )}
@@ -106,7 +106,7 @@ export default function TwoFactorSetup() {
           <p className="text-xs">2. Enter the 6-digit code from your app</p>
           <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" inputMode="numeric" className="w-32 border rounded px-3 py-2 text-sm" />
           <div>
-            <button onClick={verify} disabled={loading || code.length !== 6} className="bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded">
+            <button onClick={verify} disabled={loading || code.length !== 6} className="bg-[#667eea] hover:bg-[#5a6fd6] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded">
               {loading ? 'Verifying...' : 'Verify & Enable'}
             </button>
           </div>

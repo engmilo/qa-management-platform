@@ -116,7 +116,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen bg-[#3B82F6] dark:bg-[#101622] flex flex-col items-center justify-center px-4 py-10">
       <div className="flex items-center gap-2 mb-8">
-        <div className="w-8 h-8 rounded bg-[#48a43f] flex items-center justify-center text-white shrink-0"><ShieldCheck className="w-5 h-5 stroke-[2.5]" /></div>
+        <div className="w-8 h-8 rounded bg-[#667eea] flex items-center justify-center text-white shrink-0"><ShieldCheck className="w-5 h-5 stroke-[2.5]" /></div>
         <div>
           <p className="text-lg font-bold text-slate-900 dark:text-white leading-tight">QA Management Platform</p>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">Enterprise Test Management</p>
@@ -152,7 +152,7 @@ export default function ResetPasswordPage() {
                   {resendMessage}
                 </div>
               )}
-              <button type="submit" disabled={resendLoading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] text-white text-sm font-normal py-2 rounded disabled:opacity-50">
+              <button type="submit" disabled={resendLoading} className="w-full bg-[#667eea] hover:bg-[#5a6fd6] text-white text-sm font-normal py-2 rounded disabled:opacity-50">
                 {resendLoading ? 'Sending...' : 'Send new reset link'}
               </button>
             </form>
@@ -175,7 +175,7 @@ export default function ResetPasswordPage() {
               <input type="password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="••••••••"
                 className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#276fbf]" />
             </div>
-            <button type="submit" disabled={loading} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] text-white text-sm font-normal py-2 rounded disabled:opacity-50">
+            <button type="submit" disabled={loading} className="w-full bg-[#667eea] hover:bg-[#5a6fd6] text-white text-sm font-normal py-2 rounded disabled:opacity-50">
               {loading ? 'Updating...' : 'Update password'}
             </button>
           </form>
@@ -186,7 +186,7 @@ export default function ResetPasswordPage() {
             <div className="p-3 text-xs bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded">
               Password updated. You can now sign in with your new password.
             </div>
-            <button onClick={() => { window.location.href = '/auth/login'; }} className="mt-4 w-full bg-[#48a43f] hover:bg-[#3c8b34] text-white text-sm font-normal py-2 rounded">
+            <button onClick={() => { window.location.href = '/auth/login'; }} className="mt-4 w-full bg-[#667eea] hover:bg-[#5a6fd6] text-white text-sm font-normal py-2 rounded">
               Go to Sign In
             </button>
           </>
