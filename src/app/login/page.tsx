@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { toast } from "sonner";
 import { qmpToast } from "@/components/ui/qmp-toast";
 
 export const dynamic = 'force-dynamic';
