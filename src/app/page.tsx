@@ -48,17 +48,9 @@ export default function Home() {
       fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif',
     },
     header: {
-      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+      display: 'flex', justifyContent: 'flex-end', alignItems: 'center',
       maxWidth: '1100px', width: '100%', margin: '0 auto', padding: '1.5rem 2rem',
     },
-    headerLeft: { display: 'flex', alignItems: 'center', gap: '0.75rem' },
-    headerLogoCircle: {
-      width: '36px', height: '36px', borderRadius: '50%',
-      backgroundColor: 'white', color: '#667eea',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: '1.2rem', fontWeight: 700 as const,
-    },
-    headerName: { fontSize: '1.1rem', fontWeight: 700 as const },
     headerButtons: { display: 'flex', gap: '0.75rem' },
     headerBtnOutline: {
       padding: '0.6rem 1.4rem', borderRadius: '8px',
@@ -108,8 +100,6 @@ export default function Home() {
     <div style={styles.container}>
       <style>{`.modern-card { transition: transform 0.2s ease, box-shadow 0.2s ease; } .modern-card:hover { transform: translateY(-6px); box-shadow: 0 28px 50px rgba(0,0,0,0.25); background: rgba(255,255,255,0.18); }`}</style>
       <header style={styles.header}>
-        <div style={styles.headerLeft}>
-          <div style={styles.headerLogoCircle}>Q</div>
           <span style={styles.headerName}>QA Management Platform</span>
         </div>
         <div style={styles.headerButtons}>
