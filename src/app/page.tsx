@@ -83,7 +83,7 @@ export default function Home() {
       <style>{`.modern-card { transition: transform 0.2s ease, box-shadow 0.2s ease; } .modern-card:hover { transform: translateY(-6px); box-shadow: 0 28px 50px rgba(0,0,0,0.25); background: rgba(255,255,255,0.18); }`}</style>
       <header style={styles.header}>
         <div style={styles.headerButtons}>
-          <a href="/login" style={styles.headerBtnOutline}>Log In</a>
+          <a href="/login" style={styles.headerBtnOutline}>Sign In</a>
           <a href="/auth/signup" style={styles.headerBtnWhite}>Sign Up</a>
         </div>
       </header>

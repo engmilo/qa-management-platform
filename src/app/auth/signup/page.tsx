@@ -62,7 +62,7 @@ export default function SignupPage() {
         <p className="text-xs text-slate-500 mt-1 mb-5 font-normal">Enter your details below to get started</p>
 
         {sent ? (
-          <div className="p-3 text-xs bg-green-50 text-green-700 border border-green-200 rounded">Account created for <b>{email}</b>. Check your inbox to confirm your email, then log in.</div>
+          <div className="p-3 text-xs bg-green-50 text-green-700 border border-green-200 rounded">Account created for <b>{email}</b>. Check your inbox to confirm your email, then sign in.</div>
         ) : (
           <form onSubmit={handleSignup} className="space-y-4">
             <div>
@@ -88,7 +88,7 @@ export default function SignupPage() {
         )}
 
         <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-          <p className="text-xs text-slate-500">Already have an account? <Link href="/auth/login" className="text-[#667eea] font-normal hover:underline">Log In</Link></p>
+          <p className="text-xs text-slate-500">Already have an account? <Link href="/auth/login" className="text-[#667eea] font-normal hover:underline">Sign In</Link></p>
         </div>
       </div>
       <p className="mt-6 text-xs text-white/70">© 2026 QA Management Platform. All rights reserved.</p>

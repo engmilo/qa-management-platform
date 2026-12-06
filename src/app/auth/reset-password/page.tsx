@@ -157,7 +157,7 @@ export default function ResetPasswordPage() {
               </button>
             </form>
             <div className="mt-5 text-center">
-              <Link href="/auth/login" className="text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Back to Log In</Link>
+              <Link href="/auth/login" className="text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Back to Sign In</Link>
             </div>
           </>
         )}
@@ -184,10 +184,10 @@ export default function ResetPasswordPage() {
         {done && (
           <>
             <div className="p-3 text-xs bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded">
-              Password updated. You can now log in with your new password.
+              Password updated. You can now sign in with your new password.
             </div>
             <button onClick={() => { window.location.href = '/auth/login'; }} className="mt-4 w-full bg-[#48a43f] hover:bg-[#3c8b34] text-white text-sm font-normal py-2 rounded">
-              Go to Log In
+              Go to Sign In
             </button>
           </>
         )}

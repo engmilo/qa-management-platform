@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
         <p className="text-xs text-slate-500 mt-1 mb-5 font-normal">Enter your email to receive a password reset link</p>
 
         {sent ? (
-          <div className="p-3 text-xs bg-green-50 text-green-700 border border-green-200 rounded">Reset link sent to <b>{email}</b>. Check your inbox, then return to log in.</div>
+          <div className="p-3 text-xs bg-green-50 text-green-700 border border-green-200 rounded">Reset link sent to <b>{email}</b>. Check your inbox, then return to sign in.</div>
         ) : (
           <form onSubmit={handleReset} className="space-y-4">
             <div>
@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
         )}
 
         <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-          <p className="text-xs text-slate-500">Remember your password? <Link href="/auth/login" className="text-[#667eea] font-normal hover:underline">Return to log in</Link></p>
+          <p className="text-xs text-slate-500">Remember your password? <Link href="/auth/login" className="text-[#667eea] font-normal hover:underline">Return to sign in</Link></p>
         </div>
       </div>
       <p className="mt-6 text-xs text-white/70">© 2026 QA Management Platform. All rights reserved.</p>
