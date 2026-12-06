@@ -29,7 +29,7 @@ export default function SignupPage() {
 
   if (!supabase) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#f9fafb] px-4 py-12">
         <div className="w-full max-w-md bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-8">
           <div className="text-center text-red-500">
             <p className="text-sm">Supabase not configured. Please check your .env.local file.</p>
@@ -65,7 +65,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#3B82F6] dark:bg-[#101622] flex flex-col items-center justify-center px-4 py-10">
+    <div className="min-h-screen bg-[#f9fafb] dark:bg-[#101622] flex flex-col items-center justify-center px-4 py-10">
       {/* LOGO - green shield, same as login + sidebar */}
       <div className="flex items-center gap-2 mb-8">
         <div className="w-8 h-8 rounded bg-[#48a43f] flex items-center justify-center text-white shrink-0">
@@ -73,12 +73,12 @@ export default function SignupPage() {
         </div>
         <div>
           <p className="text-lg font-normal text-slate-900 dark:text-white leading-tight whitespace-nowrap">QA Management Platform</p>
-          <p className="text- text-slate-500 dark:text-slate-400">Enterprise Test Management</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Enterprise Test Management</p>
         </div>
       </div>
 
-      <div className="w-full max-w-sm dark:bg-[#182232] dark:border-[#28374d] p-6">
-        <h1 className="text-base font-bold text-white tracking-tight text-left m-0">Create an account</h1>
+      <div className="w-full max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-6">
+        <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Create an account</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5 font-normal">Enter your details below to get started</p>
 
         {sent ? (
@@ -134,7 +134,7 @@ export default function SignupPage() {
         </div>
       </div>
 
-      <p className="mt-6 text- text-slate-400">© 2026 QA Management Platform. All rights reserved.</p>
+      <p className="mt-6 text-xs text-slate-400">© 2026 QA Management Platform. All rights reserved.</p>
     </div>
   );
 }
