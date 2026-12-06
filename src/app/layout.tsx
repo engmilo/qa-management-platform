@@ -37,7 +37,7 @@ export default function RootLayout({
         <ThemeProvider>
           <ErrorBoundary><AuthProvider>{children}</AuthProvider></ErrorBoundary>
         </ThemeProvider>
-        <Toaster position="top-right" theme="system" toastOptions={{ className: "bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d]" }} />
+        <Toaster position="top-right" theme="system" toastOptions={{ className: "bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d]", style: { marginTop: '72px' } }} />
       </body>
     </html>
   );
