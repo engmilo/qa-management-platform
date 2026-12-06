@@ -223,7 +223,7 @@ const generate = async () => {
                     {filteredReqs.map((r) => (<option key={r.id} value={r.id}>{r.label}</option>))}
                   </select>
                 </div>
-                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded inline-flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? 'Generating...' : 'Generate'}</button>
+                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded inline-flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? 'Generating...' : 'Generate'}</button>
               </div>
               {genError && (<p className="text-xs text-red-600 dark:text-red-400 mt-2">{genError}</p>)}
               {genMsg && (<p className="text-xs text-green-700 dark:text-green-400 mt-2">{genMsg}</p>)}
@@ -235,7 +235,7 @@ const generate = async () => {
                       <span><b>{c.suggestedCaseKey}</b> — {c.title} <span className="text-slate-500">[{c.priority} / {c.test_type}] — {c.steps.length} steps</span><br /><span className="text-slate-500">{c.description}</span></span>
                     </label>
                   ))}
-                  <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded mt-2">{genCreating ? 'Creating...' : `Create Selected (${genSelected.length})`}</button>
+                  <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded mt-2">{genCreating ? 'Creating...' : `Create Selected (${genSelected.length})`}</button>
                 </div>
               )}
             </div>
@@ -249,7 +249,7 @@ const generate = async () => {
             <div className="flex-1 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 space-y-3 min-h-">
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[80%] px-3 py-2 rounded font-normal text-xs leading-relaxed break-words whitespace-pre-wrap ${m.role === 'user' ? 'bg-[#3B82F6] text-white' : 'bg-slate-100 dark:bg-[#1f2c3f] text-slate-800 dark:text-slate-100 border border-[#e2e8f0] dark:border-[#28374d]'}`}>
+                  <div className={`max-w-[80%] px-3 py-2 rounded font-normal text-xs leading-relaxed break-words whitespace-pre-wrap ${m.role === 'user' ? 'bg-[#667eea] text-white' : 'bg-slate-100 dark:bg-[#1f2c3f] text-slate-800 dark:text-slate-100 border border-[#e2e8f0] dark:border-[#28374d]'}`}>
                     {m.text}
                   </div>
                 </div>
@@ -269,7 +269,7 @@ const generate = async () => {
                 className="flex-1 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-sm overflow-hidden resize-none"
                 style={{ scrollbarWidth: 'none' }}
               />
-              <button disabled={sending || !input.trim()} className="bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded inline-flex items-center gap-1 shrink-0"><Send className="w-3.5 h-3.5" /> Send</button>
+              <button disabled={sending || !input.trim()} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded inline-flex items-center gap-1 shrink-0"><Send className="w-3.5 h-3.5" /> Send</button>
             </form>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Enter to send · Shift + Enter for new line</p>
           </div>

@@ -111,7 +111,7 @@ export default function RequirementDetailPage() {
       <div className="flex-1 flex flex-col overflow-hidden"><Header />
         <main className="flex-1 overflow-y-auto p-6"><div className="w-full max-w-none">
           <div className="flex items-center text-xs text-slate-500 dark:text-slate-400 mb-4">
-            <Link href="/requirements" className="text-xs font-normal text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Requirements</Link>
+            <Link href="/requirements" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline inline-flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Requirements</Link>
             
           </div>
           <h1 className="text-base font-bold text-slate-900 dark:text-white mb-5">{req?.title || req?.req_key || 'Requirement Details'}</h1>
@@ -148,7 +148,7 @@ export default function RequirementDetailPage() {
               </div>
 
               <div className="mt-6 flex gap-2">
-                <button disabled={saving} className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
+                <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
                 <Link href="/requirements" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
               </div>
             </form>

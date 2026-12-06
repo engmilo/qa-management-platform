@@ -30,7 +30,7 @@ const STATUS_BUTTONS: { value: StepStatus; label: string; activeClass: string }[
   { value: 'passed', label: 'Passed', activeClass: 'bg-[#48a43f] text-white border-[#48a43f]' },
   { value: 'failed', label: 'Failed', activeClass: 'bg-[#a94442] text-white border-[#a94442]' },
   { value: 'blocked', label: 'Blocked', activeClass: 'bg-[#8a6d3b] text-white border-[#8a6d3b]' },
-  { value: 'retest', label: 'Retest', activeClass: 'bg-[#3B82F6] text-white border-[#7e22ce]' },
+  { value: 'retest', label: 'Retest', activeClass: 'bg-[#667eea] text-white border-[#7e22ce]' },
   { value: 'not_run', label: 'Not Run', activeClass: 'bg-slate-600 text-white border-slate-600' },
 ];
 
@@ -121,7 +121,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
 
   return (
     <div className="border-t border-[#e2e8f0] dark:border-[#28374d]">
-      <div className="flex items-center justify-between px-3 py-2 bg-[#3B82F6] dark:bg-[#141d28]">
+      <div className="flex items-center justify-between px-3 py-2 bg-[#667eea] dark:bg-[#141d28]">
         <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
           Steps — {b.passed} passed • {b.failed} failed • {b.blocked} blocked • {b.retest} retest • {b.notRun} not run — {steps.length} total
         </p>
@@ -129,7 +129,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
       </div>
       {firstFailed && <p className="px-3 py-1.5 text- bg-[#f2dede] dark:bg-[#34161a] text-[#a94442] dark:text-[#ff7875]">Overall is Failed because Step {firstFailed.step_number} is Failed.</p>}
       {!firstFailed && firstBlocked && <p className="px-3 py-1.5 text- bg-[#fcf8e3] dark:bg-[#332711] text-[#8a6d3b] dark:text-[#faad14]">Overall is Blocked because Step {firstBlocked.step_number} is Blocked (Blocked outranks Retest).</p>}
-      {!firstFailed && !firstBlocked && firstRetest && <p className="px-3 py-1.5 text- bg-[#3B82F6] dark:bg-[#281639] text-[#7e22ce] dark:text-[#d3adf7]">Overall is Retest because Step {firstRetest.step_number} is Retest and no step is Failed / Blocked.</p>}
+      {!firstFailed && !firstBlocked && firstRetest && <p className="px-3 py-1.5 text- bg-[#667eea] dark:bg-[#281639] text-[#7e22ce] dark:text-[#d3adf7]">Overall is Retest because Step {firstRetest.step_number} is Retest and no step is Failed / Blocked.</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
@@ -168,7 +168,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
                     onChange={(e) => setDrafts((d) => ({ ...d, [step.step_number]: e.target.value }))}
                     rows={2}
                     placeholder="What happened on this step…"
-                    className="w-full rounded font-normal border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] px-2 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#48a43f]"
+                    className="w-full rounded font-normal border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] px-2 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#667eea]"
                   />
                   <button
                     type="button"

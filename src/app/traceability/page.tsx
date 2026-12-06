@@ -76,12 +76,12 @@ export default function TraceabilityPage() {
                   {filtered.map((r) => (
                     <tr key={r.id} className="border-t border-slate-200 dark:border-slate-700/50 align-top">
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <Link href={`/requirements/${r.id}`} title={`${r.code} — ${r.title}`} className="block truncate text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">
+                        <Link href={`/requirements/${r.id}`} title={`${r.code} — ${r.title}`} className="block truncate text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline">
                           {r.code} — {r.title}
                         </Link>
                         {r.testCaseList.length > 0 && (
                           <div className="mt-1 overflow-hidden text-slate-500 dark:text-slate-400">
-                            {r.testCaseList.map((c, i) => (<div key={i} className="truncate" title={`${c.code} — ${c.title}`}><span className="text-sm font-normal text-blue-600 dark:text-blue-400">{c.code}</span> — {c.title}</div>))}
+                            {r.testCaseList.map((c, i) => (<div key={i} className="truncate" title={`${c.code} — ${c.title}`}><span className="text-sm font-normal text-[#667eea] dark:text-blue-400">{c.code}</span> — {c.title}</div>))}
                           </div>
                         )}
                         {r.testCaseList.length === 0 && (
@@ -94,7 +94,7 @@ export default function TraceabilityPage() {
                         {r.defects}
                         {r.defectList.length > 0 && (
                           <div className="text-slate-500 dark:text-slate-400 mt-1">
-                            {r.defectList.map((d, i) => (<div key={i} className="truncate whitespace-nowrap" title={`${d.key} — ${d.summary}`}><span className="text-sm font-normal text-blue-600 dark:text-blue-400">{d.key}</span> — {d.summary}</div>))}
+                            {r.defectList.map((d, i) => (<div key={i} className="truncate whitespace-nowrap" title={`${d.key} — ${d.summary}`}><span className="text-sm font-normal text-[#667eea] dark:text-blue-400">{d.key}</span> — {d.summary}</div>))}
                           </div>
                         )}
                       </td>

@@ -116,7 +116,7 @@ export default function DefectsPage() {
                   {filtered.map((d) => (
                     <tr key={d.id} className="border-t border-slate-200 dark:border-slate-700/50">
                       <td className="px-4 py-3">
-                        <Link href={`/defects/${d.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">
+                        <Link href={`/defects/${d.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline">
                           {d.defect_key ?? d.key ?? ''}
                         </Link>
                       </td>

@@ -126,7 +126,7 @@ export default function TestCasesPage() {
                     const autoVal = c.automation_status ?? c.automationStatus ?? 'manual';
                     return (
                     <tr key={c.id} className="border-t border-slate-200 dark:border-slate-700/50">
-                      <td className="px-4 py-3"><Link href={`/test-cases/${c.id}`} className="text-blue-600 dark:text-blue-400 hover:underline">{c.case_key ?? c.code ?? ''}</Link></td>
+                      <td className="px-4 py-3"><Link href={`/test-cases/${c.id}`} className="text-[#667eea] dark:text-blue-400 hover:underline">{c.case_key ?? c.code ?? ''}</Link></td>
                       <td className="px-4 py-3"><Link href={`/test-cases/${c.id}`} className="hover:underline">{c.title}</Link></td>
                       <td className="px-4 py-3"><StatusBadge tone={getPriorityTone(c.priority)}>{formatBadgeLabel(c.priority)}</StatusBadge></td>
                       <td className="px-4 py-3"><StatusBadge tone={getTestCaseTypeTone(c.test_type ?? c.type)}>{(c.test_type ?? c.type ?? '') === 'e2e' ? 'E2E' : (c.test_type ?? c.type ?? '') === 'uat' ? 'UAT' : (c.test_type ?? c.type ?? '') === 'api' ? 'API' : (c.test_type ?? c.type ?? '') === 'ui' ? 'UI' : formatBadgeLabel(c.test_type ?? c.type)}</StatusBadge></td>

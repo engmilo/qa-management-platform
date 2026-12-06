@@ -199,7 +199,7 @@ export default function TestCaseDetailPage() {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
             <div className="flex items-center text-xs text-slate-500 dark:text-slate-400 mb-5">
-              <Link href="/test-cases" className="text-xs font-normal text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Test Cases</Link>
+              <Link href="/test-cases" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline inline-flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Test Cases</Link>
             </div>
             <h1 className="text-base font-bold text-slate-900 dark:text-white mb-5">{form.title || "Test Case"}</h1>
             {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{error}</div>}
@@ -236,7 +236,7 @@ export default function TestCaseDetailPage() {
                     <div><label className="block text-xs font-normal mb-1.5">Description</label><AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={3} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden" /></div>
 
                     <div>
-                      <div className="flex items-start gap-2 mb-1"><span className="text-xs text-slate-500 pt-2 w-4 shrink-0"></span><label className="flex-1 block text-xs font-normal px-3">Steps</label><span className="flex-1 text-xs font-normal px-3 whitespace-nowrap">Expected result</span><button type="button" onClick={addStep} className="inline-flex items-center shrink-0 bg-[#3B82F6] hover:bg-[#2563EB] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button></div>
+                      <div className="flex items-start gap-2 mb-1"><span className="text-xs text-slate-500 pt-2 w-4 shrink-0"></span><label className="flex-1 block text-xs font-normal px-3">Steps</label><span className="flex-1 text-xs font-normal px-3 whitespace-nowrap">Expected result</span><button type="button" onClick={addStep} className="inline-flex items-center shrink-0 bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button></div>
                       <div className="space-y-2">
                         {steps.map((step, index) => (
                           <div key={index} className="flex items-start gap-2">
@@ -269,7 +269,7 @@ export default function TestCaseDetailPage() {
 
                 
   <div className="mt-6 flex gap-2">
-  <button disabled={saving} className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? "Saving..." : "Save Changes"}</button>
+  <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? "Saving..." : "Save Changes"}</button>
   <Link href="/test-cases" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
 </div>
 

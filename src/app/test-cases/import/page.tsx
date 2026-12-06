@@ -203,7 +203,7 @@ export default function ImportTestCasesPage() {
                 </div>
                 <div className="overflow-x-auto max-h- overflow-y-auto">
                   <table className="w-full min-w- text-left">
-                    <thead className="bg-[#3B82F6] dark:bg-[#141d28] border-b"><tr>
+                    <thead className="bg-[#667eea] dark:bg-[#141d28] border-b"><tr>
                       <th className="px-4 py-2 text- font-bold text-slate-500 uppercase">Key</th>
                       <th className="px-4 py-2 text- font-bold text-slate-500 uppercase">Title</th>
                       <th className="px-4 py-2 text- font-bold text-slate-500 uppercase">Type / Priority</th>

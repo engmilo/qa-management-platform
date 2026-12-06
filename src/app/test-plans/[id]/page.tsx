@@ -108,7 +108,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none pb-48">
-            <div className="mb-5"><Link href="/test-plans" className="text-xs font-normal text-blue-600 dark:text-blue-400 hover:underline">← Test Plans</Link></div>
+            <div className="mb-5"><Link href="/test-plans" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">← Test Plans</Link></div>
             <h1 className="text-base font-bold text-slate-900 dark:text-white mb-5">{form.title}</h1>
             {saved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 rounded text-xs">Saved.</div>}
             {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 rounded text-xs">{error}</div>}
@@ -149,13 +149,13 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
-              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded px-3 py-1.5">Create Run from Plan</Link></div>
+              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-1.5">Create Run from Plan</Link></div>
               <div className="mt-3 space-y-2">
                 {runs.map((r: Run) => (
                   <div key={r.id} className="flex items-center justify-between border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
-                    <Link href={`/test-runs/${r.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">{r.name}</Link>
+                    <Link href={`/test-runs/${r.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline">{r.name}</Link>
                     {/* FIX 3: In Progress pill, not raw in_progress */}
-                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-normal ${String(r.status) === "completed" || String(r.status) === "active" ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" : String(r.status) === "in_progress" || String(r.status) === "planning" ? "bg-blue-100 text-blue-700 dark:bg-[#3B82F6]/40 dark:text-blue-300" : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"}`}>{formatStatus(r.status)}</span>
+                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-normal ${String(r.status) === "completed" || String(r.status) === "active" ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" : String(r.status) === "in_progress" || String(r.status) === "planning" ? "bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300" : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"}`}>{formatStatus(r.status)}</span>
                   </div>
                 ))}
                 {runs.length === 0 && <p className="text-xs font-normal text-slate-500">No runs in this plan yet.</p>}
@@ -177,7 +177,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                 {suites.length === 0 && <p className="text-xs font-normal text-slate-500">No suites linked to this plan.</p>}
               </div>
             </div>
-            <div className="mt-6 flex gap-2"><button onClick={save} disabled={saving} className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button><Link href="/test-plans" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link></div>
+            <div className="mt-6 flex gap-2"><button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button><Link href="/test-plans" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link></div>
           </div>
         </main>
       </div>

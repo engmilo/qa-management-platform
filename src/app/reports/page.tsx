@@ -152,7 +152,7 @@ export default function ReportsPage() {
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white">Recent Test Runs</h2>
                 {recentRuns.length === 0 ? <p className="text-xs font-normal text-slate-500 mt-3">No test runs yet.</p> : (
                   <div className="divide-y divide-slate-100 dark:divide-slate-700/50 mt-2">{recentRuns.map((r: Row) => (
-                    <div key={String(r.id)} className="flex items-center justify-between gap-2 py-2.5"><span className="text-xs font-normal truncate">{String(r.name ?? r.title ?? 'Run')}</span><span className={`text-xs font-normal shrink-0 px-2 py-0.5 rounded ${runStatus(r) === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-blue-100 text-blue-700 dark:bg-[#3B82F6]/40 dark:text-blue-300'}`}>{formatStatus(r.status ?? 'In Progress')}</span></div>
+                    <div key={String(r.id)} className="flex items-center justify-between gap-2 py-2.5"><span className="text-xs font-normal truncate">{String(r.name ?? r.title ?? 'Run')}</span><span className={`text-xs font-normal shrink-0 px-2 py-0.5 rounded ${runStatus(r) === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{formatStatus(r.status ?? 'In Progress')}</span></div>
                   ))}</div>
                 )}
               </div>

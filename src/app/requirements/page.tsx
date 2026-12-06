@@ -94,7 +94,7 @@ export default function RequirementsPage() {
                     <tr key={r.id} className="border-t border-slate-200 dark:border-slate-700/50">
                       <td className="px-4 py-3">
                         {/* FIX: Key now matches Test Cases — text-sm font-bold, was text-xs */}
-                        <Link href={`/requirements/${r.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">{r.req_key}</Link>
+                        <Link href={`/requirements/${r.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline">{r.req_key}</Link>
                       </td>
                       <td className="px-4 py-3">{r.title}</td>
                       <td className="px-4 py-3">{projName(r.project_id)}</td>

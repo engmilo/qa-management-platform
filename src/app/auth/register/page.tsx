@@ -18,7 +18,7 @@ export default function RegisterPage() {
 
   if (!supabase) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#667eea] px-4 py-12">
         <div className="w-full max-w-md bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-8">
           <div className="text-center text-red-500">
             <p className="text-sm">Supabase not configured. Please check your .env.local file.</p>
@@ -52,7 +52,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#667eea] px-4 py-12">
       {/* TestRail Brand Header */}
       <div className="mb-6 flex items-center gap-3">
         <div className="w-10 h-10 flex items-center justify-center text-white font-normal text-lg">

@@ -47,7 +47,7 @@ export default function ProjectsPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white">Projects</h1>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your test projects.</p>
               </div>
-              <Link href="/projects/new" className="text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded px-3 py-1.5">+ New Project</Link>
+              <Link href="/projects/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-1.5">+ New Project</Link>
             </div>
             <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search projects..." className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-56" />
@@ -63,7 +63,7 @@ export default function ProjectsPage() {
                     <tr key={p.id} className="border-t border-slate-200 dark:border-slate-700/50 align-top">
                       <td className="px-4 py-3">
                         {/* FIX: Key now matches Test Cases — text-sm font-bold, was text-xs */}
-                        <Link href={`/projects/${p.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">{p.key}</Link>
+                        <Link href={`/projects/${p.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline">{p.key}</Link>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">{p.name}</td>
                       <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{p.description}</td>

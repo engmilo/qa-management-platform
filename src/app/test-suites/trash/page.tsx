@@ -87,7 +87,7 @@ export default function TestSuitesTrashPage() {
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
-            <Link href="/test-suites" className="text-xs font-normal text-blue-600 dark:text-blue-400 hover:underline">← Test Suites</Link>
+            <Link href="/test-suites" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">← Test Suites</Link>
             <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight mt-2">Trash</h1>
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Deleted suites. Restore them, or permanently delete them.</p>
             {flash && <div className="mt-4 w-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-normal rounded px-3 py-2.5">{flash}</div>}
@@ -110,7 +110,7 @@ export default function TestSuitesTrashPage() {
                       <td className="px-4 py-3">{x.deleted_at ? new Date(x.deleted_at).toLocaleString() : '-'}</td>
                       <td className="px-4 py-3">
                         <div className="flex gap-2">
-                          <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white rounded px-3 py-1.5">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
+                          <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded px-3 py-1.5">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
                           <button onClick={() => { setSuiteToDelete(x); setShowPermanent(true); }} className="text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-1.5">Delete forever</button>
                         </div>
                       </td>

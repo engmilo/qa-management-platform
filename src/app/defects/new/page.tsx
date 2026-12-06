@@ -97,7 +97,7 @@ export default function NewDefectPage() {
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <span className={labelCls + ' mb-0'}>Steps to Reproduce</span>
-                        <button type="button" onClick={() => setReproSteps([...reproSteps, ''])} className="inline-flex items-center bg-[#3B82F6] hover:bg-[#2563EB] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button>
+                        <button type="button" onClick={() => setReproSteps([...reproSteps, ''])} className="inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button>
                       </div>
                       {reproSteps.map((step, i) => (
                         <div key={i} className="grid sm:grid-cols-[2rem_1fr_auto] gap-2 mb-2 items-start">
@@ -116,7 +116,7 @@ export default function NewDefectPage() {
                 </div>
               </div>
               <div className="mt-6 flex gap-3">
-                <button disabled={saving} className="flex-1 text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal px-3 py-2.5 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Add Defect'}</button>
+                <button disabled={saving} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal px-3 py-2.5 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Add Defect'}</button>
                 <Link href="/defects" className="flex-1 text-center border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 text-xs font-normal px-3 py-2.5 rounded hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</Link>
               </div>
             </form>

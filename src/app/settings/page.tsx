@@ -215,7 +215,7 @@ export default function SettingsPage() {
                   <Key className="w-4 h-4 text-[#276fbf]" />
                   <h2 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white">API KEYS</h2>
                 </div>
-                <Link href="/settings/api-keys" className="bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal px-4 py-2 rounded whitespace-nowrap">Manage API Keys</Link>
+                <Link href="/settings/api-keys" className="bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal px-4 py-2 rounded whitespace-nowrap">Manage API Keys</Link>
               </div>
               <div className="px-4 pb-4">
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400">Create and revoke API keys for this organization. Only Org Admin can manage keys.</p>
@@ -246,7 +246,7 @@ export default function SettingsPage() {
                           <option value="viewer" className="text-xs font-normal">Viewer</option>
                         </select>
                       </div>
-                      <button onClick={invite} className="self-end bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal px-4 py-2 rounded whitespace-nowrap">Invite</button>
+                      <button onClick={invite} className="self-end bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal px-4 py-2 rounded whitespace-nowrap">Invite</button>
                     </div>
                   </>
                 ) : (
@@ -298,7 +298,7 @@ export default function SettingsPage() {
 
             {isOrgAdmin && (
               <div className="mt-6 flex gap-2">
-                <button type="button" onClick={saveOrg} disabled={savingOrg} className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{savingOrg ? 'Saving...' : 'Save Changes'}</button>
+                <button type="button" onClick={saveOrg} disabled={savingOrg} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{savingOrg ? 'Saving...' : 'Save Changes'}</button>
                 <Link href="/settings" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
               </div>
             )}

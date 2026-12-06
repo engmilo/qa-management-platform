@@ -49,7 +49,7 @@ export default function TestSuitesPage() {
               </div>
               <div className="flex gap-2">
               <Link href="/test-suites/trash" className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
-              <Link href="/test-suites/new" className="text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded px-3 py-1.5">+ New Test Suite</Link>
+              <Link href="/test-suites/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-1.5">+ New Test Suite</Link>
             </div>
             </div>
             <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">
@@ -67,7 +67,7 @@ export default function TestSuitesPage() {
                   {filtered.map((x) => (
                     <tr key={x.id} className="border-t border-slate-200 dark:border-slate-700/50">
                       <td className="px-4 py-3">
-                        <Link href={`/test-suites/${x.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">
+                        <Link href={`/test-suites/${x.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline">
                           {x.name}
                         </Link>
                       </td>

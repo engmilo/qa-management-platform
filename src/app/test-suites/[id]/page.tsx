@@ -171,7 +171,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full mx-auto">
-            <Link href="/test-suites" className="text-xs font-normal text-blue-600 dark:text-blue-400 hover:underline">← Test Suites</Link>
+            <Link href="/test-suites" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">← Test Suites</Link>
             <h1 className="text-lg font-bold text-slate-900 dark:text-white mt-2">{form.name}</h1>
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden mt-3">
               <div className="flex items-start justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700/50">
@@ -192,12 +192,12 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               <h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Cases in this Suite</h2>
               <div className="flex gap-2 mt-3">
                 <select value={selected} onChange={(e) => setSelected(e.target.value)} className={inputCls + ' flex-1'}><option value="">Select a test case to add...</option>{allCases.map((c: TestCase) => (<option key={c.id} value={String(c.id)}>{c.case_key ?? c.code} - {c.title}</option>))}</select>
-                <button onClick={addCase} className="text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white rounded px-3.5 py-2 shrink-0">Add Case</button>
+                <button onClick={addCase} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded px-3.5 py-2 shrink-0">Add Case</button>
               </div>
               <div className="mt-3 space-y-2">
                 {cases.map((c: TestCase) => (
                   <div key={c.id} className="flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
-                    <Link href={`/test-cases/${c.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline flex-1 min-w-0 truncate">{c.case_key ?? c.code} - {c.title}</Link>
+                    <Link href={`/test-cases/${c.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline flex-1 min-w-0 truncate">{c.case_key ?? c.code} - {c.title}</Link>
                     <button onClick={() => { setCaseToRemove(c); setShowRemove(true); }} className={removeSolidBtn}>Remove</button>
                   </div>
                 ))}
@@ -205,7 +205,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="mt-6 flex gap-2">
-  <button onClick={save} disabled={saving} className="flex-1 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
+  <button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
   <Link href="/test-suites" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
 </div>
           </div>

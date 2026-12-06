@@ -188,7 +188,7 @@ export default function NewTestCasePage() {
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <span className={labelCls}>STEPS</span>
-                    <button type="button" onClick={addStep} className="inline-flex items-center bg-[#3B82F6] hover:bg-[#2563EB] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button>
+                    <button type="button" onClick={addStep} className="inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button>
                   </div>
                   {steps.length === 0 && (
                     <p className="text-xs text-slate-500 dark:text-slate-400 py-1">No steps yet. Click + Add Step to add one.</p>
@@ -314,7 +314,7 @@ export default function NewTestCasePage() {
               </div>
             </div>
             <div className="flex gap-2 mt-4">
-              <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white rounded px-3 py-2.5 text-center">{saving ? 'Adding...' : 'Add Test Case'}</button>
+              <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded px-3 py-2.5 text-center">{saving ? 'Adding...' : 'Add Test Case'}</button>
               <Link href="/test-cases" className="flex-1 text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 rounded px-3 py-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</Link>
             </div>
             </form>

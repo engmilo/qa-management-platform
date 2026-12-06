@@ -76,7 +76,7 @@ export default function TestPlansPage() {
                   {filtered.map((x) => (
                     <tr key={x.id} className="border-t border-slate-200 dark:border-slate-700/50">
                       <td className="px-4 py-3">
-                        <Link href={`/test-plans/${x.id}`} className="text-sm font-normal text-blue-600 dark:text-blue-400 hover:underline">
+                        <Link href={`/test-plans/${x.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline">
                           {x.title ?? x.name ?? ''}
                         </Link>
                       </td>
