@@ -58,13 +58,13 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`${collapsed ? 'w-[68px]' : 'w-64'} relative h-screen shrink-0 flex flex-col bg-white dark:bg-[#0b111a] border-r border-[#d8dee4] dark:border-[#28374d]/70 transition-[width] duration-200 ease-out select-none`}
+      className={`${collapsed ? 'w-' : 'w-64'} relative h-screen shrink-0 flex flex-col bg-white dark:bg-[#0b111a] border-r border-[#d8dee4] dark:border-[#28374d]/70 transition-[width] duration-200 ease-out select-none`}
       aria-label="Primary navigation"
     >
       <div className={`${collapsed ? 'justify-center px-2' : 'gap-3 px-4'} h-16 shrink-0 flex items-center border-b border-[#d8dee4] dark:border-[#28374d]/70`}>
         <div className="w-8 h-8 rounded-full bg-[#667eea] text-white flex items-center justify-center font-bold">Q</div>
-          {!collapsed && <span className="min-w-0 flex-1 text-sm font-semibold tracking-tight text-slate-900 dark:text-white" title="QA Management Platform">QMP</span>}
-                <Button variant="ghost" size="sm" type="button" className="border-0 shadow-none outline-none ring-0 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+        {!collapsed && <span className="min-w-0 flex-1 text-sm font-semibold tracking-tight text-slate-900 dark:text-white" title="QA Management Platform">QMP</span>}
+        <Button variant="ghost" size="sm" type="button" className="border-0 shadow-none outline-none ring-0 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
           onClick={() => setCollapsed((value) => !value)}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -77,10 +77,11 @@ export function Sidebar() {
         <div className="space-y-4">
           {groups.map((group) => (
             <section key={group.label}>
-                <h2 className="px-2 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-500">
+              {!collapsed && (
+                <h2 className="px-2 mb-1.5 text- font-semibold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-500">
                   {group.label}
                 </h2>
-              )
+              )}
               <ul className="space-y-0.5">
                 {group.items.map(({ name, href, icon: Icon }) => {
                   const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(`${href}/`));
@@ -90,13 +91,13 @@ export function Sidebar() {
                         href={href}
                         title={collapsed ? name : undefined}
                         aria-current={active ? 'page' : undefined}
-                        className={`relative flex h-9 items-center rounded-md text-[13px] transition-colors ${collapsed ? 'justify-center px-0' : 'gap-3 px-2.5'} ${
+                        className={`relative flex h-9 items-center rounded-md text- transition-colors ${collapsed ? 'justify-center px-0' : 'gap-3 px-2.5'} ${
                           active
-                            ? 'bg-[var(--qa-primary)] text-white dark:text-[#66d95a] font-medium before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-r before:bg-[var(--qa-primary)] dark:before:bg-[#32722b]'
+                            ? 'bg-[var(--qa-primary)] text-white dark:text-white font-medium before:absolute before:inset-y-1.5 before:left-0 before:w- before:rounded-r before:bg-[var(--qa-primary)] dark:before:bg-[#667eea]'
                             : 'text-[#4f6174] dark:text-[#64748b] hover:bg-[var(--qa-secondary)] dark:hover:bg-[#28374d]/70 hover:text-[#1d2d3e]'
                         }`}
                       >
-                        <Icon className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-white dark:text-[#66d95a]' : 'text-[#64748b] dark:text-[#64748b]'}`} strokeWidth={1.8} />
+                        <Icon className={`h- w- shrink-0 ${active ? 'text-white dark:text-white' : 'text-[#64748b] dark:text-[#64748b]'}`} strokeWidth={1.8} />
                         {!collapsed && <span className="truncate">{name}</span>}
                       </Link>
                     </li>
@@ -109,8 +110,8 @@ export function Sidebar() {
       </nav>
 
       <div className={`${collapsed ? 'justify-center px-1' : 'justify-between px-4'} h-12 shrink-0 border-t border-[#d8dee4] dark:border-[#28374d]/70 flex items-center`}>
-        {!collapsed && <span className="text-[11px] text-slate-500 dark:text-slate-400">QMP</span>}
-        <span className="rounded border border-[#d8dee4] dark:border-[#28374d] bg-[#f5f7f9] dark:bg-[#182232] px-1.5 py-0.5 text-[10px] font-medium text-[#64748b] dark:text-[#a3a6b9]">v1.0</span>
+        {!collapsed && <span className="text- text-slate-500 dark:text-slate-400">QMP</span>}
+        <span className="rounded border border-[#d8dee4] dark:border-[#28374d] bg-[#f5f7f9] dark:bg-[#182232] px-1.5 py-0.5 text- font-medium text-[#64748b] dark:text-[#a3a6b9]">v1.0</span>
       </div>
     </aside>
   );
