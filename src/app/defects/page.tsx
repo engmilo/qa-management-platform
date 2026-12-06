@@ -65,7 +65,7 @@ export default function DefectsPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Defects</h1>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Track bugs found in testing.</p>
               </div>
-              <Link href="/defects/new" className="text-xs font-normal bg-qa-blue hover:bg-qa-blueHover text-white rounded px-3 py-1.5">+ New Defect</Link>
+              <Link href="/defects/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded px-3 py-1.5">+ New Defect</Link>
             </div>
 
             <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">
