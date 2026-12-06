@@ -58,12 +58,17 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`${collapsed ? 'w-[68px]' : 'w-64'} relative h-screen shrink-0 flex flex-col bg-white dark:bg-[#0b111a] border-r border-[#d8dee4] dark:border-[#28374d]/70 transition-[width] duration-200 ease-out select-none`}
+      className={`${collapsed ? 'w-[68px]' : 'w-72'} relative h-screen shrink-0 flex flex-col bg-white dark:bg-[#0b111a] border-r border-[#d8dee4] dark:border-[#28374d]/70 transition-[width] duration-200 ease-out select-none`}
       aria-label="Primary navigation"
     >
       <div className={`${collapsed ? 'justify-center px-2' : 'gap-3 px-4'} h-16 shrink-0 flex items-center border-b border-[#d8dee4] dark:border-[#28374d]/70`}>
         <div className="w-8 h-8 rounded-full bg-[#667eea] text-white flex items-center justify-center font-bold">Q</div>
-        {!collapsed && <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-tight text-slate-900 dark:text-white">QA Management Platform</span>}
+        {!collapsed && (
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">QA Management</div>
+            <div className="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">Platform</div>
+          </div>
+        )}
                 <Button variant="ghost" size="sm" type="button" className="border-0 shadow-none outline-none ring-0 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
           onClick={() => setCollapsed((value) => !value)}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}

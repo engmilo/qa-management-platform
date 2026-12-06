@@ -6,9 +6,9 @@
    QA Platform Design Tokens - UI Consistency
    ========================================== */
 :root {
-  --qa-primary: #48a43f;
-  --qa-primary-hover: #3d8c36;
-  --qa-secondary: #f5f7f9;
+  --qa-primary: #667eea;
+  --qa-primary-hover: #5a6fd6;
+  --qa-secondary: #eef2ff;
   --qa-border: #d8dee4;
   --qa-border-dark: #28374d;
   --qa-muted: #64748b;
@@ -20,9 +20,9 @@
 }
 
 html {
-  --qa-primary: #48a43f;
-  --qa-primary-hover: #3d8c36;
-  --qa-secondary: #f5f7f9;
+  --qa-primary: #667eea;
+  --qa-primary-hover: #5a6fd6;
+  --qa-secondary: #eef2ff;
   --qa-border: #d8dee4;
   --qa-border-dark: #28374d;
   --qa-muted: #64748b;

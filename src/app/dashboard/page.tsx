@@ -137,9 +137,9 @@ export default function DashboardPage() {
                   {loading ? '' : `${d?.manual} manual · ${d?.automated} automated`}
                 </p>
                 <div className="h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden mt-2">
-                  <div className="h-full bg-blue-500" style={{ width: `${caseAutoPct}%` }} />
+                  <div className="h-full bg-[#667eea]" style={{ width: `${caseAutoPct}%` }} />
                 </div>
-                <Link href="/test-cases" className="text-xs font-normal text-blue-600 dark:text-blue-400 mt-auto pt-3 inline-block hover:underline">Click to view →</Link>
+                <Link href="/test-cases" className="text-xs font-normal text-[#667eea] dark:text-[#8ea2ff] mt-auto pt-3 inline-block hover:underline">Click to view →</Link>
               </div>
 
               <div
@@ -155,7 +155,7 @@ export default function DashboardPage() {
                 <div className="h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden mt-2">
                   <div className="h-full bg-green-500" style={{ width: `${runPct}%` }} />
                 </div>
-                <Link href="/test-runs" className="text-xs font-normal text-blue-600 dark:text-blue-400 mt-auto pt-3 inline-block hover:underline">Click to view →</Link>
+                <Link href="/test-runs" className="text-xs font-normal text-[#667eea] dark:text-[#8ea2ff] mt-auto pt-3 inline-block hover:underline">Click to view →</Link>
               </div>
 
               <div
@@ -176,7 +176,7 @@ export default function DashboardPage() {
                     ? `Latest: ${d.latestDefect.key ? `${d.latestDefect.key} — ` : ''}${d.latestDefect.title}`
                     : 'No open defects'}
                 </p>
-                <Link href="/defects" className="text-xs font-normal text-blue-600 dark:text-blue-400 mt-auto pt-3 inline-block hover:underline">Click to view →</Link>
+                <Link href="/defects" className="text-xs font-normal text-[#667eea] dark:text-[#8ea2ff] mt-auto pt-3 inline-block hover:underline">Click to view →</Link>
               </div>
 
               <div
@@ -193,7 +193,7 @@ export default function DashboardPage() {
                   {loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}
                 </p>
                 <div className="h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden mt-2">
-                  <div className="h-full bg-blue-500" style={{ width: `${d?.passRate ?? 0}%` }} />
+                  <div className="h-full bg-[#667eea]" style={{ width: `${d?.passRate ?? 0}%` }} />
                 </div>
                 <p
                   title={lastPassedText}
@@ -201,7 +201,7 @@ export default function DashboardPage() {
                 >
                   {lastPassedText}
                 </p>
-                <Link href={d?.lastPassed?.runId ? `/test-runs/${d.lastPassed.runId}` : '/test-runs'} className="text-xs font-normal text-blue-600 dark:text-blue-400 mt-auto pt-3 inline-block hover:underline">Click to view →</Link>
+                <Link href={d?.lastPassed?.runId ? `/test-runs/${d.lastPassed.runId}` : '/test-runs'} className="text-xs font-normal text-[#667eea] dark:text-[#8ea2ff] mt-auto pt-3 inline-block hover:underline">Click to view →</Link>
               </div>
             </div>
 
@@ -209,13 +209,13 @@ export default function DashboardPage() {
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-4">
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white mb-3">Quick Links</h2>
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/test-cases/new" className="bg-[#3B82F6] hover:bg-[#2563EB] transition-colors text-white text-xs font-normal px-3 py-1.5 rounded">
+                  <Link href="/test-cases/new" className="bg-[#667eea] hover:bg-[#5a6fd6] transition-colors text-white text-xs font-normal px-3 py-1.5 rounded">
                     New Test Case
                   </Link>
-                  <Link href="/test-runs/new" className="bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">
+                  <Link href="/test-runs/new" className="bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">
                     New Test Run
                   </Link>
-                  <Link href="/defects/new" className="bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">
+                  <Link href="/defects/new" className="bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal px-3 py-1.5 rounded transition-colors">
                     New Defect
                   </Link>
                 </div>
