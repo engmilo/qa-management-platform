@@ -8,7 +8,7 @@ import {
   LayoutDashboard, FolderKanban, Flag, FileText,
   Calendar, Layers, CheckSquare,
   PlayCircle, Bug, GitFork,
-  BarChart3, Sparkles, ScrollText, Settings, ShieldCheck,
+  BarChart3, Sparkles, ScrollText, Settings,
   PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 
