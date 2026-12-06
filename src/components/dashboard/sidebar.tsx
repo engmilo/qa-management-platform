@@ -62,9 +62,7 @@ export function Sidebar() {
       aria-label="Primary navigation"
     >
       <div className={`${collapsed ? 'justify-center px-2' : 'gap-3 px-4'} h-16 shrink-0 flex items-center border-b border-[#d8dee4] dark:border-[#28374d]/70`}>
-        <div className="w-8 h-8 rounded-full bg-[#667eea] text-white flex items-center justify-center font-bold">Q
-          <ShieldCheck className="w-[18px] h-[18px] stroke-[2]" />
-        </div>
+        <div className="w-8 h-8 rounded-full bg-[#667eea] text-white flex items-center justify-center font-bold">Q</div>
         {!collapsed && <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-tight text-slate-900 dark:text-white">QA Management Platform</span>}
                 <Button variant="ghost" size="sm" type="button" className="border-0 shadow-none outline-none ring-0 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
           onClick={() => setCollapsed((value) => !value)}
