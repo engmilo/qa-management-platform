@@ -1,44 +1,26 @@
-const iconStyle: React.CSSProperties = {
+import type { CSSProperties } from 'react';
+import { FileText, Play, BarChart3, Users } from 'lucide-react';
+
+const iconStyle: CSSProperties = {
   color: 'white',
   opacity: 0.95,
 };
 
-const TestCaseIcon = (
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={iconStyle}>
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-    <polyline points="14 2 14 8 20 8" />
-    <line x1="16" y1="13" x2="8" y2="13" />
-    <line x1="16" y1="17" x2="8" y2="17" />
-    <polyline points="10 9 9 9 8 9" />
-  </svg>
-);
-
-const TestRunIcon = (
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={iconStyle}>
-    <polygon points="5 3 19 12 5 21 5 3" />
-    <line x1="19" y1="12" x2="19" y2="12" />
-  </svg>
-);
-
-const ReportIcon = (
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={iconStyle}>
-    <line x1="18" y1="20" x2="18" y2="10" />
-    <line x1="12" y1="20" x2="12" y2="4" />
-    <line x1="6" y1="20" x2="6" y2="14" />
-  </svg>
-);
-
-const CollaborationIcon = (
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={iconStyle}>
-    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-    <circle cx="9" cy="7" r="4" />
-    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-  </svg>
-);
+function TestCaseIcon() {
+  return <FileText size={48} strokeWidth={1.5} style={iconStyle} />;
+}
+function TestRunIcon() {
+  return <Play size={48} strokeWidth={1.5} style={iconStyle} />;
+}
+function ReportIcon() {
+  return <BarChart3 size={48} strokeWidth={1.5} style={iconStyle} />;
+}
+function CollaborationIcon() {
+  return <Users size={48} strokeWidth={1.5} style={iconStyle} />;
+}
 
 export default function Home() {
-  const styles: { [key: string]: React.CSSProperties } = {
+  const styles: { [key: string]: CSSProperties } = {
     container: {
       minHeight: '100vh',
       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -90,28 +72,28 @@ export default function Home() {
   };
 
   const cards = [
-    { icon: TestCaseIcon, title: 'Test Cases', desc: 'Organize and manage test cases' },
-    { icon: TestRunIcon, title: 'Test Runs', desc: 'Execute and track test runs' },
-    { icon: ReportIcon, title: 'Reports', desc: 'Comprehensive analytics' },
-    { icon: CollaborationIcon, title: 'Collaboration', desc: 'Team workflows & assignments' },
+    { icon: <TestCaseIcon />, title: 'Test Cases', desc: 'Organize and manage test cases' },
+    { icon: <TestRunIcon />, title: 'Test Runs', desc: 'Execute and track test runs' },
+    { icon: <ReportIcon />, title: 'Reports', desc: 'Comprehensive analytics' },
+    { icon: <CollaborationIcon />, title: 'Collaboration', desc: 'Team workflows & assignments' },
   ];
 
   return (
     <div style={styles.container}>
       <style>{`.modern-card { transition: transform 0.2s ease, box-shadow 0.2s ease; } .modern-card:hover { transform: translateY(-6px); box-shadow: 0 28px 50px rgba(0,0,0,0.25); background: rgba(255,255,255,0.18); }`}</style>
       <header style={styles.header}>
-          <span style={styles.headerName}>QA Management Platform</span>
-        </div>
         <div style={styles.headerButtons}>
           <a href="/login" style={styles.headerBtnOutline}>Log In</a>
           <a href="/auth/signup" style={styles.headerBtnWhite}>Sign Up</a>
         </div>
       </header>
+
       <div style={styles.hero}>
         <div style={styles.logo}>Q</div>
         <h1 style={styles.title}>QA Management Platform</h1>
         <p style={styles.tagline}>Streamline your quality assurance workflow with test case management, execution tracking, and comprehensive reporting.</p>
       </div>
+
       <div style={styles.features}>
         {cards.map((c) => (
           <div key={c.title} className="modern-card" style={styles.card}>
