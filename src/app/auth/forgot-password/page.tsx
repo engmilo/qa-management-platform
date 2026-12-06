@@ -1,11 +1,9 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
-
-export const dynamic = 'force-dynamic';
 
 export default function ForgotPasswordPage() {
   const supabase = getSupabaseBrowserClient();
@@ -13,120 +11,52 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
-  if (!supabase) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
-        <div className="w-full max-w-md bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-8">
-          <div className="text-center text-red-500">
-            <p className="text-sm">Supabase not configured. Please check your .env.local file.</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const handleReset = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) { toast.error('Supabase not configured.'); return; }
     setLoading(true);
-
-    try {
-      const redirectTo = `${window.location.origin}/auth/update-password`;
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo,
-      });
-
-      if (resetError) {
-        toast.error(resetError.message);
-        return;
-      }
-
-      toast.success('Reset link sent! Check your email.');
-      setSent(true);
-    } catch {
-      toast.error('Could not reach the authentication service. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/reset-password`,
+    });
+    setLoading(false);
+    if (error) { toast.error(error.message); return; }
+    setSent(true);
+    toast.success('Reset link sent! Check your inbox.');
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#3B82F6] px-4 py-12">
-      {/* TestRail Brand Header */}
-      <div className="mb-6 flex items-center gap-3">
-        <div className="w-10 h-10 flex items-center justify-center text-white font-normal text-lg">
-          TR
-        </div>
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-10" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif' }}>
+      <div className="flex items-center gap-3 mb-8">
+        <div className="w-12 h-12 rounded-full bg-white text-[#667eea] flex items-center justify-center text-2xl font-bold shrink-0">Q</div>
         <div>
-          <h1 className="text-base font-bold text-white tracking-tight text-left m-0">QA Management Platform</h1>
-          <p className="text-xs text-[#6e7d8c] font-normal">Enterprise Test Management</p>
+          <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap">QA Management Platform</p>
+          <p className="text-sm text-white/80">Test Management for your team</p>
         </div>
       </div>
 
-      <div className="w-full max-w-md bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-8">
-        <div className="mb-6 pb-4 border-b border-[#e5e9ec]">
-          <h2 className="text-lg font-normal text-[#1d2d3e]">Reset Password</h2>
-          <p className="text-xs text-[#6e7d8c] mt-0.5">
-            {sent ? 'Check your email inbox' : 'Enter your email to receive a password reset link'}
-          </p>
-        </div>
+      <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6">
+        <h1 className="text-base font-bold text-slate-900 tracking-tight text-left m-0">Reset Password</h1>
+        <p className="text-xs text-slate-500 mt-1 mb-5 font-normal">Enter your email to receive a password reset link</p>
 
         {sent ? (
-          <div className="text-center py-4" role="status">
-            <div className="w-12 h-12 bg-green-50 text-[#48a43f] border border-green-200 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-normal">
-              ✓
-            </div>
-            <p className="text-sm text-[#1d2d3e] font-normal mb-1">Reset instructions sent</p>
-            <p className="text-xs text-[#6e7d8c] mb-6">
-              If an account exists for <span className="font-normal text-[#1d2d3e]">{email.trim()}</span>, you will receive an email shortly with instructions.
-            </p>
-            <Link
-              href="/auth/login"
-              className="inline-block px-4 py-2 bg-[#48a43f] hover:bg-[#3d8c36] text-white font-normal rounded text-sm shadow-sm transition"
-            >
-              Back to Sign In
-            </Link>
-          </div>
+          <div className="p-3 text-xs bg-green-50 text-green-700 border border-green-200 rounded">Reset link sent to <b>{email}</b>. Check your inbox, then return to log in.</div>
         ) : (
           <form onSubmit={handleReset} className="space-y-4">
             <div>
-              <label htmlFor="email" className="block text-xs font-normal text-[#4f6174] uppercase tracking-wide mb-1.5">
-                Email Address
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                className="w-full px-3 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded font-normal text-sm text-[#1d2d3e] focus:outline-none focus:border-[#48a43f] focus:ring-1 focus:ring-[#48a43f] transition placeholder-[#95a5a6]"
-                placeholder="you@company.com"
-                autoComplete="email"
-                required
-              />
+              <label className="block text-xs font-normal text-slate-700 mb-1.5">EMAIL ADDRESS</label>
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
             </div>
-
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-2.5 bg-[#48a43f] hover:bg-[#3d8c36] text-white font-normal rounded text-sm shadow-sm transition disabled:opacity-50"
-              >
-                {loading ? 'Sending link...' : 'Send Reset Link'}
-              </button>
-            </div>
+            <button type="submit" disabled={loading} className="w-full text-white text-sm font-normal py-2 rounded disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
+              {loading ? 'Sending...' : 'Send Reset Link'}
+            </button>
           </form>
         )}
 
-        <div className="mt-6 pt-4 border-t border-[#e5e9ec] text-center text-xs text-[#6e7d8c]">
-          Remember your password?{' '}
-          <Link href="/auth/login" className="text-[#276fbf] hover:underline font-normal">
-            Return to log in
-          </Link>
+        <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
+          <p className="text-xs text-slate-500">Remember your password? <Link href="/auth/login" className="text-[#667eea] font-normal hover:underline">Return to log in</Link></p>
         </div>
       </div>
-
-      <div className="mt-8 text-center text-xs text-[#8c9ba5]">
-        &copy; {new Date().getFullYear()} QA Management Platform. All rights reserved.
-      </div>
+      <p className="mt-6 text-xs text-white/70">© 2026 QA Management Platform. All rights reserved.</p>
     </div>
   );
 }
