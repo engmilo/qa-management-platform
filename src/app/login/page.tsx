@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { toast } from "sonner";
-import { qmpToast } from "@/components/ui/qmp-toast";
+
 
 export const dynamic = 'force-dynamic';
 
@@ -40,7 +40,7 @@ export default function LoginPage() {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) { toast.error(error.message); return; }
-    if (data.session) { qmpToast.signedIn(); router.replace('/dashboard');  }
+    if (data.session) { router.replace('/dashboard'); }
   };
 
   return (
