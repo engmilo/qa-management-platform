@@ -1,6 +1,6 @@
 'use client';
 
-const iconStyle = {
+const iconStyle: React.CSSProperties = {
   color: 'white',
   opacity: 0.95,
 };
@@ -39,6 +39,77 @@ const CollaborationIcon = (
     <path d="M16 3.13a4 4 0 0 1 0 7.75" />
   </svg>
 );
+
+const styles = {
+  main: {
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif',
+    minHeight: '100vh',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    color: 'white',
+  } as React.CSSProperties,
+  container: {
+    textAlign: 'center' as const,
+    padding: '2rem',
+  } as React.CSSProperties,
+  logo: {
+    fontSize: '3rem',
+    fontWeight: 700 as const,
+    marginBottom: '0.5rem',
+    background: 'linear-gradient(135deg, #fff 0%, #e0e7ff 100%)',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    backgroundClip: 'text',
+  } as React.CSSProperties,
+  tagline: {
+    fontSize: '1.25rem',
+    opacity: 0.9,
+    marginBottom: '3rem',
+    maxWidth: '500px',
+    marginLeft: 'auto',
+    marginRight: 'auto',
+  } as React.CSSProperties,
+  btn: {
+    display: 'inline-block',
+    padding: '1rem 2.5rem',
+    background: 'white',
+    color: '#667eea',
+    borderRadius: '10px',
+    textDecoration: 'none',
+    fontWeight: 600 as const,
+    fontSize: '1.1rem',
+    transition: 'transform 0.2s, box-shadow 0.2s',
+    border: 'none',
+    cursor: 'pointer' as const,
+  } as React.CSSProperties,
+  features: {
+    marginTop: '4rem',
+    display: 'flex',
+    gap: '2rem',
+    justifyContent: 'center' as const,
+    flexWrap: 'wrap' as const,
+  } as React.CSSProperties,
+  feature: {
+    textAlign: 'center' as const,
+    maxWidth: '200px',
+  } as React.CSSProperties,
+  featureIcon: {
+    marginBottom: '0.75rem',
+    display: 'flex',
+    justifyContent: 'center' as const,
+  } as React.CSSProperties,
+  featureTitle: {
+    fontWeight: 600 as const,
+    marginBottom: '0.25rem',
+    fontSize: '1.1rem',
+  } as React.CSSProperties,
+  featureDesc: {
+    fontSize: '0.9rem',
+    opacity: 0.8,
+  } as React.CSSProperties,
+};
 
 export default function Home() {
   return (
@@ -93,74 +164,3 @@ export default function Home() {
     </main>
   );
 }
-
-const styles = {
-  main: {
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif',
-    minHeight: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    color: 'white',
-  },
-  container: {
-    textAlign: 'center',
-    padding: '2rem',
-  },
-  logo: {
-    fontSize: '3rem',
-    fontWeight: 700,
-    marginBottom: '0.5rem',
-    background: 'linear-gradient(135deg, #fff 0%, #e0e7ff 100%)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-  },
-  tagline: {
-    fontSize: '1.25rem',
-    opacity: 0.9,
-    marginBottom: '3rem',
-    maxWidth: '500px',
-    marginLeft: 'auto',
-    marginRight: 'auto',
-  },
-  btn: {
-    display: 'inline-block',
-    padding: '1rem 2.5rem',
-    background: 'white',
-    color: '#667eea',
-    borderRadius: '10px',
-    textDecoration: 'none',
-    fontWeight: 600,
-    fontSize: '1.1rem',
-    transition: 'transform 0.2s, box-shadow 0.2s',
-    border: 'none',
-    cursor: 'pointer',
-  },
-  features: {
-    marginTop: '4rem',
-    display: 'flex',
-    gap: '2rem',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-  },
-  feature: {
-    textAlign: 'center',
-    maxWidth: '200px',
-  },
-  featureIcon: {
-    marginBottom: '0.75rem',
-    display: 'flex',
-    justifyContent: 'center',
-  },
-  featureTitle: {
-    fontWeight: 600,
-    marginBottom: '0.25rem',
-    fontSize: '1.1rem',
-  },
-  featureDesc: {
-    fontSize: '0.9rem',
-    opacity: 0.8,
-  },
-};
