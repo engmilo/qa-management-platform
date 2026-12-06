@@ -45,13 +45,13 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-10" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif' }}>
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-12 h-12 rounded-full bg-white text-[#667eea] flex items-center justify-center text-2xl font-bold shrink-0">Q</div>
-        <div>
-          <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap">QA Management Platform</p>
-          <p className="text-sm text-white/80">Test Management for your team</p>
-        </div>
-      </div>
+      <div className="flex flex-col items-center text-center mb-8">
+  <div className="w-12 h-12 rounded-full bg-white text-[#667eea] flex items-center justify-center text-2xl font-bold shrink-0">Q</div>
+  <div className="mt-3 text-center">
+    <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap text-center">QA Management Platform</p>
+    <p className="text-sm text-white/80 text-center">Test Management for your team</p>
+  </div>
+</div>
 
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6">
         <h1 className="text-base font-bold text-slate-900 tracking-tight text-left m-0">Sign in</h1>
