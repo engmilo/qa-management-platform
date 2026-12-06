@@ -19,7 +19,7 @@ export function showQMPToast(title: string, subtitle?: string) {
       </div>
       <span className="shrink-0 text-white/70 text-lg leading-none">×</span>
     </div>
-  ), { duration: 3500 });
+  ), { duration: 3500, position: "top-center" });
 }
 
 // Convenience helpers
