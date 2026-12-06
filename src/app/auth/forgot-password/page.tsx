@@ -21,7 +21,7 @@ export default function ForgotPasswordPage() {
     setLoading(false);
     if (error) { toast.error(error.message); return; }
     setSent(true);
-    toast.success('Reset link sent! Check your inbox.');
+    toast.success('Reset link sent! Check your inbox and Spam / Junk folder.');
   };
 
   return (
@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
         <p className="text-xs text-slate-500 mt-1 mb-5 font-normal">Enter your email to receive a password reset link</p>
 
         {sent ? (
-          <div className="p-3 text-xs bg-green-50 text-green-700 border border-green-200 rounded">Reset link sent to <b>{email}</b>. Check your inbox, then return to sign in.</div>
+          <div className="p-3 text-xs bg-green-50 text-green-700 border border-green-200 rounded">Reset link sent to <b>{email}</b>. Check your inbox and Spam / Junk folder — reset emails sometimes land in Spam. If you find it there, click Not Spam.</div>
         ) : (
           <form onSubmit={handleReset} className="space-y-4">
             <div>
@@ -49,6 +49,9 @@ export default function ForgotPasswordPage() {
             <button type="submit" disabled={loading} className="w-full text-white text-sm font-normal py-2 rounded disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
               {loading ? 'Sending...' : 'Send Reset Link'}
             </button>
+            <p className="text-xs text-slate-500 text-center leading-relaxed">
+              Can&apos;t find the email? Check your <b>Spam / Junk</b> folder — reset emails sometimes land there.
+            </p>
           </form>
         )}
 
