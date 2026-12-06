@@ -66,7 +66,7 @@ export function Sidebar() {
         <div className="space-y-4">
           {groups.map((group) => (
             <section key={group.label}>
-              <h2 className="px-2 mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">
+              <h2 className="px-2 mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 {group.label}
               </h2>
               <ul className="space-y-0.5">
@@ -80,10 +80,10 @@ export function Sidebar() {
                         className={`relative flex h-9 items-center rounded-md text-sm transition-colors gap-3 px-2.5 ${
                           active
                             ? 'bg-[var(--qa-primary)] text-white dark:text-white font-medium before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-r before:bg-[var(--qa-primary)] dark:before:bg-[#667eea]'
-                            : 'text-[#4f6174] dark:text-[#64748b] hover:bg-[var(--qa-secondary)] dark:hover:bg-[#28374d]/70 hover:text-[#1d2d3e]'
+                            : 'text-slate-600 dark:text-slate-200 hover:bg-[var(--qa-secondary)] dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
-                        <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white dark:text-white' : 'text-[#64748b] dark:text-[#64748b]'}`} strokeWidth={1.8} />
+                        <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white dark:text-white' : 'text-slate-500 dark:text-slate-300'}`} strokeWidth={1.8} />
                         <span className="truncate">{name}</span>
                       </Link>
                     </li>
@@ -96,8 +96,8 @@ export function Sidebar() {
       </nav>
 
       <div className="justify-between px-4 h-12 shrink-0 border-t border-[#d8dee4] dark:border-[#28374d]/70 flex items-center">
-        <span className="text-xs text-slate-500 dark:text-slate-400">QMP</span>
-        <span className="rounded border border-[#d8dee4] dark:border-[#28374d] bg-[#f5f7f9] dark:bg-[#182232] px-1.5 py-0.5 text-xs font-medium text-[#64748b] dark:text-[#a3a6b9]">v1.0</span>
+        <span className="text-xs text-slate-500 dark:text-slate-300">QMP</span>
+        <span className="rounded border border-[#d8dee4] dark:border-[#28374d] bg-[#f5f7f9] dark:bg-[#182232] px-1.5 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-300">v1.0</span>
       </div>
     </aside>
   );
