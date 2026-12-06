@@ -11,3 +11,6 @@ extracted_qa_*/
 change-blue-buttons.py
 illuminate-text.py
 make-mh-same-blue.py
+
+# Sentry Config File
+.env.sentry-build-plugin
