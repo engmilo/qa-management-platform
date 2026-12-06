@@ -87,6 +87,10 @@ jobs:
     name: E2E Tests (Playwright)
     runs-on: ubuntu-latest
     needs: build
+    env:
+      PLAYWRIGHT_BASE_URL: https://qa-management-platform.vercel.app
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -99,8 +103,8 @@ jobs:
         run: npm ci
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
-      - name: Run Playwright TC-003
-        run: npx playwright test tests/TC-003-add-to-cart-updated-11steps.spec.ts --reporter=list
+      - name: Run Playwright tests
+        run: npx playwright test --reporter=list --workers=1
 
   verify-production:
     name: Verify Production
