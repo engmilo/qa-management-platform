@@ -1,11 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react';
-
-const iconStyle: CSSProperties = {
+const iconStyle: React.CSSProperties = {
   color: 'white',
   opacity: 0.95,
 };
 
-const TestCaseIcon: ReactNode = (
+const TestCaseIcon = (
   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={iconStyle}>
     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
     <polyline points="14 2 14 8 20 8" />
@@ -15,14 +13,14 @@ const TestCaseIcon: ReactNode = (
   </svg>
 );
 
-const TestRunIcon: ReactNode = (
+const TestRunIcon = (
   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={iconStyle}>
     <polygon points="5 3 19 12 5 21 5 3" />
     <line x1="19" y1="12" x2="19" y2="12" />
   </svg>
 );
 
-const ReportIcon: ReactNode = (
+const ReportIcon = (
   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={iconStyle}>
     <line x1="18" y1="20" x2="18" y2="10" />
     <line x1="12" y1="20" x2="12" y2="4" />
@@ -30,7 +28,7 @@ const ReportIcon: ReactNode = (
   </svg>
 );
 
-const CollaborationIcon: ReactNode = (
+const CollaborationIcon = (
   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={iconStyle}>
     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
     <circle cx="9" cy="7" r="4" />
@@ -40,7 +38,7 @@ const CollaborationIcon: ReactNode = (
 );
 
 export default function Home() {
-  const styles: { [key: string]: CSSProperties } = {
+  const styles: { [key: string]: React.CSSProperties } = {
     container: {
       minHeight: '100vh',
       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -119,13 +117,11 @@ export default function Home() {
           <a href="/auth/signup" style={styles.headerBtnWhite}>Sign Up</a>
         </div>
       </header>
-
       <div style={styles.hero}>
         <div style={styles.logo}>Q</div>
         <h1 style={styles.title}>QA Management Platform</h1>
         <p style={styles.tagline}>Streamline your quality assurance workflow with test case management, execution tracking, and comprehensive reporting.</p>
       </div>
-
       <div style={styles.features}>
         {cards.map((c) => (
           <div key={c.title} className="modern-card" style={styles.card}>
