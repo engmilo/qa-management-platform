@@ -1,5 +1,3 @@
-'use client';
-
 const iconStyle: React.CSSProperties = {
   color: 'white',
   opacity: 0.95,
@@ -53,9 +51,11 @@ const styles = {
   container: {
     textAlign: 'center' as const,
     padding: '2rem',
+    maxWidth: '900px',
+    margin: '0 auto',
   } as React.CSSProperties,
   logo: {
-    fontSize: '3rem',
+    fontSize: 'clamp(2rem, 8vw, 3rem)',
     fontWeight: 700 as const,
     marginBottom: '0.5rem',
     background: 'linear-gradient(135deg, #fff 0%, #e0e7ff 100%)',
@@ -78,7 +78,7 @@ const styles = {
     color: '#667eea',
     borderRadius: '10px',
     textDecoration: 'none',
-    fontWeight: 600 as const,
+    fontWeight: 400 as const,
     fontSize: '1.1rem',
     transition: 'transform 0.2s, box-shadow 0.2s',
     border: 'none',
@@ -121,10 +121,8 @@ export default function Home() {
           execution tracking, and comprehensive reporting.
         </p>
         <a
-          href="https://qa-management-platform.vercel.app"
+          href="/login"
           style={styles.btn}
-          target="_blank"
-          rel="noopener noreferrer"
         >
           Launch Application
         </a>
@@ -151,16 +149,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-      <style jsx global>{`
-        * {
-          margin: 0;
-          padding: 0;
-          box-sizing: border-box;
-        }
-        html, body, #__next {
-          height: 100%;
-        }
-      `}</style>
     </main>
   );
 }
