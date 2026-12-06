@@ -18,6 +18,16 @@ export default function UpdatePasswordPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const passwordError = (() => {
+    if (!password) return "";
+    if (password.length < 8) return "Password must be at least 8 characters";
+    if (!/[A-Z]/.test(password)) return "Password needs 1 uppercase letter";
+    if (!/[a-z]/.test(password)) return "Password needs 1 lowercase letter";
+    if (!/[0-9]/.test(password)) return "Password needs 1 number";
+    if (!/[^A-Za-z0-9]/.test(password)) return "Password needs 1 special character (e.g. !@#$)";
+    return "";
+  })();
+
   useEffect(() => {
     if (!supabase) return;
     let active = true;
@@ -51,10 +61,10 @@ export default function UpdatePasswordPage() {
       toast.error('Could not connect to authentication. Please try again.');
       return;
     }
-        setError('');
+    setError('');
 
-    if (password.length < 8) {
-      toast.error('Your password must be at least 8 characters.');
+    if (passwordError) {
+      toast.error(passwordError);
       return;
     }
 
@@ -136,6 +146,13 @@ export default function UpdatePasswordPage() {
                 minLength={8}
                 required
               />
+              {password && passwordError && (
+                <p className="text-xs text-red-500 mt-1">{passwordError}</p>
+              )}
+              {password && !passwordError && (
+                <p className="text-xs text-green-600 mt-1">Strong password ✓</p>
+              )}
+              <p className="text-xs text-slate-400 mt-1">Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character</p>
             </div>
 
             <div>

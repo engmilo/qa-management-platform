@@ -22,6 +22,16 @@ export default function ResetPasswordPage() {
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState('');
 
+  const passwordError = (() => {
+    if (!password) return "";
+    if (password.length < 8) return "Password must be at least 8 characters";
+    if (!/[A-Z]/.test(password)) return "Password needs 1 uppercase letter";
+    if (!/[a-z]/.test(password)) return "Password needs 1 lowercase letter";
+    if (!/[0-9]/.test(password)) return "Password needs 1 number";
+    if (!/[^A-Za-z0-9]/.test(password)) return "Password needs 1 special character (e.g. !@#$)";
+    return "";
+  })();
+
   useEffect(() => {
     const supabase = createBrowserClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -80,7 +90,7 @@ export default function ResetPasswordPage() {
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (password.length < 6) { setError('Password must be at least 6 characters.'); return; }
+    if (passwordError) { setError(passwordError); return; }
     if (password !== confirm) { setError('Passwords do not match.'); return; }
     setLoading(true);
     const supabase = createBrowserClient(
@@ -119,7 +129,7 @@ export default function ResetPasswordPage() {
         <div className="w-8 h-8 rounded bg-[#667eea] flex items-center justify-center text-white shrink-0"><ShieldCheck className="w-5 h-5 stroke-[2.5]" /></div>
         <div>
           <p className="text-lg font-bold text-slate-900 dark:text-white leading-tight">QA Management Platform</p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">Enterprise Test Management</p>
+          <p className="text- text-slate-500 dark:text-slate-400">Enterprise Test Management</p>
         </div>
       </div>
 
@@ -169,6 +179,13 @@ export default function ResetPasswordPage() {
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">NEW PASSWORD</label>
               <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
                 className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#276fbf]" />
+              {password && passwordError && (
+                <p className="text-xs text-red-500 dark:text-red-400 mt-1">{passwordError}</p>
+              )}
+              {password && !passwordError && (
+                <p className="text-xs text-green-600 dark:text-green-400 mt-1">Strong password ✓</p>
+              )}
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character</p>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">CONFIRM NEW PASSWORD</label>
