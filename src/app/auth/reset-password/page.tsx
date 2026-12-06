@@ -120,7 +120,7 @@ export default function ResetPasswordPage() {
     });
     setResendLoading(false);
     if (error) setResendMessage(error.message);
-    else setResendMessage('Reset link sent. Check your email — only the newest email works, and each link works once.');
+    else setResendMessage('Reset link sent. Check your inbox and Spam / Junk folder — reset emails sometimes land in Spam. If you find it there, click Not Spam.');
   };
 
   return (
@@ -165,6 +165,9 @@ export default function ResetPasswordPage() {
               <button type="submit" disabled={resendLoading} className="w-full bg-[#667eea] hover:bg-[#5a6fd6] text-white text-sm font-normal py-2 rounded disabled:opacity-50">
                 {resendLoading ? 'Sending...' : 'Send new reset link'}
               </button>
+              <p className="text-xs text-slate-500 dark:text-slate-400 text-center leading-relaxed">
+                Can&apos;t find the email? Check your <b>Spam / Junk</b> folder — reset emails sometimes land there.
+              </p>
             </form>
             <div className="mt-5 text-center">
               <Link href="/auth/login" className="text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Back to Sign In</Link>
