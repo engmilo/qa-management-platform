@@ -105,8 +105,8 @@ export default function DashboardPage() {
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5 mb-5">Overview of your testing activity.</p>
               <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md p-8 text-center">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Create your organization to start</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Organizations isolate your projects, repositories, and test runs. Create one with any name, then return to your first project.</p>
-                <Link href="/organizations/new" className="inline-flex items-center px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal rounded">Create Organization</Link>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.</p>
+                <p className="text-xs font-medium text-[#667eea] dark:text-[#a5b4fc] mt-3">Use the Create Organization button in the top right header to create your organization.</p>
               </div>
             </div>
           </main>

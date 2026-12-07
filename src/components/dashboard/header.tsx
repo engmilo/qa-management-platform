@@ -114,11 +114,14 @@ export function Header() {
             className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all">
             <Building2 className="w-4 h-4" /> {orgName}
           </Link>
-        ) : null}
-        {/* FIX: No duplicate Create Organization in Header for no-org users.
-            Dashboard center card already has the only Create Organization button.
-            Also hide New Project when user has no org, because you cannot create
-            a project without an org. */}
+        ) : (
+          <Link href="/organizations/new"
+            className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all">
+            <Building2 className="w-4 h-4" /> Create Organization
+          </Link>
+        )}
+        {/* User choice: Create Organization lives in the Header. Dashboard middle is text only, no button.
+            Show Create Organization here when user has no org. Hide New Project when no org. */}
         {hasOrg && pathname !== '/projects' && (
           <Link href="/projects/new"
             className="flex items-center gap-2 h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all">
