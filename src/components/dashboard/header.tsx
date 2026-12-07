@@ -51,31 +51,29 @@ export function Header() {
   useEffect(() => {
     (async () => {
       try {
-        // FIX for Test Organization bug: try members API first, then fallback to /api/organizations.
-        // Before, if members API returned empty (org created but membership row missing / RLS),
-        // Header thought user had no org and kept showing Create Organization, even though
-        // Dashboard already showed stats. Now both sources are checked.
-        let name = '';
-        let has = false;
-        try {
-          const res = await fetch('/api/organizations/members', { cache: 'no-store' });
-          const data = await res.json().catch(() => ({}));
-          const members = data.members ?? data.users ?? [];
-          name = data.organization?.name || data.org?.name || '';
-          has = members.length > 0 || Boolean(name);
-        } catch {}
-        if (!has) {
-          try {
-            const res2 = await fetch('/api/organizations', { cache: 'no-store' });
-            const data2 = await res2.json().catch(() => ({}));
-            const list = Array.isArray(data2?.organizations) ? data2.organizations : Array.isArray(data2) ? data2 : [];
-            const first = list[0];
-            const fallbackName = first?.organization?.name ?? first?.name ?? first?.organization_name ?? first?.organizations?.name ?? '';
-            if (fallbackName) { name = String(fallbackName); has = true; }
-          } catch {}
+        // FIX - root cause found from your API paste:
+        // /api/organizations/members returns { members: [...] } with NO organization.name.
+        // Old code did: name = data.organization?.name || '' -> '' -> showed Create Organization,
+        // even though members.length > 0 and user DID have an org.
+        // /api/organizations returns { organizations: [{ role, organization: { name: 'Zamir Oy' } }] }
+        // That is where the name actually lives. So fetch BOTH, get has from members, name from organizations.
+        const [membersRes, orgsRes] = await Promise.all([
+          fetch('/api/organizations/members', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
+          fetch('/api/organizations', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
+        ]);
+        const members = membersRes.members ?? membersRes.users ?? [];
+        const has = members.length > 0;
+        // Name from members API if it ever returns it, otherwise from organizations list.
+        let name = membersRes.organization?.name || membersRes.org?.name || '';
+        if (!name) {
+          const list = Array.isArray(orgsRes?.organizations) ? orgsRes.organizations : Array.isArray(orgsRes) ? orgsRes : [];
+          const first = list[0];
+          name = first?.organization?.name ?? first?.name ?? first?.organization_name ?? first?.organizations?.name ?? '';
         }
-        setHasOrg(has);
-        setOrgName(has && name ? String(name) : null);
+        // If we have a name, we have an org even if members list was empty (e.g. JR just created Test Organization).
+        const finalHas = has || Boolean(name);
+        setHasOrg(finalHas);
+        setOrgName(finalHas && name ? String(name) : null);
       } catch {
         setOrgName(null);
         setHasOrg(false);
