@@ -51,12 +51,29 @@ export function Header() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch('/api/organizations/members', { cache: 'no-store' });
-        const data = await res.json().catch(() => ({}));
-        const members = data.members ?? data.users ?? [];
-        const orgFromApi = data.organization ?? data.org ?? null;
-        const name = orgFromApi?.name || '';
-        const has = members.length > 0 || Boolean(name);
+        // FIX for Test Organization bug: try members API first, then fallback to /api/organizations.
+        // Before, if members API returned empty (org created but membership row missing / RLS),
+        // Header thought user had no org and kept showing Create Organization, even though
+        // Dashboard already showed stats. Now both sources are checked.
+        let name = '';
+        let has = false;
+        try {
+          const res = await fetch('/api/organizations/members', { cache: 'no-store' });
+          const data = await res.json().catch(() => ({}));
+          const members = data.members ?? data.users ?? [];
+          name = data.organization?.name || data.org?.name || '';
+          has = members.length > 0 || Boolean(name);
+        } catch {}
+        if (!has) {
+          try {
+            const res2 = await fetch('/api/organizations', { cache: 'no-store' });
+            const data2 = await res2.json().catch(() => ({}));
+            const list = Array.isArray(data2?.organizations) ? data2.organizations : Array.isArray(data2) ? data2 : [];
+            const first = list[0];
+            const fallbackName = first?.organization?.name ?? first?.name ?? first?.organization_name ?? first?.organizations?.name ?? '';
+            if (fallbackName) { name = String(fallbackName); has = true; }
+          } catch {}
+        }
         setHasOrg(has);
         setOrgName(has && name ? String(name) : null);
       } catch {
@@ -122,12 +139,10 @@ export function Header() {
             <Plus className="w-4 h-4" /> New Project
           </Link>
         )}
-
         <button type="button" onClick={toggleTheme} aria-label="Toggle theme"
           className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
           {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
-
         <div ref={menuRef} className="relative ml-1">
           <button type="button" onClick={() => setOpen((v) => !v)} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
             <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[11px] font-normal flex items-center justify-center shadow-md">

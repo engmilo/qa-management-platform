@@ -28,11 +28,22 @@ type Dash = {
 
 function Donut({ value }: { value: number | null }) {
   const pct = value ?? 0;
-  const color = value === null ? '#475569' : value >= 80 ? '#22c55e' : value >= 50 ? '#eab308' : '#ef4444';
+  // FIX: when no data (null), show a light gray empty ring, not a solid dark circle.
+  // Before, pct 0 with conic-gradient 0% + #334155 gave a solid dark donut with a tiny dash, which looked broken.
+  if (value === null) {
+    return (
+      <div className="relative h-14 w-14 shrink-0 rounded-full flex items-center justify-center bg-[#e2e8f0] dark:bg-slate-700">
+        <div className="h-10 w-10 rounded-full bg-white dark:bg-[#182232] flex items-center justify-center">
+          <span className="text-xs font-semibold text-slate-400">—</span>
+        </div>
+      </div>
+    );
+  }
+  const color = value >= 80 ? '#22c55e' : value >= 50 ? '#eab308' : '#ef4444';
   return (
-    <div className="relative h-14 w-14 shrink-0 rounded-full flex items-center justify-center" style={{ background: `conic-gradient(${color} ${pct}%, #334155 ${pct}% 100%)` }}>
+    <div className="relative h-14 w-14 shrink-0 rounded-full flex items-center justify-center" style={{ background: `conic-gradient(${color} ${pct}%, #e2e8f0 ${pct}% 100%)` }}>
       <div className="h-10 w-10 rounded-full bg-white dark:bg-[#182232] flex items-center justify-center">
-        <span className="text-xs font-semibold text-slate-900 dark:text-white">{value === null ? '—' : `${value}%`}</span>
+        <span className="text-xs font-semibold text-slate-900 dark:text-white">{`${value}%`}</span>
       </div>
     </div>
   );
@@ -41,9 +52,6 @@ function Donut({ value }: { value: number | null }) {
 export default function DashboardPage() {
   const [d, setD] = useState<Dash | null>(null);
   const [loading, setLoading] = useState(true);
-  // FIX: Check org FIRST, before showing stats. Before, Dashboard rendered the stats
-  // skeleton with — for a moment, then switched to Create Organization. That flash
-  // is what you saw on refresh for JR.
   const [orgLoading, setOrgLoading] = useState(true);
   const [hasOrg, setHasOrg] = useState(false);
 
@@ -51,15 +59,23 @@ export default function DashboardPage() {
     (async () => {
       setOrgLoading(true);
       try {
-        // Same source of truth as Settings: members API returns only this user's org.
         const orgRes = await fetch('/api/organizations/members', { cache: 'no-store' });
         const orgData = await orgRes.json().catch(() => ({}));
         const members = orgData.members ?? orgData.users ?? [];
         const orgName = orgData.organization?.name || orgData.org?.name || '';
-        const has = members.length > 0 || Boolean(orgName);
+        let has = members.length > 0 || Boolean(orgName);
+        // FIX: same fallback as Header - if members empty, check /api/organizations list.
+        // This keeps Header and Dashboard in sync for Test Organization.
+        if (!has) {
+          try {
+            const res2 = await fetch('/api/organizations', { cache: 'no-store' });
+            const data2 = await res2.json().catch(() => ({}));
+            const list = Array.isArray(data2?.organizations) ? data2.organizations : Array.isArray(data2) ? data2 : [];
+            if (list.length > 0) has = true;
+          } catch {}
+        }
         setHasOrg(has);
         if (!has) { setD(null); setLoading(false); return; }
-        // Only fetch stats if user has an org.
         setLoading(true);
         const res = await fetch('/api/dashboard', { cache: 'no-store' });
         const data = await res.json().catch(() => ({}));
@@ -79,7 +95,6 @@ export default function DashboardPage() {
   const runPct = d && d.testRuns ? Math.round((d.completedRuns / d.testRuns) * 100) : 0;
   const caseAutoPct = d && d.testCases ? Math.round((d.automated / d.testCases) * 100) : 0;
 
-  // While checking org, show loading, never show stats skeleton.
   if (orgLoading) {
     return (
       <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -93,7 +108,6 @@ export default function DashboardPage() {
     );
   }
 
-  // No org: show Create Organization, never show empty stats.
   if (!hasOrg) {
     return (
       <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -149,9 +163,9 @@ export default function DashboardPage() {
               </Link>
               <Link href={d?.lastPassed?.runId ? `/test-runs/${d.lastPassed.runId}` : '/test-runs'} className="dashboard-card block bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-emerald-500 transition">
                 <p className="text-xs font-semibold text-slate-500">PASS RATE</p>
-                <div className="flex items-center gap-3 mt-2"><Donut value={d?.passRate ?? null} /><div><p className="text-xs font-semibold text-slate-900 dark:text-white">{loading ? '—' : d?.passRate === null ? '—' : `${d?.passRate}%`}</p><p className="text-xs font-semibold text-slate-500 mt-0.5">{loading ? '' : `${d?.passed} passed · ${d?.failed} failed`}</p><p className="text-xs font-semibold text-slate-400">{loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}</p></div></div>
+                <div className="flex items-center gap-3 mt-2"><Donut value={d?.passRate ?? null} /><div><p className="text-lg font-semibold text-slate-900 dark:text-white leading-none">{loading ? '—' : d?.passRate === null ? 'No data yet' : `${d?.passRate}%`}</p><p className="text-xs font-semibold text-slate-500 mt-1.5">{loading ? '' : `${d?.passed} passed · ${d?.failed} failed`}</p><p className="text-xs font-semibold text-slate-400">{loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}</p></div></div>
                 <p className="text-xs font-semibold text-slate-400 mt-2 truncate">{d?.lastPassed ? `Passed: ${d.lastPassed.testCaseCode} — ${d.lastPassed.testCaseTitle}` : 'No passed cases yet'}</p>
-                <p className="text-xs font-semibold text-slate-400 mt-1">Click to view passed case →</p>
+                {d?.lastPassed ? (<p className="text-xs font-semibold text-slate-400 mt-1">Click to view passed case →</p>) : (<p className="text-xs font-semibold text-slate-400 mt-1">Run a test to see your pass rate</p>)}
               </Link>
             </div>
             <div className="grid lg:grid-cols-2 gap-4">
