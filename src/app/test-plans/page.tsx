@@ -52,8 +52,10 @@ export default function TestPlansPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Test Plans</h1>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Plan test execution by milestone.</p>
               </div>
-              <Link href="/test-plans/trash" className="h-9 px-4 rounded-xl text-xs font-normal border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center">Trash</Link>
+              <div className="flex gap-2 items-center">
+                <Link href="/test-plans/trash" className="h-9 px-4 rounded-xl text-xs font-normal border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center">Trash</Link>
               <Link href="/test-plans/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded px-3 py-1.5">+ New Test Plan</Link>
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">

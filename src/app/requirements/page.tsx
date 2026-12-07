@@ -77,8 +77,10 @@ export default function RequirementsPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Requirements</h1>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Define and track functional, security, and performance specifications.</p>
               </div>
-              <Link href="/requirements/trash" className="h-9 px-4 rounded-xl text-xs font-normal border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center">Trash</Link>
+              <div className="flex gap-2 items-center">
+                <Link href="/requirements/trash" className="h-9 px-4 rounded-xl text-xs font-normal border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center">Trash</Link>
               <Link href="/requirements/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded px-3 py-1.5">+ Add Requirement</Link>
+              </div>
             </div>
             <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search key or title..." className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-56" />

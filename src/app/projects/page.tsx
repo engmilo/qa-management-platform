@@ -68,13 +68,15 @@ export default function ProjectsPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Projects</h1>
                 <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your QA projects and track testing progress.</p>
               </div>
-              <Link href="/projects/trash" className="h-9 px-4 rounded-xl text-xs font-normal border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center">Trash</Link>
+              <div className="flex gap-2 items-center">
+                <Link href="/projects/trash" className="h-9 px-4 rounded-xl text-xs font-normal border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center">Trash</Link>
               <Link
                 href="/projects/new"
                 className="h-9 px-4 rounded-lg bg-[#667eea] hover:bg-[#5a6fd6] text-white text-[13px] font-normal flex items-center justify-center shrink-0"
               >
                 + New Project
               </Link>
+              </div>
             </div>
 
             {/* Search bar - right-screen background + alignment */}
