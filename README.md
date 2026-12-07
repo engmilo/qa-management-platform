@@ -4,7 +4,7 @@ A full-stack test management application for planning, designing, executing, and
 
 Built for a single QA team workflow: **one project → requirements → test plans / suites / cases → test runs → defects → traceability → reports**.
 
-> Status: Actively developed. Core flows (Projects → Requirements → Test Plans / Suites / Cases → Runs → Defects → Traceability → Reports) are implemented and working in production. See [What is implemented](#what-is-implemented) and [Known gaps / roadmap](#known-gaps--roadmap).
+> Status: Actively developed. Core flows (Projects → Requirements → Test Plans / Suites / Cases → Runs → Defects → Traceability → Reports) are implemented and working in production. Landing + Auth are visually unified with the app. See [What is implemented](#what-is-implemented) and [Known gaps / roadmap](#known-gaps--roadmap).
 
 ---
 
@@ -12,6 +12,8 @@ Built for a single QA team workflow: **one project → requirements → test pla
 
 - [Stack & Technologies](#stack--technologies)
 - [Architecture](#architecture)
+- [Landing Page](#landing-page)
+- [Authentication & Passwords](#authentication--passwords)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [Database Schema](#database-schema)
@@ -50,10 +52,11 @@ Built for a single QA team workflow: **one project → requirements → test pla
 | Framework | **Next.js (App Router)** | `src/app/` routing, Server Components + Client Components (`"use client"` for interactive pages). |
 | UI Library | **React 18** | Hooks, client-side state, forms, modals. |
 | Language | **TypeScript** | Strict typing for pages, API handlers, and Supabase row types. |
-| Styling | **Tailwind CSS** | Utility-first. Dark mode via `dark:` variants. Shared palette: `#101622` background, `#182232` cards, `#28374d` borders, `#276fbf` primary blue, `#dc2626` delete/remove red, `#48a43f` brand green. |
-| Icons | **Lucide React** (`lucide-react`) | Sidebar icons, warnings, close (`X`), etc. Emoji is avoided for icons except the Bin (`🗑`) which is used as a text glyph where SVG icons get stripped on copy-paste. |
+| Styling | **Tailwind CSS** | Utility-first. Dark mode via `dark:` variants. Shared palette: `#101622` background, `#182232` cards, `#28374d` borders, brand purple `#667eea`, hover `#5a6fd6`, secondary `#eef2ff`, delete/remove red `#dc2626`, semantic green `#48a43f` / `#16a34a` kept only for Passed / success / progress. Old primary blue `#276fbf` is no longer used for primary actions. |
+| Icons | **Lucide React** (`lucide-react`) | Sidebar icons, warnings, close (`X`), etc. Landing uses exact white SVG line icons, `strokeWidth 1.5`, `48px`, `opacity 0.95`. Emoji is avoided for icons except the Bin (`🗑`) which is used as a text glyph where SVG icons get stripped on copy-paste. |
 | Forms | Native React controlled inputs + shared `FormField` / `FormSelect` components in `src/components/ui/form-fields.tsx` | `inputCls` / `labelCls` shared classes for consistent inputs. |
 | Layout | `Sidebar` + `Header` on every dashboard page | `src/components/dashboard/sidebar.tsx`, `src/components/dashboard/header.tsx`. Full-height flex layout, `overflow-y-auto` main content. |
+| Toasts | **Sonner** (`sonner`) | `Toaster` in `src/app/layout.tsx`, `position="top-center"`, `marginTop: 72px`. No custom QMP toast. No Signed in toast — sign-in is silent. |
 
 ### Backend / Data
 
@@ -61,7 +64,7 @@ Built for a single QA team workflow: **one project → requirements → test pla
 | --- | --- | --- |
 | API | **Next.js Route Handlers** (`route.ts`) | `src/app/api/*/route.ts` — REST endpoints for every entity. `GET` list/detail, `POST` create, `PATCH` update, `DELETE` delete. |
 | Database | **Supabase (PostgreSQL)** | Single source of truth. Tables + Row Level Security (RLS). |
-| Auth | **Supabase Auth** | Email/password. `createRouteSupabaseClient()` in `src/lib/supabase/route-client.ts` for API routes. `getUser()` check on protected routes returns `401` when unauthenticated. |
+| Auth | **Supabase Auth** | Email/password. `createRouteSupabaseClient()` in `src/lib/supabase/route-client.ts` for API routes. `getUser()` check on protected routes returns `401` when unauthenticated. Password reset via PKCE `token_hash` / `code` / `PASSWORD_RECOVERY`. |
 | Client | **Supabase JS Client** | Browser + route clients. `cache: 'no-store'` on fetches for fresh data. |
 | Types | **Generated Supabase Types** (`Database`) | `src/lib/supabase.ts` / `supabase.ts` — `organizations`, `profiles`, `organization_members`, `projects`, `requirements`, etc. |
 
@@ -73,6 +76,7 @@ Built for a single QA team workflow: **one project → requirements → test pla
 | Lint / Types | `tsc --noEmit` (must pass before commit), ESLint |
 | Version Control | Git |
 | Hosting | **Vercel** (Next.js native) |
+| Email deliverability | **Resend** (custom SMTP, when configured) | Supabase default email goes to Spam, see [Authentication & Passwords](#authentication--passwords) |
 | E2E / Manual Specs | Playwright spec files (e.g. `TC-003-add-to-cart-updated-11steps.spec.ts`) for documented manual/automated cases |
 | Environment | `.env.local` — Supabase URL + keys (see below) |
 
@@ -89,7 +93,7 @@ Built for a single QA team workflow: **one project → requirements → test pla
 ```
 Browser
   └─ Next.js App Router (React + Tailwind)
-       ├─ Pages: /dashboard, /projects, /requirements, /test-plans, ...
+       ├─ Pages: /, /auth/login, /auth/signup, /auth/forgot-password, /auth/reset-password, /dashboard, /projects, /requirements, /test-plans, ...
        ├─ Components: Sidebar, Header, form-fields, ConfirmDialog
        └─ API Routes: /api/projects, /api/requirements, /api/test-cases, ...
             └─ Supabase Route Client (Auth + RLS)
@@ -115,6 +119,133 @@ Browser
 
 ---
 
+## Landing Page
+
+**Route:** `/` — `src/app/page.tsx`
+
+**What it does:** Public marketing / entry page. One product, one visual language with Auth + App.
+
+**Rules (enforced):**
+
+- **Header only:** `Sign In` + `Sign Up` buttons live in the header only. No duplicate hero buttons.
+- **Hero branding only:** No duplicate logo in header. Logo / brand lives in the hero.
+- **Cards:** Modern glass cards. No plain white cards.
+- **Icons:** Exact white SVG line icons, `strokeWidth 1.5`, `48px`, `opacity 0.95`, on purple gradient.
+- **Branding:** Same purple as Auth + App: `#667eea` → `#764ba2` gradient, `#667eea` primary, `#5a6fd6` hover.
+- **Sign-out destination:** Sign-out goes to `/` (landing), not to `/login`.
+
+**Use it when:** You want to check visual consistency — landing, auth, and app must look like one product.
+
+---
+
+## Authentication & Passwords
+
+Routes:
+
+| Route | File | Purpose |
+| --- | --- | --- |
+| `/auth/login` | `src/app/auth/login/page.tsx` | Sign In |
+| `/auth/signup` | `src/app/auth/signup/page.tsx` | Create account |
+| `/auth/forgot-password` | `src/app/auth/forgot-password/page.tsx` | Step 1: Enter email → request reset link |
+| `/auth/reset-password` | `src/app/auth/reset-password/page.tsx` | Step 2: After clicking link → choose new password |
+| `/auth/update-password` | `src/app/auth/update-password/page.tsx` | Alternate reset / update flow (same rules) |
+
+### Wording — unified
+
+- Use **Sign In / Sign Up** everywhere, not Log In.
+- Header on all auth pages:
+  ```
+  [ Q ]  ← white circle, purple Q, on top
+  QA Management Platform  ← centered
+  Test Management for your team  ← centered directly underneath
+  ```
+- Header is `flex flex-col items-center text-center`. Q on top, title + subtitle centered. Do not use horizontal `flex items-center gap-3` header on auth pages — it left-aligns the subtitle.
+- Sign Up background matches Sign In: `linear-gradient(135deg, #667eea 0%, #764ba2 100%)`. Do not use blue `#3B82F6` for Sign Up.
+- Footer: `© 2026 QA Management Platform. All rights reserved.`
+- If already signed in, Sign Up / Login redirect to `/dashboard` — **except** Reset Password, see below.
+
+### Password rules — same on Sign Up, Reset Password, Update Password
+
+```
+Min 8 characters
+1 uppercase letter
+1 lowercase letter
+1 number
+1 special character (e.g. !@#$)
+```
+
+- Implemented as a single `passwordError` check in each file. It checks length < 8, then missing uppercase, lowercase, number, special character, in that order.
+- Live feedback under the password field:
+  - Red: `passwordError` text when invalid
+  - Green: `Strong password ✓` when valid
+  - Hint: `Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character`
+- Submit is blocked with `toast.error(passwordError)` (Sign Up / Update Password) or `setError(passwordError)` (Reset Password).
+- Old checks removed: `password.length < 6` (Reset) and `password.length < 8` only (Update) are gone — they conflicted with the full rule.
+
+### Forgot Password — Step 1
+
+**File:** `src/app/auth/forgot-password/page.tsx`
+
+- Form: Email Address → `Send Reset Link` → `supabase.auth.resetPasswordForEmail(email, { redirectTo: ${origin}/auth/reset-password })`
+- After sending:
+  - Toast: `Reset link sent! Check your inbox and Spam / Junk folder.`
+  - Green box: `Reset link sent to [email]. Check your inbox and Spam / Junk folder — reset emails sometimes land in Spam. If you find it there, click Not Spam.`
+  - Under button (before sending): `Can't find the email? Check your Spam / Junk folder — reset emails sometimes land there.`
+
+### Reset Password — Step 2
+
+**File:** `src/app/auth/reset-password/page.tsx`
+
+**Critical rule: This page must NEVER auto-redirect to `/dashboard` when a session exists.**
+A password-recovery link creates a temporary session — if we redirect, the user lands on Dashboard and can never set a new password.
+
+- Handles all 3 Supabase formats:
+  1. `?token_hash=...&type=recovery` — PKCE, current format → `verifyOtp({ token_hash, type: 'recovery' })`
+  2. `?code=...` — older PKCE → `exchangeCodeForSession(code)`
+  3. `#access_token=...&type=recovery` in hash → `onAuthStateChange` `PASSWORD_RECOVERY`
+- If link is expired / already used: shows red box `This reset link is expired or already used. Please request a new one - only the newest email works, and each link works once.` + `Request a new reset link` form.
+- Resend form success message: `Reset link sent. Check your inbox and Spam / Junk folder — reset emails sometimes land in Spam. If you find it there, click Not Spam.`
+- Under `Send new reset link` button: `Can't find the email? Check your Spam / Junk folder — reset emails sometimes land there.`
+- On success: `Password updated. You can now sign in...` → `Go to Sign In` → signs out the recovery session.
+
+### Update Password
+
+**File:** `src/app/auth/update-password/page.tsx`
+
+- Same password rules + live red / green / hint as Sign Up / Reset Password.
+- Checks session first. If no session: `This reset link is invalid or has expired. Please request a new link...` → `Request Another Reset Link` → `/auth/forgot-password`.
+- On success: `Password updated!` → `/dashboard`.
+
+### Reset email goes to Spam — why + fix
+
+**Why:** Supabase default email sends from a shared IP / shared domain with no SPF / DKIM / DMARC for *your* domain. Gmail puts it in Spam.
+
+**Temporary fix (no code):** Tell users to check Spam, open the email, click **Not Spam / Report not spam**, and add the sender to contacts. The Spam notes above do this in-app.
+
+**Real fix (no code, dashboard only):** Custom SMTP with your own clean domain in Supabase.
+
+1. Buy a separate, clean domain just for QMP (e.g. `qamanagement.app`). Do **not** reuse a disposable-email domain — Gmail already distrusts disposable domains and it mixes two products.
+2. Resend → **Domains → Add Domain** → add the QMP domain, add its SPF / DKIM / DMARC to DNS, wait for **Verified**.
+3. Resend → **API Keys → Create API Key** → `Sending access` → copy `re_...`
+4. Supabase → **Authentication → SMTP Settings** → Enable Custom SMTP:
+   - Host: `smtp.resend.com`
+   - Port: `465`
+   - Username: `resend`
+   - Password: `re_...`
+   - Sender email: `noreply@YOUR-QMP-DOMAIN`
+   - Sender name: `QA Management Platform`
+5. Test: Request a new link → Gmail → `Show original` → should show `SPF: PASS, DKIM: PASS, DMARC: PASS`.
+
+No code change / no push needed for the SMTP fix — it is Supabase + Resend + DNS only.
+
+### Toasts
+
+- `Toaster` in `src/app/layout.tsx`: `position="top-center"`, `marginTop: 72px`.
+- No custom QMP toast component in use. No `Signed in` toast — sign-in is silent.
+- Auth toasts use `sonner` `toast.success` / `toast.error` only.
+
+---
+
 ## Getting Started
 
 ### Prerequisites
@@ -122,6 +253,7 @@ Browser
 - Node.js 18+ (20 recommended)
 - npm
 - A Supabase project (URL + anon key + service key for local dev if needed)
+- VS Code for `.tsx` edits, terminal only for `npm` / `git` / `python` commands
 
 ### Install
 
@@ -160,6 +292,8 @@ git commit -m "Area: what changed"
 git push
 ```
 
+> Paste rule: When pasting code into VS Code from chat / terminal, bracketed Tailwind classes like `[13px]`, `[15px]`, `[33px]`, `[#667eea]` can get stripped. Prefer full-file paste in VS Code, not terminal patching, and verify the file still contains `[#667eea]` / `[#...]` classes after paste.
+
 ---
 
 ## Environment Variables
@@ -172,6 +306,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 # Optional, if used by route clients / AI features
 OPENAI_API_KEY=...
+# Optional, if Resend is used directly in code (usually SMTP only, not code)
+RESEND_API_KEY=re_...
 ```
 
 > Never commit `.env.local`. Rotate keys if they leak. The anon key is safe for the browser; the service-role key must stay server-only.
@@ -242,9 +378,9 @@ All under `src/app/api/`. All return JSON, `Cache-Control: no-store` for fresh d
 
 ## Sidebar — All Features Explained
 
-The sidebar is the primary navigation. It is grouped into **Overview / Workspace / Test Design / Execution / Insights**. Active item is highlighted in blue (`#276fbf`).
+The sidebar is the primary navigation. It is grouped into **Overview / Workspace / Test Design / Execution / Insights**. Active item is highlighted in brand purple (`#667eea`).
 
-Brand bar at top: green shield + **QA Management Platform** + version badge `v2.4` + `Test Management` footer.
+Brand bar at top: **Q** logo (white Q on purple gradient, `w-10 h-10`, `text-xl`, enlarged to match avatar size) + **QMP** (`text-lg`, one line) — renamed from `QA Management Platform` to fit one line. No collapse / sliding button. Dark mode text is white / light gray, not gray.
 
 ### 1. Dashboard — Overview
 
@@ -321,7 +457,7 @@ Brand bar at top: green shield + **QA Management Platform** + version badge `v2.
 
 - Columns: Key (`REQ-101`, `REQ-PROD-001`), Title, Project, Priority, Status, Type, Linked Test Cases count.
 - Search by key / title, filter by Project / Status / Priority.
-- **New Requirement** button.
+- **New Requirement** button — purple.
 
 **New / Detail:**
 
@@ -378,7 +514,7 @@ Brand bar at top: green shield + **QA Management Platform** + version badge `v2.
 
 - Columns: Suite Name, Project, Test Plan, # Cases, Description.
 - Filter by Project / Plan.
-- **New Suite** button.
+- **New Suite** button — purple.
 
 **New page:**
 
@@ -397,7 +533,7 @@ Brand bar at top: green shield + **QA Management Platform** + version badge `v2.
 - Fields: Suite Name *, Description (auto-growing, no scrollbar).
 - **Saved.** banner: subtle `bg-green-500/10 border-green-500/30 text-green-400`, inside card under header.
 - Card 2: **Test Cases in this Suite**
-  - Dropdown: `Select a test case to add...` + **Add Case** (blue, `#276fbf`).
+  - Dropdown: `Select a test case to add...` + **Add Case** (purple, `#667eea`).
   - Each row: `TC-xxx - Title` (link to test case) + **Remove** (solid red, white text, just `Remove`, no `x`).
   - Remove opens confirm modal: “Remove this test case from the suite? … The test case itself is kept, you can add it back later.”
   - Empty state: “No test cases in this suite yet.”
@@ -417,7 +553,7 @@ Brand bar at top: green shield + **QA Management Platform** + version badge `v2.
 
 - Columns: Case Key (`TC-P1-001`, `TC-001`), Title, Project, Category, Type, Priority, Status, Linked Requirements.
 - Search + filters (Project, Status, Priority, Category).
-- **New Test Case** button.
+- **New Test Case** button — purple.
 
 **New page (`/test-cases/new`) — recently fixed:**
 
@@ -428,7 +564,7 @@ Brand bar at top: green shield + **QA Management Platform** + version badge `v2.
   - Case Key * (`TC-001`, auto-uppercased)
   - Title *, Description
   - Preconditions (auto-growing textarea)
-  - **STEPS** — header row `flex justify-between items-center mb-2` (8px gap below `+ Add Step`, matching Defects / new). Each step row: `1.` + **Step** textarea (auto-grow, `rows=1`) + **Expected Result** textarea + **Remove** (solid red). `+ Add Step` (blue) adds a blank step. Remove opens confirm modal.
+  - **STEPS** — header row `flex justify-between items-center mb-2` (8px gap below `+ Add Step`, matching Defects / new). Each step row: `1.` + **Step** textarea (auto-grow, `rows=1`) + **Expected Result** textarea + **Remove** (solid red). `+ Add Step` (purple) adds a blank step. Remove opens confirm modal.
   - Category, Type (`functional` / `regression` / `smoke` / `security` / `performance` / `integration` / `ui` / `api` / `automation` / `e2e` / `uat` / `system` / `exploratory`), Priority (`low` / `medium` / `high` / `critical`), Status (`draft` / `ready` / `in_review` / `approved` / `archived`)
   - **Linked Requirements** — scrollable checkbox list (`max-h-40`), shows `REQ-xxx — Title`, count of selected.
 - **Buttons outside the card:** `<form>` wraps the card + buttons. Buttons below card, `mt-4`, half/half: **Add Test Case** (green, 50%, `flex-1`) + **Cancel** (50%, `flex-1`, border, centered). Not `FormActions` (which rendered small left-aligned buttons) — explicit half/half.
@@ -457,7 +593,7 @@ Brand bar at top: green shield + **QA Management Platform** + version badge `v2.
 - Columns: Run Name, Project, Suite / Plan, Status, Passed / Failed / Blocked / Total, Created date.
 - **Project filter** (new): dropdown at top, filters runs to one project. Uses **UNION** logic — a run matches if its own `project_id` matches OR its suite/plan’s `project_id` matches. This fixes the bug where runs created from a suite showed under the wrong project.
 - **EMPTY = NONE** rule: If a run has no cases (empty suite / empty selection), it shows **0 cases, 0%**, not a phantom 100% or 1/1. A clean run with only `TC-P1-001` correctly shows **1/1**.
-- **New Run** button.
+- **New Run** button — purple.
 
 **New page:**
 
@@ -488,12 +624,12 @@ Brand bar at top: green shield + **QA Management Platform** + version badge `v2.
 
 - Columns: Key (`DEF-001`), Title / Summary, Project, Severity, Priority, Status, Linked Requirement / Case.
 - Filters: Project, Status, Severity, Priority.
-- **Report Defect** button.
+- **Report Defect** button — purple.
 
 **New page (`/defects/new`):**
 
 - Fields: Project *, Title / Summary *, Description, Severity (`critical` / `high` / `medium` / `low`), Priority, Status (`open` / `in_progress` / `fixed` / `closed` / `resolved` / `rejected`), Environment, Linked Requirement, Linked Test Case.
-- **Steps to Reproduce** — header `flex justify-between items-center mb-2` (reference for the STEPS gap fix). Each step: `1.` + textarea (`rows=2`, auto-grow) + **Remove** (solid red). `+ Add Step` (blue).
+- **Steps to Reproduce** — header `flex justify-between items-center mb-2` (reference for the STEPS gap fix). Each step: `1.` + textarea (`rows=2`, auto-grow) + **Remove** (solid red). `+ Add Step` (purple).
 - Buttons outside card, half/half: **Report Defect** + **Cancel**.
 - On submit: `POST /api/defects`, redirect to `/defects`.
 
@@ -598,12 +734,26 @@ Coverage % = round(covered / total * 100)
 
 These are enforced across all pages — if you add a new page, follow them.
 
+### Branding
+
+| Use | Color |
+| --- | --- |
+| **Primary brand** | `#667eea` |
+| **Primary hover** | `#5a6fd6` |
+| **Secondary / light purple bg** | `#eef2ff` |
+| **Gradient** | `linear-gradient(135deg, #667eea 0%, #764ba2 100%)` |
+| **Semantic green** | Kept only for Passed / success / progress / Saved banner. Do not use green for generic primary buttons. |
+
+- All **New** buttons (Milestones through Defects: New Project, New Milestone, New Requirement, New Test Plan, New Suite, New Test Case, New Run, Report Defect) are **purple** `bg-[#667eea] hover:bg-[#5a6fd6]`. This includes old `bg-qa-blue` / `bg-qa-blueHover` classes — they were mapped to purple. Fix any `hover:hover` double-hover bug.
+- Auth + Landing + App use the same purple. No blue `#3B82F6` / `#276fbf` for primary actions.
+
 ### Save / Create buttons
 
 | Page type | Pattern |
 | --- | --- |
 | **Detail** (`/x/[id]`) | **Save Changes** — full-width green `bg-green-600`, **outside** cards at page bottom, `mt-4`, `py-2.5`, `Saving...` while saving |
 | **New** (`/x/new`) | **Half/half, outside card:** `Create` / `Add X` (green, `flex-1`, 50%) + **Cancel** (border, `flex-1`, 50%, centered). `<form>` wraps card + buttons. Do **not** use `FormActions` (it renders small left-aligned buttons). |
+| **List** (`/x`) | **New X** — purple, top-right, `bg-[#667eea] hover:bg-[#5a6fd6]` |
 
 ### Saved banner
 
@@ -619,13 +769,24 @@ These are enforced across all pages — if you add a new page, follow them.
 ### Breadcrumb + Title (detail pages)
 
 ```
-← Test Plans                    ← link, text-xs, blue, on its own line
+← Test Plans                    ← link, text-xs, purple `#667eea`, on its own line
 Production Readiness - P1 - Hardening   ← h1, text-lg font-bold, mt-2, outside card
 [ Test Plan Details card ]      ← card header is "Test Plan Details", not the title again
 ```
 
 - Do **not** use `← Test Plans / Title` on one line (clips, duplicates title).
 - Card header uses the entity name: `Project Details`, `Test Plan Details`, `Test Suite Details`, `Test Case Details`, `Defect Details`.
+
+### Auth header (all auth pages)
+
+```
+[ Q ]  ← white circle, purple Q, w-12 h-12, on top
+QA Management Platform  ← text-2xl font-bold text-white, centered
+Test Management for your team  ← text-sm text-white/80, centered
+```
+
+- Container: `flex flex-col items-center text-center mb-8`, inner `mt-3 text-center`.
+- Do not use horizontal header on auth pages.
 
 ### Remove / Delete
 
@@ -637,7 +798,7 @@ Production Readiness - P1 - Hardening   ← h1, text-lg font-bold, mt-2, outside
 
 ### Add Case / Add Step
 
-- **Add Case** / **Add Step**: Blue `bg-[#2563eb]` / `bg-[#276fbf]`, white text, `text-xs px-2.5 py-1 rounded` (Add Step) / `px-3.5 py-2` (Add Case).
+- **Add Case** / **Add Step**: Purple `bg-[#667eea] hover:bg-[#5a6fd6]`, white text, `text-xs px-2.5 py-1 rounded` (Add Step) / `px-3.5 py-2` (Add Case).
 - **STEPS gap:** Header row must be `flex justify-between items-center mb-2` (8px gap) — same on Test Cases / new and Defects / new. Missing `mb-2` makes `+ Add Step` sit flush on `Remove`.
 
 ### Inputs
@@ -645,6 +806,7 @@ Production Readiness - P1 - Hardening   ← h1, text-lg font-bold, mt-2, outside
 - `inputCls`: `text-xs bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full`
 - `labelCls`: `text-xs font-semibold text-slate-500 dark:text-slate-400`
 - Textareas: `resize-none overflow-hidden`, auto-grow via `onInput` (`height = auto; height = scrollHeight`), `rows=1..3` initial, no scrollbar.
+- Auth inputs: `border-[#d8dee4] bg-white rounded px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]`
 
 ### Cards / Layout
 
@@ -653,6 +815,8 @@ Production Readiness - P1 - Hardening   ← h1, text-lg font-bold, mt-2, outside
 - Card: `bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md overflow-hidden` (or `overflow-visible` where dropdowns need to escape).
 - Card header: `flex items-start justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700/50`, title `text-base font-bold`, subtitle `text-xs text-slate-500`.
 - Card body: `px-5 py-4 space-y-4` (detail) / `p-6 space-y-6` (new).
+- Auth card: `w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6`, title `text-base font-bold text-slate-900`, subtitle `text-xs text-slate-500`.
+- Landing cards: glass cards, not plain white.
 
 ### Font weights
 
@@ -691,7 +855,13 @@ Production Readiness - P1 - Hardening   ← h1, text-lg font-bold, mt-2, outside
 6. **Save is explicit**
    - No auto-save. User clicks **Save Changes** / **Create** / **Add**. Saved banner confirms.
 
-7. **Copy-paste safety**
+7. **Password rules are enforced on all password entry**
+   - Sign Up, Reset Password, Update Password all use the same 8 / upper / lower / number / special rule + live feedback. No bypass via reset.
+
+8. **Reset link is one-time**
+   - Only the newest email works, each link works once. Expired / used links show the resend form.
+
+9. **Copy-paste safety**
    - No raw SVG tags in pasted files (they get stripped by the editor). Use text glyphs (`🗑`, `!`, `←`) or Lucide components imported from `lucide-react`.
 
 ---
@@ -701,6 +871,14 @@ Production Readiness - P1 - Hardening   ← h1, text-lg font-bold, mt-2, outside
 ```
 src/
   app/
+    page.tsx  ← Landing — glass cards, header-only Sign In / Sign Up
+    layout.page.tsx  ← Toaster top-center, marginTop 72px
+    auth/
+      login/page.tsx
+      signup/page.tsx
+      forgot-password/page.tsx
+      reset-password/page.tsx
+      update-password/page.tsx
     dashboard/page.tsx
     projects/
       page.tsx
@@ -751,11 +929,12 @@ src/
       ai/generate/route.ts
   components/
     dashboard/
-      sidebar.tsx
+      sidebar.tsx  ← QMP, Q logo w-10 h-10, no collapse button
       header.tsx
     ui/
       form-fields.tsx
       confirm-dialog.tsx
+      # qmp-toast.tsx — REMOVED, do not re-add, use sonner directly
   lib/
     supabase/
       route-client.ts
@@ -769,6 +948,11 @@ src/
 
 ### Manual
 
+- Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
+- Auth manual: Sign Up with weak password → should show red rule → strong password → green `Strong password ✓` → create → Sign In → Forgot Password → check Inbox + Spam → click link → Reset Password with weak password → blocked → strong → success → Sign In with new password.
+- Landing manual: Header has Sign In / Sign Up only, no duplicate hero buttons, glass cards, white icons.
+- Sidebar manual: QMP fits one line, Q logo `w-10 h-10`, no collapse button, dark mode white text.
+- Branding manual: All New buttons purple, Save green, Passed green, Delete red, Remove red.
 - Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
 
 ### Playwright specs (documented cases)
@@ -789,19 +973,36 @@ npx tsc --noEmit
 ## Deployment
 
 - **Vercel:** Connect repo → set env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) → Deploy.
+- **Supabase:** Run migrations / `supabase_schema.sql` in SQL Editor. Enable RLS on all tables. Verify `test_case_requirements` join table exists. Auth → Email Templates: update copy to QMP wording + Spam note.
+- **Email (optional, for Inbox delivery):** Configure Resend custom SMTP in Supabase → Authentication → SMTP, see [Authentication & Passwords](#authentication--passwords).
 - **Supabase:** Run migrations / `supabase_schema.sql` in SQL Editor. Enable RLS on all tables. Verify `test_case_requirements` join table exists.
 - **Post-deploy checks:**
-  1. Login works.
-  2. `/projects` lists projects.
-  3. `/traceability` shows `8 of 12 covered · 67%` (or current counts).
-  4. `/reports` with `QA Management Platform` shows `11 · 64%` (not `0%`).
-  5. `/test-runs` with Project filter shows correct runs (UNION).
-  6. `/test-suites/[id]` Save shows subtle Saved banner inside card, not solid green.
+  1. Landing `/` shows Sign In / Sign Up in header only, glass cards, white icons.
+  2. Login works, header centered, Q on top, subtitle centered.
+  3. Sign Up with weak password shows red rule, strong shows green.
+  4. Forgot Password shows Spam note under Send Reset Link + in toast + green box.
+  5. Reset Password with weak password is blocked, strong works, no redirect to Dashboard during recovery.
+  6. Login works (original check, kept).
+  7. `/projects` lists projects.
+  8. `/traceability` shows `8 of 12 covered · 67%` (or current counts).
+  9. `/reports` with `QA Management Platform` shows `11 · 64%` (not `0%`).
+  10. `/test-runs` with Project filter shows correct runs (UNION).
+  11. `/test-suites/[id]` Save shows subtle Saved banner inside card, not solid green.
+  12. All New buttons are purple `#667eea`, Save is green, Delete / Remove are red.
 
 ---
 
 ## What Is Implemented
 
+- [x] Landing page (glass cards, exact white icons, header-only Sign In / Sign Up, no duplicate hero buttons, no duplicate header logo)
+- [x] Auth unification (Sign In / Sign Up wording, centered Q header, `QA Management Platform / Test Management for your team`, Sign Up bg matches Sign In)
+- [x] Password rules on Sign Up, Reset Password, Update Password (8 / upper / lower / number / special + live red / green / hint, old `< 6` removed)
+- [x] Forgot Password (Spam / Junk note in toast + green box + under button, centered header)
+- [x] Reset Password (PKCE `token_hash` / `code` / `PASSWORD_RECOVERY`, no auto-redirect, one-time link, resend form, Spam note)
+- [x] Update Password (same password rules, session check, resend link)
+- [x] Sidebar QMP (renamed to fit one line, Q logo `w-10 h-10 text-xl`, no collapse button, dark mode white text)
+- [x] Branding purple `#667eea` / `#5a6fd6` / `#eef2ff` across landing, auth, app; all New buttons purple; green kept only for Passed / success
+- [x] Toasts: Sonner top-center `marginTop 72px`, no custom QMP toast, no Signed in toast
 - [x] Auth (Supabase) + org / member roles
 - [x] Dashboard with summary cards, recent runs, defects by status
 - [x] Projects CRUD + detail (Save outside, Saved banner inside, Delete Bin)
@@ -823,6 +1024,10 @@ npx tsc --noEmit
 
 ## Known Gaps / Roadmap
 
+- [ ] **Email deliverability:** Custom SMTP with a separate clean QMP domain in Resend + Supabase (not a disposable-email domain). Until then, reset emails may land in Spam — mitigated by in-app Spam notes.
+- [ ] **Backups + restore test:** 6 CSVs to test Supabase project, verify `/test-cases` shows TC-003 with 11 steps.
+- [ ] **Security check:** RLS / service key / git history. Rotate any leaked keys.
+- [ ] **Auth hardening:** 2FA / MFA decision, TC-004, session timeout.
 - [ ] **REQ-107** — needs Title + Description (currently a placeholder row with 0 cases). Add full requirement text before it can be covered.
 - [ ] **Test Runs:** Bulk result entry, run cloning, export to CSV / PDF.
 - [ ] **Reports:** Export to CSV / PDF, trend charts over time, execution coverage (Passed / Total in completed runs) as a separate card from link coverage.
@@ -848,6 +1053,15 @@ npx tsc --noEmit
 | Breadcrumb clips / duplicates title | `← Test Suites / Title` on one line + H1 inside card | Use two lines: `← Test Suites` + `h1` outside card, card header = `Test Suite Details`. |
 | `401 Unauthorized` on API | No session / expired token | Re-login. Check `createRouteSupabaseClient()` + cookies. |
 | `npx tsc` fails | Type mismatch / missing import | Fix types, remove unused `FormActions` import, re-run. |
+| Password `12345` accepted on reset | Old `< 6` / `< 8` only check | All password pages now use full `passwordError` (8 / upper / lower / number / special). Re-deploy `signup`, `reset-password`, `update-password`. |
+| Reset Password redirects to Dashboard, can't set new password | Page auto-redirects on session | Reset Password must NEVER auto-redirect. Recovery session is temporary. Remove `getSession → router.replace('/dashboard')` from that file. |
+| Reset link says expired immediately | Used old email, or link already used | Only newest email works, each link works once. Request a new link, use it within minutes. |
+| Reset email in Spam, not Inbox | Supabase default shared IP, no SPF / DKIM / DMARC for your domain | Expected. Check Spam + click Not Spam. Real fix: Resend custom SMTP with clean QMP domain, see [Authentication & Passwords](#authentication--passwords). Do not reuse a disposable-email domain. |
+| Subtitle `Test Management for your team` not centered | Auth header still horizontal `flex items-center gap-3` | Use `flex flex-col items-center text-center`, Q on top, `mt-3 text-center` for title + subtitle. |
+| New button still blue | Old `bg-qa-blue` / `bg-[#276fbf]` / `bg-[#3B82F6]` | Map all New buttons to `bg-[#667eea] hover:bg-[#5a6fd6]`. Check for `hover:hover` double-hover bug. |
+| Toast at bottom / not centered | `Toaster` position wrong | `layout.tsx`: `Toaster position="top-center"`, `marginTop: 72px`. No custom `toast.custom` position needed. |
+| Bracket classes missing after paste `[13px]` etc. | Terminal paste strips `[...]` | Paste full file in VS Code, not terminal. Verify `[#667eea]` classes still present after paste. |
+| Sidebar shows `QA Management Platform` (too long, wraps) | Old sidebar brand | Sidebar brand is now `QMP` + Q logo `w-10 h-10`. Replace full sidebar file. |
 
 ---
 
@@ -862,3 +1076,6 @@ Internal / proprietary — QA Management Platform. Do not distribute without per
 3. Run `npx tsc --noEmit`.
 4. Commit with `Area: what changed` message.
 5. Open PR with screenshot for any UI change (especially Save / Delete / Remove / STEPS gap).
+6. For any auth / password change, update **all three** password files (Sign Up, Reset, Update) with the same rule. Do not update only one.
+7. For any email copy change, update **both** Forgot + Reset pages with the same Spam wording.
+8. After push, check Vercel Ready + Incognito / localhost + Production. Do not paste patches in terminal — paste full files in VS Code, verify `[...]` classes survived.
