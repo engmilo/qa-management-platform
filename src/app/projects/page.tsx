@@ -62,6 +62,7 @@ export default function ProjectsPage() {
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
+          <Link href="/projects/trash" className="h-9 px-4 rounded-xl text-xs font-normal border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center">Trash</Link>
             {/* Title + New Project - aligned like right screen */}
             <div className="flex flex-wrap gap-3 items-start justify-between">
               <div>
