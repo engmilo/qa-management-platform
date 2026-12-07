@@ -238,16 +238,7 @@ export default function SettingsPage() {
                   <input value={orgName} readOnly className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-[#f8fafc] dark:bg-[#141d28] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal cursor-not-allowed" />
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-2">Organization name is read-only. It cannot be changed after creation.</p>
                 </div>
-                <div>
-                  <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">SUBSCRIPTION PLAN</label>
-                  <div className="bg-[#f8fafc] dark:bg-[#141d28] border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-normal text-slate-900 dark:text-white">Enterprise QA Tier</p>
-                      <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Unlimited test repositories, suites, executions, and AI assistant access</p>
-                    </div>
-                    <span className="px-3 py-1.5 rounded text-xs font-normal bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 whitespace-nowrap">Active License</span>
-                  </div>
-                </div>
+
               </div>
             </div>
             <div className="mt-4">

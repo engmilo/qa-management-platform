@@ -113,39 +113,39 @@ export default function DashboardPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4 items-stretch">
               {/* TEST CASES - flex-col + mt-auto on Click to view pins it to bottom, same as PASS RATE */}
               <Link href="/test-cases" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-blue-500 transition">
-                <p className="text-sm font-bold text-slate-500">TEST CASES</p>
-                <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.testCases}</p>
-                <p className="text-xs font-semibold text-slate-500 mt-2">{loading ? '' : `${d?.manual} manual · ${d?.automated} automated`}</p>
+                <p className="text-sm font-normal text-slate-500">TEST CASES</p>
+                <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.testCases}</p>
+                <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.manual} manual · ${d?.automated} automated`}</p>
                 <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className="h-full bg-blue-500" style={{ width: `${caseAutoPct}%` }} /></div>
                 <div className="flex-1" />
-                <p className="text-xs font-semibold text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
+                <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
               </Link>
               <Link href="/test-runs" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-green-500 transition">
-                <p className="text-sm font-bold text-slate-500">TEST RUNS</p>
-                <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.testRuns}</p>
-                <p className="text-xs font-semibold text-slate-500 mt-2">{loading ? '' : `${d?.completedRuns} completed · ${d?.inProgressRuns} in progress`}</p>
+                <p className="text-sm font-normal text-slate-500">TEST RUNS</p>
+                <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.testRuns}</p>
+                <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.completedRuns} completed · ${d?.inProgressRuns} in progress`}</p>
                 <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className="h-full bg-green-500" style={{ width: `${runPct}%` }} /></div>
                 <div className="flex-1" />
-                <p className="text-xs font-semibold text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
+                <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
               </Link>
               <Link href="/defects" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-red-500 transition">
-                <p className="text-sm font-bold text-slate-500">OPEN DEFECTS</p>
-                <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.openDefects}</p>
-                <p className="text-xs font-semibold text-slate-500 mt-2">{loading ? '' : `${d?.openDefects} open of ${d?.totalDefects} total · ${d?.fixedDefects} fixed`}</p>
-                <p className="text-xs font-semibold text-slate-500 mt-1">{loading ? '' : `${d?.criticalDefects} Critical · ${d?.majorDefects} Major (total)`}</p>
-                <p className="text-xs font-semibold text-slate-400 mt-2 truncate">{d?.latestDefect ? `Latest: ${d.latestDefect.key ? `${d.latestDefect.key} — ` : ''}${d.latestDefect.title}` : 'No open defects'}</p>
+                <p className="text-sm font-normal text-slate-500">OPEN DEFECTS</p>
+                <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.openDefects}</p>
+                <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.openDefects} open of ${d?.totalDefects} total · ${d?.fixedDefects} fixed`}</p>
+                <p className="text-xs font-normal text-slate-500 mt-1">{loading ? '' : `${d?.criticalDefects} Critical · ${d?.majorDefects} Major (total)`}</p>
+                <p className="text-xs font-normal text-slate-400 mt-2 truncate">{d?.latestDefect ? `Latest: ${d.latestDefect.key ? `${d.latestDefect.key} — ` : ''}${d.latestDefect.title}` : 'No open defects'}</p>
                 <div className="flex-1" />
-                <p className="text-xs font-semibold text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
+                <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
               </Link>
               <Link href={d?.lastPassed?.runId ? `/test-runs/${d.lastPassed.runId}` : '/test-runs'} className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-emerald-500 transition">
-                <p className="text-sm font-bold text-slate-500">PASS RATE</p>
-                <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.passRate === null ? 'No data yet' : `${d?.passRate}%`}</p>
-                <p className="text-xs font-semibold text-slate-500 mt-2">{loading ? '' : `${d?.passed} passed · ${d?.failed} failed`}</p>
-                <p className="text-xs font-semibold text-slate-500 mt-1">{loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}</p>
+                <p className="text-sm font-normal text-slate-500">PASS RATE</p>
+                <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.passRate === null ? 'No data yet' : `${d?.passRate}%`}</p>
+                <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.passed} passed · ${d?.failed} failed`}</p>
+                <p className="text-xs font-normal text-slate-500 mt-1">{loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}</p>
                 <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className={`h-full ${passColor}`} style={{ width: `${passPct}%` }} /></div>
-                <p className="text-xs font-semibold text-slate-400 mt-2 truncate">{d?.lastPassed ? `Passed: ${d.lastPassed.testCaseCode} — ${d.lastPassed.testCaseTitle}` : 'No passed cases yet'}</p>
+                <p className="text-xs font-normal text-slate-400 mt-2 truncate">{d?.lastPassed ? `Passed: ${d.lastPassed.testCaseCode} — ${d.lastPassed.testCaseTitle}` : 'No passed cases yet'}</p>
                 <div className="flex-1" />
-                <p className="text-xs font-semibold text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
+                <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
               </Link>
             </div>
             <div className="grid lg:grid-cols-2 gap-4">
