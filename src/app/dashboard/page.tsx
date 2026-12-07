@@ -26,26 +26,6 @@ type Dash = {
   recent: { type: string; title: string; date: string }[];
 };
 
-function Donut({ value }: { value: number | null }) {
-  // FIX: Donut is pure visual, no text inside. Before, donut showed "—" or "94%" inside AND
-  // the card also showed "—" / "94%" as text next to it, so it looked duplicated and broken.
-  // For JR, the tiny "—" inside the donut looked like a minus sign. Now inner circle is empty white.
-  if (value === null) {
-    return (
-      <div className="relative h-14 w-14 shrink-0 rounded-full flex items-center justify-center bg-[#e2e8f0] dark:bg-slate-700">
-        <div className="h-10 w-10 rounded-full bg-white dark:bg-[#182232]" />
-      </div>
-    );
-  }
-  const pct = value;
-  const color = value >= 80 ? '#22c55e' : value >= 50 ? '#eab308' : '#ef4444';
-  return (
-    <div className="relative h-14 w-14 shrink-0 rounded-full flex items-center justify-center" style={{ background: `conic-gradient(${color} ${pct}%, #e2e8f0 ${pct}% 100%)` }}>
-      <div className="h-10 w-10 rounded-full bg-white dark:bg-[#182232]" />
-    </div>
-  );
-}
-
 export default function DashboardPage() {
   const [d, setD] = useState<Dash | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,6 +63,9 @@ export default function DashboardPage() {
 
   const runPct = d && d.testRuns ? Math.round((d.completedRuns / d.testRuns) * 100) : 0;
   const caseAutoPct = d && d.testCases ? Math.round((d.automated / d.testCases) * 100) : 0;
+  // PASS RATE bar: same style as other cards, no donut.
+  const passPct = d?.passRate ?? 0;
+  const passColor = d?.passRate === null ? 'bg-slate-300 dark:bg-slate-600' : d.passRate >= 80 ? 'bg-green-500' : d.passRate >= 50 ? 'bg-yellow-500' : 'bg-red-500';
 
   if (orgLoading) {
     return (
@@ -150,11 +133,15 @@ export default function DashboardPage() {
                 <p className="text-xs font-semibold text-slate-400 mt-2 truncate">{d?.latestDefect ? `Latest: ${d.latestDefect.key ? `${d.latestDefect.key} — ` : ''}${d.latestDefect.title}` : 'No open defects'}</p>
                 <p className="text-xs font-semibold text-slate-400 mt-1.5">Click to view →</p>
               </Link>
+              {/* PASS RATE - NO DONUT, same layout as the other 3 cards: big number, 2 detail lines, progress bar, click to view */}
               <Link href={d?.lastPassed?.runId ? `/test-runs/${d.lastPassed.runId}` : '/test-runs'} className="dashboard-card block bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-emerald-500 transition">
                 <p className="text-xs font-semibold text-slate-500">PASS RATE</p>
-                <div className="flex items-center gap-3 mt-2"><Donut value={d?.passRate ?? null} /><div><p className="text-lg font-semibold text-slate-900 dark:text-white leading-none">{loading ? '—' : d?.passRate === null ? 'No data yet' : `${d?.passRate}%`}</p><p className="text-xs font-semibold text-slate-500 mt-1.5">{loading ? '' : `${d?.passed} passed · ${d?.failed} failed`}</p><p className="text-xs font-semibold text-slate-400">{loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}</p></div></div>
+                <p className="text-xs font-semibold text-slate-900 dark:text-white mt-2 text-lg leading-none">{loading ? '—' : d?.passRate === null ? 'No data yet' : `${d?.passRate}%`}</p>
+                <p className="text-xs font-semibold text-slate-500 mt-2">{loading ? '' : `${d?.passed} passed · ${d?.failed} failed`}</p>
+                <p className="text-xs font-semibold text-slate-500 mt-1">{loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}</p>
+                <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className={`h-full ${passColor}`} style={{ width: `${passPct}%` }} /></div>
                 <p className="text-xs font-semibold text-slate-400 mt-2 truncate">{d?.lastPassed ? `Passed: ${d.lastPassed.testCaseCode} — ${d.lastPassed.testCaseTitle}` : 'No passed cases yet'}</p>
-                {d?.lastPassed ? (<p className="text-xs font-semibold text-slate-400 mt-1">Click to view passed case →</p>) : (<p className="text-xs font-semibold text-slate-400 mt-1">Run a test to see your pass rate</p>)}
+                <p className="text-xs font-semibold text-slate-400 mt-1.5">{d?.lastPassed ? 'Click to view passed case →' : 'Run a test to see your pass rate'}</p>
               </Link>
             </div>
             <div className="grid lg:grid-cols-2 gap-4">
