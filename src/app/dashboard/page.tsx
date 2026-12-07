@@ -63,9 +63,11 @@ export default function DashboardPage() {
 
   const runPct = d && d.testRuns ? Math.round((d.completedRuns / d.testRuns) * 100) : 0;
   const caseAutoPct = d && d.testCases ? Math.round((d.automated / d.testCases) * 100) : 0;
-  // PASS RATE bar: same style as other cards, no donut.
-  const passPct = d?.passRate ?? 0;
-  const passColor = d?.passRate === null ? 'bg-slate-300 dark:bg-slate-600' : d.passRate >= 80 ? 'bg-green-500' : d.passRate >= 50 ? 'bg-yellow-500' : 'bg-red-500';
+  // FIX build error: 'd' is possibly 'null' - extract passRate to a local first, then use it.
+  // Before: d?.passRate === null ? ... : d.passRate >= 80 - TS still sees d as possibly null in else branch.
+  const passRateVal = d?.passRate ?? null;
+  const passPct = passRateVal ?? 0;
+  const passColor = passRateVal === null ? 'bg-slate-300 dark:bg-slate-600' : passRateVal >= 80 ? 'bg-green-500' : passRateVal >= 50 ? 'bg-yellow-500' : 'bg-red-500';
 
   if (orgLoading) {
     return (
@@ -133,7 +135,6 @@ export default function DashboardPage() {
                 <p className="text-xs font-semibold text-slate-400 mt-2 truncate">{d?.latestDefect ? `Latest: ${d.latestDefect.key ? `${d.latestDefect.key} — ` : ''}${d.latestDefect.title}` : 'No open defects'}</p>
                 <p className="text-xs font-semibold text-slate-400 mt-1.5">Click to view →</p>
               </Link>
-              {/* PASS RATE - NO DONUT, same layout as the other 3 cards: big number, 2 detail lines, progress bar, click to view */}
               <Link href={d?.lastPassed?.runId ? `/test-runs/${d.lastPassed.runId}` : '/test-runs'} className="dashboard-card block bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-emerald-500 transition">
                 <p className="text-xs font-semibold text-slate-500">PASS RATE</p>
                 <p className="text-xs font-semibold text-slate-900 dark:text-white mt-2 text-lg leading-none">{loading ? '—' : d?.passRate === null ? 'No data yet' : `${d?.passRate}%`}</p>
