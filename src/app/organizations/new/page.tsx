@@ -56,15 +56,14 @@ export default function NewOrganizationPage() {
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
-            {/* Breadcrumb */}
             <div className="flex items-center gap-2 text-xs text-[#6e7d8c] mb-1">
-              <Link href="/settings" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to Administration</Link>
+              <Link href="/settings" className="text-[#667eea] dark:text-[#8ea2ff] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to Administration</Link>
             </div>
 
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h1 className="text-base font-bold text-white tracking-tight text-left m-0">
-                  <Building2 className="w-5 h-5 text-[#48a43f]" />
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-[#667eea]" />
                   Create Organization
                 </h1>
                 <p className="text-xs text-[#6e7d8c] mt-0.5 font-normal">
@@ -73,7 +72,7 @@ export default function NewOrganizationPage() {
               </div>
               <Link
                 href="/settings"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#667eea] text-[#4f6174] text-xs font-normal rounded shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#667eea] hover:text-white text-[#4f6174] dark:text-slate-200 text-xs font-normal rounded shadow-sm transition"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Cancel
@@ -88,7 +87,7 @@ export default function NewOrganizationPage() {
 
             <form onSubmit={handleSubmit} className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-6 space-y-5">
               <div>
-                <label htmlFor="organization-name" className="block text-xs font-normal text-[#4f6174] uppercase tracking-wide mb-1.5">
+                <label htmlFor="organization-name" className="block text-xs font-normal text-[#4f6174] dark:text-slate-300 uppercase tracking-wide mb-1.5">
                   Organization Name
                 </label>
                 <input
@@ -96,7 +95,7 @@ export default function NewOrganizationPage() {
                   type="text"
                   value={name}
                   onChange={(event) => handleNameChange(event.target.value)}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded font-normal text-sm text-[#1d2d3e] focus:outline-none focus:border-[#667eea] focus:ring-1 focus:ring-[#667eea] transition placeholder-[#95a5a6]"
+                  className="w-full px-3 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded font-normal text-sm text-[#1d2d3e] dark:text-slate-200 focus:outline-none focus:border-[#667eea] focus:ring-1 focus:ring-[#667eea] transition placeholder-[#95a5a6] dark:placeholder-slate-500"
                   placeholder="e.g. Acme QA Labs"
                   maxLength={255}
                   required
@@ -104,7 +103,7 @@ export default function NewOrganizationPage() {
               </div>
 
               <div>
-                <label htmlFor="organization-slug" className="block text-xs font-normal text-[#4f6174] uppercase tracking-wide mb-1.5">
+                <label htmlFor="organization-slug" className="block text-xs font-normal text-[#4f6174] dark:text-slate-300 uppercase tracking-wide mb-1.5">
                   Organization Slug (Identifier)
                 </label>
                 <input
@@ -115,7 +114,7 @@ export default function NewOrganizationPage() {
                     setSlugEdited(true);
                     setSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, ''));
                   }}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded font-normal text-sm font-mono text-[#1d2d3e] focus:outline-none focus:border-[#667eea] focus:ring-1 focus:ring-[#667eea] transition placeholder-[#95a5a6]"
+                  className="w-full px-3 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded font-normal text-sm font-mono text-[#1d2d3e] dark:text-slate-200 focus:outline-none focus:border-[#667eea] focus:ring-1 focus:ring-[#667eea] transition placeholder-[#95a5a6] dark:placeholder-slate-500"
                   placeholder="acme-qa-labs"
                   maxLength={100}
                   pattern="[a-z0-9]+(-[a-z0-9]+)*"
@@ -126,17 +125,17 @@ export default function NewOrganizationPage() {
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-[#e5e9ec] flex items-center justify-end gap-3">
+              <div className="pt-3 border-t border-[#e5e9ec] dark:border-slate-700 flex items-center justify-end gap-3">
                 <Link
                   href="/settings"
-                  className="px-4 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#667eea] text-[#4f6174] text-xs font-normal rounded shadow-sm transition"
+                  className="px-4 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#667eea] hover:text-white text-[#4f6174] dark:text-slate-200 text-xs font-normal rounded shadow-sm transition"
                 >
                   Cancel
                 </Link>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#48a43f] hover:bg-[#3d8c36] text-white text-xs font-normal rounded shadow-sm transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal rounded shadow-sm transition disabled:opacity-50"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {loading ? 'Creating...' : 'Create Organization'}

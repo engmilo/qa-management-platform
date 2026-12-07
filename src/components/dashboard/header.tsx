@@ -14,6 +14,8 @@ export function Header() {
   const [initials, setInitials] = useState('MH');
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('Milo Haireche');
+  const [orgName, setOrgName] = useState<string | null>(null);
+  const [orgLoading, setOrgLoading] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,6 +46,33 @@ export function Header() {
       const parts = name.trim().split(/\s+/);
       setInitials(((parts[0]?.[0] || 'M') + (parts[1]?.[0] || 'H')).toUpperCase());
     });
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch('/api/organizations', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        const list = Array.isArray(data?.organizations)
+          ? data.organizations
+          : Array.isArray(data)
+            ? data
+            : [];
+        const first = list[0];
+        const name =
+          first?.organization?.name ??
+          first?.name ??
+          first?.organization_name ??
+          first?.organizations?.name ??
+          first?.org?.name ??
+          null;
+        setOrgName(name ? String(name) : null);
+      } catch {
+        setOrgName(null);
+      } finally {
+        setOrgLoading(false);
+      }
+    })();
   }, []);
 
   useEffect(() => {
@@ -81,10 +110,21 @@ export function Header() {
         {/* Page title could go here if needed */}
       </div>
       <div className="flex items-center gap-3">
-        <Link href="/settings"
-          className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all">
-          <Building2 className="w-4 h-4" /> Zamir Oy
-        </Link>
+        {orgLoading ? (
+          <span className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal text-[#4f6174] dark:text-[#64748b] animate-pulse">
+            <Building2 className="w-4 h-4" /> Loading...
+          </span>
+        ) : orgName ? (
+          <Link href="/settings"
+            className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all">
+            <Building2 className="w-4 h-4" /> {orgName}
+          </Link>
+        ) : (
+          <Link href="/organizations/new"
+            className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all">
+            <Building2 className="w-4 h-4" /> Create Organization
+          </Link>
+        )}
 
         {pathname !== '/projects' && (
           <Link href="/projects/new"
