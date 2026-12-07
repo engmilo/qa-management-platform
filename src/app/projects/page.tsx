@@ -28,6 +28,7 @@ function asArray(j: any, keys: string[]): any[] {
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const formatStatus = (s: string) => s ? s.replace(/[_-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '';
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -69,7 +70,7 @@ export default function ProjectsPage() {
                 <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your QA projects and track testing progress.</p>
               </div>
               <div className="flex gap-2 items-center">
-                <Link href="/projects/trash" className="h-9 px-4 rounded-xl text-xs font-normal border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center">Trash</Link>
+                <Link href="/projects/trash" className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
               <Link
                 href="/projects/new"
                 className="h-9 px-4 rounded-lg bg-[#667eea] hover:bg-[#5a6fd6] text-white text-[13px] font-normal flex items-center justify-center shrink-0"
@@ -139,7 +140,7 @@ export default function ProjectsPage() {
                           </td>
                           <td className="px-4 py-3">
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-normal bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
-                              {p.status ?? 'Active'}
+                              {formatStatus(p.status ?? 'Active')}
                             </span>
                           </td>
                           <td className="px-4 py-3">
