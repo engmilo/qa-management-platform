@@ -8,27 +8,6 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ArrowLeft, Trash2, Bug } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
-interface DefectRow {
-  id: string;
-  defect_key?: string;
-  summary?: string;
-  description?: string | null;
-  severity?: string;
-  priority?: string;
-  status?: string;
-  environment?: string | null;
-  expected_result?: string | null;
-  actual_result?: string | null;
-  steps?: unknown;
-  steps_to_reproduce?: unknown;
-  created_at?: string;
-  test_case_id?: string | null;
-  test_execution_id?: string | null;
-  test_cases?: { case_key?: string; title?: string } | null;
-  test_executions?: { status?: string } | null;
-  [key: string]: unknown;
-}
-
 export default function DefectDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -36,7 +15,7 @@ export default function DefectDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
-  const [defect, setDefect] = useState<DefectRow | null>(null);
+  const [defect, setDefect] = useState<any>(null);
   const [saving, setSaving] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -48,7 +27,7 @@ export default function DefectDetailPage() {
   });
   const [steps, setSteps] = useState<string[]>([]);
 
-  const parseDefectSteps = (d: DefectRow | null | undefined): string[] => {
+  const parseDefectSteps = (d: any): string[] => {
     const raw = d?.steps ?? d?.steps_to_reproduce ?? '';
     if (Array.isArray(raw)) return raw.filter(Boolean);
     if (typeof raw === 'string' && raw.trim()) {
@@ -114,13 +93,13 @@ export default function DefectDetailPage() {
     setShowStepConfirm(false);
   };
 
-  if (loading) return <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div></div>;
+  if (loading) return <div className="flex h-screen bg-[#f5f7f9]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div></div>;
 
   const inputCls = "w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]";
   const labelCls = "block text-xs font-normal mb-1.5";
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="flex h-screen bg-[#f5f7f9]">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -128,16 +107,15 @@ export default function DefectDetailPage() {
           <div className="w-full max-w-none">
             <div className="flex items-center gap-2 text-xs text-slate-500 mb-4">
               <Link href="/defects" className="text-[#276fbf] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Defects</Link>
-              <span>/</span><span className="font-medium">{defect?.defect_key}</span>
             </div>
             {error && <div className="mb-4 p-3 bg-red-50 text-red-700 border border-red-200 rounded text-xs">{error}</div>}
             {saved && <div className="mb-4 p-3 bg-green-50 text-green-700 border border-green-200 rounded text-xs">Saved.</div>}
             {defect && (
               <form id="defect-form" onSubmit={save}>
-                <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
-                  <div className="bg-[#f8fafc] dark:bg-[#1a2639] px-6 py-4 border-b border-[#d8dee4] dark:border-[#28374d] flex justify-between items-start">
+                <div className="bg-white border rounded-md shadow-sm overflow-hidden">
+                  <div className="bg-[#f8fafc] px-6 py-4 border-b flex justify-between items-start">
                     <div>
-                      <span className="font-mono text-xs font-bold text-[#276fbf] dark:text-blue-300 bg-[#eef5fc] dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 px-2 py-1 rounded">{defect.defect_key}</span>
+                      <span className="font-mono text-xs font-bold text-[#276fbf] bg-[#eef5fc] border px-2 py-1 rounded">{defect.defect_key}</span>
                       <h1 className="text-lg font-bold mt-2">{defect.summary}</h1>
                       <p className="text-xs text-slate-500 mt-1">Created {defect.created_at ? new Date(defect.created_at).toLocaleString() : ''}</p>
                     </div>
@@ -155,7 +133,7 @@ export default function DefectDetailPage() {
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <label className="text-xs font-normal">Steps to Reproduce</label>
-                        <button type="button" onClick={addStep} className="text-xs text-[#276fbf] font-normal">+ Add Step</button>
+                        <button type="button" onClick={addStep} className="text-xs text-[#276fbf] font-semibold">+ Add Step</button>
                       </div>
                       {steps.length === 0 ? <p className="text-xs text-slate-500 dark:text-slate-400">No steps yet. Click + Add Step.</p> : steps.map((step, index) => (
                         <div key={index} className="flex items-start gap-2 mb-2">
@@ -174,20 +152,17 @@ export default function DefectDetailPage() {
               </form>
             )}
             {defect && (
-              <section className="mt-6 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-5">
+              <section className="mt-6 bg-white border rounded-md p-5">
                 <h3 className="text-sm font-bold mb-3 flex items-center gap-1.5"><Bug className="w-4 h-4" /> Linked From Test Execution</h3>
                 {defect.test_cases ? (
-                  <p className="text-xs">Test case: <Link href={`/test-cases/${defect.test_case_id}`} className="text-[#276fbf] hover:underline font-normal">{defect.test_cases.case_key} — {defect.test_cases.title}</Link></p>
+                  <p className="text-xs">Test case: <Link href={`/test-cases/${defect.test_case_id}`} className="text-[#276fbf] hover:underline font-semibold">{defect.test_cases.case_key} — {defect.test_cases.title}</Link></p>
                 ) : <p className="text-xs text-slate-400">No test case linked. Created manually, or from the Defects page.</p>}
                 {defect.test_execution_id && <p className="text-xs mt-2 text-slate-500">Execution: <span className="font-mono">{String(defect.test_execution_id).slice(0, 8)}</span> · Status: {defect.test_executions?.status ?? '—'}</p>}
                 {!defect.test_execution_id && defect.test_cases && <p className="text-xs mt-2 text-slate-400">No execution linked.</p>}
               </section>
             )}
             {defect && (
-              <div className="mt-6 flex gap-2">
-                <button type="submit" disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
-                <Link href="/defects" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
-              </div>
+              <button type="submit" form="defect-form" disabled={saving} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded mt-4">{saving ? 'Saving...' : 'Save Changes'}</button>
             )}
           </div>
           <ConfirmDialog open={showDeleteConfirm} title="Delete this defect?" message="This will permanently delete this defect. This cannot be undone." confirmLabel="Delete defect" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />
