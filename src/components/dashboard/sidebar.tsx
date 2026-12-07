@@ -46,11 +46,11 @@ const groups = [
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <aside className="w-60 shrink-0 h-screen flex flex-col bg-white dark:bg-[#141d28] border-r border-[#d8dee4] dark:border-[#222e3e] overflow-hidden">
-      {/* Logo - QMP inside the purple pill, no extra QMP text next to it */}
-      <div className="h-16 shrink-0 flex items-center px-4 border-b border-[#d8dee4] dark:border-[#222e3e]">
+    <aside className="w-52 shrink-0 h-screen flex flex-col bg-white dark:bg-[#141d28] border-r border-[#d8dee4] dark:border-[#222e3e] overflow-hidden">
+      {/* Logo bar: h-12 (48px) to match Header, was h-16 (64px) */}
+      <div className="h-12 shrink-0 flex items-center px-4 border-b border-[#d8dee4] dark:border-[#222e3e]">
         <Link href="/dashboard" aria-label="QMP home" className="inline-flex">
-          <span className="inline-flex items-center justify-center h-9 px-3.5 rounded-full bg-[#667eea] text-white text-xs font-bold tracking-wide leading-none">
+          <span className="inline-flex items-center justify-center h-8 px-3 rounded-full bg-[#667eea] text-white text-xs font-bold tracking-wide leading-none">
             QMP
           </span>
         </Link>
@@ -63,7 +63,7 @@ export function Sidebar() {
               {g.items.map(({ href, label, Icon }) => {
                 const active = pathname === href || pathname?.startsWith(href + '/');
                 return (
-                  <Link key={href} href={href} className={`h-9 flex items-center gap-2.5 px-2.5 rounded-lg text-[13px] font-normal transition-colors ${active ? 'bg-[#667eea] text-white' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] hover:text-slate-900 dark:hover:text-white'}`}>
+                  <Link key={href} href={href} className={`h-8 flex items-center gap-2.5 px-2.5 rounded-lg text-[13px] font-normal transition-colors ${active ? 'bg-[#667eea] text-white' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] hover:text-slate-900 dark:hover:text-white'}`}>
                     <Icon size={16} strokeWidth={1.8} className="shrink-0" />
                     <span className="truncate">{label}</span>
                   </Link>

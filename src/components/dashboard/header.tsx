@@ -51,10 +51,6 @@ export function Header() {
   useEffect(() => {
     (async () => {
       try {
-        // FIX: Use members API as single source of truth, not /api/organizations list[0].
-        // The old code took list[0] from /api/organizations, which can be another user's org.
-        // It also caused the duplicate Create Organization button: Header showed one,
-        // Dashboard center card showed another.
         const res = await fetch('/api/organizations/members', { cache: 'no-store' });
         const data = await res.json().catch(() => ({}));
         const members = data.members ?? data.users ?? [];
@@ -102,41 +98,39 @@ export function Header() {
   };
 
   return (
-    <header className="h-16 bg-white/80 dark:bg-[#0b111a]/80 backdrop-blur-md border-b border-[#d8dee4] dark:border-[#28374d] flex items-center justify-between px-6 shrink-0 sticky top-0 z-40">
+    <header className="h-12 bg-white/80 dark:bg-[#0b111a]/80 backdrop-blur-md border-b border-[#d8dee4] dark:border-[#28374d] flex items-center justify-between px-6 shrink-0 sticky top-0 z-40">
       <div className="flex-1"></div>
       <div className="flex items-center gap-3">
         {orgLoading ? (
-          <span className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal text-[#4f6174] dark:text-[#64748b] animate-pulse">
+          <span className="hidden sm:flex items-center gap-2 h-8 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal text-[#4f6174] dark:text-[#64748b] animate-pulse">
             <Building2 className="w-4 h-4" /> Loading...
           </span>
         ) : hasOrg && orgName ? (
           <Link href="/settings"
-            className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all">
+            className="hidden sm:flex items-center gap-2 h-8 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all">
             <Building2 className="w-4 h-4" /> {orgName}
           </Link>
         ) : (
           <Link href="/organizations/new"
-            className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all">
+            className="hidden sm:flex items-center gap-2 h-8 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all">
             <Building2 className="w-4 h-4" /> Create Organization
           </Link>
         )}
-        {/* User choice: Create Organization lives in the Header. Dashboard middle is text only, no button.
-            Show Create Organization here when user has no org. Hide New Project when no org. */}
         {hasOrg && pathname !== '/projects' && (
           <Link href="/projects/new"
-            className="flex items-center gap-2 h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all">
+            className="flex items-center gap-2 h-8 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all">
             <Plus className="w-4 h-4" /> New Project
           </Link>
         )}
 
         <button type="button" onClick={toggleTheme} aria-label="Toggle theme"
-          className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
+          className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
           {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
 
         <div ref={menuRef} className="relative ml-1">
           <button type="button" onClick={() => setOpen((v) => !v)} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[11px] font-normal flex items-center justify-center shadow-md">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[11px] font-normal flex items-center justify-center shadow-md">
               {initials}
             </div>
             <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
