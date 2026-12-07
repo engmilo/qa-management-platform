@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { Building2 } from 'lucide-react';
@@ -32,9 +31,6 @@ export default function AuditLogPage() {
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none pb-48">
-            <div className="flex items-center gap-2 text-xs mb-4">
-              <Link href="/test-suites" className="text-[#667eea] dark:text-[#8ea2ff] hover:underline">← Back to Test Suites</Link>
-            </div>
             <div className="mb-4">
               <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight m-0">Audit Log</h1>
               <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Who moved what to Trash, restored it, or deleted it forever — newest first</p>
