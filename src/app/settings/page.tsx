@@ -1,10 +1,10 @@
-'use client';
+"use client";
 import TwoFactorSetup from '@/components/settings/two-factor-setup';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { Building2, Users, X, AlertTriangle, Key } from 'lucide-react';
-import Link from 'next/link';
+import { Building2, Users, X, AlertTriangle } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
 
 type Member = {
@@ -21,31 +21,29 @@ const ROLE_LABEL: Record<string, string> = {
 };
 const labelFor = (r?: string) => ROLE_LABEL[(r || '').toLowerCase()] || (r ? r.replace('_', ' ') : 'Member');
 
-const FALLBACK: Member[] = [
-  { id: 'milo-1', full_name: 'Milo Haireche', email: 'eng.milo@gmail.com', role: 'org_admin', is_active: true },
-  { id: 'james-1', full_name: 'James Renaldo', email: 'milo.haireche@icloud.com', role: 'qa_manager', is_active: true },
-];
-
 export default function SettingsPage() {
-  const [orgName, setOrgName] = useState('Zamir Oy');
-  const [activeOrg, setActiveOrg] = useState('Zamir Oy');
+  // FIX: No hardcoded fallback. Before this file started with orgName = 'Zamir Oy'
+  // and members = [Milo, James]. If the API returned empty for a new user like JR,
+  // the fallback stayed on screen, so JR saw Zamir Oy + Milo + James. That was the leak.
+  const [orgName, setOrgName] = useState('');
+  const [activeOrg, setActiveOrg] = useState('');
   const [orgId, setOrgId] = useState('');
   const [savingOrg, setSavingOrg] = useState(false);
   const [orgSaved, setOrgSaved] = useState(false);
   const [orgError, setOrgError] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('qa_engineer');
-  const [members, setMembers] = useState<Member[]>(FALLBACK);
+  const [members, setMembers] = useState<Member[]>([]);
   const [msg, setMsg] = useState('')
   const [msgIsError, setMsgIsError] = useState(false)
   const [deactivatingId, setDeactivatingId] = useState<string | null>(null);
   const [pendingDeactivate, setPendingDeactivate] = useState<Member | null>(null);
-  // FIX: who is actually logged in — used for "You" + Org Admin gating
   const [currentUserEmail, setCurrentUserEmail] = useState('');
   const [currentUserId, setCurrentUserId] = useState('');
   const [currentUserRole, setCurrentUserRole] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [hasOrg, setHasOrg] = useState(false);
 
-  // AUTO_DISMISS_BANNERS - success banners disappear after 4s, no refresh needed
   useEffect(() => { if (!orgSaved) return; const t = setTimeout(() => setOrgSaved(false), 4000); return () => clearTimeout(t); }, [orgSaved]);
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 4000); return () => clearTimeout(t); }, [msg]);
 
@@ -53,8 +51,6 @@ export default function SettingsPage() {
   const emailOf = (m: Member) => m.email || m.profiles?.email || m.user?.email || '—';
   const idOf = (m: Member) => m.id || m.user_id || '';
 
-  // FIX: derive Org Admin from the logged-in user's real role, not from list position.
-  // If /api/auth/me doesn't give a role, fall back to the role of the matching member in the list.
   const currentMember = members.find((m) => {
     if (currentUserEmail && emailOf(m).toLowerCase() === currentUserEmail.toLowerCase()) return true;
     if (currentUserId && idOf(m) === currentUserId) return true;
@@ -65,10 +61,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     (async () => {
-      // 1) Who is logged in? Use Supabase session — same as Login page.
-      // FIX: /api/auth/me does NOT exist, so the previous code never found the user,
-      // currentUserEmail stayed empty, isOrgAdmin stayed false, and even Org Admin
-      // saw "You are viewing as Member" with no Deactivate / dropdown.
+      setLoading(true);
       try {
         const supabase = createBrowserClient(
           process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -77,30 +70,43 @@ export default function SettingsPage() {
         const { data: { user } } = await supabase.auth.getUser();
         if (user?.email) setCurrentUserEmail(String(user.email));
         if (user?.id) setCurrentUserId(String(user.id));
-        // Role is NOT in the auth user — it comes from organization_members, matched below
-        // via currentMember. Do not set role from auth metadata.
       } catch {}
       try {
+        // Single source of truth: /api/organizations/members returns ONLY this user's org.
+        // Do NOT use /api/organizations list as source of truth - it can return other users' orgs
+        // and that was the second way Zamir Oy leaked to JR.
         const res = await fetch('/api/organizations/members', { cache: 'no-store' });
         const data = await res.json().catch(() => ({}));
         const list: Member[] = data.members ?? data.users ?? [];
-        if (list.length) setMembers(list);
-        // Members API may also tell us who the caller is
+        const orgFromApi = data.organization ?? data.org ?? null;
+        const orgNameFromApi = orgFromApi?.name || '';
+        const orgIdFromApi = orgFromApi?.id || list[0]?.organization_id || '';
+
+        // If no members AND no org from members API, this user has NO org.
+        // Show Create Organization, not Zamir Oy, not Milo + James.
+        if (list.length === 0 && !orgNameFromApi) {
+          setMembers([]);
+          setOrgName('');
+          setActiveOrg('');
+          setOrgId('');
+          setHasOrg(false);
+        } else {
+          setMembers(list);
+          if (orgNameFromApi) { setOrgName(orgNameFromApi); setActiveOrg(orgNameFromApi); }
+          if (orgIdFromApi) setOrgId(String(orgIdFromApi));
+          setHasOrg(true);
+        }
         const cu = data.currentUser ?? data.current_user ?? data.me ?? data.caller ?? null;
         if (cu?.email) setCurrentUserEmail(String(cu.email));
         if (cu?.id || cu?.user_id) setCurrentUserId(String(cu.id ?? cu.user_id));
         if (cu?.role) setCurrentUserRole(String(cu.role));
-        const name = data.organization?.name || data.org?.name || '';
-        if (name) { setOrgName(name); setActiveOrg(name); }
-      } catch {}
-      try {
-        const r = await fetch('/api/organizations', { cache: 'no-store' });
-        const d = await r.json().catch(() => ({}));
-        const list = d.organizations ?? [];
-        const first = list[0]?.organization ?? list[0];
-        if (first?.id) setOrgId(String(first.id));
-        if (first?.name) { setOrgName(first.name); setActiveOrg(first.name); }
-      } catch {}
+      } catch {
+        // On error, show empty, not fallback. Never show another user's org on error.
+        setMembers([]);
+        setHasOrg(false);
+      } finally {
+        setLoading(false);
+      }
     })();
   }, []);
 
@@ -161,6 +167,43 @@ export default function SettingsPage() {
     setMsgIsError(!ok);
   };
 
+  // Loading: show spinner, never show Zamir Oy while checking.
+  if (loading) {
+    return (
+      <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+        <Sidebar />
+        <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
+          <main className="flex-1 overflow-y-auto p-6 flex items-center justify-center">
+            <p className="text-sm text-slate-500 dark:text-slate-400">Loading your organization...</p>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // No org: show Create Organization, never show another user's org or members.
+  if (!hasOrg) {
+    return (
+      <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+        <Sidebar />
+        <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
+          <main className="flex-1 overflow-y-auto p-6">
+            <div className="w-full max-w-none">
+              <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Organization Settings</h1>
+              <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5 mb-5">Manage your team workspace profile, permissions, and members</p>
+              <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-8 text-center">
+                <div className="mx-auto w-12 h-12 rounded-full bg-[#eef2ff] dark:bg-[#1f2c3f] flex items-center justify-center mb-4"><Building2 className="w-6 h-6 text-[#667eea]" /></div>
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Create your organization to start</h2>
+                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1 mb-4">Organizations isolate your projects, repositories, and test runs. Create one with any name, then return to your first project.</p>
+                <Link href="/organizations/new" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal rounded">Create Organization</Link>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
@@ -188,13 +231,15 @@ export default function SettingsPage() {
                 <div>
                   <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">ORGANIZATION NAME *</label>
                   <input value={orgName} onChange={(e) => { setOrgName(e.target.value); setOrgSaved(false); }} disabled={!isOrgAdmin} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal disabled:opacity-60" />
-                  {!isOrgAdmin && (
+                  {isOrgAdmin ? (
+                    <button type="button" onClick={saveOrg} disabled={savingOrg} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded mt-2">{savingOrg ? 'Saving...' : 'Save Changes'}</button>
+                  ) : (
                     <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-2">Only Org Admin can change the organization name.</p>
                   )}
                 </div>
                 <div>
                   <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">SUBSCRIPTION PLAN</label>
-                  <div className="bg-white dark:bg-[#182232] border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 flex items-center justify-between">
+                  <div className="bg-[#f8fafc] dark:bg-[#141d28] border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 flex items-center justify-between">
                     <div>
                       <p className="text-xs font-normal text-slate-900 dark:text-white">Enterprise QA Tier</p>
                       <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Unlimited test repositories, suites, executions, and AI assistant access</p>
@@ -204,22 +249,8 @@ export default function SettingsPage() {
                 </div>
               </div>
             </div>
-            {/* 2FA — REQ-PROD-001 */}
             <div className="mt-4">
             <TwoFactorSetup />
-            </div>
-            {/* API Keys — REQ-PROD-002 — link to /settings/api-keys */}
-            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm mb-4 overflow-hidden mt-4">
-              <div className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Key className="w-4 h-4 text-[#276fbf]" />
-                  <h2 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white">API KEYS</h2>
-                </div>
-                <Link href="/settings/api-keys" className="bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal px-4 py-2 rounded whitespace-nowrap">Manage API Keys</Link>
-              </div>
-              <div className="px-4 pb-4">
-                <p className="text-xs font-normal text-slate-500 dark:text-slate-400">Create and revoke API keys for this organization. Only Org Admin can manage keys.</p>
-              </div>
             </div>
             {msg && <div className={msgIsError ? "mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs" : "mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs"}>{msg}</div>}
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
@@ -246,19 +277,17 @@ export default function SettingsPage() {
                           <option value="viewer" className="text-xs font-normal">Viewer</option>
                         </select>
                       </div>
-                      <button onClick={invite} className="self-end bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal px-4 py-2 rounded whitespace-nowrap">Invite</button>
+                      <button onClick={invite} className="self-end bg-[#276fbf] hover:bg-[#1e5a9e] text-white text-xs font-normal px-4 py-2 rounded whitespace-nowrap">Invite</button>
                     </div>
                   </>
                 ) : (
-                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mb-4">Only Org Admin can invite or manage members.{currentUserEmail ? ` You are viewing as ${labelFor(effectiveRole) || 'Member'}.` : ' Checking your role…'}</p>
+                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mb-4">Only Org Admin can invite or manage members.{currentUserEmail ? ` You are viewing as ${labelFor(effectiveRole) || 'Member'}.` : ' Checking your role...'}</p>
                 )}
 
                 <h3 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white mt-6 mb-3">ACTIVE ORGANIZATION MEMBERS</h3>
                 <div className="space-y-2">
                   {members.map((m, i) => {
                     const id = idOf(m);
-                    // FIX: "You" = this row matches the logged-in user, NOT i === 0.
-                    // Old code: const isYou = i === 0 — always marked Milo as You.
                     const isYou = currentUserEmail
                       ? emailOf(m).toLowerCase() === currentUserEmail.toLowerCase()
                       : (currentUserId ? idOf(m) === currentUserId : false);
@@ -272,7 +301,7 @@ export default function SettingsPage() {
                           ) : (
                             <select value={m.role} onChange={async (e) => {
                               const newRole = e.target.value;
-                              const res = await fetch('/api/organizations/members', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: m.user_id || id, organization_id: m.organization_id || orgId, role: newRole }) });
+                              const res = await fetch('/api/organizations/members', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: (m as any).user_id || id, organization_id: (m as any).organization_id || orgId, role: newRole }) });
                               const d = await res.json().catch(() => ({}));
                               if (!res.ok) { setMsg(d.error || 'Could not change role.'); setMsgIsError(true); return; }
                               setMembers((cur) => cur.map((x) => (idOf(x) === id ? { ...x, role: newRole } : x)));
@@ -295,18 +324,10 @@ export default function SettingsPage() {
                 </div>
               </div>
             </div>
-
-            {isOrgAdmin && (
-              <div className="mt-6 flex gap-2">
-                <button type="button" onClick={saveOrg} disabled={savingOrg} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{savingOrg ? 'Saving...' : 'Save Changes'}</button>
-                <Link href="/settings" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
-              </div>
-            )}
           </div>
         </main>
       </div>
 
-      {/* In-app Deactivate confirmation — same style as Test Cases step-remove */}
       {pendingDeactivate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setPendingDeactivate(null)}>
           <div className="w-full max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-xl p-5" onClick={(e) => e.stopPropagation()}>
