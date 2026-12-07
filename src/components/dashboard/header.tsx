@@ -117,12 +117,12 @@ export function Header() {
       <div className="flex-1"></div>
       <div className="flex items-center gap-3">
         {orgLoading ? (
-          <span className="hidden sm:flex items-center gap-2 h-8 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal text-[#4f6174] dark:text-[#64748b] animate-pulse">
+          <span className="hidden sm:flex items-center gap-2 h-8 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal text-[#4f6174] dark:text-white animate-pulse">
             <Building2 className="w-4 h-4" /> Loading...
           </span>
         ) : hasOrg && orgName ? (
           <Link href="/settings"
-            className="hidden sm:flex items-center gap-2 h-8 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all">
+            className="hidden sm:flex items-center gap-2 h-8 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-white transition-all">
             <Building2 className="w-4 h-4" /> {orgName}
           </Link>
         ) : (
