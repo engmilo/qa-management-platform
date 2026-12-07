@@ -57,9 +57,9 @@ export default function NewOrganizationPage() {
               <Link href="/dashboard" className="text-[#667eea] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard</Link>
             </div>
 
-            <div className="mb-5 flex items-center justify-between">
+            <div className="mb-5 flex items-center">
               <div>
-                <h1 className="text-base font-bold text-white tracking-tight text-left m-0 flex items-center gap-2">
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 flex items-center gap-2">
                   <Building2 className="w-5 h-5 text-[#667eea]" />
                   Create Organization
                 </h1>
@@ -67,13 +67,7 @@ export default function NewOrganizationPage() {
                   Organizations isolate your projects, repositories, and test runs
                 </p>
               </div>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#4f46e5] text-xs font-normal rounded shadow-sm transition"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                Cancel
-              </Link>
+              {/* No top Cancel here - bottom Cancel is the only Cancel, to avoid duplicate. Back to Dashboard above is the navigation. */}
             </div>
 
             {error && (
@@ -125,7 +119,7 @@ export default function NewOrganizationPage() {
               <div className="pt-3 border-t border-[#e5e9ec] flex items-center justify-end gap-3">
                 <Link
                   href="/dashboard"
-                  className="px-4 py-2 bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#4f46e5] text-xs font-normal rounded shadow-sm transition"
+                  className="px-4 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#f5f7f9] dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-xs font-normal rounded shadow-sm transition"
                 >
                   Cancel
                 </Link>

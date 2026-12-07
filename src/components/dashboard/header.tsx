@@ -1,5 +1,4 @@
-'use client';
-
+"use client";
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -16,6 +15,7 @@ export function Header() {
   const [fullName, setFullName] = useState('Milo Haireche');
   const [orgName, setOrgName] = useState<string | null>(null);
   const [orgLoading, setOrgLoading] = useState(true);
+  const [hasOrg, setHasOrg] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,24 +51,21 @@ export function Header() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch('/api/organizations', { cache: 'no-store' });
+        // FIX: Use members API as single source of truth, not /api/organizations list[0].
+        // The old code took list[0] from /api/organizations, which can be another user's org.
+        // It also caused the duplicate Create Organization button: Header showed one,
+        // Dashboard center card showed another.
+        const res = await fetch('/api/organizations/members', { cache: 'no-store' });
         const data = await res.json().catch(() => ({}));
-        const list = Array.isArray(data?.organizations)
-          ? data.organizations
-          : Array.isArray(data)
-            ? data
-            : [];
-        const first = list[0];
-        const name =
-          first?.organization?.name ??
-          first?.name ??
-          first?.organization_name ??
-          first?.organizations?.name ??
-          first?.org?.name ??
-          null;
-        setOrgName(name ? String(name) : null);
+        const members = data.members ?? data.users ?? [];
+        const orgFromApi = data.organization ?? data.org ?? null;
+        const name = orgFromApi?.name || '';
+        const has = members.length > 0 || Boolean(name);
+        setHasOrg(has);
+        setOrgName(has && name ? String(name) : null);
       } catch {
         setOrgName(null);
+        setHasOrg(false);
       } finally {
         setOrgLoading(false);
       }
@@ -106,27 +103,23 @@ export function Header() {
 
   return (
     <header className="h-16 bg-white/80 dark:bg-[#0b111a]/80 backdrop-blur-md border-b border-[#d8dee4] dark:border-[#28374d] flex items-center justify-between px-6 shrink-0 sticky top-0 z-40">
-      <div className="flex-1">
-        {/* Page title could go here if needed */}
-      </div>
+      <div className="flex-1"></div>
       <div className="flex items-center gap-3">
         {orgLoading ? (
           <span className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal text-[#4f6174] dark:text-[#64748b] animate-pulse">
             <Building2 className="w-4 h-4" /> Loading...
           </span>
-        ) : orgName ? (
+        ) : hasOrg && orgName ? (
           <Link href="/settings"
             className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all">
             <Building2 className="w-4 h-4" /> {orgName}
           </Link>
-        ) : (
-          <Link href="/organizations/new"
-            className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all">
-            <Building2 className="w-4 h-4" /> Create Organization
-          </Link>
-        )}
-
-        {pathname !== '/projects' && (
+        ) : null}
+        {/* FIX: No duplicate Create Organization in Header for no-org users.
+            Dashboard center card already has the only Create Organization button.
+            Also hide New Project when user has no org, because you cannot create
+            a project without an org. */}
+        {hasOrg && pathname !== '/projects' && (
           <Link href="/projects/new"
             className="flex items-center gap-2 h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all">
             <Plus className="w-4 h-4" /> New Project
