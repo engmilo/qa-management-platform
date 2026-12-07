@@ -7,10 +7,33 @@ import { Building2 } from 'lucide-react';
 type AuditRow = { id: string; action: string; entity_type: string; entity_name: string | null; user_email: string | null; created_at: string; details: Record<string, unknown> | null; };
 
 function labelFor(action: string): string {
+  // Test Suites - already logged today
   if (action === 'test_suite.move_to_trash') return 'Moved to Trash';
   if (action === 'test_suite.restore') return 'Restored from Trash';
   if (action === 'test_suite.delete_forever') return 'Deleted forever';
+  if (action === 'test_suite.create') return 'Created';
+  if (action === 'test_suite.update') return 'Updated';
+  // Projects, Test Cases, Defects, Test Runs, Requirements - logged after backend helper is added
+  if (action.endsWith('.create')) return 'Created';
+  if (action.endsWith('.update')) return 'Updated';
+  if (action.endsWith('.move_to_trash')) return 'Moved to Trash';
+  if (action.endsWith('.restore')) return 'Restored from Trash';
+  if (action.endsWith('.delete_forever')) return 'Deleted forever';
+  if (action.endsWith('.delete')) return 'Deleted';
   return action;
+}
+
+function typeLabel(entityType: string): string {
+  if (entityType === 'test_suite') return 'Test Suite';
+  if (entityType === 'project') return 'Project';
+  if (entityType === 'test_case') return 'Test Case';
+  if (entityType === 'defect') return 'Defect';
+  if (entityType === 'test_run') return 'Test Run';
+  if (entityType === 'requirement') return 'Requirement';
+  if (entityType === 'milestone') return 'Milestone';
+  if (entityType === 'test_plan') return 'Test Plan';
+  if (!entityType) return '—';
+  return entityType.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 export default function AuditLogPage() {
@@ -33,7 +56,7 @@ export default function AuditLogPage() {
           <div className="w-full max-w-none pb-48">
             <div className="mb-4">
               <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight m-0">Audit Log</h1>
-              <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Who moved what to Trash, restored it, or deleted it forever — newest first</p>
+              <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Track activity across your workspace — newest first</p>
             </div>
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md overflow-visible">
               <div className="p-6">
@@ -49,11 +72,11 @@ export default function AuditLogPage() {
                 ) : (
                   <>
                     {error && (<div className="p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{error}</div>)}
-                    {loading ? (<p className="text-xs text-slate-500">Loading…</p>) : logs.length === 0 ? (<p className="text-xs text-slate-500">No audit entries yet. Move a suite to Trash and restore it to create the first entry.</p>) : (
+                    {loading ? (<p className="text-xs text-slate-500">Loading…</p>) : logs.length === 0 ? (<p className="text-xs text-slate-500">No audit entries yet. Create a project, a test case, a defect, or move a suite to Trash to create the first entry.</p>) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-xs">
-                          <thead><tr className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-700"><th className="py-2 pr-4 font-medium">Date</th><th className="py-2 pr-4 font-medium">Action</th><th className="py-2 pr-4 font-medium">Suite</th><th className="py-2 pr-4 font-medium">By</th></tr></thead>
-                          <tbody>{logs.map((row) => (<tr key={row.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleString()}</td><td className="py-2 pr-4">{labelFor(row.action)}</td><td className="py-2 pr-4">{row.entity_name ?? '—'}</td><td className="py-2 pr-4">{row.user_email ?? '—'}</td></tr>))}</tbody>
+                          <thead><tr className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-700"><th className="py-2 pr-4 font-medium">Date</th><th className="py-2 pr-4 font-medium">Action</th><th className="py-2 pr-4 font-medium">Type</th><th className="py-2 pr-4 font-medium">Item</th><th className="py-2 pr-4 font-medium">By</th></tr></thead>
+                          <tbody>{logs.map((row) => (<tr key={row.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleString()}</td><td className="py-2 pr-4">{labelFor(row.action)}</td><td className="py-2 pr-4">{typeLabel(row.entity_type)}</td><td className="py-2 pr-4">{row.entity_name ?? '—'}</td><td className="py-2 pr-4">{row.user_email ?? '—'}</td></tr>))}</tbody>
                         </table>
                       </div>
                     )}

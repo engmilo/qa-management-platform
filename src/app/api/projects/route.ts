@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { logAudit } from '@/lib/audit-log';
 
 interface MembershipRow {
   organization_id: string;
@@ -118,6 +119,17 @@ export async function POST(request: NextRequest) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
+
+  await logAudit(supabase, {
+    organizationId,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'project.create',
+    entityType: 'project',
+    entityId: project.id,
+    entityName: project.name,
+    details: { key: project.key },
+  });
 
   return NextResponse.json({ project });
 }
