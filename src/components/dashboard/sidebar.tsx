@@ -57,8 +57,9 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto flex flex-col px-3 py-3 gap-3">
         {groups.map((g) => (
           <div key={g.label} className="shrink-0">
-            <p className="text-[11px] font-bold tracking-wider text-slate-400 dark:text-slate-500 px-2 mb-1">{g.label}</p>
-            <div className="flex flex-col gap-0.5">
+            {/* UNDERLINE: bottom border under each section header, so headers read as headers, not items */}
+            <p className="text-[11px] font-bold tracking-wider text-slate-400 dark:text-slate-500 px-2 mb-1 pb-1.5 border-b border-slate-200 dark:border-slate-700">{g.label}</p>
+            <div className="flex flex-col gap-0.5 mt-1">
               {g.items.map(({ href, label, Icon }) => {
                 const active = pathname === href || pathname?.startsWith(href + '/');
                 return (
