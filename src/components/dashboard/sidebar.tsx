@@ -47,10 +47,9 @@ export function Sidebar() {
   const pathname = usePathname();
   return (
     <aside className="w-52 shrink-0 h-screen flex flex-col bg-white dark:bg-[#141d28] border-r border-[#d8dee4] dark:border-[#222e3e] overflow-hidden">
-      {/* Logo bar: h-12 (48px) to match Header, was h-16 (64px) */}
       <div className="h-12 shrink-0 flex items-center px-4 border-b border-[#d8dee4] dark:border-[#222e3e]">
         <Link href="/dashboard" aria-label="QMP home" className="inline-flex">
-          <span className="inline-flex items-center justify-center h-8 px-3 rounded-full bg-[#667eea] text-white text-xs font-bold tracking-wide leading-none">
+          <span className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-[#667eea] text-white text-[13px] font-extrabold tracking-[0.05em] leading-none shadow-lg shadow-[#667eea]/20">
             QMP
           </span>
         </Link>
