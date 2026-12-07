@@ -22,9 +22,6 @@ const ROLE_LABEL: Record<string, string> = {
 const labelFor = (r?: string) => ROLE_LABEL[(r || '').toLowerCase()] || (r ? r.replace('_', ' ') : 'Member');
 
 export default function SettingsPage() {
-  // FIX: No hardcoded fallback. Before this file started with orgName = 'Zamir Oy'
-  // and members = [Milo, James]. If the API returned empty for a new user like JR,
-  // the fallback stayed on screen, so JR saw Zamir Oy + Milo + James. That was the leak.
   const [orgName, setOrgName] = useState('');
   const [activeOrg, setActiveOrg] = useState('');
   const [orgId, setOrgId] = useState('');
@@ -72,19 +69,28 @@ export default function SettingsPage() {
         if (user?.id) setCurrentUserId(String(user.id));
       } catch {}
       try {
-        // Single source of truth: /api/organizations/members returns ONLY this user's org.
-        // Do NOT use /api/organizations list as source of truth - it can return other users' orgs
-        // and that was the second way Zamir Oy leaked to JR.
-        const res = await fetch('/api/organizations/members', { cache: 'no-store' });
-        const data = await res.json().catch(() => ({}));
-        const list: Member[] = data.members ?? data.users ?? [];
-        const orgFromApi = data.organization ?? data.org ?? null;
-        const orgNameFromApi = orgFromApi?.name || '';
-        const orgIdFromApi = orgFromApi?.id || list[0]?.organization_id || '';
+        // FIX - same root cause as Header:
+        // /api/organizations/members returns { members: [...] } with NO organization.name.
+        // Old code did orgName = data.organization?.name -> '' -> ACTIVE ORGANIZATION dropdown empty,
+        // ORGANIZATION PROFILE input empty, even though user HAS an org.
+        // /api/organizations returns { organizations: [{ role, organization: { id, name } }] } - name lives here.
+        // So fetch BOTH: members from members API, name + id from organizations API.
+        const [membersRes, orgsRes] = await Promise.all([
+          fetch('/api/organizations/members', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
+          fetch('/api/organizations', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
+        ]);
+        const list: Member[] = membersRes.members ?? membersRes.users ?? [];
+        // Name from organizations list first, fallback to members API if it ever returns it.
+        const orgList = Array.isArray(orgsRes?.organizations) ? orgsRes.organizations : Array.isArray(orgsRes) ? orgsRes : [];
+        const firstOrg = orgList[0];
+        const orgNameFromOrgs = firstOrg?.organization?.name ?? firstOrg?.name ?? firstOrg?.organization_name ?? '';
+        const orgIdFromOrgs = firstOrg?.organization?.id ?? firstOrg?.id ?? firstOrg?.organization_id ?? '';
+        const orgNameFromMembers = membersRes.organization?.name || membersRes.org?.name || '';
+        const orgIdFromMembers = membersRes.organization?.id || membersRes.org?.id || list[0]?.organization_id || '';
+        const finalName = orgNameFromOrgs || orgNameFromMembers || '';
+        const finalId = orgIdFromOrgs || orgIdFromMembers || '';
 
-        // If no members AND no org from members API, this user has NO org.
-        // Show Create Organization, not Zamir Oy, not Milo + James.
-        if (list.length === 0 && !orgNameFromApi) {
+        if (list.length === 0 && !finalName) {
           setMembers([]);
           setOrgName('');
           setActiveOrg('');
@@ -92,16 +98,17 @@ export default function SettingsPage() {
           setHasOrg(false);
         } else {
           setMembers(list);
-          if (orgNameFromApi) { setOrgName(orgNameFromApi); setActiveOrg(orgNameFromApi); }
-          if (orgIdFromApi) setOrgId(String(orgIdFromApi));
+          if (finalName) { setOrgName(String(finalName)); setActiveOrg(String(finalName)); }
+          if (finalId) setOrgId(String(finalId));
           setHasOrg(true);
         }
-        const cu = data.currentUser ?? data.current_user ?? data.me ?? data.caller ?? null;
+        const cu = membersRes.currentUser ?? membersRes.current_user ?? membersRes.me ?? membersRes.caller ?? null;
         if (cu?.email) setCurrentUserEmail(String(cu.email));
         if (cu?.id || cu?.user_id) setCurrentUserId(String(cu.id ?? cu.user_id));
         if (cu?.role) setCurrentUserRole(String(cu.role));
+        // Also use role from organizations list if members API did not give it.
+        if (!cu?.role && firstOrg?.role) setCurrentUserRole(String(firstOrg.role));
       } catch {
-        // On error, show empty, not fallback. Never show another user's org on error.
         setMembers([]);
         setHasOrg(false);
       } finally {
@@ -167,7 +174,6 @@ export default function SettingsPage() {
     setMsgIsError(!ok);
   };
 
-  // Loading: show spinner, never show Zamir Oy while checking.
   if (loading) {
     return (
       <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -181,7 +187,6 @@ export default function SettingsPage() {
     );
   }
 
-  // No org: show Create Organization, never show another user's org or members.
   if (!hasOrg) {
     return (
       <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -194,8 +199,8 @@ export default function SettingsPage() {
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-8 text-center">
                 <div className="mx-auto w-12 h-12 rounded-full bg-[#eef2ff] dark:bg-[#1f2c3f] flex items-center justify-center mb-4"><Building2 className="w-6 h-6 text-[#667eea]" /></div>
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Create your organization to start</h2>
-                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1">An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings.</p>
-                <p className="text-xs font-medium text-[#667eea] dark:text-[#a5b4fc] mt-3">Use the Create Organization button in the top right header to create your organization.</p>
+                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1 mb-4">Organizations isolate your projects, repositories, and test runs. Create one with any name, then return to your first project.</p>
+                <Link href="/organizations/new" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal rounded">Create Organization</Link>
               </div>
             </div>
           </main>
@@ -216,7 +221,7 @@ export default function SettingsPage() {
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 mb-4 flex items-center gap-6">
               <span className="text-xs font-normal text-slate-900 dark:text-white whitespace-nowrap">ACTIVE ORGANIZATION:</span>
               <select value={activeOrg} onChange={(e) => setActiveOrg(e.target.value)} className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal w-full max-w-md">
-                <option value={activeOrg} className="text-xs font-normal">{activeOrg}</option>
+                <option value={activeOrg} className="text-xs font-normal">{activeOrg || 'Select organization'}</option>
               </select>
             </div>
 

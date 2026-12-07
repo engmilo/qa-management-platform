@@ -27,24 +27,21 @@ type Dash = {
 };
 
 function Donut({ value }: { value: number | null }) {
-  const pct = value ?? 0;
-  // FIX: when no data (null), show a light gray empty ring, not a solid dark circle.
-  // Before, pct 0 with conic-gradient 0% + #334155 gave a solid dark donut with a tiny dash, which looked broken.
+  // FIX: Donut is pure visual, no text inside. Before, donut showed "—" or "94%" inside AND
+  // the card also showed "—" / "94%" as text next to it, so it looked duplicated and broken.
+  // For JR, the tiny "—" inside the donut looked like a minus sign. Now inner circle is empty white.
   if (value === null) {
     return (
       <div className="relative h-14 w-14 shrink-0 rounded-full flex items-center justify-center bg-[#e2e8f0] dark:bg-slate-700">
-        <div className="h-10 w-10 rounded-full bg-white dark:bg-[#182232] flex items-center justify-center">
-          <span className="text-xs font-semibold text-slate-400">—</span>
-        </div>
+        <div className="h-10 w-10 rounded-full bg-white dark:bg-[#182232]" />
       </div>
     );
   }
+  const pct = value;
   const color = value >= 80 ? '#22c55e' : value >= 50 ? '#eab308' : '#ef4444';
   return (
     <div className="relative h-14 w-14 shrink-0 rounded-full flex items-center justify-center" style={{ background: `conic-gradient(${color} ${pct}%, #e2e8f0 ${pct}% 100%)` }}>
-      <div className="h-10 w-10 rounded-full bg-white dark:bg-[#182232] flex items-center justify-center">
-        <span className="text-xs font-semibold text-slate-900 dark:text-white">{`${value}%`}</span>
-      </div>
+      <div className="h-10 w-10 rounded-full bg-white dark:bg-[#182232]" />
     </div>
   );
 }
@@ -59,21 +56,13 @@ export default function DashboardPage() {
     (async () => {
       setOrgLoading(true);
       try {
-        const orgRes = await fetch('/api/organizations/members', { cache: 'no-store' });
-        const orgData = await orgRes.json().catch(() => ({}));
-        const members = orgData.members ?? orgData.users ?? [];
-        const orgName = orgData.organization?.name || orgData.org?.name || '';
-        let has = members.length > 0 || Boolean(orgName);
-        // FIX: same fallback as Header - if members empty, check /api/organizations list.
-        // This keeps Header and Dashboard in sync for Test Organization.
-        if (!has) {
-          try {
-            const res2 = await fetch('/api/organizations', { cache: 'no-store' });
-            const data2 = await res2.json().catch(() => ({}));
-            const list = Array.isArray(data2?.organizations) ? data2.organizations : Array.isArray(data2) ? data2 : [];
-            if (list.length > 0) has = true;
-          } catch {}
-        }
+        const [membersRes, orgsRes] = await Promise.all([
+          fetch('/api/organizations/members', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
+          fetch('/api/organizations', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
+        ]);
+        const members = membersRes.members ?? membersRes.users ?? [];
+        const orgList = Array.isArray(orgsRes?.organizations) ? orgsRes.organizations : Array.isArray(orgsRes) ? orgsRes : [];
+        const has = members.length > 0 || orgList.length > 0;
         setHasOrg(has);
         if (!has) { setD(null); setLoading(false); return; }
         setLoading(true);
