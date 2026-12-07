@@ -150,18 +150,18 @@ export default function DashboardPage() {
             </div>
             <div className="grid lg:grid-cols-2 gap-4">
               <div className="dashboard-card bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4">
-                <h2 className="text-xs font-semibold text-slate-900 dark:text-white mb-3">Quick Links</h2>
+                <h2 className="text-xs font-normal text-slate-900 dark:text-white mb-3">Quick Links</h2>
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/test-cases/new" className="bg-[#667eea] text-white text-xs font-semibold px-3 py-1.5 rounded">New Test Case</Link>
-                  <Link href="/test-runs/new" className="bg-[#667eea] text-white text-xs font-semibold px-3 py-1.5 rounded">New Test Run</Link>
-                  <Link href="/defects/new" className="bg-[#667eea] text-white text-xs font-semibold px-3 py-1.5 rounded">New Defect</Link>
+                  <Link href="/test-cases/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded">New Test Case</Link>
+                  <Link href="/test-runs/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded">New Test Run</Link>
+                  <Link href="/defects/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded">New Defect</Link>
                 </div>
-                <p className="text-xs font-semibold text-slate-500 mt-3">{d ? `${d.completedRuns} of ${d.testRuns} runs completed.` : ''}</p>
+                <p className="text-xs font-normal text-slate-500 mt-3">{d ? `${d.completedRuns} of ${d.testRuns} runs completed.` : ''}</p>
                 <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className="h-full bg-green-500" style={{ width: `${runPct}%` }} /></div>
               </div>
               <div className="dashboard-card bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4">
-                <h2 className="text-xs font-semibold text-slate-900 dark:text-white mb-3">Recent Activity</h2>
-                {d?.recent?.length ? (d.recent.map((a, i) => (<div key={i} className="flex justify-between gap-2 py-1.5 border-b border-slate-200 dark:border-slate-700/50 last:border-0"><span className="text-xs font-semibold text-slate-900 dark:text-white truncate"><span className="text-slate-400 mr-1">{a.type}</span>{a.title}</span><span className="text-xs font-semibold text-slate-400 shrink-0">{a.date ? new Date(a.date).toLocaleDateString() : ''}</span></div>))) : (<p className="text-xs font-semibold text-slate-500">No recent activity yet.</p>)}
+                <h2 className="text-xs font-normal text-slate-900 dark:text-white mb-3">Recent Activity</h2>
+                {d?.recent?.length ? (d.recent.map((a, i) => (<div key={i} className="flex justify-between gap-2 py-1.5 border-b border-slate-200 dark:border-slate-700/50 last:border-0"><span className="text-xs font-normal text-slate-900 dark:text-white truncate"><span className="text-slate-400 mr-1">{a.type}</span>{a.title}</span><span className="text-xs font-normal text-slate-400 shrink-0">{a.date ? new Date(a.date).toLocaleDateString() : ''}</span></div>))) : (<p className="text-xs font-normal text-slate-500">No recent activity yet.</p>)}
               </div>
             </div>
           </div>
