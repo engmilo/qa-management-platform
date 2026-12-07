@@ -114,9 +114,9 @@ export default function TestPlansTrashPage() {
                       <td className="px-4 py-3">{secondValue(x)}</td>
                       <td className="px-4 py-3">{x.deleted_at ? new Date(x.deleted_at).toLocaleString() : '-'}</td>
                       <td className="px-4 py-3">
-                        <div className="flex gap-2">
-                          <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded px-3 py-1.5">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
-                          <button onClick={() => { setItemToDelete(x); setShowPermanent(true); }} className="text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-1.5">Delete forever</button>
+                        <div className="flex gap-2 whitespace-nowrap">
+                          <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded px-3 py-1.5 whitespace-nowrap shrink-0">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
+                          <button onClick={() => { setItemToDelete(x); setShowPermanent(true); }} className="text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-1.5 whitespace-nowrap shrink-0">Delete forever</button>
                         </div>
                       </td>
                     </tr>
@@ -134,7 +134,7 @@ export default function TestPlansTrashPage() {
         </main>
       </div>
       {showPermanent && itemToDelete && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"><div className="bg-white dark:bg-[#182232] rounded-lg p-5 w-full max-w-md shadow-xl"><div className="flex gap-3"><div className="shrink-0 w-10 h-10 rounded-full bg-red-500/15 flex items-center justify-center" aria-hidden="true"><AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" /></div><div className="flex-1 min-w-0"><h3 className="text-sm font-semibold text-slate-900 dark:text-white">Permanently delete this test plan?</h3><p className="text-xs font-normal text-slate-400 dark:text-slate-400 mt-1.5 leading-relaxed">This will permanently delete {displayName(itemToDelete)}. This cannot be undone, even from Trash.</p></div></div><div className="flex gap-2 mt-5 justify-end"><button onClick={() => { setShowPermanent(false); setItemToDelete(null); }} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded-md px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</button><button onClick={doPermanentDelete} disabled={deleting} className="text-xs font-normal bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-md px-3.5 py-2">{deleting ? 'Deleting...' : 'Delete forever'}</button></div></div></div>
+        <div className="text-xs font-normal bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-md px-3.5 py-2 whitespace-nowrap shrink-0"><div className="bg-white dark:bg-[#182232] rounded-lg p-5 w-full max-w-md shadow-xl"><div className="flex gap-3"><div className="shrink-0 w-10 h-10 rounded-full bg-red-500/15 flex items-center justify-center" aria-hidden="true"><AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" /></div><div className="flex-1 min-w-0"><h3 className="text-sm font-semibold text-slate-900 dark:text-white">Permanently delete this test plan?</h3><p className="text-xs font-normal text-slate-400 dark:text-slate-400 mt-1.5 leading-relaxed">This will permanently delete {displayName(itemToDelete)}. This cannot be undone, even from Trash.</p></div></div><div className="flex gap-2 mt-5 justify-end"><button onClick={() => { setShowPermanent(false); setItemToDelete(null); }} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded-md px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</button><button onClick={doPermanentDelete} disabled={deleting} className="text-xs font-normal bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-md px-3.5 py-2">{deleting ? 'Deleting...' : 'Delete forever'}</button></div></div></div>
       )}
     </div>
   );
