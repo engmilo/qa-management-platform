@@ -60,8 +60,9 @@ export default function RequirementDetailPage() {
           fetch('/api/projects', { cache: 'no-store' }),
         ]);
         const data = await safeJson(res);
-        if (!res.ok) throw new Error(data.error || 'Could not load requirement.');
+        if (!res.ok) throw new Error((data.error || 'Could not load requirement.') + ` (Status: ${res.status})`);
         const projData = await safeJson(projRes).catch(() => ({}));
+        if (!data.requirement) throw new Error('Could not load requirement. API returned OK but no requirement. (Status: ' + res.status + ')');
         setProjects(projData.projects ?? []);
         setReq(data.requirement);
         setForm({
