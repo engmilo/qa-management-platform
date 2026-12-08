@@ -47,7 +47,7 @@ function normReqs(data: unknown): Requirement[] {
     .map((r) => ({
       id: String(r?.id ?? ''),
       project_id: String(r?.project_id ?? r?.projectId ?? ''),
-      label: String(r?.req_key ? `${r.req_key} — ${r.title ?? r.name ?? ''}` : (r?.title ?? r?.name ?? '')),
+      label: String(r?.req_key ? `${r.req_key} â€” ${r.title ?? r.name ?? ''}` : (r?.title ?? r?.name ?? '')),
     }))
     .filter((x) => x.id && x.label);
 }
@@ -61,7 +61,7 @@ export default function AIAssistantPage() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  // Phase B — Generate + Save
+  // Phase B â€” Generate + Save
   const [projects, setProjects] = useState<Project[]>([]);
   const [requirements, setRequirements] = useState<Requirement[]>([]);
   const [genProjectId, setGenProjectId] = useState('');
@@ -178,7 +178,7 @@ const generate = async () => {
         if (!res.ok) throw new Error(d.error || `Could not create ${c.suggestedCaseKey}`);
         created++;
       }
-      setGenMsg(`${created} test case(s) created — open Test Cases to see them, already linked to the requirement.`);
+      setGenMsg(`${created} test case(s) created â€” open Test Cases to see them, already linked to the requirement.`);
       setGenCases([]); setGenSelected([]);
     } catch (err) {
       setGenError(err instanceof Error ? err.message : 'Could not create test cases.');
@@ -199,23 +199,16 @@ const generate = async () => {
           <div className="w-full max-w-none flex flex-col h-full">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
               <div>
-                <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
-                <Sparkles className="w-5 h-5 text-[#667eea]" />
-              </div>
-              <div>
                 <h1 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0"><Sparkles className="shrink-0 w-4 h-4 text-[#276fbf]" /> AI Assistant</h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Generate test cases, summaries, and defect drafts.</p>
-              </div>
-            </div>
               </div>
               <button onClick={clear} className="bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal px-3 py-1.5 rounded inline-flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" /> Clear Chat</button>
             </div>
 
-            {/* Phase B — Generate + Save */}
+            {/* Phase B â€” Generate + Save */}
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 mb-4">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white m-0">Generate Test Cases from a Requirement</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-3">Pick Project + Requirement, Generate full coverage, tick the ones you want, Create Selected — they appear in Test Cases, already linked.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-3">Pick Project + Requirement, Generate full coverage, tick the ones you want, Create Selected â€” they appear in Test Cases, already linked.</p>
               <div className="flex flex-wrap gap-2 items-end">
                 <div>
                   <label className="block text-xs font-normal mb-1">Project</label>
@@ -239,7 +232,7 @@ const generate = async () => {
                   {genCases.map((c) => (
                     <label key={c.suggestedCaseKey} className="flex items-start gap-2 text-xs font-normal cursor-pointer">
                       <input type="checkbox" checked={genSelected.includes(c.suggestedCaseKey)} onChange={() => toggleGen(c.suggestedCaseKey)} className="accent-[#276fbf] mt-0.5" />
-                      <span><b>{c.suggestedCaseKey}</b> — {c.title} <span className="text-slate-500">[{c.priority} / {c.test_type}] — {c.steps.length} steps</span><br /><span className="text-slate-500">{c.description}</span></span>
+                      <span><b>{c.suggestedCaseKey}</b> â€” {c.title} <span className="text-slate-500">[{c.priority} / {c.test_type}] â€” {c.steps.length} steps</span><br /><span className="text-slate-500">{c.description}</span></span>
                     </label>
                   ))}
                   <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded mt-2">{genCreating ? 'Creating...' : `Create Selected (${genSelected.length})`}</button>
@@ -278,7 +271,7 @@ const generate = async () => {
               />
               <button disabled={sending || !input.trim()} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded inline-flex items-center gap-1 shrink-0"><Send className="w-3.5 h-3.5" /> Send</button>
             </form>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Enter to send · Shift + Enter for new line</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Enter to send Â· Shift + Enter for new line</p>
           </div>
         </main>
       </div>

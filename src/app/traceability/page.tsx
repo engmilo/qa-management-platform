@@ -50,7 +50,7 @@ export default function TraceabilityPage() {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 self-center rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
                 <GitBranch className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>

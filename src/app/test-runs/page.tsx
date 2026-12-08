@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CirclePlay } from 'lucide-react';
+import { PlayCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -56,7 +56,7 @@ export default function TestRunsPage() {
               <div>
                 <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
-                <CirclePlay className="w-5 h-5 text-[#667eea]" />
+                <PlayCircle className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Test Runs &amp; Results</h1>
