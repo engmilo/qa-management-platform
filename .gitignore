@@ -14,3 +14,4 @@ make-mh-same-blue.py
 
 # Sentry Config File
 .env.sentry-build-plugin
+*.py
