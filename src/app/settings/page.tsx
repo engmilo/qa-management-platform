@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { Building2, Users, X, AlertTriangle } from 'lucide-react';
+import { Building2, Users, X, AlertTriangle, Settings} from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
 
 type Member = {
@@ -194,8 +194,15 @@ export default function SettingsPage() {
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
           <main className="flex-1 overflow-y-auto p-6">
             <div className="w-full max-w-none">
-              <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Organization Settings</h1>
+              <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
+                <Settings className="w-5 h-5 text-[#667eea]" />
+              </div>
+              <div>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Organization Settings</h1>
               <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5 mb-5">Manage your team workspace profile, permissions, and members</p>
+              </div>
+            </div>
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-8 text-center">
                 <div className="mx-auto w-12 h-12 rounded-full bg-[#eef2ff] dark:bg-[#1f2c3f] flex items-center justify-center mb-4"><Building2 className="w-6 h-6 text-[#667eea]" /></div>
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Create your organization to start</h2>

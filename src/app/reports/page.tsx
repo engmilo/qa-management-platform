@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import { BarChart3 } from 'lucide-react';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 
@@ -122,8 +123,15 @@ export default function ReportsPage() {
           <div className="w-full max-w-none">
             <div className="flex flex-wrap gap-2 items-start justify-between">
               <div>
+                <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
+                <BarChart3 className="w-5 h-5 text-[#667eea]" />
+              </div>
+              <div>
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Reports</h1>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Summary of testing coverage and quality.</p>
+              </div>
+            </div>
               </div>
               <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#182232] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5">
                 <option value="">All Projects</option>

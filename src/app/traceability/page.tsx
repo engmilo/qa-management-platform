@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import { GitBranch } from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -48,8 +49,15 @@ export default function TraceabilityPage() {
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
-            <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Traceability</h1>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
+                <GitBranch className="w-5 h-5 text-[#667eea]" />
+              </div>
+              <div>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Traceability</h1>
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5 mb-4">Requirements to Test Cases to Defects coverage. Link is read from test_case_requirements join table.</p>
+              </div>
+            </div>
             <div className="flex flex-wrap gap-3 items-center justify-between bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mb-4">
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search requirements..." className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-56" />
               <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{loading ? '—' : `${covered} of ${total} covered · ${pct}%`}</p>

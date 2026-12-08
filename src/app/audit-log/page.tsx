@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { Building2 } from 'lucide-react';
+import { Building2, History} from 'lucide-react';
 
 type AuditRow = { id: string; action: string; entity_type: string; entity_name: string | null; user_email: string | null; created_at: string; details: Record<string, unknown> | null; };
 
@@ -57,8 +57,15 @@ export default function AuditLogPage() {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none pb-48">
             <div className="mb-4">
-              <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight m-0">Audit Log</h1>
+              <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
+                <History className="w-5 h-5 text-[#667eea]" />
+              </div>
+              <div>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight m-0">Audit Log</h1>
               <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Track activity across your workspace — newest first</p>
+              </div>
+            </div>
             </div>
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md overflow-visible">
               <div className="p-6">

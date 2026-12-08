@@ -199,8 +199,15 @@ const generate = async () => {
           <div className="w-full max-w-none flex flex-col h-full">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
               <div>
+                <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5 text-[#667eea]" />
+              </div>
+              <div>
                 <h1 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0"><Sparkles className="shrink-0 w-4 h-4 text-[#276fbf]" /> AI Assistant</h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Generate test cases, summaries, and defect drafts.</p>
+              </div>
+            </div>
               </div>
               <button onClick={clear} className="bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal px-3 py-1.5 rounded inline-flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" /> Clear Chat</button>
             </div>

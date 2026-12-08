@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { Search } from 'lucide-react';
+import { Search, FolderKanban} from 'lucide-react';
 
 type Project = {
   id: string;
@@ -66,8 +66,15 @@ export default function ProjectsPage() {
             {/* Title + New Project - aligned like right screen */}
             <div className="flex flex-wrap gap-3 items-start justify-between">
               <div>
+                <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
+                <FolderKanban className="w-5 h-5 text-[#667eea]" />
+              </div>
+              <div>
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Projects</h1>
                 <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your QA projects and track testing progress.</p>
+              </div>
+            </div>
               </div>
               <div className="flex gap-2 items-center">
                 <Link href="/projects/trash" className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
