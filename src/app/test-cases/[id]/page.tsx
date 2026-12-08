@@ -214,7 +214,7 @@ export default function TestCaseDetailPage() {
                       <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 mt-2">Test Case Details</h2>
                       <p className="text-xs text-slate-500 mt-1 font-normal">Change any field and click Save Changes. There is no separate Edit button.</p>
                     </div>
-                    <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
+                    <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
                   </div>
 
                   <div className="p-6 space-y-5">
@@ -277,8 +277,8 @@ export default function TestCaseDetailPage() {
             )}
           </div>
 
-          <ConfirmDialog open={showRemoveStepConfirm} title="Remove this step?" message="This will remove this step. This cannot be undone." confirmLabel="Remove step" deleting={removingStep} onConfirm={confirmRemoveStep} onCancel={() => { setShowRemoveStepConfirm(false); setStepToRemove(null); }} />
-          <ConfirmDialog open={showDeleteConfirm} title="Delete this test case?" message="This will permanently delete this test case. This cannot be undone." confirmLabel="Delete test case" deleting={deleting} onConfirm={removeTestCase} onCancel={() => setShowDeleteConfirm(false)} />
+          <ConfirmDialog open={showRemoveStepConfirm} title="Remove this step?" message="This will remove this step. You can restore it from Trash." confirmLabel="Remove step" deleting={removingStep} onConfirm={confirmRemoveStep} onCancel={() => { setShowRemoveStepConfirm(false); setStepToRemove(null); }} />
+          <ConfirmDialog open={showDeleteConfirm} title="Move this test case to Trash?" message="This will permanently delete this test case. You can restore it from Trash." confirmLabel="Delete test case" deleting={deleting} onConfirm={removeTestCase} onCancel={() => setShowDeleteConfirm(false)} />
         </main>
       </div>
     </div>

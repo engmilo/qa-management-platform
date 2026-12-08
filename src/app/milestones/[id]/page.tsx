@@ -139,7 +139,7 @@ export default function MilestoneDetailPage() {
                       <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Milestone Details</h2>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-normal">Status: {rel.status?.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</p>
                     </div>
-                    <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
+                    <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
                   </div>
                   <div className="p-6 space-y-5">
                     <FormField label="VERSION NAME *">
@@ -175,7 +175,7 @@ export default function MilestoneDetailPage() {
               </form>
             )}
           </div>
-          <ConfirmDialog open={showDeleteConfirm} title="Delete this milestone?" message="This will permanently delete this milestone. Test plans linked to it will lose their milestone link. This cannot be undone." confirmLabel="Delete milestone" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />
+          <ConfirmDialog open={showDeleteConfirm} title="Move this milestone to Trash?" message="This will permanently delete this milestone. Test plans linked to it will lose their milestone link. You can restore it from Trash." confirmLabel="Delete milestone" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />
         </main>
       </div>
     </div>

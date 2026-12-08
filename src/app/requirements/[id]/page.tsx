@@ -126,7 +126,7 @@ export default function RequirementDetailPage() {
                     
                     <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1">This page is already in edit mode — change any field and click Save Changes. There is no separate Edit button.</p>
                   </div>
-                  <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
+                  <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
                 </div>
                 <div className="p-6 space-y-5">
                   <div><label className={labelCls}>Title *</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required className={inputCls} /></div>
@@ -153,7 +153,7 @@ export default function RequirementDetailPage() {
               </div>
             </form>
           )}
-          <ConfirmDialog open={showDeleteConfirm} title="Delete this requirement?" message="This will permanently delete this requirement and unlink it from any test cases. This cannot be undone." confirmLabel="Delete requirement" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />
+          <ConfirmDialog open={showDeleteConfirm} title="Move this requirement to Trash?" message="This will permanently delete this requirement and unlink it from any test cases. You can restore it from Trash." confirmLabel="Delete requirement" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />
         </div></main></div></div>
   );
 }

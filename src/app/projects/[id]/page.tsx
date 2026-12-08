@@ -146,7 +146,7 @@ export default function ProjectDetailsPage() {
                 <form onSubmit={save}>
                   <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
                     <div className="px-6 py-4 dark:border-[#28374d]">
-                      <div className="flex justify-between items-start"><h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Project Details</h1><button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" /> Delete</button></div>
+                      <div className="flex justify-between items-start"><h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Project Details</h1><button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button></div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Create a repository for your test suites, runs, and cases</p>
                     </div>
                     <div className="p-6 space-y-5">
@@ -186,7 +186,7 @@ export default function ProjectDetailsPage() {
             ) : null}
           </div>
         
-        <ConfirmDialog open={showDeleteConfirm} title="Delete this project?" message="This will permanently delete this project and all its requirements, test cases, test plans, test runs and defects. This cannot be undone." confirmLabel="Delete project" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} /></main>
+        <ConfirmDialog open={showDeleteConfirm} title="Move this project to Trash?" message="This will permanently delete this project and all its requirements, test cases, test plans, test runs and defects. You can restore it from Trash." confirmLabel="Delete project" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} /></main>
       </div>
     </div>
   );

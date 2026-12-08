@@ -176,7 +176,7 @@ export default function TestRunDetailPage() {
                 <span className={`inline-block px-3 py-1.5 rounded text-xs font-normal ${isCompleted ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{(run?.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span>
                 {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="text-xs font-normal bg-amber-500 hover:bg-amber-600 text-white rounded px-3 py-1.5 disabled:opacity-50">{reopening ? 'Reopening...' : 'Reopen Run'}</button>}
                 {!isCompleted && <button onClick={() => setShowComplete(true)} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-1.5">Complete Run</button>}
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-1.5"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-1.5"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
                 <Link href="/test-runs/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-1.5">+ New Run</Link>
               </div>
             </div>
@@ -295,7 +295,7 @@ export default function TestRunDetailPage() {
         </div>
       )}
 
-      <ConfirmDialog open={showDelete} title="Delete this test run?" message="This cannot be undone." confirmLabel="Delete" deleting={deleting} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
+      <ConfirmDialog open={showDelete} title="Move this test run to Trash?" message="You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
     </div>
   );
 }

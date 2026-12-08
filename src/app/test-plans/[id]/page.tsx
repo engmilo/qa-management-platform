@@ -121,7 +121,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{projectName(form.project_id)}{form.milestone_id ? ` · Milestone: ${releaseName(form.milestone_id)}` : ''}</p>
                 </div>
                 {/* FIX: Delete = solid red like Projects / Milestones / Requirements. Remove below stays plain red text. */}
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><TrashIcon /><span>Delete</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><TrashIcon /><span>Move to Trash</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
                 <div><label className={labelCls}>Title *</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls + ' mt-1'} /></div>
@@ -181,7 +181,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
           </div>
         </main>
       </div>
-      <ConfirmDialog open={showDelete} title="Delete this test plan?" message="This will permanently delete this test plan. This cannot be undone." confirmLabel="Delete" deleting={false} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
+      <ConfirmDialog open={showDelete} title="Move this test plan to Trash?" message="This will permanently delete this test plan. You can restore it from Trash." confirmLabel="Move to Trash" deleting={false} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
       <ConfirmDialog open={showRemove && !!suiteToRemove} title="Remove suite from plan?" message={suiteToRemove ? `Remove ${suiteToRemove.name} from this plan? The suite itself will not be deleted.` : ''} confirmLabel="Remove" deleting={false} onConfirm={async () => { const sid = suiteToRemove?.id; if (!sid) return; setShowRemove(false); try { const res = await fetch(`/api/test-suites/${sid}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_plan_id: null, plan_id: null }) }); if (!res.ok) throw new Error(); setSuites(suites.filter((x: Suite) => x.id !== sid)); setSaved(true); setTimeout(() => setSaved(false), 3000); } catch { setError('Remove failed'); } setSuiteToRemove(null); }} onCancel={() => { setShowRemove(false); setSuiteToRemove(null); }} />
     </div>
   );
