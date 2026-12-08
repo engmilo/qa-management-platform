@@ -323,7 +323,7 @@ export default function SettingsPage() {
       {pendingDeactivate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setPendingDeactivate(null)}>
           <div className="w-full max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-xl p-5" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between mb-3">
+            <div className="flex items-start justify-between mb-3 flex-nowrap">
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full font-normal bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-red-600" /></span>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Deactivate member?</h3>
