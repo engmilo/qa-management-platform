@@ -41,6 +41,10 @@ export default function RequirementDetailPage() {
   const [deleting, setDeleting] = useState(false);
   const [form, setForm] = useState({ title: '', description: '', priority: 'medium', status: 'draft', type: 'functional', project_id: '' });
 
+  // Safe JSON: API can return empty body (500 / stale .next) -> res.json() throws
+  // 'Unexpected end of JSON input'. Parse text instead, return {} if empty.
+  const safeJson = async (r: Response) => { const txt = await r.text(); try { return txt ? JSON.parse(txt) : {}; } catch { return {}; } };
+
   // AUTO_DISMISS_BANNERS - success banners disappear after 4s, no refresh needed
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 4000); return () => clearTimeout(t); }, [saved]);
 
@@ -55,9 +59,9 @@ export default function RequirementDetailPage() {
           fetch(`/api/requirements/${id}`, { cache: 'no-store' }),
           fetch('/api/projects', { cache: 'no-store' }),
         ]);
-        const data = await res.json();
+        const data = await safeJson(res);
         if (!res.ok) throw new Error(data.error || 'Could not load requirement.');
-        const projData = await projRes.json().catch(() => ({}));
+        const projData = await safeJson(projRes).catch(() => ({}));
         setProjects(projData.projects ?? []);
         setReq(data.requirement);
         setForm({
@@ -78,7 +82,7 @@ export default function RequirementDetailPage() {
     setSaving(true); setError(''); setSaved(false);
     try {
       const res = await fetch(`/api/requirements/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
-      const data = await res.json();
+      const data = await safeJson(res);
       if (!res.ok) throw new Error(data.error || 'Could not save.');
       setReq(data.requirement); setSaved(true);
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not save.'); }
@@ -89,7 +93,7 @@ export default function RequirementDetailPage() {
     setDeleting(true);
     try {
       const res = await fetch(`/api/requirements/${id}`, { method: 'DELETE' });
-      const data = await res.json();
+      const data = await safeJson(res);
       if (!res.ok) { setError(data.error || 'Could not delete.'); setShowDeleteConfirm(false); return; }
       router.push('/requirements');
     } finally { setDeleting(false); }
@@ -114,7 +118,7 @@ export default function RequirementDetailPage() {
             <Link href="/requirements" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline inline-flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Requirements</Link>
             
           </div>
-          <h1 className="text-base font-bold text-slate-900 dark:text-white mb-5">{req?.title || req?.req_key || 'Requirement Details'}</h1>
+          <h1 className="text-base font-bold text-slate-900 dark:text-white mb-5">{req?.title || (req as any)?.req_key || (req as any)?.key || (req as any)?.code || 'Requirement Details'}</h1>
           {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{error}</div>}
           {saved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs">Saved.</div>}
           {req && (
@@ -122,7 +126,7 @@ export default function RequirementDetailPage() {
               <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md shadow-sm dark:shadow-none overflow-hidden">
                 <div className="bg-white dark:bg-[#182232] px-6 py-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex justify-between items-start">
                   <div>
-                    <span className="font-mono text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] bg-[#eff6ff] dark:bg-[#172739] border border-[#d2e3f5] dark:border-[#233f5d] px-2 py-1 rounded">{req.req_key}</span>
+                    <span className="font-mono text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] bg-[#eff6ff] dark:bg-[#172739] border border-[#d2e3f5] dark:border-[#233f5d] px-2 py-1 rounded">{(req.req_key || (req as any).key || (req as any).code || '')}</span>
                     
                     <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1">This page is already in edit mode — change any field and click Save Changes. There is no separate Edit button.</p>
                   </div>
@@ -153,7 +157,7 @@ export default function RequirementDetailPage() {
               </div>
             </form>
           )}
-          <ConfirmDialog open={showDeleteConfirm} title="Move this requirement to Trash?" message="This will permanently delete this requirement and unlink it from any test cases. You can restore it from Trash." confirmLabel="Delete requirement" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />
+          <ConfirmDialog open={showDeleteConfirm} title="Move this requirement to Trash?" message="This will move this requirement to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />
         </div></main></div></div>
   );
 }
