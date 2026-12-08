@@ -19,6 +19,8 @@ function labelFor(action: string): string {
   if (action.endsWith('.move_to_trash')) return 'Moved to Trash';
   if (action.endsWith('.restore')) return 'Restored from Trash';
   if (action.endsWith('.delete_forever')) return 'Deleted forever';
+  // Milestones / Releases backend uses delete_permanent, same meaning as delete_forever
+  if (action.endsWith('.delete_permanent')) return 'Deleted forever';
   if (action.endsWith('.delete')) return 'Deleted';
   return action;
 }
