@@ -9,16 +9,32 @@ interface ProjectRow {
 
 // Releases = Milestones in TestRail terms.
 // GET /api/releases?projectId=
+// GET /api/releases?trash=true -> only Trash
+// GET /api/releases -> only active
 export async function GET(request: NextRequest) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const projectId = request.nextUrl.searchParams.get('projectId');
+  const trash = request.nextUrl.searchParams.get('trash') === 'true';
   let q = supabase.from('releases').select('*').order('release_date', { ascending: true });
   if (projectId) q = q.eq('project_id', projectId);
+  // Trash support - same as Projects / Milestones
+  if (trash) {
+    q = q.not('deleted_at', 'is', null);
+  } else {
+    q = q.is('deleted_at', null);
+  }
   const { data, error } = await q;
   if (error) return NextResponse.json({ error: 'Could not load milestones.' }, { status: 500 });
-  return NextResponse.json({ releases: data ?? [] });
+  // Map version_name -> name / title so Trash doesn't show "Untitled"
+  const mapped = (data ?? []).map((r: any) => ({
+    ...r,
+    name: r.version_name ?? r.name ?? r.title ?? '',
+    title: r.version_name ?? r.title ?? r.name ?? '',
+    milestone: r,
+  }));
+  return NextResponse.json({ releases: mapped, milestones: mapped });
 }
 
 // POST /api/releases { projectId, versionName, description?, startDate?, releaseDate?, status? }
@@ -43,6 +59,6 @@ export async function POST(request: NextRequest) {
     status: typeof body.status === 'string' ? body.status : 'planning',
   }).select().single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ release: rel }, { status: 201 });
+  const mapped = { ...(rel as any), name: (rel as any).version_name, title: (rel as any).version_name };
+  return NextResponse.json({ release: mapped, milestone: mapped }, { status: 201 });
 }
-
