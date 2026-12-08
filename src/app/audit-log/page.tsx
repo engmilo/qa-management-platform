@@ -67,8 +67,11 @@ export default function AuditLogPage() {
   const filtered = (logs ?? []).filter((log: any) => {
     const actionKey = getFilterAction(log.action ?? log.actionType ?? '');
     if (filterAction !== 'all' && actionKey !== filterAction) return false;
-    const typeVal = (log.entityType ?? log.type ?? '').toLowerCase().replace(/\s+/g, '_');
-    if (filterType !== 'all' && typeVal !== filterType) return false;
+    const __rawType = (log as any).entity_type ?? (log as any).entityType ?? (log as any).type ?? (log as any).resource_type ?? (log as any).resourceType ?? (log as any).category ?? (typeof (log as any).action === 'string' ? String((log as any).action).split('.')[0] : '');
+    const __norm = (v: any) => String(v ?? '').toLowerCase().trim().replace(/[\s-]+/g, '_').replace(/s$/, '');
+    const typeVal = __norm(__rawType);
+    const typeFilterNorm = __norm(filterType);
+    if (filterType !== 'all' && typeVal !== typeFilterNorm) return false;
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       const hay = ((log.entityName ?? log.item ?? log.entity_name ?? '') + ' ' + (log.userEmail ?? log.user_email ?? log.by ?? '') + ' ' + (log.action ?? '')).toLowerCase();
