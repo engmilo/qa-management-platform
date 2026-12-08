@@ -133,7 +133,7 @@ export default function DefectDetailPage() {
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <label className="text-xs font-normal">Steps to Reproduce</label>
-                        <button type="button" onClick={addStep} className="text-xs text-[#276fbf] font-semibold">+ Add Step</button>
+                        <button type="button" onClick={addStep} className="text-xs text-[#276fbf] font-normal">+ Add Step</button>
                       </div>
                       {steps.length === 0 ? <p className="text-xs text-slate-500 dark:text-slate-400">No steps yet. Click + Add Step.</p> : steps.map((step, index) => (
                         <div key={index} className="flex items-start gap-2 mb-2">
