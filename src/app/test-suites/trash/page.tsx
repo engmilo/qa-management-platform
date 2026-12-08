@@ -99,7 +99,7 @@ export default function TestSuitesTrashPage() {
                     <th className="px-4 py-2.5">Name</th>
                     <th className="px-4 py-2.5">Cases</th>
                     <th className="px-4 py-2.5">Deleted</th>
-                    <th className="px-4 py-2.5">Actions</th>
+                    <th className="px-4 py-2.5" text-right>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -108,8 +108,8 @@ export default function TestSuitesTrashPage() {
                       <td className="px-4 py-3 text-sm font-normal text-slate-900 dark:text-white">{x.name}</td>
                       <td className="px-4 py-3">{x.caseCount ?? x.cases?.length ?? 0}</td>
                       <td className="px-4 py-3">{x.deleted_at ? new Date(x.deleted_at).toLocaleString() : '-'}</td>
-                      <td className="px-4 py-3">
-                        <div className="flex gap-2 whitespace-nowrap">
+                      <td className="text-right px-4 py-3">
+                        <div className="flex gap-2 whitespace-nowrap justify-end">
                           <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded px-3 py-1.5 whitespace-nowrap shrink-0">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
                           <button onClick={() => { setSuiteToDelete(x); setShowPermanent(true); }} className="text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-1.5 whitespace-nowrap shrink-0">Delete forever</button>
                         </div>
