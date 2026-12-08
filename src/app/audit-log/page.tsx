@@ -43,6 +43,7 @@ export default function AuditLogPage() {
 
   const [filterAction, setFilterAction] = useState('all');
   const [filterType, setFilterType] = useState('all');
+  const [filterBy, setFilterBy] = useState('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -64,6 +65,7 @@ export default function AuditLogPage() {
     if (s.includes('update') || s.includes('edit')) return 'updated';
     return s;
   };
+  const distinctUsers = Array.from(new Set((logs ?? []).map((log: any) => (log as any).userEmail ?? (log as any).user_email ?? (log as any).by ?? (log as any).userName ?? '').filter(Boolean))).sort();
   const filtered = (logs ?? []).filter((log: any) => {
     const actionKey = getFilterAction(log.action ?? log.actionType ?? '');
     if (filterAction !== 'all' && actionKey !== filterAction) return false;
@@ -72,6 +74,8 @@ export default function AuditLogPage() {
     const typeVal = __norm(__rawType);
     const typeFilterNorm = __norm(filterType);
     if (filterType !== 'all' && typeVal !== typeFilterNorm) return false;
+    const byVal = (log as any).userEmail ?? (log as any).user_email ?? (log as any).by ?? (log as any).userName ?? '';
+    if (filterBy !== 'all' && byVal !== filterBy) return false;
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       const hay = ((log.entityName ?? log.item ?? log.entity_name ?? '') + ' ' + (log.userEmail ?? log.user_email ?? log.by ?? '') + ' ' + (log.action ?? '')).toLowerCase();
@@ -79,7 +83,7 @@ export default function AuditLogPage() {
     }
     return true;
   });
-  const hasFilter = filterAction !== 'all' || filterType !== 'all' || search.trim() !== '';
+  const hasFilter = filterAction !== 'all' || filterType !== 'all' || filterBy !== 'all' || search.trim() !== '';
 
   return (
     <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -115,7 +119,11 @@ export default function AuditLogPage() {
                     {error && (<div className="p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{error}</div>)}
                     {loading ? (<p className="text-xs text-slate-500">Loading…</p>) : logs.length === 0 ? (<p className="text-xs text-slate-500">No audit entries yet. Create a project, a test case, a defect, or move a suite to Trash to create the first entry.</p>) : (
                       <div className="overflow-x-auto">
-                        <div className="flex flex-wrap gap-2 items-center mt-4"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by item or user..." className="flex-1 min-w-[180px] border rounded px-3 py-1.5 text-xs" /><select value={filterAction} onChange={(e) => setFilterAction(e.target.value)} className="border rounded px-2 py-1.5 text-xs"><option value="all">All Actions</option><option value="created">Created</option><option value="deleted">Deleted</option><option value="deleted_forever">Deleted forever</option><option value="moved_to_trash">Moved to Trash</option><option value="restored">Restored from Trash</option><option value="updated">Updated</option></select><select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="border rounded px-2 py-1.5 text-xs"><option value="all">All Types</option><option value="project">Project</option><option value="requirement">Requirement</option><option value="test_plan">Test Plan</option><option value="test_suite">Test Suite</option><option value="test_case">Test Case</option><option value="test_run">Test Run</option><option value="defect">Defect</option><option value="milestone">Milestone</option></select>{hasFilter && <button onClick={() => { setFilterAction('all'); setFilterType('all'); setSearch(''); }} className="text-xs border rounded px-3 py-1.5">Clear</button>}</div>
+                        <div className="flex flex-wrap gap-2 items-center mt-4"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter by Item..." className="flex-1 min-w-[180px] border rounded px-3 py-1.5 text-xs" /><select value={filterAction} onChange={(e) => setFilterAction(e.target.value)} className="border rounded px-2 py-1.5 text-xs"><option value="all">All Actions</option><option value="created">Created</option><option value="deleted">Deleted</option><option value="deleted_forever">Deleted forever</option><option value="moved_to_trash">Moved to Trash</option><option value="restored">Restored from Trash</option><option value="updated">Updated</option></select><select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="border rounded px-2 py-1.5 text-xs"><option value="all">All Types</option><option value="project">Project</option><option value="requirement">Requirement</option><option value="test_plan">Test Plan</option><option value="test_suite">Test Suite</option><option value="test_case">Test Case</option><option value="test_run">Test Run</option><option value="defect">Defect</option><option value="milestone">Milestone</option></select>
+        <select value={filterBy} onChange={(e) => setFilterBy(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal">
+          <option value="all">All Users</option>
+          {distinctUsers.map((u: string) => (<option key={u} value={u}>{u}</option>))}
+        </select>{hasFilter && <button onClick={() => { setFilterAction('all'); setFilterType('all'); setSearch(''); setFilterBy('all'); }} className="text-xs border rounded px-3 py-1.5">Clear</button>}</div>
       <table className="w-full text-xs">
                           <thead><tr className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-700"><th className="py-2 pr-4 font-medium">Date</th><th className="py-2 pr-4 font-medium">Action</th><th className="py-2 pr-4 font-medium">Type</th><th className="py-2 pr-4 font-medium">Item</th><th className="py-2 pr-4 font-medium">By</th></tr></thead>
                           <tbody>{filtered.map((row) => (<tr key={row.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleString()}</td><td className="py-2 pr-4">{labelFor(row.action)}</td><td className="py-2 pr-4">{typeLabel(row.entity_type)}</td><td className="py-2 pr-4">{row.entity_name ?? '—'}</td><td className="py-2 pr-4">{row.user_email ?? '—'}</td></tr>))}</tbody>
