@@ -12,6 +12,12 @@ interface TrashedItem {
   description?: string | null;
   code?: string | null;
   key?: string | null;
+  summary?: string | null;
+  requirement_key?: string | null;
+  defect_key?: string | null;
+  test_case_key?: string | null;
+  test_plan_key?: string | null;
+  test_run_key?: string | null;
   deleted_at?: string | null;
 }
 
@@ -25,7 +31,7 @@ export default function TestPlansTrashPage() {
   const [itemToDelete, setItemToDelete] = useState<TrashedItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const displayName = (x: TrashedItem) => x.name || x.title || 'Untitled';
+  const displayName = (x: TrashedItem) => x.title || x.name || (x as any).summary || 'Untitled';
   const secondValue = (x: TrashedItem) => x.description || '-';
 
   const load = async () => {

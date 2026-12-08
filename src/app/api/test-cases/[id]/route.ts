@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logAudit } from '@/lib/audit-log';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError, UUID_RE } from '@/lib/auth/require-org-permission';
 
@@ -152,7 +153,20 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     if (__softError) return NextResponse.json({ error: __softError.message }, { status: 400 });
     return NextResponse.json({ deleted: true, trashed: true });
   }
-const { error } = await supabase.from('test_cases').delete().eq('id', params.id);
+const { data: __existing } = await supabase.from('test_cases').select('*').eq('id', params.id).maybeSingle();
+  const { error } = await supabase.from('test_cases').delete().eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  try {
+    await logAudit(supabase, {
+      organizationId: ( __existing as any)?.organization_id,
+      userId: user.id,
+      userEmail: user.email,
+      action: 'test_case.delete_permanent',
+      entityType: 'test_case',
+      entityId: params.id,
+      entityName: (__existing as any)?.title ?? (__existing as any)?.name ?? (__existing as any)?.summary ?? '',
+      details: {},
+    });
+  } catch {}
   return NextResponse.json({ deleted: true });
 }

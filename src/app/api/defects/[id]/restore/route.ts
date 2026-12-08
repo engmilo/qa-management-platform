@@ -8,7 +8,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const { data: item } = await supabase.from('defects').select('id, organization_id, name, title, deleted_at').eq('id', params.id).maybeSingle();
+  const { data: item } = await supabase.from('defects').select('id, organization_id, deleted_at').eq('id', params.id).maybeSingle();
   if (!item) return NextResponse.json({ error: 'Defect not found.' }, { status: 404 });
   try { await requireOrgPermission(supabase, user.id, (item as any).organization_id, 'canDeleteDefect'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const { data: restored, error } = await supabase.from('defects').update({ deleted_at: null }).eq('id', params.id).select().single();
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       action: 'defect.restore',
       entityType: 'defect',
       entityId: params.id,
-      entityName: (item as any).name ?? (item as any).title ?? '',
+      entityName: (restored as any)?.title ?? (restored as any)?.name ?? (restored as any)?.summary ?? (item as any)?.title ?? (item as any)?.name ?? (item as any)?.summary ?? '',
       details: {},
     });
   } catch {}
