@@ -31,6 +31,7 @@ export default function TestRunDetailPage() {
   const [showDelete, setShowDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [runMsg, setRunMsg] = useState('');
+  const [execStatusFilter, setExecStatusFilter] = useState('');
   const savedBannerCls = "mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs";
   const errorBannerCls = "mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs";
 
@@ -135,6 +136,10 @@ export default function TestRunDetailPage() {
     return getCode(a).localeCompare(getCode(b), undefined, { numeric: true, sensitivity: 'base' });
   });
 
+  // Filter executions by result status: All / Passed / Failed / Blocked / Not Run
+  // This is how you find the 5 Blocked from the PASS RATE card - select Blocked here.
+  const filteredExecs = execStatusFilter ? sortedExecs.filter((e) => e.status === execStatusFilter) : sortedExecs;
+
   const badge = (s: string) => {
     const v = s.toLowerCase();
     if (v === 'passed') return 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300';
@@ -190,12 +195,31 @@ export default function TestRunDetailPage() {
               {isCompleted && <p className="text-xs font-normal text-amber-600 dark:text-amber-400 mt-2">Run is Completed — click Reopen Run to change results.</p>}
             </div>
 
+            {/* Filter executions by Result - to find Blocked from PASS RATE card, select Blocked */}
+            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4 flex flex-wrap gap-3 items-center">
+              <label className="text-xs font-normal text-slate-500 dark:text-slate-400">Filter by Result:</label>
+              <select
+                value={execStatusFilter}
+                onChange={(e) => setExecStatusFilter(e.target.value)}
+                className="h-9 bg-slate-100 dark:bg-[#0B1220] border border-[#e2e8f0] dark:border-[#1E293B] rounded-lg px-3 text-[13px] font-normal text-slate-700 dark:text-slate-200 focus:outline-none"
+              >
+                <option value="">All Results ({execs.length})</option>
+                <option value="passed">Passed ({passed})</option>
+                <option value="failed">Failed ({failed})</option>
+                <option value="blocked">Blocked ({blocked})</option>
+                <option value="not_run">Not Run ({notRun})</option>
+              </select>
+              {execStatusFilter && (
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">Showing {filteredExecs.length} of {execs.length} executions</span>
+              )}
+            </div>
+
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden mt-4">
               <h2 className="text-base font-bold px-4 py-3 border-b border-slate-200 dark:border-slate-700/50 text-slate-900 dark:text-white">Execution History — Test Cases</h2>
               <table className="w-full text-xs font-normal">
                 <thead><tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400"><th className="px-4 py-2.5 font-bold">Test Case</th><th className="px-4 py-2.5 font-bold">Result</th><th className="px-4 py-2.5 font-bold">Actions</th></tr></thead>
                 <tbody>
-                  {sortedExecs.map((ex) => {
+                  {filteredExecs.map((ex) => {
                     const tc: TestCaseInfo = caseById[String(ex.test_case_id)] ?? ex.test_case ?? {};
                     const code = tc.case_key ?? tc.code ?? '';
                     const title = tc.title ?? (code ? '' : ex.test_case_id);
@@ -235,11 +259,12 @@ export default function TestRunDetailPage() {
                     );
                   })}
                   {execs.length === 0 && <tr><td colSpan={3} className="px-4 py-6 text-center font-normal text-slate-500">No executions in this run yet.</td></tr>}
+                  {execs.length > 0 && filteredExecs.length === 0 && <tr><td colSpan={3} className="px-4 py-6 text-center font-normal text-slate-500">No executions match this filter.</td></tr>}
                 </tbody>
               </table>
             </div>
 
-            {!isCompleted && sortedExecs.filter((ex) => expanded[ex.id] && (stepsByExec[ex.id]?.length ?? 0) > 0).map((ex) => {
+            {!isCompleted && filteredExecs.filter((ex) => expanded[ex.id] && (stepsByExec[ex.id]?.length ?? 0) > 0).map((ex) => {
               const tc: TestCaseInfo = caseById[String(ex.test_case_id)] ?? ex.test_case ?? {};
               const code = tc.case_key ?? tc.code ?? '';
               return (
