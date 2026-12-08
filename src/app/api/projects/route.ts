@@ -7,8 +7,7 @@ interface MembershipRow {
   organization_id: string;
 }
 
-export async function GET(_request: NextRequest) {
-  void _request;
+export async function GET(request: NextRequest) {
   const cookieStore = cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -46,12 +45,25 @@ export async function GET(_request: NextRequest) {
 
   const orgIds = (memberships as MembershipRow[]).map(m => m.organization_id);
 
-  // Fetch projects with RLS enforcement
-  const { data: projects, error } = await supabase
+  // Trash support - same as Test Suites
+  // GET /api/projects?trash=true -> only deleted (deleted_at NOT NULL)
+  // GET /api/projects (no trash) -> only active (deleted_at IS NULL)
+  const { searchParams } = new URL(request.url);
+  const trash = searchParams.get('trash') === 'true';
+
+  let query = supabase
     .from('projects')
     .select('*')
     .in('organization_id', orgIds)
     .order('created_at', { ascending: false });
+
+  if (trash) {
+    query = query.not('deleted_at', 'is', null);
+  } else {
+    query = query.is('deleted_at', null);
+  }
+
+  const { data: projects, error } = await query;
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
