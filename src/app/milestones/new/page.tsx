@@ -47,6 +47,9 @@ export default function NewMilestonePage() {
     }
   };
 
+  // Same label style as New Requirement / New Defect
+  const labelCls = 'block text-xs font-semibold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-slate-300';
+
   return (
     <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
@@ -56,68 +59,73 @@ export default function NewMilestonePage() {
             <div className="flex items-center gap-2 text-xs text-slate-500 mb-4">
               <Link href="/milestones" className="text-[#276fbf] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to Milestones</Link>
             </div>
-            <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 mb-1">New Milestone</h1>
-            <p className="text-xs text-slate-500 mb-5 font-normal">Create a milestone for a project.</p>
             {error && <div role="alert" className="mb-4 p-3 bg-red-50 text-red-700 border border-red-200 rounded text-xs">{error}</div>}
             <form onSubmit={save}>
-              <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-6 space-y-5">
-                <div>
-                  <label className="block text-xs font-normal mb-1.5">Project *</label>
-                  <select value={form.project_id} onChange={(e) => setForm({ ...form, project_id: e.target.value })} required className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] rounded px-3 py-2 text-xs font-normal">
-                    <option value="">Select project</option>
-                    {projects.map((p) => <option key={p.id} value={p.id}>{p.key} — {p.name}</option>)}
-                  </select>
+              <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
+                {/* Header INSIDE card, like New Requirement */}
+                <div className="bg-white dark:bg-[#182232] px-6 py-4 border-b border-[#e2e8f0] dark:border-[#28374d]">
+                  <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">New Milestone</h1>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">Create a milestone for a project.</p>
                 </div>
-                <div>
-                  <label className="block text-xs font-normal mb-1.5">Name *</label>
-                  <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required placeholder="e.g. Beta Release" className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-sm" />
-                </div>
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="p-6 space-y-5">
                   <div>
-                    <label className="block text-xs font-normal mb-1.5">Status</label>
-                    <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] rounded px-3 py-2 text-xs font-normal">
-                      <option value="planned">Planned</option>
-                      <option value="planning">Planning</option>
-                      <option value="in_progress">In Progress</option>
-                      <option value="completed">Completed</option>
-                      <option value="delayed">Delayed</option>
-                      <option value="cancelled">Cancelled</option>
-                      <option value="released">Released</option>
-                      <option value="archived">Archived</option>
+                    <label className={labelCls}>Project *</label>
+                    <select value={form.project_id} onChange={(e) => setForm({ ...form, project_id: e.target.value })} required className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] rounded px-3 py-2 text-xs font-normal">
+                      <option value="">Select project</option>
+                      {projects.map((p) => <option key={p.id} value={p.id}>{p.key} — {p.name}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-normal mb-1.5">Due Date</label>
-                    <div className="relative">
-                      <input
-                        ref={dateRef}
-                        type="date"
-                        value={form.due_date}
-                        onChange={(e) => setForm({ ...form, due_date: e.target.value })}
-                        onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
-                        style={{ colorScheme: 'light dark' }}
-                        className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded pl-3 pr-10 py-2 text-sm cursor-pointer [color-scheme:dark] [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
-                      />
-                      <button
-                        type="button"
-                        aria-label="Open calendar"
-                        onClick={() => dateRef.current?.showPicker?.()}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white dark:text-slate-300 dark:hover:text-white p-0.5"
-                      >
-                        <Calendar className="w-4 h-4" />
-                      </button>
+                    <label className={labelCls}>Name *</label>
+                    <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required placeholder="e.g. Beta Release" className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-sm" />
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className={labelCls}>Status</label>
+                      <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] rounded px-3 py-2 text-xs font-normal">
+                        <option value="planned">Planned</option>
+                        <option value="planning">Planning</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="delayed">Delayed</option>
+                        <option value="cancelled">Cancelled</option>
+                        <option value="released">Released</option>
+                        <option value="archived">Archived</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelCls}>Due Date</label>
+                      <div className="relative">
+                        <input
+                          ref={dateRef}
+                          type="date"
+                          value={form.due_date}
+                          onChange={(e) => setForm({ ...form, due_date: e.target.value })}
+                          onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+                          style={{ colorScheme: 'light dark' }}
+                          className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded pl-3 pr-10 py-2 text-sm cursor-pointer [color-scheme:dark] [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                        />
+                        <button
+                          type="button"
+                          aria-label="Open calendar"
+                          onClick={() => dateRef.current?.showPicker?.()}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white dark:text-slate-300 dark:hover:text-white p-0.5"
+                        >
+                          <Calendar className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-normal mb-1.5">Description</label>
-                  <AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={4} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-sm resize-none overflow-hidden" />
+                  <div>
+                    <label className={labelCls}>Description</label>
+                    <AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={4} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-sm resize-none overflow-hidden" />
+                  </div>
                 </div>
               </div>
               <div className="mt-6 flex gap-2">
-  <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Creating...' : 'Create Milestone'}</button>
-  <Link href="/milestones" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
-</div>
+                <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Creating...' : 'Create Milestone'}</button>
+                <Link href="/milestones" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
+              </div>
             </form>
           </div>
         </main>
