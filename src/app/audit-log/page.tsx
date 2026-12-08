@@ -78,7 +78,7 @@ export default function AuditLogPage() {
     if (filterBy !== 'all' && byVal !== filterBy) return false;
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      const hay = ((log.entityName ?? log.item ?? log.entity_name ?? '') + ' ' + (log.userEmail ?? log.user_email ?? log.by ?? '') + ' ' + (log.action ?? '')).toLowerCase();
+      const hay = String((log as any).entity_name ?? (log as any).entityName ?? (log as any).item ?? (log as any).name ?? (log as any).title ?? '').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
