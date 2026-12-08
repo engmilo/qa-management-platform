@@ -3,11 +3,14 @@ import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError, UUID_RE } from '@/lib/auth/require-org-permission';
 
 export async function GET(request: NextRequest) {
+  const __trash = new URL(request.url).searchParams.get('trash') === 'true';
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const projectId = request.nextUrl.searchParams.get('projectId');
   let query = supabase.from('test_runs').select('*, projects(id,name,key)').order('started_at', { ascending: false });
+  if (__trash) { query = query.not('deleted_at', 'is', null); } else { query = query.is('deleted_at', null); }
+
   if (projectId) query = query.eq('project_id', projectId);
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: 'Could not load test runs.' }, { status: 500 });

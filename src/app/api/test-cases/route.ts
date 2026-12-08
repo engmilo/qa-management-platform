@@ -7,12 +7,15 @@ interface StepInput {
 }
 
 export async function GET(request: NextRequest) {
+  const __trash = new URL(request.url).searchParams.get('trash') === 'true';
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const projectId = request.nextUrl.searchParams.get('projectId');
   let query = supabase.from('test_cases').select('*').order('case_key', { ascending: true });
+  if (__trash) { query = query.not('deleted_at', 'is', null); } else { query = query.is('deleted_at', null); }
+
   if (projectId) query = query.eq('project_id', projectId);
 
   const { data, error } = await query;

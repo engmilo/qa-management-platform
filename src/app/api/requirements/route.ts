@@ -3,6 +3,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
 export async function GET(request: NextRequest) {
+  const __trash = new URL(request.url).searchParams.get('trash') === 'true';
   const cookieStore = cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -32,6 +33,8 @@ export async function GET(request: NextRequest) {
   const projectId = searchParams.get('projectId');
 
   let query = supabase.from('requirements').select('*').order('req_key', { ascending: true });
+  if (__trash) { query = query.not('deleted_at', 'is', null); } else { query = query.is('deleted_at', null); }
+
 
   if (projectId) {
     query = query.eq('project_id', projectId);

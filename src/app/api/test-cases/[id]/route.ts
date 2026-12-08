@@ -143,7 +143,16 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   await supabase.from('test_case_steps').delete().eq('test_case_id', params.id);
   await supabase.from('test_case_requirements').delete().eq('test_case_id', params.id);
   await supabase.from('test_executions').delete().eq('test_case_id', params.id);
-  const { error } = await supabase.from('test_cases').delete().eq('id', params.id);
+  
+  // Trash: soft-delete unless ?permanent=true - same as Projects
+  const { searchParams: __sp } = new URL(req.url);
+  const __permanent = __sp.get('permanent') === 'true';
+  if (!__permanent) {
+    const { error: __softError } = await supabase.from('test_cases').update({ deleted_at: new Date().toISOString() }).eq('id', params.id);
+    if (__softError) return NextResponse.json({ error: __softError.message }, { status: 400 });
+    return NextResponse.json({ deleted: true, trashed: true });
+  }
+const { error } = await supabase.from('test_cases').delete().eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ deleted: true });
 }

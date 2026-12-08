@@ -1,0 +1,29 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
+import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
+import { logAudit } from '@/lib/audit-log';
+
+// POST /api/defects/[id]/restore - Restore from Trash, same as Projects / Test Suites
+export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+  const supabase = createRouteSupabaseClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { data: item } = await supabase.from('defects').select('id, organization_id, name, title, deleted_at').eq('id', params.id).maybeSingle();
+  if (!item) return NextResponse.json({ error: 'Defect not found.' }, { status: 404 });
+  try { await requireOrgPermission(supabase, user.id, (item as any).organization_id, 'canDeleteDefect'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  const { data: restored, error } = await supabase.from('defects').update({ deleted_at: null }).eq('id', params.id).select().single();
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  try {
+    await logAudit(supabase, {
+      organizationId: (item as any).organization_id,
+      userId: user.id,
+      userEmail: user.email,
+      action: 'defect.restore',
+      entityType: 'defect',
+      entityId: params.id,
+      entityName: (item as any).name ?? (item as any).title ?? '',
+      details: {},
+    });
+  } catch {}
+  return NextResponse.json({ project: restored, defect: restored });
+}

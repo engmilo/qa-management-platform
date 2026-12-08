@@ -47,7 +47,16 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Requirement not found.' }, { status: 404 });
-  const { error } = await supabase.from('requirements').delete().eq('id', params.id);
+  
+  // Trash: soft-delete unless ?permanent=true - same as Projects
+  const { searchParams: __sp } = new URL(req.url);
+  const __permanent = __sp.get('permanent') === 'true';
+  if (!__permanent) {
+    const { error: __softError } = await supabase.from('requirements').update({ deleted_at: new Date().toISOString() }).eq('id', params.id);
+    if (__softError) return NextResponse.json({ error: __softError.message }, { status: 400 });
+    return NextResponse.json({ deleted: true, trashed: true });
+  }
+const { error } = await supabase.from('requirements').delete().eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ deleted: true });
 }

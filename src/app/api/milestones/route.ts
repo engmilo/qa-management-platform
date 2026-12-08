@@ -53,16 +53,33 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const projectId = searchParams.get('projectId') || searchParams.get('project_id');
+  const trash = searchParams.get('trash') === 'true';
 
   let q = supabase.from('releases').select('*, projects(id,name,key)').order('created_at', { ascending: false });
   if (projectId) q = q.eq('project_id', projectId);
+  // Trash support - same as Projects
+  // GET /api/milestones?trash=true -> only deleted_at NOT NULL
+  // GET /api/milestones -> only deleted_at IS NULL
+  if (trash) {
+    q = q.not('deleted_at', 'is', null);
+  } else {
+    q = q.is('deleted_at', null);
+  }
   const { data, error } = await q;
   if (error) {
     console.error('[GET /api/milestones] Supabase error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  // Map version_name -> name / title so Trash and list pages don't show "Untitled"
+  const mapped = (data ?? []).map((r: any) => ({
+    ...r,
+    name: r.version_name ?? r.name ?? r.title ?? '',
+    title: r.version_name ?? r.title ?? r.name ?? '',
+    milestone: r,
+    release: r,
+  }));
   // Return both keys so old and new pages work
-  return NextResponse.json({ milestones: data ?? [], releases: data ?? [] });
+  return NextResponse.json({ milestones: mapped, releases: mapped });
 }
 
 export async function POST(req: NextRequest) {
@@ -126,5 +143,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ milestone: data, release: data }, { status: 201 });
+  const mapped = { ...data, name: (data as any).version_name, title: (data as any).version_name };
+  return NextResponse.json({ milestone: mapped, release: mapped }, { status: 201 });
 }
