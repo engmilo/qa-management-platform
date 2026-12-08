@@ -19,6 +19,7 @@ export default function TestRunsPage() {
   const [items, setItems] = useState<TestRun[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
   useEffect(() => {
     async function load() {
@@ -38,6 +39,7 @@ export default function TestRunsPage() {
 
   const q = search.trim().toLowerCase();
   const filtered = items.filter((r) => {
+    if (statusFilter && String(r.status ?? '').toLowerCase() !== statusFilter.toLowerCase()) return false;
     if (q && !(r.name ?? '').toLowerCase().includes(q)) return false;
     return true;
   });
