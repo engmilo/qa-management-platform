@@ -56,7 +56,7 @@ export default function NewMilestonePage() {
             <div className="flex items-center gap-2 text-xs text-slate-500 mb-4">
               <Link href="/milestones" className="text-[#276fbf] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to Milestones</Link>
             </div>
-            <h1 className="text-base font-bold text-white tracking-tight text-left m-0 mb-1">New Milestone</h1>
+            <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 mb-1">New Milestone</h1>
             <p className="text-xs text-slate-500 mb-5 font-normal">Create a milestone for a project.</p>
             {error && <div role="alert" className="mb-4 p-3 bg-red-50 text-red-700 border border-red-200 rounded text-xs">{error}</div>}
             <form onSubmit={save}>
