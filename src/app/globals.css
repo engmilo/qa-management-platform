@@ -273,3 +273,14 @@ a[href="/test-cases/new"][class*="bg-[#3B82F6]"]:hover {
 }
 /* MH-AVATAR-BLUE-END */
 
+/* PHASE 1 — globals only. Append to src/app/globals.css (do NOT replace the whole file).
+   Desktop: no visual change. Mobile: stops horizontal scroll, stops iOS zoom, keeps dialogs inside viewport. */
+html, body { overflow-x: hidden; }
+body { -webkit-text-size-adjust: 100%; }
+@media (max-width: 639px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+@media (min-width: 640px) {
+  input, select, textarea { font-size: inherit; }
+}
+input[type="date"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
