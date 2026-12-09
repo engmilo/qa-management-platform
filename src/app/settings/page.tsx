@@ -299,9 +299,9 @@ export default function SettingsPage() {
                       : (currentUserId ? idOf(m) === currentUserId : false);
                     const busy = deactivatingId === id;
                     return (
-                      <div key={id || i} className="flex items-center justify-between border border-[#e2e8f0] dark:border-[#28374d] rounded p-3">
-                        <div><p className="text-xs font-normal text-slate-900 dark:text-white">{nameOf(m)}</p><p className="text-xs font-normal text-slate-500 dark:text-slate-400">{emailOf(m)}</p></div>
-                        <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-between border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 gap-2">
+                        <div className="min-w-0 flex-1"><p className="text-xs font-normal text-slate-900 dark:text-white truncate">{nameOf(m)}</p><p className="text-xs font-normal text-slate-500 dark:text-slate-400 truncate">{emailOf(m)}</p></div>
+                        <div className="flex items-center gap-2 shrink-0">
                           {isYou || !isOrgAdmin ? (
                             <span className="px-3 py-1.5 rounded text-xs font-normal bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">{labelFor(m.role)}</span>
                           ) : (
