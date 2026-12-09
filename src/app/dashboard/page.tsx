@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from 'react';
-import { LayoutDashboard } from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -27,6 +26,18 @@ type Dash = {
   recent: { type: string; title: string; date: string }[];
 };
 
+function Donut({ value }: { value: number | null }) {
+  const pct = value ?? 0;
+  const color = value === null ? '#475569' : value >= 80 ? '#22c55e' : value >= 50 ? '#eab308' : '#ef4444';
+  return (
+    <div className="relative h-14 w-14 shrink-0 rounded-full flex items-center justify-center" style={{ background: `conic-gradient(${color} ${pct}%, #334155 ${pct}% 100%)` }}>
+      <div className="h-10 w-10 rounded-full bg-white dark:bg-[#182232] flex items-center justify-center">
+        <span className="text-xs font-semibold text-slate-900 dark:text-white">{value === null ? '—' : `${value}%`}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const [d, setD] = useState<Dash | null>(null);
   const [loading, setLoading] = useState(true);
@@ -37,13 +48,11 @@ export default function DashboardPage() {
     (async () => {
       setOrgLoading(true);
       try {
-        const [membersRes, orgsRes] = await Promise.all([
-          fetch('/api/organizations/members', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
-          fetch('/api/organizations', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
-        ]);
-        const members = membersRes.members ?? membersRes.users ?? [];
-        const orgList = Array.isArray(orgsRes?.organizations) ? orgsRes.organizations : Array.isArray(orgsRes) ? orgsRes : [];
-        const has = members.length > 0 || orgList.length > 0;
+        const orgRes = await fetch('/api/organizations/members', { cache: 'no-store' });
+        const orgData = await orgRes.json().catch(() => ({}));
+        const members = orgData.members ?? orgData.users ?? [];
+        const orgName = orgData.organization?.name || orgData.org?.name || '';
+        const has = members.length > 0 || Boolean(orgName);
         setHasOrg(has);
         if (!has) { setD(null); setLoading(false); return; }
         setLoading(true);
@@ -64,16 +73,13 @@ export default function DashboardPage() {
 
   const runPct = d && d.testRuns ? Math.round((d.completedRuns / d.testRuns) * 100) : 0;
   const caseAutoPct = d && d.testCases ? Math.round((d.automated / d.testCases) * 100) : 0;
-  const passRateVal = d?.passRate ?? null;
-  const passPct = passRateVal ?? 0;
-  const passColor = passRateVal === null ? 'bg-slate-300 dark:bg-slate-600' : passRateVal >= 80 ? 'bg-green-500' : passRateVal >= 50 ? 'bg-yellow-500' : 'bg-red-500';
 
   if (orgLoading) {
     return (
       <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
-          <main className="flex-1 overflow-y-auto p-6 flex items-center justify-center">
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
             <p className="text-sm text-slate-500 dark:text-slate-400">Loading your workspace...</p>
           </main>
         </div>
@@ -86,17 +92,10 @@ export default function DashboardPage() {
       <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
-          <main className="flex-1 overflow-y-auto p-6">
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6">
             <div className="w-full max-w-none">
-              <div className="flex items-center gap-2.5 mb-5">
-              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
-                <LayoutDashboard className="w-5 h-5 text-[#667eea]" />
-              </div>
-              <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Dashboard</h1>
-              <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Overview of your testing activity.</p>
-              </div>
-            </div>
+              <h1 className="text-xs font-semibold text-slate-900 dark:text-white">Dashboard</h1>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5 mb-5">Overview of your testing activity.</p>
               <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md p-8 text-center">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Create your organization to start</h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.</p>
@@ -114,69 +113,57 @@ export default function DashboardPage() {
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
-        <main className="flex-1 overflow-y-auto p-6">
+        {/* PHASE 2: p-6 -> p-4 sm:p-6, so 375px gets breathing room without changing desktop */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="w-full max-w-none">
-            <div className="flex items-center gap-2.5 mb-5">
-              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
-                <LayoutDashboard className="w-5 h-5 text-[#667eea]" />
-              </div>
-              <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Dashboard</h1>
-                <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Overview of your testing activity.</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4 items-stretch">
-              {/* TEST CASES - flex-col + mt-auto on Click to view pins it to bottom, same as PASS RATE */}
-              <Link href="/test-cases" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-blue-500 transition">
-                <p className="text-sm font-normal text-slate-500">TEST CASES</p>
-                <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.testCases}</p>
-                <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.manual} manual · ${d?.automated} automated`}</p>
+            <h1 className="text-xs font-semibold text-slate-900 dark:text-white">Dashboard</h1>
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5 mb-5">Overview of your testing activity.</p>
+            {/* PHASE 2: grid-cols-2 -> grid-cols-1 sm:grid-cols-2 lg:grid-cols-4. At 375px cards stack full-width, no more cramped 2-col. Desktop unchanged (4-col at lg). */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+              <Link href="/test-cases" className="dashboard-card block bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-blue-500 transition">
+                <p className="text-xs font-semibold text-slate-500">TEST CASES</p>
+                <p className="text-xs font-semibold text-slate-900 dark:text-white mt-2 text-lg leading-none">{loading ? '—' : d?.testCases}</p>
+                <p className="text-xs font-semibold text-slate-500 mt-2">{loading ? '' : `${d?.manual} manual · ${d?.automated} automated`}</p>
                 <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className="h-full bg-blue-500" style={{ width: `${caseAutoPct}%` }} /></div>
-                <div className="flex-1" />
-                <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
+                <p className="text-xs font-semibold text-slate-400 mt-1.5">Click to view →</p>
               </Link>
-              <Link href="/test-runs" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-green-500 transition">
-                <p className="text-sm font-normal text-slate-500">TEST RUNS</p>
-                <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.testRuns}</p>
-                <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.completedRuns} completed · ${d?.inProgressRuns} in progress`}</p>
+              <Link href="/test-runs" className="dashboard-card block bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-green-500 transition">
+                <p className="text-xs font-semibold text-slate-500">TEST RUNS</p>
+                <p className="text-xs font-semibold text-slate-900 dark:text-white mt-2 text-lg leading-none">{loading ? '—' : d?.testRuns}</p>
+                <p className="text-xs font-semibold text-slate-500 mt-2">{loading ? '' : `${d?.completedRuns} completed · ${d?.inProgressRuns} in progress`}</p>
                 <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className="h-full bg-green-500" style={{ width: `${runPct}%` }} /></div>
-                <div className="flex-1" />
-                <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
+                <p className="text-xs font-semibold text-slate-400 mt-1.5">Click to view →</p>
               </Link>
-              <Link href="/defects" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-red-500 transition">
-                <p className="text-sm font-normal text-slate-500">OPEN DEFECTS</p>
-                <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.openDefects}</p>
-                <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.openDefects} open of ${d?.totalDefects} total · ${d?.fixedDefects} fixed`}</p>
-                <p className="text-xs font-normal text-slate-500 mt-1">{loading ? '' : `${d?.criticalDefects} Critical · ${d?.majorDefects} Major (total)`}</p>
-                <p className="text-xs font-normal text-slate-400 mt-2 truncate">{d?.latestDefect ? `Latest: ${d.latestDefect.key ? `${d.latestDefect.key} — ` : ''}${d.latestDefect.title}` : 'No open defects'}</p>
-                <div className="flex-1" />
-                <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
+              <Link href="/defects" className="dashboard-card block bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-red-500 transition">
+                <p className="text-xs font-semibold text-slate-500">OPEN DEFECTS</p>
+                <p className="text-xs font-semibold text-slate-900 dark:text-white mt-2 text-lg leading-none">{loading ? '—' : d?.openDefects}</p>
+                <p className="text-xs font-semibold text-slate-500 mt-2">{loading ? '' : `${d?.openDefects} open of ${d?.totalDefects} total · ${d?.fixedDefects} fixed`}</p>
+                <p className="text-xs font-semibold text-slate-500 mt-1">{loading ? '' : `${d?.criticalDefects} Critical · ${d?.majorDefects} Major (total)`}</p>
+                <p className="text-xs font-semibold text-slate-400 mt-2 truncate">{d?.latestDefect ? `Latest: ${d.latestDefect.key ? `${d.latestDefect.key} — ` : ''}${d.latestDefect.title}` : 'No open defects'}</p>
+                <p className="text-xs font-semibold text-slate-400 mt-1.5">Click to view →</p>
               </Link>
-              <Link href={d?.lastPassed?.runId ? `/test-runs/${d.lastPassed.runId}` : '/test-runs'} className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-emerald-500 transition">
-                <p className="text-sm font-normal text-slate-500">PASS RATE</p>
-                <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.passRate === null ? 'No data yet' : `${d?.passRate}%`}</p>
-                <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.passed} passed · ${d?.failed} failed`}</p>
-                <p className="text-xs font-normal text-slate-500 mt-1">{loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}</p>
-                <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className={`h-full ${passColor}`} style={{ width: `${passPct}%` }} /></div>
-                <p className="text-xs font-normal text-slate-400 mt-2 truncate">{d?.lastPassed ? `Passed: ${d.lastPassed.testCaseCode} — ${d.lastPassed.testCaseTitle}` : 'No passed cases yet'}</p>
-                <div className="flex-1" />
-                <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
+              <Link href={d?.lastPassed?.runId ? `/test-runs/${d.lastPassed.runId}` : '/test-runs'} className="dashboard-card block bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-emerald-500 transition">
+                <p className="text-xs font-semibold text-slate-500">PASS RATE</p>
+                <div className="flex items-center gap-3 mt-2"><Donut value={d?.passRate ?? null} /><div><p className="text-xs font-semibold text-slate-900 dark:text-white">{loading ? '—' : d?.passRate === null ? '—' : `${d?.passRate}%`}</p><p className="text-xs font-semibold text-slate-500 mt-0.5">{loading ? '' : `${d?.passed} passed · ${d?.failed} failed`}</p><p className="text-xs font-semibold text-slate-400">{loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}</p></div></div>
+                <p className="text-xs font-semibold text-slate-400 mt-2 truncate">{d?.lastPassed ? `Passed: ${d.lastPassed.testCaseCode} — ${d.lastPassed.testCaseTitle}` : 'No passed cases yet'}</p>
+                <p className="text-xs font-semibold text-slate-400 mt-1">Click to view passed case →</p>
               </Link>
             </div>
-            <div className="grid lg:grid-cols-2 gap-4">
+            {/* PHASE 2: second grid explicit grid-cols-1 lg:grid-cols-2, Quick Links stack on phone */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="dashboard-card bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4">
-                <h2 className="text-xs font-normal text-slate-900 dark:text-white mb-3">Quick Links</h2>
-                <div className="flex flex-wrap gap-2">
-                  <Link href="/test-cases/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded">New Test Case</Link>
-                  <Link href="/test-runs/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded">New Test Run</Link>
-                  <Link href="/defects/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded">New Defect</Link>
+                <h2 className="text-xs font-semibold text-slate-900 dark:text-white mb-3">Quick Links</h2>
+                <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+                  <Link href="/test-cases/new" className="bg-[#667eea] text-white text-xs font-semibold px-3 py-1.5 rounded min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Test Case</Link>
+                  <Link href="/test-runs/new" className="bg-[#667eea] text-white text-xs font-semibold px-3 py-1.5 rounded min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Test Run</Link>
+                  <Link href="/defects/new" className="bg-[#667eea] text-white text-xs font-semibold px-3 py-1.5 rounded min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Defect</Link>
                 </div>
-                <p className="text-xs font-normal text-slate-500 mt-3">{d ? `${d.completedRuns} of ${d.testRuns} runs completed.` : ''}</p>
+                <p className="text-xs font-semibold text-slate-500 mt-3">{d ? `${d.completedRuns} of ${d.testRuns} runs completed.` : ''}</p>
                 <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className="h-full bg-green-500" style={{ width: `${runPct}%` }} /></div>
               </div>
               <div className="dashboard-card bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4">
-                <h2 className="text-xs font-normal text-slate-900 dark:text-white mb-3">Recent Activity</h2>
-                {d?.recent?.length ? (d.recent.map((a, i) => (<div key={i} className="flex justify-between gap-2 py-1.5 border-b border-slate-200 dark:border-slate-700/50 last:border-0"><span className="text-xs font-normal text-slate-900 dark:text-white truncate"><span className="text-slate-400 mr-1">{a.type}</span>{a.title}</span><span className="text-xs font-normal text-slate-400 shrink-0">{a.date ? new Date(a.date).toLocaleDateString() : ''}</span></div>))) : (<p className="text-xs font-normal text-slate-500">No recent activity yet.</p>)}
+                <h2 className="text-xs font-semibold text-slate-900 dark:text-white mb-3">Recent Activity</h2>
+                {d?.recent?.length ? (d.recent.map((a, i) => (<div key={i} className="flex justify-between gap-2 py-1.5 border-b border-slate-200 dark:border-slate-700/50 last:border-0"><span className="text-xs font-semibold text-slate-900 dark:text-white truncate"><span className="text-slate-400 mr-1">{a.type}</span>{a.title}</span><span className="text-xs font-semibold text-slate-400 shrink-0">{a.date ? new Date(a.date).toLocaleDateString() : ''}</span></div>))) : (<p className="text-xs font-semibold text-slate-500">No recent activity yet.</p>)}
               </div>
             </div>
           </div>
