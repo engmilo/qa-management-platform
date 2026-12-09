@@ -172,12 +172,12 @@ export default function TestRunDetailPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white">{run?.name ?? 'Test Run'}</h1>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{run?.project_name ? `${run.project_name} · ` : ''}{run?.created_at ? new Date(run.created_at).toLocaleString() : ''}</p>
               </div>
-              <div className="flex gap-2 items-center">{runMsg && <span className="text-xs font-normal text-red-600">{runMsg}</span>}
-                <span className={`inline-block px-3 py-1.5 rounded text-xs font-normal ${isCompleted ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{(run?.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span>
-                {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="text-xs font-normal bg-amber-500 hover:bg-amber-600 text-white rounded px-3 py-1.5 disabled:opacity-50">{reopening ? 'Reopening...' : 'Reopen Run'}</button>}
-                {!isCompleted && <button onClick={() => setShowComplete(true)} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-1.5">Complete Run</button>}
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-1.5"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
-                <Link href="/test-runs/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-1.5">+ New Run</Link>
+              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">{runMsg && <span className="text-xs font-normal text-red-600">{runMsg}</span>}
+                <span className={`inline-block px-3 py-2 rounded text-xs font-normal min-h-[44px] ${isCompleted ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{(run?.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span>
+                {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="text-xs font-normal bg-amber-500 hover:bg-amber-600 text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50">{reopening ? 'Reopening...' : 'Reopen Run'}</button>}
+                {!isCompleted && <button onClick={() => setShowComplete(true)} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">Complete Run</button>}
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
+                <Link href="/test-runs/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">+ New Run</Link>
               </div>
             </div>
 
@@ -201,7 +201,7 @@ export default function TestRunDetailPage() {
               <select
                 value={execStatusFilter}
                 onChange={(e) => setExecStatusFilter(e.target.value)}
-                className="h-9 bg-slate-100 dark:bg-[#0B1220] border border-[#e2e8f0] dark:border-[#1E293B] rounded-lg px-3 text-[13px] font-normal text-slate-700 dark:text-slate-200 focus:outline-none"
+                className="h-9 bg-slate-100 dark:bg-[#0B1220] border border-[#e2e8f0] dark:border-[#1E293B] rounded-lg px-3 text-[13px] font-normal text-slate-700 dark:text-slate-200 focus:outline-none w-full sm:w-auto"
               >
                 <option value="">All Results ({execs.length})</option>
                 <option value="passed">Passed ({passed})</option>
@@ -214,9 +214,9 @@ export default function TestRunDetailPage() {
               )}
             </div>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden mt-4">
+            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
               <h2 className="text-base font-bold px-4 py-3 border-b border-slate-200 dark:border-slate-700/50 text-slate-900 dark:text-white">Execution History — Test Cases</h2>
-              <table className="w-full text-xs font-normal">
+              <table className="min-w-[640px] w-full text-xs font-normal">
                 <thead><tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400"><th className="px-4 py-2.5 font-bold">Test Case</th><th className="px-4 py-2.5 font-bold">Result</th><th className="px-4 py-2.5 font-bold">Actions</th></tr></thead>
                 <tbody>
                   {filteredExecs.map((ex) => {
@@ -241,12 +241,12 @@ export default function TestRunDetailPage() {
                                     <div key={i} className="border border-[#b6c2cf] dark:border-[#28374d] rounded p-3 bg-white dark:bg-[#182232]">
                                       <div className="flex flex-col sm:flex-row sm:items-start gap-2 justify-between">
                                         <p className="font-normal"><span className="text-slate-500">Step {s.step_number}:</span> {s.action}</p>
-                                        <select disabled={isCompleted} value={s.status === 'not_run' || s.status === 'Not Run' ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1">
+                                        <select disabled={isCompleted} value={s.status === 'not_run' || s.status === 'Not Run' ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 min-h-[44px] w-full sm:w-auto">
                                           <option value="not_run">Not Run</option><option value="passed">Passed</option><option value="failed">Failed</option><option value="blocked">Blocked</option><option value="retest">Retest</option>
                                         </select>
                                       </div>
                                       <p className="font-normal text-slate-500 mt-1">Expected: {s.expected_result}</p>
-                                      <AutoGrowTextarea disabled={isCompleted} value={s.actual_result} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], actual_result: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} placeholder="Actual result..." rows={1} style={{ overflow: 'hidden', resize: 'none' }} className="w-full mt-2 text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5" />
+                                      <AutoGrowTextarea disabled={isCompleted} value={s.actual_result} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], actual_result: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} placeholder="Actual result..." rows={1} style={{ overflow: 'hidden', resize: 'none' }} className="w-full mt-2 text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 min-h-[44px]" />
                                     </div>
                                   ))}
                                   {isCompleted && <p className="font-normal text-amber-600 dark:text-amber-400">Run is Completed — dropdowns are locked. Click Reopen Run (top right) first, then the dropdowns will open.</p>}
@@ -269,11 +269,9 @@ export default function TestRunDetailPage() {
               const code = tc.case_key ?? tc.code ?? '';
               return (
                 <div key={ex.id} className="mt-6 space-y-2">
-                  <div className="flex gap-2">
-                    <button onClick={() => saveSteps(ex.id)} disabled={!!savingSteps[ex.id]} className="flex-1 bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal py-2 rounded">
-                      {savingSteps[ex.id] ? 'Saving...' : code ? `Save Steps — ${code}` : 'Save Steps'}
-                    </button>
-                    <button onClick={() => cancelSteps(ex.id)} className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded text-xs font-normal">Cancel</button>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <button onClick={() => saveSteps(ex.id)} disabled={!!savingSteps[ex.id]} className="flex-1 bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal py-2 rounded min-h-[44px]">Save Steps {code ? `— ${code}` : ''} {savingSteps[ex.id] ? 'Saving...' : ''}</button>
+                    <button onClick={() => cancelSteps(ex.id)} className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded text-xs font-normal min-h-[44px]">Cancel</button>
                   </div>
                 </div>
               );
@@ -283,13 +281,13 @@ export default function TestRunDetailPage() {
       </div>
 
       {showComplete && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md p-5 w-full max-w-sm">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowComplete(false)} role="dialog" aria-modal="true" aria-label="Complete this run?">
+          <div className="w-full max-w-[calc(100vw-2rem)] max-w-sm bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md p-5 mx-2 sm:mx-auto" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Complete this run?</h3>
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1">You can reopen it later to change results.</p>
-            <div className="flex gap-2 mt-4">
-              <button onClick={() => setShowComplete(false)} className="flex-1 text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2">Cancel</button>
-              <button onClick={() => setRunStatus('completed', true)} disabled={completing} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2 disabled:opacity-50">{completing ? 'Completing...' : 'Complete Run'}</button>
+            <div className="flex flex-col sm:flex-row gap-2 mt-4">
+              <button onClick={() => setShowComplete(false)} className="flex-1 text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2.5 min-h-[44px]">Cancel</button>
+              <button onClick={() => setRunStatus('completed', true)} disabled={completing} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2.5 min-h-[44px] disabled:opacity-50">{completing ? 'Completing...' : 'Complete Run'}</button>
             </div>
           </div>
         </div>

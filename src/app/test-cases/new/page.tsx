@@ -195,11 +195,11 @@ export default function NewTestCasePage() {
                   )}
                   <div className="space-y-2">
                     {steps.map((s, idx) => (
-                      <div key={idx} className="flex items-start gap-2">
-                        <span className="text-xs font-normal text-slate-500 dark:text-slate-400 pt-2.5 w-5 shrink-0">{idx + 1}.</span>
-                        <AutoGrowTextarea value={s.action} onChange={(e) => updateStep(idx, 'action', e.target.value)} onInput={autoGrow} rows={1} placeholder="Step - e.g. Navigate to login page" className={`${inputCls} resize-none overflow-hidden`} />
-                        <AutoGrowTextarea value={s.expected_result} onChange={(e) => updateStep(idx, 'expected_result', e.target.value)} onInput={autoGrow} rows={1} placeholder="e.g. Login page is shown" className={`${inputCls} resize-none overflow-hidden`} />
-                        <button type="button" onClick={() => setConfirmRemoveIdx(idx)} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded mt-0.5">Remove</button>
+                      <div key={idx} className="flex flex-col sm:flex-row items-start gap-2">
+                        <span className="text-xs font-normal text-slate-500 dark:text-slate-400 pt-2.5 w-5 shrink-0 sm:hidden">{idx + 1}.</span>
+                        <AutoGrowTextarea value={s.action} onChange={(e) => updateStep(idx, 'action', e.target.value)} onInput={autoGrow} rows={1} placeholder="Step - e.g. Navigate to login page" className={`${inputCls} resize-none overflow-hidden min-h-[44px]`} />
+                        <AutoGrowTextarea value={s.expected_result} onChange={(e) => updateStep(idx, 'expected_result', e.target.value)} onInput={autoGrow} rows={1} placeholder="e.g. Login page is shown" className={`${inputCls} resize-none overflow-hidden min-h-[44px]`} />
+                        <button type="button" onClick={() => setConfirmRemoveIdx(idx)} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded mt-0.5 min-h-[44px] min-w-[44px]">Remove</button>
                       </div>
                     ))}
                   </div>
@@ -294,18 +294,19 @@ export default function NewTestCasePage() {
                 </div>
 
                 {confirmRemoveIdx !== null && (
-                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setConfirmRemoveIdx(null)}>
-                    <div className="w-full max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-xl p-5" onClick={(e) => e.stopPropagation()}>
+                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setConfirmRemoveIdx(null)} role="dialog" aria-modal="true" aria-label="Remove this step?">
+                    <div className="w-full max-w-[calc(100vw-2rem)] max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-xl p-5 mx-2 sm:mx-auto" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-2">
                           <span className="w-8 h-8 rounded-full font-normal bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-red-600" /></span>
                           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Remove this step?</h3>
                         </div>
                         <button onClick={() => setConfirmRemoveIdx(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"><X className="w-4 h-4" /></button>
-                      </div><p className="text-xs font-normal text-slate-600 dark:text-slate-300 leading-relaxed">This will remove this step. This cannot be undone.</p>
-                      <div className="flex justify-end gap-2 mt-5">
-                        <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="px-3 py-2 rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal">Cancel</button>
-                        <button type="button" onClick={() => { removeStep(confirmRemoveIdx); setConfirmRemoveIdx(null); }} className="px-3 py-2 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-normal">Remove step</button>
+                      </div>
+                      <p className="text-xs font-normal text-slate-600 dark:text-slate-300 leading-relaxed">This will remove this step. This cannot be undone.</p>
+                      <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
+                        <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="px-3 py-2.5 rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal min-h-[44px]">Cancel</button>
+                        <button type="button" onClick={() => { removeStep(confirmRemoveIdx); setConfirmRemoveIdx(null); }} className="px-3 py-2.5 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-normal min-h-[44px]">Remove step</button>
                       </div>
                     </div>
                   </div>

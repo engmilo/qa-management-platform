@@ -103,11 +103,11 @@ export default function TestCasesPage() {
               </div>
             </div>
               </div>
-              <div className="flex gap-2">
-                <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-1.5">Export CSV</a>
-                <div className="flex gap-2 items-center">
-                  <Link href="/test-cases/trash" className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
-                <Link href="/test-cases/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded px-3 py-1.5">+ New Test Case</Link>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">Export CSV</a>
+                <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                  <Link href="/test-cases/trash" className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
+                <Link href="/test-cases/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">+ New Test Case</Link>
                 </div>
               </div>
             </div>
@@ -115,18 +115,18 @@ export default function TestCasesPage() {
             {saveError && <div className="mt-4 p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{saveError}</div>}
 
             <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search key or title..." className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-56" />
-              <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5"><option value="">All Projects</option>{projects.map((p: ProjectRow) => (<option key={p.id} value={String(p.id)}>{p.name}</option>))}</select>
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5">
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search key or title..." className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-56 min-w-0" />
+              <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">All Projects</option>{projects.map((p: ProjectRow) => (<option key={p.id} value={String(p.id)}>{p.name}</option>))}</select>
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto">
                 <option value="">All Status</option><option value="draft">Draft</option><option value="in_review">In Review</option><option value="ready">Ready</option><option value="approved">Approved</option><option value="archived">Archived</option>
               </select>
-              <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5"><option value="">All Priority</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select>
-              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5"><option value="">All Types</option><option value="functional">Functional</option><option value="regression">Regression</option><option value="smoke">Smoke</option><option value="usability">Usability</option><option value="security">Security</option><option value="performance">Performance</option><option value="integration">Integration</option><option value="system">System</option><option value="exploratory">Exploratory</option><option value="ui">UI</option><option value="api">API</option><option value="automation">Automation</option><option value="e2e">E2E</option><option value="uat">UAT</option></select>
+              <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">All Priority</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select>
+              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">All Types</option><option value="functional">Functional</option><option value="regression">Regression</option><option value="smoke">Smoke</option><option value="usability">Usability</option><option value="security">Security</option><option value="performance">Performance</option><option value="integration">Integration</option><option value="system">System</option><option value="exploratory">Exploratory</option><option value="ui">UI</option><option value="api">API</option><option value="automation">Automation</option><option value="e2e">E2E</option><option value="uat">UAT</option></select>
               <span className="text-xs font-normal text-slate-500">{filtered.length} of {cases.length}</span>
             </div>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden mt-4">
-              <table className="w-full text-xs font-normal">
+            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
+              <table className="min-w-[640px] w-full text-xs font-normal">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
                     <th className="px-4 py-2.5">Key</th><th className="px-4 py-2.5">Title</th><th className="px-4 py-2.5">Priority</th><th className="px-4 py-2.5">Type</th><th className="px-4 py-2.5">Category</th><th className="px-4 py-2.5">Status</th><th className="px-4 py-2.5">Automation</th>

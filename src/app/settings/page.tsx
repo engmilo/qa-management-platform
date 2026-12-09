@@ -335,8 +335,8 @@ export default function SettingsPage() {
       </div>
 
       {pendingDeactivate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setPendingDeactivate(null)}>
-          <div className="w-full max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-xl p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setPendingDeactivate(null)} role="dialog" aria-modal="true" aria-label="Deactivate member?">
+          <div className="w-full max-w-[calc(100vw-2rem)] max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-xl p-5 mx-2 sm:mx-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-3 flex-nowrap">
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full font-normal bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-red-600" /></span>
@@ -347,9 +347,9 @@ export default function SettingsPage() {
             <p className="text-xs font-normal text-slate-600 dark:text-slate-300 leading-relaxed">
               Deactivate <span className="text-slate-900 dark:text-white">{nameOf(pendingDeactivate)}</span> ({emailOf(pendingDeactivate)})? They will lose access to this organization.
             </p>
-            <div className="flex justify-end gap-2 mt-5">
-              <button onClick={() => setPendingDeactivate(null)} className="px-3 py-2 rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal">Cancel</button>
-              <button onClick={confirmDeactivate} className="px-3 py-2 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-normal">Deactivate</button>
+            <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
+              <button onClick={() => setPendingDeactivate(null)} className="px-3 py-2.5 rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal min-h-[44px]">Cancel</button>
+              <button onClick={confirmDeactivate} className="px-3 py-2.5 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-normal min-h-[44px]">Deactivate</button>
             </div>
           </div>
         </div>

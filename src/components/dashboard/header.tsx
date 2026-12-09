@@ -83,11 +83,11 @@ export function Header() {
       </div>
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {orgLoading ? (
-          <span className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal text-[#4f6174] dark:text-[#64748b] animate-pulse"><Building2 className="w-4 h-4" /> Loading...</span>
+          <span className="flex items-center gap-2 h-9 px-3 sm:px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal text-[#4f6174] dark:text-[#64748b] animate-pulse min-w-0"><Building2 className="w-4 h-4 shrink-0" /> <span className="truncate max-w-[120px] sm:max-w-[180px]">Loading...</span></span>
         ) : orgName ? (
-          <Link href="/settings" className="hidden md:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all max-w-[180px] truncate"><Building2 className="w-4 h-4 shrink-0" /> <span className="truncate">{orgName}</span></Link>
+          <Link href="/settings" className="flex items-center gap-2 h-9 px-3 sm:px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all max-w-[120px] sm:max-w-[180px] truncate min-w-0"><Building2 className="w-4 h-4 shrink-0" /> <span className="truncate">{orgName}</span></Link>
         ) : (
-          <Link href="/organizations/new" className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all"><Building2 className="w-4 h-4" /> Create Organization</Link>
+          <Link href="/organizations/new" className="flex items-center gap-2 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all"><Building2 className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">Create Organization</span></Link>
         )}
         {pathname !== '/projects' && (
           <Link href="/projects/new" className="flex items-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0">
