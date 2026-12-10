@@ -71,7 +71,19 @@
     "invalidCredentials": "Invalid email or password",
     "emailRequired": "Email is required",
     "passwordRequired": "Password is required",
-    "validEmailRequired": "Please enter a valid email address"
+    "validEmailRequired": "Please enter a valid email address",
+    "enterDetails": "Enter your details below to sign in",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full Name",
+    "fullNamePlaceholder": "Your Name",
+    "confirmPassword": "Confirm Password",
+    "accountCreated": "Account created for ",
+    "checkInbox": "Check your inbox to confirm your email, then sign in.",
+    "hasAccount": "Already have an account?",
+    "creatingAccount": "Creating account...",
+    "strongPassword": "Strong password ✓",
+    "passwordRequirements": "Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character"
   },
   "navigation": {
     "dashboard": "Dashboard",

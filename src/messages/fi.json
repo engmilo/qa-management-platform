@@ -71,7 +71,19 @@
     "invalidCredentials": "Virheellinen sähköposti tai salasana",
     "emailRequired": "Sähköposti on pakollinen",
     "passwordRequired": "Salasana on pakollinen",
-    "validEmailRequired": "Anna kelvollinen sähköpostiosoite"
+    "validEmailRequired": "Anna kelvollinen sähköpostiosoite",
+    "enterDetails": "Anna tietosi alla kirjautuaksesi sisään",
+    "email": "Sähköposti",
+    "password": "Salasana",
+    "fullName": "Koko nimi",
+    "fullNamePlaceholder": "Nimesi",
+    "confirmPassword": "Vahvista salasana",
+    "accountCreated": "Tili luotu käyttäjälle ",
+    "checkInbox": "Tarkista vastaanotetut viestit vahvistaaksesi sähköpostiosi, ja kirjaudu sitten sisään.",
+    "hasAccount": "On jo tili?",
+    "creatingAccount": "Luodaan tiliä...",
+    "strongPassword": "Vahva salasana ✓",
+    "passwordRequirements": "Min 8 merkkiä, 1 iso kirjain, 1 pieni kirjain, 1 numero, 1 erikoismerkki"
   },
   "navigation": {
     "dashboard": "Kotisivu",

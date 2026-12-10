@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
+import { useTranslation } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
 export default function SignupPage() {
+  const { t } = useTranslation();
   const supabase = getSupabaseBrowserClient();
   const router = useRouter();
   const [fullName, setFullName] = useState('');
@@ -62,50 +64,50 @@ export default function SignupPage() {
       <div className="flex flex-col items-center text-center mb-8">
         <div className="w-12 h-12 rounded-full bg-white text-[#667eea] flex items-center justify-center text-2xl font-bold shrink-0">Q</div>
         <div className="mt-3 text-center">
-          <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap text-center">QA Management Platform</p>
-          <p className="text-sm text-white/80 text-center">Test Management for your team</p>
+          <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap text-center">{t('auth.signIn')}</p>
+          <p className="text-sm text-white/80 text-center">{t('auth.signUp')}</p>
         </div>
       </div>
 
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6">
-        <h1 className="text-base font-bold text-slate-900 tracking-tight text-left m-0">Create an account</h1>
-        <p className="text-xs text-slate-500 mt-1 mb-5 font-normal">Enter your details below to get started</p>
+        <h1 className="text-base font-bold text-slate-900 tracking-tight text-left m-0">{t('auth.signUp')}</h1>
+        <p className="text-xs text-slate-500 mt-1 mb-5 font-normal">{t('auth.enterDetails')}</p>
 
         {sent ? (
-          <div className="p-3 text-xs bg-green-50 text-green-700 border border-green-200 rounded">Account created for <b>{email}</b>. Check your inbox to confirm your email, then sign in.</div>
+          <div className="p-3 text-xs bg-green-50 text-green-700 border border-green-200 rounded">{t('auth.accountCreated')} <b>{email}</b>. {t('auth.checkInbox')}</div>
         ) : (
           <form onSubmit={handleSignup} className="space-y-4">
             <div>
-              <label className="block text-xs font-normal text-slate-700 mb-1.5">FULL NAME</label>
-              <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Milo Haireche" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
+              <label className="block text-xs font-normal text-slate-700 mb-1.5">{t('auth.fullName')}</label>
+              <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t('auth.fullNamePlaceholder')} className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
             </div>
             <div>
-              <label className="block text-xs font-normal text-slate-700 mb-1.5">EMAIL ADDRESS</label>
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
+              <label className="block text-xs font-normal text-slate-700 mb-1.5">{t('auth.email')}</label>
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('auth.emailPlaceholder')} className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
             </div>
             <div>
-              <label className="block text-xs font-normal text-slate-700 mb-1.5">PASSWORD</label>
-              <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
+              <label className="block text-xs font-normal text-slate-700 mb-1.5">{t('auth.password')}</label>
+              <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('auth.passwordPlaceholder')} className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
               {password && passwordError && (
                 <p className="text-xs text-red-500 mt-1">{passwordError}</p>
               )}
               {password && !passwordError && (
-                <p className="text-xs text-green-600 mt-1">Strong password ✓</p>
+                <p className="text-xs text-green-600 mt-1">{t('auth.strongPassword')}</p>
               )}
-              <p className="text-xs text-slate-400 mt-1">Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character</p>
+              <p className="text-xs text-slate-400 mt-1">{t('auth.passwordRequirements')}</p>
             </div>
             <div>
-              <label className="block text-xs font-normal text-slate-700 mb-1.5">CONFIRM PASSWORD</label>
-              <input type="password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="••••••••" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
+              <label className="block text-xs font-normal text-slate-700 mb-1.5">{t('auth.confirmPassword')}</label>
+              <input type="password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={t('auth.passwordPlaceholder')} className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
             </div>
             <button type="submit" disabled={loading} className="w-full text-white text-sm font-normal py-2 rounded disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
-              {loading ? 'Creating account...' : 'Create account'}
+              {loading ? t('auth.creatingAccount') : t('auth.signUp')}
             </button>
           </form>
         )}
 
         <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-          <p className="text-xs text-slate-500">Already have an account? <Link href="/auth/login" className="text-[#667eea] font-normal hover:underline">Sign In</Link></p>
+          <p className="text-xs text-slate-500">{t('auth.hasAccount')} <Link href="/auth/login" className="text-[#667eea] font-normal hover:underline">{t('auth.signIn')}</Link></p>
         </div>
       </div>
       <p className="mt-6 text-xs text-white/70">© 2026 QA Management Platform. All rights reserved.</p>
