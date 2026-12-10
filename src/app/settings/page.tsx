@@ -299,7 +299,7 @@ export default function SettingsPage() {
                       : (currentUserId ? idOf(m) === currentUserId : false);
                     const busy = deactivatingId === id;
                     return (
-                      <div className="flex items-center justify-between border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 gap-2">
+                      <div key={id || i} className="flex items-center justify-between border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 gap-2">
                         <div className="min-w-0 flex-1"><p className="text-xs font-normal text-slate-900 dark:text-white truncate">{nameOf(m)}</p><p className="text-xs font-normal text-slate-500 dark:text-slate-400 truncate">{emailOf(m)}</p></div>
                         <div className="flex items-center gap-2 shrink-0">
                           {isYou || !isOrgAdmin ? (
@@ -313,11 +313,11 @@ export default function SettingsPage() {
                               setMembers((cur) => cur.map((x) => (idOf(x) === id ? { ...x, role: newRole } : x)));
                               setMsg('Role updated.'); setMsgIsError(false);
                             }} className="px-2 py-1.5 rounded text-xs font-normal bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-transparent">
-                              <option value="org_admin">Org Admin</option>
-                              <option value="qa_manager">Qa Manager</option>
-                              <option value="qa_engineer">QA Engineer</option>
-                              <option value="developer">Developer</option>
-                              <option value="viewer">Viewer</option>
+                              <option key="org_admin" value="org_admin">Org Admin</option>
+                              <option key="qa_manager" value="qa_manager">Qa Manager</option>
+                              <option key="qa_engineer" value="qa_engineer">QA Engineer</option>
+                              <option key="developer" value="developer">Developer</option>
+                              <option key="viewer" value="viewer">Viewer</option>
                             </select>
                           )}
                           {isYou ? <span className="text-xs font-normal text-[#276fbf]">You</span> : (
