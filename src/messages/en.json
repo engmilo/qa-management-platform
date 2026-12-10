@@ -42,7 +42,8 @@
     "submit": "Submit",
     "reset": "Reset",
     "required": "Required",
-    "optional": "Optional"
+    "optional": "Optional",
+    "teamTagline": "Test Management for your team"
   },
   "auth": {
     "signIn": "Sign in",
@@ -73,8 +74,6 @@
     "passwordRequired": "Password is required",
     "validEmailRequired": "Please enter a valid email address",
     "enterDetails": "Enter your details below to sign in",
-    "email": "Email",
-    "password": "Password",
     "fullName": "Full Name",
     "fullNamePlaceholder": "Your Name",
     "confirmPassword": "Confirm Password",
@@ -94,7 +93,7 @@
     "rememberPassword": "Remember your password?",
     "returnToSignIn": "Return to sign in",
     "resetLinkSentTo": "Reset link sent to ",
-    "checkInboxSpam": "Check your inbox and Spam / Junk folder — reset emails sometimes land in Spam. If you find it there, click Not Spam."
+    "checkInboxSpam": "Can't find the email? Check your Spam / Junk folder — reset emails sometimes land there. If you find it there, click Not Spam."
   },
   "navigation": {
     "dashboard": "Dashboard",
@@ -362,14 +361,6 @@
   },
   "landing": {
     "title": "QA Management Platform",
-    "tagline": "Streamline your quality assurance workflow with test case management, execution tracking, and comprehensive reporting.",
-    "testCases": "Test Cases",
-    "testCasesDesc": "Organize and manage test cases",
-    "testRuns": "Test Runs",
-    "testRunsDesc": "Execute and track test runs",
-    "reports": "Reports",
-    "reportsDesc": "Comprehensive analytics",
-    "collaboration": "Collaboration",
-    "collaborationDesc": "Team workflows & assignments"
+    "tagline": "Test Management for your team"
   }
 }

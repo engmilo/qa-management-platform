@@ -42,7 +42,8 @@
     "submit": "Lähetä",
     "reset": "Nollaa",
     "required": "Pakollinen",
-    "optional": "Valinnainen"
+    "optional": "Valinnainen",
+    "teamTagline": "Testin hallintaa varten"
   },
   "auth": {
     "signIn": "Kirjaudu sisään",
