@@ -1,0 +1,110 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Globe } from 'lucide-react';
+import { useTranslation, type Locale, setLocaleCookie } from '@/lib/i18n';
+
+export function LanguageSelector() {
+  const { t, locale } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const handleLocaleChange = (newLocale: Locale) => {
+    setLocaleCookie(newLocale);
+    window.location.reload();
+  };
+
+  if (!mounted) {
+    return (
+      <div className="relative inline-block">
+        <button
+          className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-colors"
+          aria-label={t('navigation.language')}
+        >
+          <Globe className="w-4 h-4" />
+          <span>{locale === 'fi' ? 'Suomi' : 'English'}</span>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative inline-block">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-colors"
+        aria-label={t('navigation.language')}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+      >
+        <Globe className="w-4 h-4" />
+        <span>{locale === 'fi' ? 'Suomi' : 'English'}</span>
+      </button>
+
+      {isOpen && (
+        <div className="absolute right-0 mt-1 w-32 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-lg py-1 z-50">
+          {locales.map((l) => (
+            <button
+              key={l}
+              onClick={() => handleLocaleChange(l)}
+              className={`w-full px-3 py-2 text-left text-xs font-normal transition-colors ${
+                locale === l
+                  ? 'bg-[#667eea]/10 text-[#667eea] dark:text-[#a5b4fc]'
+                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1e2a3a]'
+              }`}
+              role="option"
+              aria-selected={locale === l}
+            >
+              {l === 'fi' ? 'Suomi' : 'English'}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Close on outside click */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40"
+          onClick={() => setIsOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+    </div>
+  );
+}
+
+const locales: Locale[] = ['en', 'fi'];
+
+export function LanguageSelectorSimple() {
+  const { t, locale } = useTranslation();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const handleLocaleChange = (newLocale: Locale) => {
+    setLocaleCookie(newLocale);
+    window.location.reload();
+  };
+
+  if (!mounted) {
+    return null;
+  }
+
+  return (
+    <select
+      value={locale}
+      onChange={(e) => handleLocaleChange(e.target.value as Locale)}
+      className="text-xs font-normal bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] rounded px-2 py-1.5 hover:border-[#667eea]/50 dark:hover:border-[#667eea]/50 focus:outline-none focus:ring-1 focus:ring-[#667eea]"
+      aria-label={t('navigation.language')}
+    >
+      <option value="en">English</option>
+      <option value="fi">Suomi</option>
+    </select>
+  );
+}
