@@ -85,7 +85,7 @@ export default function RequirementsPage() {
               </div>
             </div>
               </div>
-              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
                 <Link href="/requirements/trash" className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
               <Link href="/requirements/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">+ Add Requirement</Link>
               </div>

@@ -67,7 +67,7 @@ export default function ProjectsPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Projects</h1>
                 <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your QA projects and track testing progress.</p>
               </div>
-              <Link href="/projects/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-normal flex items-center shrink-0">+ New Project</Link>
+              <Link href="/projects/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-normal flex items-center shrink-0 sm:ml-auto">+ New Project</Link>
             </div>
             <div className="bg-white dark:bg-[#0F172A] border border-[#e2e8f0] dark:border-[#1E293B] rounded-xl p-3 flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center mt-4">
               <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px]">
