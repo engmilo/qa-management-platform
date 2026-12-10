@@ -1,6 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { FileText, Play, BarChart3, Users } from 'lucide-react';
 import { LanguageSelectorLanding } from '@/components/ui/language-selector';
 import { useTranslation } from '@/lib/i18n';
@@ -25,6 +26,11 @@ function CollaborationIcon() {
 
 export default function Home() {
   const { t } = useTranslation();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const styles: { [key: string]: CSSProperties } = {
     container: {
@@ -83,6 +89,37 @@ export default function Home() {
     { icon: <ReportIcon />, title: 'landing.reports', desc: 'landing.reportsDesc' },
     { icon: <CollaborationIcon />, title: 'landing.collaboration', desc: 'landing.collaborationDesc' },
   ];
+
+  if (!mounted) {
+    return (
+      <div style={styles.container}>
+        <style>{`.modern-card { transition: transform 0.2s ease, box-shadow 0.2s ease; } .modern-card:hover { transform: translateY(-6px); box-shadow: 0 28px 50px rgba(0,0,0,0.25); background: rgba(255,255,255,0.18); }`}</style>
+        <header style={styles.header}>
+          <div style={styles.headerButtons}>
+            <LanguageSelectorLanding />
+            <a href="/login" style={styles.headerBtnOutline}>Sign in</a>
+            <a href="/auth/signup" style={styles.headerBtnWhite}>Sign up</a>
+          </div>
+        </header>
+
+        <div style={styles.hero}>
+          <div style={styles.logo}>Q</div>
+          <h1 style={styles.title}>QA Management Platform</h1>
+          <p style={styles.tagline}>Streamline your quality assurance workflow with test case management, execution tracking, and comprehensive reporting.</p>
+        </div>
+
+        <div style={styles.features}>
+          {cards.map((c) => (
+            <div key={c.title} className="modern-card" style={styles.card}>
+              <div style={styles.featureIcon}>{c.icon}</div>
+              <div style={styles.featureTitle}>{c.title}</div>
+              <div style={styles.featureDesc}>{c.desc}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={styles.container}>
