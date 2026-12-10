@@ -1,6 +1,9 @@
+'use client';
+
 import type { CSSProperties } from 'react';
 import { FileText, Play, BarChart3, Users } from 'lucide-react';
-import { LanguageSelectorSimple } from '@/components/ui/language-selector';
+import { LanguageSelectorLanding } from '@/components/ui/language-selector';
+import { useTranslation } from '@/lib/i18n';
 
 const iconStyle: CSSProperties = {
   color: 'white',
@@ -21,6 +24,8 @@ function CollaborationIcon() {
 }
 
 export default function Home() {
+  const { t } = useTranslation();
+
   const styles: { [key: string]: CSSProperties } = {
     container: {
       minHeight: '100vh',
@@ -73,10 +78,10 @@ export default function Home() {
   };
 
   const cards = [
-    { icon: <TestCaseIcon />, title: 'Test Cases', desc: 'Organize and manage test cases' },
-    { icon: <TestRunIcon />, title: 'Test Runs', desc: 'Execute and track test runs' },
-    { icon: <ReportIcon />, title: 'Reports', desc: 'Comprehensive analytics' },
-    { icon: <CollaborationIcon />, title: 'Collaboration', desc: 'Team workflows & assignments' },
+    { icon: <TestCaseIcon />, title: 'landing.testCases', desc: 'landing.testCasesDesc' },
+    { icon: <TestRunIcon />, title: 'landing.testRuns', desc: 'landing.testRunsDesc' },
+    { icon: <ReportIcon />, title: 'landing.reports', desc: 'landing.reportsDesc' },
+    { icon: <CollaborationIcon />, title: 'landing.collaboration', desc: 'landing.collaborationDesc' },
   ];
 
   return (
@@ -84,24 +89,24 @@ export default function Home() {
       <style>{`.modern-card { transition: transform 0.2s ease, box-shadow 0.2s ease; } .modern-card:hover { transform: translateY(-6px); box-shadow: 0 28px 50px rgba(0,0,0,0.25); background: rgba(255,255,255,0.18); }`}</style>
       <header style={styles.header}>
         <div style={styles.headerButtons}>
-          <LanguageSelectorSimple />
-          <a href="/login" style={styles.headerBtnOutline}>Sign In</a>
-          <a href="/auth/signup" style={styles.headerBtnWhite}>Sign Up</a>
+          <LanguageSelectorLanding />
+          <a href="/login" style={styles.headerBtnOutline}>{t('common.signIn')}</a>
+          <a href="/auth/signup" style={styles.headerBtnWhite}>{t('common.signUp')}</a>
         </div>
       </header>
 
       <div style={styles.hero}>
         <div style={styles.logo}>Q</div>
-        <h1 style={styles.title}>QA Management Platform</h1>
-        <p style={styles.tagline}>Streamline your quality assurance workflow with test case management, execution tracking, and comprehensive reporting.</p>
+        <h1 style={styles.title}>{t('landing.title')}</h1>
+        <p style={styles.tagline}>{t('landing.tagline')}</p>
       </div>
 
       <div style={styles.features}>
         {cards.map((c) => (
           <div key={c.title} className="modern-card" style={styles.card}>
             <div style={styles.featureIcon}>{c.icon}</div>
-            <div style={styles.featureTitle}>{c.title}</div>
-            <div style={styles.featureDesc}>{c.desc}</div>
+            <div style={styles.featureTitle}>{t(c.title)}</div>
+            <div style={styles.featureDesc}>{t(c.desc)}</div>
           </div>
         ))}
       </div>

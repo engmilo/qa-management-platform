@@ -108,3 +108,65 @@ export function LanguageSelectorSimple() {
     </select>
   );
 }
+
+export function LanguageSelectorButton() {
+  const { t, locale } = useTranslation();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const handleLocaleChange = (newLocale: Locale) => {
+    setLocaleCookie(newLocale);
+    window.location.reload();
+  };
+
+  if (!mounted) {
+    return null;
+  }
+
+  return (
+    <button
+      onClick={() => handleLocaleChange(locale === 'en' ? 'fi' : 'en')}
+      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-colors"
+      aria-label={t('navigation.language')}
+    >
+      <Globe className="w-4 h-4" />
+      <span>{locale === 'fi' ? 'Suomi' : 'English'}</span>
+    </button>
+  );
+}
+
+export function LanguageSelectorLanding() {
+  const { t, locale } = useTranslation();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const handleLocaleChange = (newLocale: Locale) => {
+    setLocaleCookie(newLocale);
+    window.location.reload();
+  };
+
+  if (!mounted) {
+    return null;
+  }
+
+  return (
+    <a
+      href="#"
+      onClick={(e) => {
+        e.preventDefault();
+        handleLocaleChange(locale === 'en' ? 'fi' : 'en');
+      }}
+      className="inline-flex items-center gap-1 px-4 py-2 text-sm font-normal rounded-lg border border-white/60 text-white hover:bg-white/10 transition-colors"
+      aria-label={t('navigation.language')}
+    >
+      <Globe className="w-4 h-4" />
+      <span>{locale === 'fi' ? 'Suomi' : 'English'}</span>
+    </a>
+  );
+}

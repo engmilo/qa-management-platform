@@ -336,5 +336,17 @@
     "markAllRead": "Merkitse kaikki luetuiksi",
     "noNotifications": "Ei ilmoituksia",
     "unread": "lukematonta"
+  },
+  "landing": {
+    "title": "QA Management Platform",
+    "tagline": "Yksinkertaista laadunvarmistuksen työskentelyä testitapausten hallinnalla, suorituksen seurannalla ja kattavalla raportoinnilla.",
+    "testCases": "Testitapaukset",
+    "testCasesDesc": "Järjestä ja hallinnoi testitapauksia",
+    "testRuns": "Testiajot",
+    "testRunsDesc": "Suorita ja seuraa testiajoja",
+    "reports": "Raportit",
+    "reportsDesc": "Kattava analytiikka",
+    "collaboration": "Yhteistyö",
+    "collaborationDesc": "Tiimin työnkulut ja tehtävänjako"
   }
 }

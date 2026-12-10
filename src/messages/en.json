@@ -336,5 +336,17 @@
     "markAllRead": "Mark all as read",
     "noNotifications": "No notifications",
     "unread": "unread"
+  },
+  "landing": {
+    "title": "QA Management Platform",
+    "tagline": "Streamline your quality assurance workflow with test case management, execution tracking, and comprehensive reporting.",
+    "testCases": "Test Cases",
+    "testCasesDesc": "Organize and manage test cases",
+    "testRuns": "Test Runs",
+    "testRunsDesc": "Execute and track test runs",
+    "reports": "Reports",
+    "reportsDesc": "Comprehensive analytics",
+    "collaboration": "Collaboration",
+    "collaborationDesc": "Team workflows & assignments"
   }
 }
