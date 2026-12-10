@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { FileText, Play, BarChart3, Users } from 'lucide-react';
+import { LanguageSelectorSimple } from '@/components/ui/language-selector';
 
 const iconStyle: CSSProperties = {
   color: 'white',
@@ -83,6 +84,7 @@ export default function Home() {
       <style>{`.modern-card { transition: transform 0.2s ease, box-shadow 0.2s ease; } .modern-card:hover { transform: translateY(-6px); box-shadow: 0 28px 50px rgba(0,0,0,0.25); background: rgba(255,255,255,0.18); }`}</style>
       <header style={styles.header}>
         <div style={styles.headerButtons}>
+          <LanguageSelectorSimple />
           <a href="/login" style={styles.headerBtnOutline}>Sign In</a>
           <a href="/auth/signup" style={styles.headerBtnWhite}>Sign Up</a>
         </div>
