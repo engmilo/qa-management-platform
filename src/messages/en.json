@@ -83,7 +83,18 @@
     "hasAccount": "Already have an account?",
     "creatingAccount": "Creating account...",
     "strongPassword": "Strong password ✓",
-    "passwordRequirements": "Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character"
+    "passwordRequirements": "Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character",
+    "supabaseNotConfigured": "Supabase not configured. Please check your .env.local file.",
+    "resetLinkSent": "Reset link sent! Check your inbox and Spam / Junk folder.",
+    "forgotPasswordTitle": "Reset Password",
+    "forgotPasswordDesc": "Enter your email to receive a password reset link",
+    "sendResetLink": "Send Reset Link",
+    "sending": "Sending...",
+    "checkSpam": "Can't find the email? Check your Spam / Junk folder — reset emails sometimes land there.",
+    "rememberPassword": "Remember your password?",
+    "returnToSignIn": "Return to sign in",
+    "resetLinkSentTo": "Reset link sent to ",
+    "checkInboxSpam": "Check your inbox and Spam / Junk folder — reset emails sometimes land in Spam. If you find it there, click Not Spam."
   },
   "navigation": {
     "dashboard": "Dashboard",

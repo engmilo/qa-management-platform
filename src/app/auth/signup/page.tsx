@@ -19,6 +19,11 @@ export default function SignupPage() {
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!supabase) return;
@@ -26,6 +31,49 @@ export default function SignupPage() {
       if (data.session) router.replace('/dashboard');
     });
   }, [router, supabase]);
+
+  if (!mounted) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center px-4 py-10" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif' }}>
+        <div className="flex flex-col items-center text-center mb-8">
+          <div className="w-12 h-12 rounded-full bg-white text-[#667eea] flex items-center justify-center text-2xl font-bold shrink-0">Q</div>
+          <div className="mt-3 text-center">
+            <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap text-center">{t('auth.signUp')}</p>
+            <p className="text-sm text-white/80 text-center">Test Management for your team</p>
+          </div>
+        </div>
+        <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6">
+          <h1 className="text-base font-bold text-slate-900 tracking-tight text-left m-0">Create an account</h1>
+          <p className="text-xs text-slate-500 mt-1 mb-5 font-normal">Enter your details below to get started</p>
+          <form className="space-y-4">
+            <div>
+              <label className="block text-xs font-normal text-slate-700 mb-1.5">Full Name</label>
+              <input type="text" required placeholder="Your Name" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
+            </div>
+            <div>
+              <label className="block text-xs font-normal text-slate-700 mb-1.5">Email</label>
+              <input type="email" required placeholder="you@company.com" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
+            </div>
+            <div>
+              <label className="block text-xs font-normal text-slate-700 mb-1.5">Password</label>
+              <input type="password" required placeholder="••••••••" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
+              <p className="text-xs text-slate-400 mt-1">Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character</p>
+            </div>
+            <div>
+              <label className="block text-xs font-normal text-slate-700 mb-1.5">Confirm Password</label>
+              <input type="password" required placeholder="••••••••" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
+            </div>
+            <button type="submit" className="w-full text-white text-sm font-normal py-2 rounded" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
+              Create account
+            </button>
+          </form>
+          <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
+            <p className="text-xs text-slate-500">Already have an account? <Link href="/auth/login" className="text-[#667eea] font-normal hover:underline">Sign In</Link></p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!supabase) {
     return (

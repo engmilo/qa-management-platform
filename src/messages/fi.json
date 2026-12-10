@@ -83,7 +83,18 @@
     "hasAccount": "On jo tili?",
     "creatingAccount": "Luodaan tiliä...",
     "strongPassword": "Vahva salasana ✓",
-    "passwordRequirements": "Min 8 merkkiä, 1 iso kirjain, 1 pieni kirjain, 1 numero, 1 erikoismerkki"
+    "passwordRequirements": "Min 8 merkkiä, 1 iso kirjain, 1 pieni kirjain, 1 numero, 1 erikoismerkki",
+    "supabaseNotConfigured": "Supabase ei ole konfiguroitu. Tarkista .env.local tiedosto.",
+    "resetLinkSent": "Palautuslinkki lähetetty! Tarkista vastaanotetut viestit ja roskapostikansio.",
+    "forgotPasswordTitle": "Palauta salasana",
+    "forgotPasswordDesc": "Anna sähköpostiosi saadaksesi salasanan palautuslinkin",
+    "sendResetLink": "Lähetä palautuslinkki",
+    "sending": "Lähetetään...",
+    "checkSpam": "Ei löydy sähköpostia? Tarkista roskapostikansio — palautusviestit saattavat joutua sinne.",
+    "rememberPassword": "Muistatko salasanasi?",
+    "returnToSignIn": "Palaa kirjautumiseen",
+    "resetLinkSentTo": "Palautuslinkki lähetetty osoitteeseen ",
+    "checkInboxSpam": "Tarkista vastaanotetut viestit ja roskapostikansio — palautusviestit saattavat joutua sinne. Jos löydät sen sieltä, valitse Ei roskapostia."
   },
   "navigation": {
     "dashboard": "Kotisivu",
