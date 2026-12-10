@@ -65,34 +65,31 @@ export default function TestRunsPage() {
             </div>
               </div>
              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-               <Link href="/test-runs/trash" className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
-             <Link href="/test-runs/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">+ New Test Run</Link>
+             <Link href="/test-runs/new" className="text-sm font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">+ New Test Run</Link>
+               <Link href="/test-runs/trash" className="text-sm font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
              </div>
             </div>
 
-            <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">
+            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4 flex flex-col gap-3">
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search run..."
-                className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-56 min-w-0"
+                className="text-sm font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full min-h-[44px]"
               />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"
+                className="text-sm font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full min-h-[44px]"
               >
                 <option value="">All Status</option>
                 <option value="completed">Completed</option>
                 <option value="in_progress">In Progress</option>
               </select>
-              {statusFilter && (
-                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">Showing {filtered.length} of {items.length} runs</span>
-              )}
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
-              <table className="min-w-[640px] w-full text-xs font-normal">
+              <table className="min-w-[640px] w-full text-sm font-normal">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
                     <th className="px-4 py-2.5">Run</th>
