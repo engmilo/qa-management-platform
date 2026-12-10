@@ -112,8 +112,8 @@ export default function SignupPage() {
       <div className="flex flex-col items-center text-center mb-8">
         <div className="w-12 h-12 rounded-full bg-white text-[#667eea] flex items-center justify-center text-2xl font-bold shrink-0">Q</div>
         <div className="mt-3 text-center">
-          <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap text-center">{t('auth.signIn')}</p>
-          <p className="text-sm text-white/80 text-center">{t('auth.signUp')}</p>
+          <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap text-center">{t('auth.signUp')}</p>
+          <p className="text-sm text-white/80 text-center">Test Management for your team</p>
         </div>
       </div>
 
