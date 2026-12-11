@@ -1,10 +1,13 @@
 'use client';
+import { HeaderSearch } from '@/components/ui/header-search';
+import { HeaderLanguage } from '@/components/ui/header-language';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun, Menu } from 'lucide-react';
 
+      <HeaderLanguage />
 // PHASE 1 FIX 2 — Header: "New Project" must show at 375px
 // BEFORE (wrong): <span>QA Platform</span> + <span class="hidden min-[400px]:inline">New Project</span><span>New</span> -> at 375px showed "New" only
 // AFTER: No QA Platform text at all. Button always says "New Project", compact so it fits 375px.
@@ -74,6 +77,7 @@ export function Header() {
   const goToProfile = () => { setOpen(false); window.location.href = '/profile'; };
   return (
     <header className="h-14 sm:h-16 bg-white/80 dark:bg-[#0b111a]/80 backdrop-blur-md border-b border-[#d8dee4] dark:border-[#28374d] flex items-center justify-between px-4 sm:px-6 gap-2 shrink-0 sticky top-0 z-30">
+      <HeaderSearch />
       {/* LEFT — hamburger only. No "QA Platform" text — that was the Phase 1 mistake. */}
       <div className="flex items-center gap-1 min-w-0 flex-1">
         <button type="button" aria-label="Open menu" onClick={() => window.dispatchEvent(new CustomEvent('qa:toggle-sidebar'))} className="lg:hidden w-11 h-11 -ml-2 shrink-0 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">

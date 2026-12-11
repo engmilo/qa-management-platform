@@ -60,7 +60,6 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       ))}
       <div className="shrink-0">
-        <LanguageSelectorSimple />
       </div>
     </nav>
   );
