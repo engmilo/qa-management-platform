@@ -172,12 +172,12 @@ export default function TestRunDetailPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white">{run?.name ?? 'Test Run'}</h1>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{run?.project_name ? `${run.project_name} · ` : ''}{run?.created_at ? new Date(run.created_at).toLocaleString() : ''}</p>
               </div>
-              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">{runMsg && <span className="text-xs font-normal text-red-600">{runMsg}</span>}
-                <span className={`inline-block px-3 py-2 rounded text-xs font-normal min-h-[44px] ${isCompleted ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{(run?.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span>
-                {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="text-xs font-normal bg-amber-500 hover:bg-amber-600 text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50">{reopening ? 'Reopening...' : 'Reopen Run'}</button>}
-                {!isCompleted && <button onClick={() => setShowComplete(true)} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">Complete Run</button>}
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
-                <Link href="/test-runs/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">+ New Run</Link>
+              <div className="flex flex-wrap gap-2 justify-end items-center">{runMsg && <span className="text-xs font-normal text-red-600">{runMsg}</span>}
+                <span className={`inline-flex items-center justify-center whitespace-nowrap shrink-0 px-3 py-2 rounded text-xs font-normal min-h-[40px] h-10 ${isCompleted ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{(run?.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span>
+                {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="text-xs font-normal bg-amber-500 hover:bg-amber-600 text-white rounded px-3 py-2 min-h-[40px] min-w-[40px] h-10 flex items-center justify-center disabled:opacity-50">{reopening ? 'Reopening...' : 'Reopen Run'}</button>}
+                {!isCompleted && <button onClick={() => setShowComplete(true)} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2 min-h-[40px] min-w-[40px] h-10 flex items-center justify-center">Complete Run</button>}
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-2 min-h-[40px] min-w-[40px] h-10 flex items-center justify-center"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
+                <Link href="/test-runs/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2 min-h-[40px] min-w-[40px] h-10 flex items-center justify-center">+ New Run</Link>
               </div>
             </div>
 
@@ -241,12 +241,12 @@ export default function TestRunDetailPage() {
                                     <div key={i} className="border border-[#b6c2cf] dark:border-[#28374d] rounded p-3 bg-white dark:bg-[#182232]">
                                       <div className="flex flex-col sm:flex-row sm:items-start gap-2 justify-between">
                                         <p className="font-normal"><span className="text-slate-500">Step {s.step_number}:</span> {s.action}</p>
-                                        <select disabled={isCompleted} value={s.status === 'not_run' || s.status === 'Not Run' ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 min-h-[44px] w-full sm:w-auto">
+                                        <select disabled={isCompleted} value={s.status === 'not_run' || s.status === 'Not Run' ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 min-h-[40px] h-10 w-full sm:w-auto">
                                           <option value="not_run">Not Run</option><option value="passed">Passed</option><option value="failed">Failed</option><option value="blocked">Blocked</option><option value="retest">Retest</option>
                                         </select>
                                       </div>
                                       <p className="font-normal text-slate-500 mt-1">Expected: {s.expected_result}</p>
-                                      <AutoGrowTextarea disabled={isCompleted} value={s.actual_result} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], actual_result: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} placeholder="Actual result..." rows={1} style={{ overflow: 'hidden', resize: 'none' }} className="w-full mt-2 text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 min-h-[44px]" />
+                                      <AutoGrowTextarea disabled={isCompleted} value={s.actual_result} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], actual_result: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} placeholder="Actual result..." rows={1} style={{ overflow: 'hidden', resize: 'none' }} className="w-full mt-2 text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 min-h-[40px]" />
                                     </div>
                                   ))}
                                   {isCompleted && <p className="font-normal text-amber-600 dark:text-amber-400">Run is Completed — dropdowns are locked. Click Reopen Run (top right) first, then the dropdowns will open.</p>}
@@ -270,8 +270,8 @@ export default function TestRunDetailPage() {
               return (
                 <div key={ex.id} className="mt-6 space-y-2">
                   <div className="flex flex-col sm:flex-row gap-2">
-                    <button onClick={() => saveSteps(ex.id)} disabled={!!savingSteps[ex.id]} className="flex-1 bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal py-2 rounded min-h-[44px]">Save Steps {code ? `— ${code}` : ''} {savingSteps[ex.id] ? 'Saving...' : ''}</button>
-                    <button onClick={() => cancelSteps(ex.id)} className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded text-xs font-normal min-h-[44px]">Cancel</button>
+                    <button onClick={() => saveSteps(ex.id)} disabled={!!savingSteps[ex.id]} className="flex-1 bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal py-2 rounded min-h-[40px]">Save Steps {code ? `— ${code}` : ''} {savingSteps[ex.id] ? 'Saving...' : ''}</button>
+                    <button onClick={() => cancelSteps(ex.id)} className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded text-xs font-normal min-h-[40px]">Cancel</button>
                   </div>
                 </div>
               );
@@ -286,8 +286,8 @@ export default function TestRunDetailPage() {
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Complete this run?</h3>
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1">You can reopen it later to change results.</p>
             <div className="flex flex-col sm:flex-row gap-2 mt-4">
-              <button onClick={() => setShowComplete(false)} className="flex-1 text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2.5 min-h-[44px]">Cancel</button>
-              <button onClick={() => setRunStatus('completed', true)} disabled={completing} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2.5 min-h-[44px] disabled:opacity-50">{completing ? 'Completing...' : 'Complete Run'}</button>
+              <button onClick={() => setShowComplete(false)} className="flex-1 text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2.5 min-h-[40px]">Cancel</button>
+              <button onClick={() => setRunStatus('completed', true)} disabled={completing} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2.5 min-h-[40px] h-10 disabled:opacity-50">{completing ? 'Completing...' : 'Complete Run'}</button>
             </div>
           </div>
         </div>

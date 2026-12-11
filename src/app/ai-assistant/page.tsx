@@ -212,15 +212,15 @@ const generate = async () => {
               <h2 className="text-sm font-bold text-slate-900 dark:text-white m-0">Generate Test Cases from a Requirement</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-3">Pick Project + Requirement, Generate full coverage, tick the ones you want, Create Selected â€” they appear in Test Cases, already linked.</p>
               <div className="flex flex-wrap gap-2 items-end">
-                <div>
+                <div className="min-w-0 flex-1 sm:flex-none">
                   <label className="block text-xs font-normal mb-1">Project</label>
-                  <select value={genProjectId} onChange={(e) => setGenProjectId(e.target.value)} className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs min-w-[180px]">
+                  <select value={genProjectId} onChange={(e) => setGenProjectId(e.target.value)} className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[180px] max-w-full truncate">
                     {projects.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
                   </select>
                 </div>
-                <div>
+                <div className="min-w-0 flex-1 sm:flex-none">
                   <label className="block text-xs font-normal mb-1">Requirement</label>
-                  <select value={genReqId} onChange={(e) => setGenReqId(e.target.value)} className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs min-w-[260px]">
+                  <select value={genReqId} onChange={(e) => setGenReqId(e.target.value)} className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[260px] max-w-full truncate">
                     {filteredReqs.length === 0 && (<option value="">No requirements for this project</option>)}
                     {filteredReqs.map((r) => (<option key={r.id} value={r.id}>{r.label}</option>))}
                   </select>
@@ -248,7 +248,7 @@ const generate = async () => {
               ))}
             </div>
 
-            <div className="flex-1 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 space-y-3 min-h-">
+            <div className="flex-1 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 space-y-3 min-h-[200px]">
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] px-3 py-2 rounded font-normal text-xs leading-relaxed break-words whitespace-pre-wrap ${m.role === 'user' ? 'bg-[#667eea] text-white' : 'bg-slate-100 dark:bg-[#1f2c3f] text-slate-800 dark:text-slate-100 border border-[#e2e8f0] dark:border-[#28374d]'}`}>
@@ -268,7 +268,7 @@ const generate = async () => {
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
                 placeholder="Ask AI to write test cases, summarize runs, draft defects..."
                 rows={1}
-                className="flex-1 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-sm overflow-hidden resize-none"
+                className="flex-1 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-[13px] overflow-hidden resize-none"
                 style={{ scrollbarWidth: 'none' }}
               />
               <button disabled={sending || !input.trim()} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded inline-flex items-center gap-1 shrink-0"><Send className="w-3.5 h-3.5" /> Send</button>
