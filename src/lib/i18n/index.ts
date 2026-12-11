@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 import en from '@/messages/en.json';
 import fi from '@/messages/fi.json';
 
@@ -72,8 +74,29 @@ export function createTranslateFn(locale: Locale): TranslateFn {
 }
 
 export function useTranslation(locale?: Locale) {
-  const currentLocale = locale || getLocaleFromCookie();
-  return { t: createTranslateFn(currentLocale), locale: currentLocale };
+  // Hydration-safe: server + client first render both use defaultLocale ('en').
+  // Saved locale (cookie / ?lang=) is read only in useEffect, after mount,
+  // so React never sees Server 'Sign up' vs Client 'Rekisteröidy'.
+  const [currentLocale, setCurrentLocale] = useState<Locale>(locale || defaultLocale);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    if (locale) {
+      setCurrentLocale(locale);
+    } else {
+      // getLocaleFromCookie() also persists ?lang= to the cookie (side-effect).
+      // Doing it here (effect, not render) is safe.
+      setCurrentLocale(getLocaleFromCookie());
+    }
+    setMounted(true);
+  }, [locale]);
+
+  const setLocale = (next: Locale) => {
+    setLocaleCookie(next);
+    setCurrentLocale(next);
+  };
+
+  return { t: createTranslateFn(currentLocale), locale: currentLocale, setLocale, mounted };
 }
 
 export function formatDate(date: Date | string, locale: Locale): string {
