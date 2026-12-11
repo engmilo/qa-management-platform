@@ -6,10 +6,12 @@ import { useRouter } from 'next/navigation';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from '@/lib/i18n';
+import { useQmpLang } from '@/components/auth/use-qmp-lang';
 
 export const dynamic = 'force-dynamic';
 
 export default function SignupPage() {
+  const lang = useQmpLang();
   const { t } = useTranslation();
   const supabase = getSupabaseBrowserClient();
   const router = useRouter();
@@ -113,7 +115,7 @@ export default function SignupPage() {
         <div className="w-12 h-12 rounded-full bg-white text-[#667eea] flex items-center justify-center text-2xl font-bold shrink-0">Q</div>
         <div className="mt-3 text-center">
           <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap text-center">{t('auth.signUp')}</p>
-          <p className="text-sm text-white/80 text-center">Test Management for your team</p>
+          <p className="text-sm text-white/80 text-center">{lang === 'fi' ? 'Testienhallintaa tiimillesi' : 'Test Management for your team'}</p>
         </div>
       </div>
 
