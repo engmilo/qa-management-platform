@@ -97,18 +97,19 @@ export function LanguageSelectorSimple() {
   }
 
   return (
-    <div className="flex items-center gap-2.5 px-2.5 rounded-lg bg-[#667eea] text-white min-h-11 lg:h-9 w-full cursor-pointer">
-      <Globe className="w-4 h-4 shrink-0 text-white" />
+    <div className="relative flex items-center w-full rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white min-h-11 lg:min-h-0 lg:h-9 px-2.5 cursor-pointer">
+      <Globe className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 shrink-0 pointer-events-none" />
       <select
         value={locale}
         onChange={(e) => handleLocaleChange(e.target.value as Locale)}
-        className="flex-1 min-w-0 bg-transparent text-white text-[13px] font-normal focus:outline-none cursor-pointer appearance-none"
+        className="w-full pl-9 pr-8 bg-transparent text-slate-700 dark:text-slate-300 text-[13px] font-normal focus:outline-none cursor-pointer appearance-none"
+        style={{ colorScheme: 'light' }}
         aria-label={t('navigation.language')}
       >
         <option value="en" className="text-slate-700 bg-white">English</option>
         <option value="fi" className="text-slate-700 bg-white">Suomi</option>
       </select>
-      <ChevronDown className="w-4 h-4 shrink-0 text-white pointer-events-none" />
+      <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 shrink-0 pointer-events-none" />
     </div>
   );
 }
