@@ -6,13 +6,11 @@ import { useRouter } from 'next/navigation';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { toast } from "sonner";
 import { useTranslation } from '@/lib/i18n';
-import { useQmpLang } from '@/components/auth/use-qmp-lang';
 
 
 export const dynamic = 'force-dynamic';
 
 export default function LoginPage() {
-  const lang = useQmpLang();
   const { t } = useTranslation();
   const supabase = getSupabaseBrowserClient();
   const router = useRouter();
@@ -44,7 +42,7 @@ export default function LoginPage() {
           </div>
         </div>
         <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6">
-          <h1 className="text-base font-bold text-slate-900 tracking-tight text-left m-0">Sign in</h1>
+          <h1 className="text-base font-bold text-slate-900 tracking-tight text-left m-0">{t('auth.signIn')}</h1>
           <p className="text-xs text-slate-500 mt-1 mb-5 font-normal">Enter your details below to sign in</p>
           <form className="space-y-4">
             <div>
@@ -58,11 +56,11 @@ export default function LoginPage() {
               <input type="password" required placeholder="••••••••" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
             </div>
             <button type="submit" className="w-full text-white text-sm font-normal py-2 rounded" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
-              Sign in
+              {loading ? t('auth.signingIn') : t('auth.signIn')}
             </button>
           </form>
           <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-            <p className="text-xs text-slate-500">No account yet? <Link href="/auth/signup" className="text-[#667eea] font-normal hover:underline">Create one</Link></p>
+            <p className="text-xs text-slate-500">{t('auth.noAccount')} <Link href={'/auth/signup'} className="text-[#667eea] font-normal hover:underline">{t('auth.createOne')}</Link></p>
           </div>
         </div>
       </div>
@@ -94,7 +92,7 @@ export default function LoginPage() {
   <div className="w-12 h-12 rounded-full bg-white text-[#667eea] flex items-center justify-center text-2xl font-bold shrink-0">Q</div>
   <div className="mt-3 text-center">
     <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap text-center">{t('auth.signIn')}</p>
-    <p className="text-sm text-white/80 text-center">{lang === 'fi' ? 'Testienhallintaa tiimillesi' : 'Test Management for your team'}</p>
+    <p className="text-sm text-white/80 text-center">{t('common.teamTagline')}</p>
   </div>
 </div>
 
@@ -115,7 +113,7 @@ export default function LoginPage() {
             <input type={showPassword ? 'text' : 'password'} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('auth.passwordPlaceholder')} className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
           </div>
           <div className="text-right">
-            <Link href="/auth/forgot-password" className="text-xs text-[#667eea] font-normal hover:underline">{t('auth.forgotPassword')}</Link>
+            <Link href={'/auth/forgot-password'} className="text-xs text-[#667eea] font-normal hover:underline">{t('auth.forgotPassword')}</Link>
           </div>
           <button type="submit" disabled={loading} className="w-full text-white text-sm font-normal py-2 rounded disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
             {loading ? t('auth.signingIn') : t('auth.signIn')}
@@ -123,7 +121,7 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-          <p className="text-xs text-slate-500">{t('auth.noAccount')} <Link href="/auth/signup" className="text-[#667eea] font-normal hover:underline">{t('auth.createOne')}</Link></p>
+          <p className="text-xs text-slate-500">{t('auth.noAccount')} <Link href={'/auth/signup'} className="text-[#667eea] font-normal hover:underline">{t('auth.createOne')}</Link></p>
         </div>
       </div>
       <p className="mt-6 text-xs text-white/70">© 2026 QA Management Platform. All rights reserved.</p>

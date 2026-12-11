@@ -43,7 +43,7 @@
     "reset": "Nollaa",
     "required": "Pakollinen",
     "optional": "Valinnainen",
-    "teamTagline": "Testin hallintaa varten"
+    "teamTagline": "Testienhallintaa tiimillesi"
   },
   "auth": {
     "signIn": "Kirjaudu sisään",
