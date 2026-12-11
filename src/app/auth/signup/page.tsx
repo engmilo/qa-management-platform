@@ -39,7 +39,7 @@ export default function SignupPage() {
           <div className="w-12 h-12 rounded-full bg-white text-[#667eea] flex items-center justify-center text-2xl font-bold shrink-0">Q</div>
           <div className="mt-3 text-center">
             <p className="text-2xl font-bold text-white leading-tight whitespace-nowrap text-center">{t('auth.signUp')}</p>
-            <p className="text-sm text-white/80 text-center">Test Management for your team</p>
+            <p className="text-sm text-white/80 text-center">{t('common.teamTagline')}</p>
           </div>
         </div>
         <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6">
