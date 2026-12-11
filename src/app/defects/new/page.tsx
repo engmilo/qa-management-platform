@@ -59,7 +59,7 @@ export default function NewDefectPage() {
     finally { setSaving(false); }
   };
 
-  const inputCls = 'w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-[#276fbf]';
+  const inputCls = 'w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[13px] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-[#276fbf]';
   const selectCls = inputCls + ' dark:[color-scheme:dark]';
   const labelCls = 'block text-xs font-semibold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-slate-300';
 
@@ -97,7 +97,7 @@ export default function NewDefectPage() {
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <span className={labelCls + ' mb-0'}>Steps to Reproduce</span>
-                        <button type="button" onClick={() => setReproSteps([...reproSteps, ''])} className="inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button>
+                        <button type="button" onClick={() => setReproSteps([...reproSteps, ''])} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button>
                       </div>
                       {reproSteps.map((step, i) => (
                         <div key={i} className="grid grid-cols-[2rem_1fr_auto] gap-2 mb-2 items-start">
