@@ -95,7 +95,7 @@ export default function DefectDetailPage() {
 
   if (loading) return <div className="flex h-screen bg-[#f5f7f9]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div></div>;
 
-  const inputCls = "w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]";
+  const inputCls = "w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]";
   const labelCls = "block text-xs font-normal mb-1.5";
 
   return (
@@ -138,8 +138,8 @@ export default function DefectDetailPage() {
                       {steps.length === 0 ? <p className="text-xs text-slate-500 dark:text-slate-400">No steps yet. Click + Add Step.</p> : steps.map((step, index) => (
                         <div key={index} className="flex items-start gap-2 mb-2">
                           <span className="text-xs text-slate-500 pt-2 w-4 shrink-0">{index + 1}.</span>
-                          <AutoGrowTextarea value={step} onChange={(e) => updateStep(index, e.target.value)} rows={1} placeholder="Step" className={`flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden`} />
-                          <button type="button" onClick={() => { setStepToRemove(index); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-10 min-h-[40px] whitespace-nowrap rounded">Remove</button>
+                          <AutoGrowTextarea value={step} onChange={(e) => updateStep(index, e.target.value)} rows={1} placeholder="Step" className={`flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden`} />
+                          <button type="button" onClick={() => { setStepToRemove(index); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-9 min-h-[36px] whitespace-nowrap rounded">Remove</button>
                         </div>
                       ))}
                     </div>

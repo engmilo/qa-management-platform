@@ -336,3 +336,19 @@ input[type="date"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
 /* Batch 5: compact form text */
 select, input, textarea { font-size: 13px; }
 option { font-size: 13px; }
+
+/* batch6-placeholder */
+input, textarea, select {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+input::placeholder, textarea::placeholder {
+  font-size: inherit !important;
+  font-weight: 400 !important;
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+select option {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
