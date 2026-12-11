@@ -1,5 +1,5 @@
-import { usePathname } from 'next/navigation';
 'use client';
+import { usePathname } from 'next/navigation';
 
 import { useState, useEffect } from 'react';
 import { Globe, ChevronDown } from 'lucide-react';
