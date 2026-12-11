@@ -1,3 +1,4 @@
+import { usePathname } from 'next/navigation';
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -81,6 +82,7 @@ const locales: Locale[] = ['en', 'fi'];
 
 export function LanguageSelectorSimple() {
   const { t, locale } = useTranslation();
+  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -96,20 +98,25 @@ export function LanguageSelectorSimple() {
     return null;
   }
 
+  const isActive = pathname === '/settings' || pathname?.startsWith('/settings/');
+  const wrapCls = isActive ? "relative flex items-center w-full rounded-lg bg-[#667eea] text-white min-h-11 lg:min-h-0 lg:h-9 px-2.5 cursor-pointer" : "relative flex items-center w-full rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white min-h-11 lg:min-h-0 lg:h-9 px-2.5 cursor-pointer";
+  const selectCls = isActive ? "w-full pl-9 pr-8 bg-transparent text-white text-[13px] font-normal focus:outline-none cursor-pointer appearance-none" : "w-full pl-9 pr-8 bg-transparent text-slate-700 dark:text-slate-300 text-[13px] font-normal focus:outline-none cursor-pointer appearance-none";
+  const iconCls = isActive ? "absolute top-1/2 -translate-y-1/2 w-4 h-4 shrink-0 pointer-events-none text-white" : "absolute top-1/2 -translate-y-1/2 w-4 h-4 shrink-0 pointer-events-none text-slate-700 dark:text-slate-300";
+
   return (
-    <div className="relative flex items-center w-full rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white min-h-11 lg:min-h-0 lg:h-9 px-2.5 cursor-pointer">
-      <Globe className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 shrink-0 pointer-events-none" />
+    <div className={wrapCls}>
+      <Globe className={iconCls + " left-2.5"} />
       <select
         value={locale}
         onChange={(e) => handleLocaleChange(e.target.value as Locale)}
-        className="w-full pl-9 pr-8 bg-transparent text-slate-700 dark:text-slate-300 text-[13px] font-normal focus:outline-none cursor-pointer appearance-none"
-        style={{ colorScheme: 'light' }}
+        className={selectCls}
+        style={{ colorScheme: 'light', backgroundColor: 'inherit' }}
         aria-label={t('navigation.language')}
       >
         <option value="en" className="text-slate-700 bg-white">English</option>
         <option value="fi" className="text-slate-700 bg-white">Suomi</option>
       </select>
-      <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 shrink-0 pointer-events-none" />
+      <ChevronDown className={iconCls + " right-2.5"} />
     </div>
   );
 }
