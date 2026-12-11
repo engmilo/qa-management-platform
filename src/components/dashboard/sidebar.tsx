@@ -59,6 +59,9 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
           </div>
         </div>
       ))}
+      <div className="shrink-0">
+        <LanguageSelectorSimple />
+      </div>
     </nav>
   );
 }
@@ -78,7 +81,6 @@ function SidebarFooter() {
         <span className="text-[13px] font-normal text-slate-500 dark:text-slate-400">QMP</span>
         <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[#1E293B] px-1.5 py-0.5 rounded">v1.0</span>
       </div>
-      <LanguageSelectorSimple />
     </div>
   );
 }
