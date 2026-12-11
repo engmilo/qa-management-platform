@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Globe } from 'lucide-react';
+import { Globe, ChevronDown } from 'lucide-react';
 import { useTranslation, type Locale, setLocaleCookie } from '@/lib/i18n';
 
 export function LanguageSelector() {
@@ -97,18 +97,21 @@ export function LanguageSelectorSimple() {
   }
 
   return (
-    <select
-      value={locale}
-      onChange={(e) => handleLocaleChange(e.target.value as Locale)}
-      className="text-xs font-normal bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] rounded px-2 py-1.5 hover:border-[#667eea]/50 dark:hover:border-[#667eea]/50 focus:outline-none focus:ring-1 focus:ring-[#667eea]"
-      aria-label={t('navigation.language')}
-    >
-      <option value="en">English</option>
-      <option value="fi">Suomi</option>
-    </select>
+    <div className="flex items-center gap-2.5 px-2.5 rounded-lg bg-[#667eea] text-white min-h-11 lg:h-9 w-full cursor-pointer">
+      <Globe className="w-4 h-4 shrink-0 text-white" />
+      <select
+        value={locale}
+        onChange={(e) => handleLocaleChange(e.target.value as Locale)}
+        className="flex-1 min-w-0 bg-transparent text-white text-[13px] font-normal focus:outline-none cursor-pointer appearance-none"
+        aria-label={t('navigation.language')}
+      >
+        <option value="en" className="text-slate-700 bg-white">English</option>
+        <option value="fi" className="text-slate-700 bg-white">Suomi</option>
+      </select>
+      <ChevronDown className="w-4 h-4 shrink-0 text-white pointer-events-none" />
+    </div>
   );
 }
-
 export function LanguageSelectorButton() {
   const { t, locale } = useTranslation();
   const [mounted, setMounted] = useState(false);
