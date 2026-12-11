@@ -39,7 +39,7 @@ export default function Home() {
       color: 'white',
       display: 'flex',
       flexDirection: 'column',
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif',
+      fontFamily: 'var(--font-text)',
     },
     header: {
       display: 'flex', justifyContent: 'flex-end', alignItems: 'center',
@@ -97,23 +97,23 @@ export default function Home() {
         <header style={styles.header}>
           <div style={styles.headerButtons}>
             <LanguageSelectorLanding />
-            <a href="/login" style={styles.headerBtnOutline}>Sign in</a>
-            <a href="/auth/signup" style={styles.headerBtnWhite}>Sign up</a>
+            <a href="/login" style={styles.headerBtnOutline}>{t('common.signIn')}</a>
+            <a href="/auth/signup" style={styles.headerBtnWhite}>{t('common.signUp')}</a>
           </div>
         </header>
 
         <div style={styles.hero}>
           <div style={styles.logo}>Q</div>
           <h1 style={styles.title}>QA Management Platform</h1>
-          <p style={styles.tagline}>Streamline your quality assurance workflow with test case management, execution tracking, and comprehensive reporting.</p>
+          <p style={styles.tagline}>{t('landing.tagline')}</p>
         </div>
 
         <div style={styles.features}>
           {cards.map((c) => (
             <div key={c.title} className="modern-card" style={styles.card}>
               <div style={styles.featureIcon}>{c.icon}</div>
-              <div style={styles.featureTitle}>{c.title}</div>
-              <div style={styles.featureDesc}>{c.desc}</div>
+              <div style={styles.featureTitle}>{t(c.title)}</div>
+              <div style={styles.featureDesc}>{t(c.desc)}</div>
             </div>
           ))}
         </div>

@@ -361,6 +361,14 @@
   },
   "landing": {
     "title": "QA Management Platform",
-    "tagline": "Test Management for your team"
+    "tagline": "Streamline your quality assurance workflow with test case management, execution tracking, and comprehensive reporting.",
+    "testCases": "Test Cases",
+    "testCasesDesc": "Organize and manage test cases",
+    "testRuns": "Test Runs",
+    "testRunsDesc": "Run and track test runs",
+    "reports": "Reports",
+    "reportsDesc": "Comprehensive analytics",
+    "collaboration": "Collaboration",
+    "collaborationDesc": "Team workflows and task assignment"
   }
 }
