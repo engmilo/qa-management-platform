@@ -333,3 +333,6 @@ input[type="date"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
   }
 }
 
+/* Batch 5: compact form text */
+select, input, textarea { font-size: 13px; }
+option { font-size: 13px; }

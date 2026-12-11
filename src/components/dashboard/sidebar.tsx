@@ -6,7 +6,7 @@ import {
   LayoutDashboard, FolderKanban, Flag, FileText, ClipboardList, Layers,
   ListChecks, PlayCircle, Bug, GitBranch, BarChart3, Sparkles, ScrollText, Settings, X,
 } from 'lucide-react';
-import { LanguageSelector } from '@/components/ui/language-selector';
+import { LanguageSelectorSimple } from '@/components/ui/language-selector';
 
 // PHASE 1 FIX — Branding restored to 60a8d609
 // BEFORE (wrong Phase 1): green check + "QA Management Platform" + footer "Test Management v2.4"
@@ -78,7 +78,7 @@ function SidebarFooter() {
         <span className="text-[13px] font-normal text-slate-500 dark:text-slate-400">QMP</span>
         <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[#1E293B] px-1.5 py-0.5 rounded">v1.0</span>
       </div>
-      <LanguageSelector />
+      <LanguageSelectorSimple />
     </div>
   );
 }

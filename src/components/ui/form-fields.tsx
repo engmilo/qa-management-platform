@@ -8,7 +8,7 @@ import { Calendar, ChevronDown } from 'lucide-react';
 
 // EXACT same classes as your working forms — copied, not changed
 export const inputCls =
-  'w-full border border-[#d8dee4] dark:border-[#28374d] bg-white  rounded px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#276fbf]';
+  'w-full border border-[#d8dee4] dark:border-[#28374d] bg-white  rounded px-3 py-2 text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#276fbf]';
 
 export const labelCls =
   'block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5';
@@ -59,10 +59,10 @@ export function FormSelect({
         {open && (
           <ul className={dropUp ? "absolute z-50 left-0 right-0 bottom-full mb-1 border border-[#d8dee4] rounded shadow-lg py-1" : "absolute z-50 left-0 right-0 top-full mt-1 border border-[#d8dee4] rounded shadow-lg py-1"} style={{ backgroundColor: '#ffffff', color: '#0f172a' }}>
             {placeholder !== undefined && (
-              <li onClick={() => { onChange(''); setOpen(false); }} className="px-3 py-2 text-sm cursor-pointer" style={{ backgroundColor: '#ffffff', color: '#64748b' }}>{placeholder}</li>
+              <li onClick={() => { onChange(''); setOpen(false); }} className="px-3 py-2 text-[13px] cursor-pointer" style={{ backgroundColor: '#ffffff', color: '#64748b' }}>{placeholder}</li>
             )}
             {options.map((o) => (
-              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className="px-3 py-2 text-sm cursor-pointer" style={{ backgroundColor: o.value === value ? '#cfe6ff' : '#ffffff', color: '#0f172a' }}>{o.label}</li>
+              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className="px-3 py-2 text-[13px] cursor-pointer" style={{ backgroundColor: o.value === value ? '#cfe6ff' : '#ffffff', color: '#0f172a' }}>{o.label}</li>
             ))}
           </ul>
         )}
@@ -100,13 +100,13 @@ export function FormActions({
       <button
         type="submit"
         disabled={saving}
-        className="bg-[#667eea] hover:bg-[#5a6fd6] text-white text-sm font-semibold px-4 py-2 rounded disabled:opacity-50"
+        className="bg-[#667eea] hover:bg-[#5a6fd6] text-white text-[13px] font-semibold px-4 py-2 rounded disabled:opacity-50"
       >
         {saving ? savingLabel : submitLabel}
       </button>
       <Link
         href={cancelHref}
-        className="bg-white dark:bg-[#1e2a3a] border border-[#d8dee4] dark:border-[#28374d] hover:bg-slate-50 dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-sm font-normal px-4 py-2 rounded"
+        className="bg-white dark:bg-[#1e2a3a] border border-[#d8dee4] dark:border-[#28374d] hover:bg-slate-50 dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-[13px] font-normal px-4 py-2 rounded"
       >
         Cancel
       </Link>
