@@ -27,7 +27,7 @@ export function getToneClass(tone: BadgeTone): string {
 }
 
 export function StatusBadge({ tone, children, className }: { tone: BadgeTone; children: ReactNode; className?: string }) {
-  return <span className={cn('inline-block px-2 py-0.5 rounded capitalize font-normal', toneClasses[tone], className)}>{children}</span>;
+  return <span className={cn('inline-block whitespace-nowrap shrink-0 px-2 py-0.5 rounded capitalize font-normal', toneClasses[tone], className)}>{children}</span>;
 }
 
 export function formatBadgeLabel(value?: string | null): string {

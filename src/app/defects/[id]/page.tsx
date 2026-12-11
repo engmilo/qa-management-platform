@@ -139,7 +139,7 @@ export default function DefectDetailPage() {
                         <div key={index} className="flex items-start gap-2 mb-2">
                           <span className="text-xs text-slate-500 pt-2 w-4 shrink-0">{index + 1}.</span>
                           <AutoGrowTextarea value={step} onChange={(e) => updateStep(index, e.target.value)} rows={1} placeholder="Step" className={`flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden`} />
-                          <button type="button" onClick={() => { setStepToRemove(index); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded mt-0.5">Remove</button>
+                          <button type="button" onClick={() => { setStepToRemove(index); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-10 min-h-[40px] whitespace-nowrap rounded">Remove</button>
                         </div>
                       ))}
                     </div>

@@ -176,8 +176,8 @@ export default function TestRunDetailPage() {
                 <span className={`inline-flex items-center justify-center whitespace-nowrap shrink-0 px-3 py-2 rounded text-xs font-normal min-h-[40px] h-10 ${isCompleted ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{(run?.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span>
                 {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="text-xs font-normal bg-amber-500 hover:bg-amber-600 text-white rounded px-3 py-2 min-h-[40px] min-w-[40px] h-10 flex items-center justify-center disabled:opacity-50">{reopening ? 'Reopening...' : 'Reopen Run'}</button>}
                 {!isCompleted && <button onClick={() => setShowComplete(true)} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2 min-h-[40px] min-w-[40px] h-10 flex items-center justify-center">Complete Run</button>}
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-2 min-h-[40px] min-w-[40px] h-10 flex items-center justify-center"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
                 <Link href="/test-runs/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-2 min-h-[40px] min-w-[40px] h-10 flex items-center justify-center">+ New Run</Link>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-2 min-h-[40px] min-w-[40px] h-10 flex items-center justify-center"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
               </div>
             </div>
 

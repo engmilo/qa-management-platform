@@ -146,7 +146,7 @@ export default function ProjectDetailsPage() {
                 <form onSubmit={save}>
                   <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
                     <div className="px-6 py-4 dark:border-[#28374d]">
-                      <div className="flex justify-between items-start"><h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Project Details</h1><button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button></div>
+                      <div className="flex justify-between items-start"><h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Project Details</h1><button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-10 min-h-[40px] whitespace-nowrap rounded justify-center"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button></div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Create a repository for your test suites, runs, and cases</p>
                     </div>
                     <div className="p-6 space-y-5">
@@ -172,7 +172,7 @@ export default function ProjectDetailsPage() {
                           <span>Created on {project ? new Date(project.created_at).toLocaleDateString() : ''}</span>
                           <span>·</span>
                           <span>Status:</span>
-                          <span className="inline-block px-2 py-0.5 rounded bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 capitalize font-normal text-xs">{String(project?.status ?? 'Active').replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</span>
+                          <span className="inline-block whitespace-nowrap shrink-0 px-2 py-0.5 rounded bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 capitalize font-normal text-xs">{String(project?.status ?? 'Active').replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</span>
                         </div>
                     </div>
                   </div>

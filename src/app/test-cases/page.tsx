@@ -104,11 +104,9 @@ export default function TestCasesPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:justify-end">
-                <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">Export CSV</a>
-                <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-                  <Link href="/test-cases/trash" className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
                 <Link href="/test-cases/new" className="text-xs font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">+ New Test Case</Link>
-                </div>
+                <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">Export CSV</a>
+                <Link href="/test-cases/trash" className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
               </div>
             </div>
 

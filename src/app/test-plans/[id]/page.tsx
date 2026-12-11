@@ -121,7 +121,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{projectName(form.project_id)}{form.milestone_id ? ` · Milestone: ${releaseName(form.milestone_id)}` : ''}</p>
                 </div>
                 {/* FIX: Delete = solid red like Projects / Milestones / Requirements. Remove below stays plain red text. */}
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><TrashIcon /><span>Move to Trash</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-10 min-h-[40px] whitespace-nowrap rounded justify-center"><TrashIcon /><span>Move to Trash</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
                 <div><label className={labelCls}>Title *</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls + ' mt-1'} /></div>
@@ -130,7 +130,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                   {/* FIX 1: Textarea auto-grow, overflow hidden, resize none — no scrollbar */}
                   <AutoGrowTextarea ref={scopeRef} value={form.scope} onChange={(e) => { setForm({ ...form, scope: e.target.value }); autoGrow(e.target); }} onFocus={(e) => autoGrow(e.target)} rows={3} style={{ overflow: 'hidden', resize: 'none' }} className={inputCls + ' mt-1 leading-relaxed'} placeholder="Scope: ..." />
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div><label className={labelCls}>Status</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls + ' mt-1'}>
   <option value="active">Active</option>
   <option value="draft">Draft</option>
@@ -149,13 +149,13 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
-              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 py-1.5">Create Run from Plan</Link></div>
+              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 h-10 min-h-[40px] whitespace-nowrap flex items-center justify-center">Create Run from Plan</Link></div>
               <div className="mt-3 space-y-2">
                 {runs.map((r: Run) => (
                   <div key={r.id} className="flex items-center justify-between border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
-                    <Link href={`/test-runs/${r.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline">{r.name}</Link>
+                    <Link href={`/test-runs/${r.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline flex-1 min-w-0 truncate mr-2">{r.name}</Link>
                     {/* FIX 3: In Progress pill, not raw in_progress */}
-                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-normal ${String(r.status) === "completed" || String(r.status) === "active" ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" : String(r.status) === "in_progress" || String(r.status) === "planning" ? "bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300" : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"}`}>{formatStatus(r.status)}</span>
+                    <span className={`inline-block whitespace-nowrap shrink-0 px-2 py-0.5 rounded text-xs font-normal ${String(r.status) === "completed" || String(r.status) === "active" ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" : String(r.status) === "in_progress" || String(r.status) === "planning" ? "bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300" : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"}`}>{formatStatus(r.status)}</span>
                   </div>
                 ))}
                 {runs.length === 0 && <p className="text-xs font-normal text-slate-500">No runs in this plan yet.</p>}
@@ -170,7 +170,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex-1 min-w-0 text-xs font-normal">{s.name} — <span className="text-slate-500">{s.description}</span></span>
                       {/* FIX 2: Remove stays plain red text, X left of Remove, no box — UNCHANGED */}
-                      <button onClick={() => { setSuiteToRemove(s); setShowRemove(true); }} className="inline-flex items-center gap-1 shrink-0 whitespace-nowrap bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded"><span>Remove</span></button>
+                      <button onClick={() => { setSuiteToRemove(s); setShowRemove(true); }} className="inline-flex items-center gap-1 shrink-0 whitespace-nowrap bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-10 min-h-[40px] rounded justify-center"><span>Remove</span></button>
                     </div>
                   </div>
                 ))}
