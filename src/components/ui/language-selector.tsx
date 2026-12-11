@@ -162,7 +162,7 @@ export function LanguageSelectorLanding() {
         e.preventDefault();
         handleLocaleChange(locale === 'en' ? 'fi' : 'en');
       }}
-      className="inline-flex items-center gap-1 px-4 py-2 text-sm font-normal rounded-lg border border-white/60 text-white hover:bg-white/10 transition-colors"
+      className="flex flex-1 min-w-0 h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/60 px-2.5 text-sm font-normal text-white hover:bg-white/10 transition-colors"
       aria-label={t('navigation.language')}
     >
       <Globe className="w-4 h-4" />
