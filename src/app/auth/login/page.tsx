@@ -11,7 +11,7 @@ import { useTranslation } from '@/lib/i18n';
 export const dynamic = 'force-dynamic';
 
 export default function LoginPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const supabase = getSupabaseBrowserClient();
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -60,7 +60,7 @@ export default function LoginPage() {
             </button>
           </form>
           <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-            <p className="text-xs text-slate-500">{t('auth.noAccount')} <Link href={'/auth/signup'} className="text-[#667eea] font-normal hover:underline">{t('auth.createOne')}</Link></p>
+            <p className="text-xs text-slate-500">{t('auth.noAccount')} <Link href={'/auth/signup?lang=' + locale} className="text-[#667eea] font-normal hover:underline">{t('auth.createOne')}</Link></p>
           </div>
         </div>
       </div>
@@ -113,7 +113,7 @@ export default function LoginPage() {
             <input type={showPassword ? 'text' : 'password'} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('auth.passwordPlaceholder')} className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
           </div>
           <div className="text-right">
-            <Link href={'/auth/forgot-password'} className="text-xs text-[#667eea] font-normal hover:underline">{t('auth.forgotPassword')}</Link>
+            <Link href={'/auth/forgot-password?lang=' + locale} className="text-xs text-[#667eea] font-normal hover:underline">{t('auth.forgotPassword')}</Link>
           </div>
           <button type="submit" disabled={loading} className="w-full text-white text-sm font-normal py-2 rounded disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
             {loading ? t('auth.signingIn') : t('auth.signIn')}
@@ -121,7 +121,7 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-          <p className="text-xs text-slate-500">{t('auth.noAccount')} <Link href={'/auth/signup'} className="text-[#667eea] font-normal hover:underline">{t('auth.createOne')}</Link></p>
+          <p className="text-xs text-slate-500">{t('auth.noAccount')} <Link href={'/auth/signup?lang=' + locale} className="text-[#667eea] font-normal hover:underline">{t('auth.createOne')}</Link></p>
         </div>
       </div>
       <p className="mt-6 text-xs text-white/70">© 2026 QA Management Platform. All rights reserved.</p>

@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { useTranslation } from '@/lib/i18n';
 
 export default function ForgotPasswordPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const supabase = getSupabaseBrowserClient();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
             </p>
           </form>
           <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-            <p className="text-xs text-slate-500">{t('auth.rememberPassword')} <Link href={'/auth/login'} className="text-[#667eea] font-normal hover:underline">{t('auth.returnToSignIn')}</Link></p>
+            <p className="text-xs text-slate-500">{t('auth.rememberPassword')} <Link href={'/auth/login?lang=' + locale} className="text-[#667eea] font-normal hover:underline">{t('auth.returnToSignIn')}</Link></p>
           </div>
         </div>
         <p className="mt-6 text-xs text-white/70">© 2026 QA Management Platform. All rights reserved.</p>
@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
         )}
 
         <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-          <p className="text-xs text-slate-500">{t('auth.rememberPassword')} <Link href={'/auth/login'} className="text-[#667eea] font-normal hover:underline">{t('auth.returnToSignIn')}</Link></p>
+          <p className="text-xs text-slate-500">{t('auth.rememberPassword')} <Link href={'/auth/login?lang=' + locale} className="text-[#667eea] font-normal hover:underline">{t('auth.returnToSignIn')}</Link></p>
         </div>
       </div>
       <p className="mt-6 text-xs text-white/70">© 2026 QA Management Platform. All rights reserved.</p>

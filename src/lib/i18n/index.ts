@@ -20,6 +20,16 @@ export function getMessages(locale: Locale): typeof en {
 
 export function getLocaleFromCookie(): Locale {
   if (typeof window === 'undefined') return defaultLocale;
+  // 1. Explicit ?lang=fi|en in URL wins (e.g. /auth/login?lang=fi from Forgot/Signup).
+  //    Persist it so refresh keeps it too.
+  try {
+    const param = new URLSearchParams(window.location.search).get('lang');
+    if (param && (locales as string[]).includes(param)) {
+      document.cookie = `qa_locale=${param}; path=/; max-age=31536000; SameSite=Lax`;
+      return param as Locale;
+    }
+  } catch {}
+  // 2. Cookie
   const cookie = document.cookie
     .split('; ')
     .find(row => row.startsWith('qa_locale='));

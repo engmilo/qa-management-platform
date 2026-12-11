@@ -10,7 +10,7 @@ import { useTranslation } from '@/lib/i18n';
 export const dynamic = 'force-dynamic';
 
 export default function SignupPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const supabase = getSupabaseBrowserClient();
   const router = useRouter();
   const [fullName, setFullName] = useState('');
@@ -68,7 +68,7 @@ export default function SignupPage() {
             </button>
           </form>
           <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-            <p className="text-xs text-slate-500">{t('auth.hasAccount')} <Link href={'/auth/login'} className="text-[#667eea] font-normal hover:underline">{t('auth.signIn')}</Link></p>
+            <p className="text-xs text-slate-500">{t('auth.hasAccount')} <Link href={'/auth/login?lang=' + locale} className="text-[#667eea] font-normal hover:underline">{t('auth.signIn')}</Link></p>
           </div>
         </div>
       </div>
@@ -155,7 +155,7 @@ export default function SignupPage() {
         )}
 
         <div className="mt-5 pt-4 border-t border-[#e2e8f0] text-center">
-          <p className="text-xs text-slate-500">{t('auth.hasAccount')} <Link href={'/auth/login'} className="text-[#667eea] font-normal hover:underline">{t('auth.signIn')}</Link></p>
+          <p className="text-xs text-slate-500">{t('auth.hasAccount')} <Link href={'/auth/login?lang=' + locale} className="text-[#667eea] font-normal hover:underline">{t('auth.signIn')}</Link></p>
         </div>
       </div>
       <p className="mt-6 text-xs text-white/70">© 2026 QA Management Platform. All rights reserved.</p>
