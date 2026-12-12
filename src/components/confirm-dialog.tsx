@@ -34,10 +34,10 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', c
           </div>
         </div>
         <div className="px-5 pb-5 flex flex-col sm:flex-row justify-end gap-2">
-          <button type="button" onClick={onCancel} disabled={deleting} className="px-3.5 py-2.5 text-xs font-normal rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 disabled:opacity-50 min-h-[44px] min-w-[80px] sm:min-w-0">
+ <button type="button" onClick={onCancel} disabled={deleting} className="px-3.5 py-2.5 text-xs font-normal rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 hover:bg-slate-50 disabled:opacity-50 min-h-[44px] min-w-[80px] sm:min-w-0">
             {cancelLabel}
           </button>
-          <button type="button" onClick={onConfirm} disabled={deleting} className="px-3.5 py-2.5 text-xs font-normal rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white min-h-[44px] min-w-[80px] sm:min-w-0">
+ <button type="button" onClick={onConfirm} disabled={deleting} className="px-3.5 py-2.5 text-xs font-normal rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white min-h-[44px] min-w-[80px] sm:min-w-0">
             {deleting ? 'Deleting...' : confirmLabel}
           </button>
         </div>

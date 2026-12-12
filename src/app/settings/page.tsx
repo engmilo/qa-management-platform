@@ -321,7 +321,7 @@ export default function SettingsPage() {
                             </select>
                           )}
                           {isYou ? <span className="text-xs font-normal text-[#276fbf]">You</span> : (
-                            isOrgAdmin ? <button onClick={() => setPendingDeactivate(m)} disabled={busy} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-normal text-xs px-3 py-1.5 rounded-xl">{busy ? 'Deactivating...' : 'Deactivate'}</button> : null
+                            isOrgAdmin ? <button onClick={() => setPendingDeactivate(m)} disabled={busy} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-normal px-3 py-1.5 rounded-xl text-[13px] leading-5 tracking-normal">{busy ? 'Deactivating...' : 'Deactivate'}</button> : null
                           )}
                         </div>
                       </div>
@@ -342,14 +342,14 @@ export default function SettingsPage() {
                 <span className="w-8 h-8 rounded-full font-normal bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-red-600" /></span>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Deactivate member?</h3>
               </div>
-              <button onClick={() => setPendingDeactivate(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"><X className="w-4 h-4" /></button>
+ <button onClick={() => setPendingDeactivate(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"><X className="w-4 h-4" /></button>
             </div>
             <p className="text-xs font-normal text-slate-600 dark:text-slate-300 leading-relaxed">
               Deactivate <span className="text-slate-900 dark:text-white">{nameOf(pendingDeactivate)}</span> ({emailOf(pendingDeactivate)})? They will lose access to this organization.
             </p>
             <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
-              <button onClick={() => setPendingDeactivate(null)} className="px-3 py-2.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal min-h-[44px] order-2 sm:order-1">Cancel</button>
-              <button onClick={confirmDeactivate} className="px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-normal min-h-[44px] order-1 sm:order-2">Deactivate</button>
+ <button onClick={() => setPendingDeactivate(null)} className="  px-3 py-2.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 font-normal min-h-[44px] text-[13px] leading-5 tracking-normal">Cancel</button>
+       <button onClick={confirmDeactivate} className="px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal min-h-[44px]  text-[13px] leading-5 tracking-normal">Deactivate</button>
             </div>
           </div>
         </div>

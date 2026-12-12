@@ -65,8 +65,8 @@ export default function TestRunsPage() {
             </div>
               </div>
              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-             <Link href="/test-runs/new" className="text-sm font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0">+ New Test Run</Link>
-               <Link href="/test-runs/trash" className="text-sm font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0">Trash</Link>
+             <Link href="/test-runs/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 leading-5 tracking-normal text-[13px]">+ New Test Run</Link>
+               <Link href="/test-runs/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 leading-5 tracking-normal text-[13px]">Trash</Link>
              </div>
             </div>
 

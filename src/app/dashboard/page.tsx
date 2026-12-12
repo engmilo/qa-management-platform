@@ -158,9 +158,9 @@ export default function DashboardPage() {
               <div className="dashboard-card bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4">
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white mb-3">Quick Links</h2>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-2">
-                  <Link href="/test-cases/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded-xl min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Test Case</Link>
-                  <Link href="/test-runs/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded-xl min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Test Run</Link>
-                  <Link href="/defects/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded-xl min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Defect</Link>
+                  <Link href="/test-cases/new" className="bg-[#667eea] text-white font-normal px-3 py-1.5 rounded-xl min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto text-[13px] leading-5 tracking-normal">New Test Case</Link>
+                  <Link href="/test-runs/new" className="bg-[#667eea] text-white font-normal px-3 py-1.5 rounded-xl min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto text-[13px] leading-5 tracking-normal">New Test Run</Link>
+                  <Link href="/defects/new" className="bg-[#667eea] text-white font-normal px-3 py-1.5 rounded-xl min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto text-[13px] leading-5 tracking-normal">New Defect</Link>
                 </div>
                 <p className="text-xs font-normal text-slate-500 mt-3">{d ? `${d.completedRuns} of ${d.testRuns} runs completed.` : ''}</p>
                 <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className="h-full bg-green-500" style={{ width: `${runPct}%` }} /></div>

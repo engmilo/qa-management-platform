@@ -204,7 +204,7 @@ const generate = async () => {
               </div> AI Assistant</h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Generate test cases, summaries, and defect drafts.</p>
               </div>
-              <button onClick={clear} className="bg-white hover:bg-slate-50 dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal px-3 py-1.5 rounded-xl inline-flex items-center gap-1 h-9 px-4 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0"><Trash2 className="w-3.5 h-3.5" /> Clear Chat</button>
+              <button onClick={clear} className="bg-white hover:bg-slate-50 dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] font-normal px-3 py-1.5 rounded-xl inline-flex items-center gap-1 h-9 px-4 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal"><Trash2 className="w-3.5 h-3.5 text-[13px] leading-5 tracking-normal font-normal" /> Clear Chat</button>
             </div>
 
             {/* Phase B — Generate + Save */}
