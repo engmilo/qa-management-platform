@@ -73,9 +73,9 @@ export default function DefectsPage() {
               </div>
             </div>
               </div>
-              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                <Link href="/defects/new" className="w-full sm:w-auto font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[40px] h-9 whitespace-nowrap flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 leading-5 tracking-normal text-[13px]">+ New Defect</Link>
-              <Link href="/defects/trash" className="w-full sm:w-auto font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[40px] h-9 whitespace-nowrap flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 leading-5 tracking-normal text-[13px]">Trash</Link>
+              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
+                <Link href="/defects/new" className="w-full sm:w-auto font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl py-2 min-h-[40px] h-9 whitespace-nowrap flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal px-3 shrink-0">+ New Defect</Link>
+              <Link href="/defects/trash" className="w-full sm:w-auto font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[40px] h-9 whitespace-nowrap flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal px-3 shrink-0">Trash</Link>
               </div>
             </div>
 

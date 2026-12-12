@@ -76,7 +76,7 @@ export default function TestPlansPage() {
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
-              <table className="min-w-[640px] w-full text-sm font-normal">
+              <table className="min-w-[640px] w-full text-sm font-normal lg:text-xs">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
                     <th className="px-4 py-2.5">Title</th>
@@ -87,7 +87,7 @@ export default function TestPlansPage() {
                   {filtered.map((x) => (
                     <tr key={x.id} className="border-t border-slate-200 dark:border-slate-700/50">
                       <td className="px-4 py-3">
-                        <Link href={`/test-plans/${x.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline">
+                        <Link href={`/test-plans/${x.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline lg:text-xs">
                           {x.title ?? x.name ?? ''}
                         </Link>
                       </td>

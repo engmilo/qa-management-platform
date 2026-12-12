@@ -100,13 +100,13 @@ export function FormActions({
       <button
         type="submit"
         disabled={saving}
-        className="bg-[#667eea] hover:bg-[#5a6fd6] text-white text-[13px] font-semibold px-4 py-2 rounded disabled:opacity-50"
+        className="bg-[#667eea] hover:bg-[#5a6fd6] text-white text-[13px] font-semibold px-4 py-2 rounded disabled:opacity-50 lg:leading-5 lg:tracking-normal lg:font-normal"
       >
         {saving ? savingLabel : submitLabel}
       </button>
       <Link
         href={cancelHref}
-        className="bg-white dark:bg-[#1e2a3a] border border-[#d8dee4] dark:border-[#28374d] hover:bg-slate-50 dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-[13px] font-normal px-4 py-2 rounded"
+        className="bg-white dark:bg-[#1e2a3a] border border-[#d8dee4] dark:border-[#28374d] hover:bg-slate-50 dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-[13px] font-normal px-4 py-2 rounded lg:leading-5 lg:tracking-normal"
       >
         Cancel
       </Link>

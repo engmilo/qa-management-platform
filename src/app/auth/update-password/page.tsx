@@ -119,7 +119,7 @@ export default function UpdatePasswordPage() {
             </p>
             <Link
               href="/auth/forgot-password"
-              className="inline-block px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal rounded text-sm shadow-sm transition"
+              className="inline-block px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal rounded text-sm shadow-sm transition lg:text-[13px] lg:leading-5 lg:tracking-normal"
             >
               Request Another Reset Link
             </Link>
@@ -175,7 +175,7 @@ export default function UpdatePasswordPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full py-2.5 bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal rounded text-sm shadow-sm transition disabled:opacity-50"
+                className="w-full py-2.5 bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal rounded text-sm shadow-sm transition disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal"
               >
                 {saving ? 'Updating password...' : 'Update Password'}
               </button>

@@ -35,7 +35,7 @@ export function OrganizationSwitcher() {
               <Link
                 key={org.id}
                 href={`/organizations/${org.id}`}
-                className="block px-4 py-2 rounded font-normal hover:bg-muted"
+                className="block px-4 py-2 rounded font-normal hover:bg-muted lg:text-[13px] lg:leading-5 lg:tracking-normal"
                 onClick={() => setIsOpen(false)}
               >
                 <div className="text-sm font-medium text-foreground">{org.name}</div>
@@ -45,7 +45,7 @@ export function OrganizationSwitcher() {
             <hr className="my-2 border-border" />
             <Link
               href="/organizations/new"
-              className="block px-4 py-2 rounded font-normal hover:bg-muted text-sm text-primary"
+              className="block px-4 py-2 rounded font-normal hover:bg-muted text-sm text-primary lg:text-[13px] lg:leading-5 lg:tracking-normal"
               onClick={() => setIsOpen(false)}
             >
               + Create New Organization

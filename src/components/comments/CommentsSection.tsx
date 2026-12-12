@@ -76,7 +76,7 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
       <button
         onClick={addComment}
         disabled={!text.trim() || saving}
-        className="mt-2 bg-[#667eea] hover:bg-[#5a6fd6] disabled:opacity-50 text-white text-xs font-semibold px-3 py-2 rounded"
+        className="mt-2 bg-[#667eea] hover:bg-[#5a6fd6] disabled:opacity-50 text-white text-xs font-semibold px-3 py-2 rounded lg:text-[13px] lg:leading-5 lg:tracking-normal lg:font-normal"
       >
         {saving ? 'Posting...' : 'Add Comment'}
       </button>

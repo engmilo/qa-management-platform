@@ -67,7 +67,7 @@ export function MemberInvitation({ organizationId: _organizationId }: MemberInvi
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50"
+          className="w-full py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal lg:font-normal"
         >
           {loading ? 'Sending...' : 'Send Invitation'}
         </button>

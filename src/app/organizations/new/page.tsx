@@ -119,14 +119,14 @@ export default function NewOrganizationPage() {
               <div className="pt-3 border-t border-[#e5e9ec] flex items-center justify-end gap-3">
                 <Link
                   href="/dashboard"
-                  className="px-4 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#f5f7f9] dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-xs font-normal rounded shadow-sm transition"
+                  className="px-4 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#f5f7f9] dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-xs font-normal rounded shadow-sm transition lg:text-[13px] lg:leading-5 lg:tracking-normal"
                 >
                   Cancel
                 </Link>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal rounded shadow-sm transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal rounded shadow-sm transition disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {loading ? 'Creating...' : 'Create Organization'}

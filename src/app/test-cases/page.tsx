@@ -103,10 +103,10 @@ export default function TestCasesPage() {
               </div>
             </div>
               </div>
-              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:justify-end">
-                <Link href="/test-cases/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[40px] min-w-[44px] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 leading-5 tracking-normal text-[13px]">+ New Test Case</Link>
-                <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded-xl px-3 py-2 min-h-[40px] min-w-[44px] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 leading-5 tracking-normal text-[13px]">Export CSV</a>
-                <Link href="/test-cases/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[40px] min-w-[44px] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 leading-5 tracking-normal text-[13px]">Trash</Link>
+              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center w-full sm:w-auto sm:justify-end">
+                <Link href="/test-cases/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl py-2 min-h-[40px] min-w-[44px] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">+ New Test Case</Link>
+                <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded-xl py-2 min-h-[40px] min-w-[44px] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">Export CSV</a>
+                <Link href="/test-cases/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[40px] min-w-[44px] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">Trash</Link>
               </div>
             </div>
 
@@ -135,8 +135,8 @@ export default function TestCasesPage() {
                     const autoVal = c.automation_status ?? c.automationStatus ?? 'manual';
                     return (
                     <tr key={c.id} className="border-t border-slate-200 dark:border-slate-700/50">
-                      <td className="px-4 py-3"><Link href={`/test-cases/${c.id}`} className="text-[#667eea] dark:text-blue-400 hover:underline">{c.case_key ?? c.code ?? ''}</Link></td>
-                      <td className="px-4 py-3"><Link href={`/test-cases/${c.id}`} className="hover:underline">{c.title}</Link></td>
+                      <td className="px-4 py-3"><Link href={`/test-cases/${c.id}`} className="text-[#667eea] dark:text-blue-400 hover:underline lg:text-xs lg:font-normal">{c.case_key ?? c.code ?? ''}</Link></td>
+                      <td className="px-4 py-3"><Link href={`/test-cases/${c.id}`} className="hover:underline lg:text-xs lg:font-normal">{c.title}</Link></td>
                       <td className="px-4 py-3"><StatusBadge tone={getPriorityTone(c.priority)}>{formatBadgeLabel(c.priority)}</StatusBadge></td>
                       <td className="px-4 py-3"><StatusBadge tone={getTestCaseTypeTone(c.test_type ?? c.type)}>{(c.test_type ?? c.type ?? '') === 'e2e' ? 'E2E' : (c.test_type ?? c.type ?? '') === 'uat' ? 'UAT' : (c.test_type ?? c.type ?? '') === 'api' ? 'API' : (c.test_type ?? c.type ?? '') === 'ui' ? 'UI' : formatBadgeLabel(c.test_type ?? c.type)}</StatusBadge></td>
                       <td className="px-4 py-3"><StatusBadge tone="slate">{c.category}</StatusBadge></td>

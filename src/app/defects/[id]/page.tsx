@@ -119,7 +119,7 @@ export default function DefectDetailPage() {
                       <h1 className="text-lg font-bold mt-2">{defect.summary}</h1>
                       <p className="text-xs text-slate-500 mt-1">Created {defect.created_at ? new Date(defect.created_at).toLocaleString() : ''}</p>
                     </div>
-                    <button type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1.5 font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 px-3 py-1.5 whitespace-nowrap shrink-0 text-[13px] leading-5 tracking-normal"><Trash2 className="w-3.5 h-3.5 text-[13px] leading-5 tracking-normal font-normal" /> Move to Trash</button>
+                    <button type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1.5 font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 px-3 py-1.5 whitespace-nowrap shrink-0 text-[13px] leading-5 tracking-normal sm:px-4"><Trash2 className="w-3.5 h-3.5" /> Move to Trash</button>
                   </div>
                   <div className="p-6 space-y-5">
                     <div><label className={labelCls}>Summary *</label><input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} required className={inputCls} /></div>
@@ -162,7 +162,7 @@ export default function DefectDetailPage() {
               </section>
             )}
             {defect && (
-              <button type="submit" form="defect-form" disabled={saving} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded-xl mt-4">{saving ? 'Saving...' : 'Save Changes'}</button>
+              <button type="submit" form="defect-form" disabled={saving} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded-xl mt-4 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button>
             )}
           </div>
           <ConfirmDialog open={showDeleteConfirm} title="Move this defect to Trash?" message="This will move this defect to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />

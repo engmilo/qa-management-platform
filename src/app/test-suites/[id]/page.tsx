@@ -179,7 +179,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">Test Suite Details</h2>
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{cases.length} test case(s)</p>
                 </div>
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1.5 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[13px] leading-5 tracking-normal"><BinIcon /><span>Move to Trash</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1.5 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[13px] leading-5 tracking-normal sm:px-4"><BinIcon /><span>Move to Trash</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
                 {savedFlash && <div className={savedBannerCls}>Saved.</div>}
@@ -205,7 +205,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="mt-6 flex gap-2">
-  <button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
+  <button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button>
   <Link href="/test-suites" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded-xl text-[13px] leading-5 tracking-normal font-normal">Cancel</Link>
 </div>
           </div>
@@ -238,8 +238,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
                 <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Remove this test case from the suite?</h3>
-                <p className="text-xs font-normal text-slate-400 dark:text-slate-400 mt-1.5 leading-relaxed">This will remove {caseToRemove.case_key ?? caseToRemove.code} - {caseToRemove.title} from this suite. The test case itself is kept, you can add it back later.</p>
+                <h3 className="text-[13px] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">Remove this test case from the suite?</h3>
+                <p className="text-[13px] leading-5 tracking-normal font-normal text-slate-400 dark:text-slate-400 mt-1.5 leading-5">This will remove {caseToRemove.case_key ?? caseToRemove.code} - {caseToRemove.title} from this suite. The test case itself is kept, you can add it back later.</p>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">

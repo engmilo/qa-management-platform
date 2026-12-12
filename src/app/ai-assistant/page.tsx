@@ -204,7 +204,7 @@ const generate = async () => {
               </div> AI Assistant</h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Generate test cases, summaries, and defect drafts.</p>
               </div>
-              <button onClick={clear} className="bg-white hover:bg-slate-50 dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] font-normal px-3 py-1.5 rounded-xl inline-flex items-center gap-1 h-9 px-4 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal"><Trash2 className="w-3.5 h-3.5 text-[13px] leading-5 tracking-normal font-normal" /> Clear Chat</button>
+              <button onClick={clear} className="bg-white hover:bg-slate-50 dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] font-normal px-3 py-1.5 rounded-xl inline-flex items-center gap-1 h-9 px-4 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal"><Trash2 className="w-3.5 h-3.5" /> Clear Chat</button>
             </div>
 
             {/* Phase B — Generate + Save */}
@@ -225,7 +225,7 @@ const generate = async () => {
                     {filteredReqs.map((r) => (<option key={r.id} value={r.id}>{r.label}</option>))}
                   </select>
                 </div>
-                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? 'Generating...' : 'Generate'}</button>
+                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[13px] lg:leading-5 lg:tracking-normal"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? 'Generating...' : 'Generate'}</button>
               </div>
               {genError && (<p className="text-xs text-red-600 dark:text-red-400 mt-2">{genError}</p>)}
               {genMsg && (<p className="text-xs text-green-700 dark:text-green-400 mt-2">{genMsg}</p>)}
@@ -237,7 +237,7 @@ const generate = async () => {
                       <span><b>{c.suggestedCaseKey}</b> — {c.title} <span className="text-slate-500">[{c.priority} / {c.test_type}] — {c.steps.length} steps</span><br /><span className="text-slate-500">{c.description}</span></span>
                     </label>
                   ))}
-                  <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl mt-2">{genCreating ? 'Creating...' : `Create Selected (${genSelected.length})`}</button>
+                  <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl mt-2 lg:text-[13px] lg:leading-5 lg:tracking-normal">{genCreating ? 'Creating...' : `Create Selected (${genSelected.length})`}</button>
                 </div>
               )}
             </div>
@@ -271,7 +271,7 @@ const generate = async () => {
                 className="flex-1 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-[13px] overflow-hidden resize-none"
                 style={{ scrollbarWidth: 'none' }}
               />
-              <button disabled={sending || !input.trim()} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 shrink-0"><Send className="w-3.5 h-3.5" /> Send</button>
+              <button disabled={sending || !input.trim()} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 shrink-0 lg:text-[13px] lg:leading-5 lg:tracking-normal"><Send className="w-3.5 h-3.5" /> Send</button>
             </form>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Enter to send Â· Shift + Enter for new line</p>
           </div>
