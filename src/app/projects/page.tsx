@@ -67,7 +67,7 @@ export default function ProjectsPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Projects</h1>
                 <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your QA projects and track testing progress.</p>
               </div>
-              <Link href="/projects/new" className="w-full sm:w-auto justify-center h-9 sm:h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-normal flex items-center shrink-0 sm:ml-auto sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal">+ New Project</Link>
+              <Link href="/projects/new" className="w-full sm:w-auto justify-center h-9 sm:h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-normal flex items-center shrink-0 sm:ml-auto sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal lg:text-sm lg:font-normal">+ New Project</Link>
             </div>
             <div className="bg-white dark:bg-[#0F172A] border border-[#e2e8f0] dark:border-[#1E293B] rounded-xl p-3 flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center mt-4">
               <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px]">
@@ -84,7 +84,7 @@ export default function ProjectsPage() {
 
             {/* PHASE 3 — TABLE ONLY. 2 lines changed vs Phase 2: overflow-hidden -> overflow-x-auto, table w-full -> min-w-[640px] w-full. Nothing else. */}
             <div className="bg-white dark:bg-[#0F172A] border border-[#e2e8f0] dark:border-[#1E293B] rounded-xl overflow-x-auto mt-4">
-              <table className="min-w-[640px] w-full text-left">
+              <table className="min-w-[640px] w-full text-left lg:text-xs lg:font-normal">
                 <thead>
                   <tr className="border-b border-[#e2e8f0] dark:border-[#1E293B]">
                     <th className="px-4 py-3 text-[13px] font-normal text-slate-500 dark:text-slate-400">Name</th>
@@ -106,12 +106,12 @@ export default function ProjectsPage() {
                       return (
                         <tr key={p.id} className="border-b border-[#e2e8f0] dark:border-[#1E293B] last:border-0 hover:bg-slate-50 dark:hover:bg-[#1E293B]/50">
                           <td className="px-4 py-3">
-                            <Link href={`/projects/${p.id}`} className="block">
+                            <Link href={`/projects/${p.id}`} className="block lg:text-sm lg:font-normal">
                               <span className="text-[13px] font-normal text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400">{p.name}</span>
                               {p.description && <span className="block text-[12px] font-normal text-slate-500 dark:text-slate-400 truncate max-w-[320px]">{p.description}</span>}
                             </Link>
                           </td>
-                          <td className="px-4 py-3"><span className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-normal bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 lg:capitalize">{p.status ?? 'Active'}</span></td>
+                          <td className="px-4 py-3"><span className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-normal bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 lg:capitalize capitalize">{p.status ?? 'Active'}</span></td>
                           <td className="px-4 py-3"><div className="flex items-center gap-2"><div className="w-24 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div className="h-full bg-blue-600" style={{ width: `${progress}%` }} /></div><span className="text-[12px] font-normal text-slate-500 dark:text-slate-400">{progress}%</span></div></td>
                           <td className="px-4 py-3"><div className="flex -space-x-1.5">{team.slice(0, 3).map((m: any, i: number) => (<span key={i} className="w-7 h-7 rounded-full bg-blue-600 text-white text-[11px] font-normal flex items-center justify-center border-2 border-white dark:border-[#0F172A]">{String(m?.name ?? m ?? 'M').slice(0, 1).toUpperCase()}</span>))}{team.length === 0 && <span className="text-[12px] font-normal text-slate-400">—</span>}</div></td>
                           <td className="px-4 py-3 text-[13px] font-normal text-slate-500 dark:text-slate-400">{p.created_at ? new Date(p.created_at).toLocaleDateString() : '—'}</td>

@@ -64,7 +64,7 @@ export default function TestSuitesPage() {
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search suite..." className="text-sm font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full min-h-[44px]" />
             </div>
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
-              <table className="min-w-[640px] w-full text-sm font-normal">
+              <table className="min-w-[640px] w-full text-sm font-normal lg:text-xs">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
                     <th className="px-4 py-2.5">Name</th>
