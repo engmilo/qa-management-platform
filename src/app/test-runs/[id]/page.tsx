@@ -153,7 +153,7 @@ export default function TestRunDetailPage() {
       <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
-          <main className="flex-1 overflow-y-auto p-6"><div className="w-full max-w-none"><div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md p-4 text-center text-xs font-normal text-slate-500">Loading test run...</div></div></main>
+          <main className="flex-1 overflow-y-auto px-3 py-6 sm:p-6"><div className="w-full max-w-none"><div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md p-4 text-center text-xs font-normal text-slate-500">Loading test run...</div></div></main>
         </div>
       </div>
     );
@@ -164,7 +164,7 @@ export default function TestRunDetailPage() {
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto px-3 py-6 sm:p-6">
           <div className="w-full max-w-none">
             <Link href="/test-runs" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">← Test Runs &amp; Results</Link>
             <div className="flex flex-wrap gap-2 items-start justify-between mt-3">
@@ -172,7 +172,7 @@ export default function TestRunDetailPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white">{run?.name ?? 'Test Run'}</h1>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{run?.project_name ? `${run.project_name} · ` : ''}{run?.created_at ? new Date(run.created_at).toLocaleString() : ''}</p>
               </div>
-              <div className="flex flex-nowrap gap-1 sm:gap-2 justify-start sm:justify-end items-center w-full sm:w-auto">{runMsg && <span className="text-xs font-normal text-red-600">{runMsg}</span>}
+              <div className="flex flex-nowrap gap-0.5 sm:gap-2 justify-start sm:justify-end items-center w-full sm:w-auto">{runMsg && <span className="text-xs font-normal text-red-600">{runMsg}</span>}
                 <Link href="/test-runs/new" className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl py-2 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center text-[13px] leading-5 tracking-normal px-2 whitespace-nowrap shrink-0 sm:px-4">+ New Run</Link>
                 {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="font-normal bg-amber-500 hover:bg-amber-600 text-white rounded-xl px-2 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center disabled:opacity-50 sm:h-9 sm:px-4 text-[13px] leading-5 tracking-normal whitespace-nowrap shrink-0">{reopening ? 'Reopening...' : 'Reopen Run'}</button>}
                 {!isCompleted && <button onClick={() => setShowComplete(true)} className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl px-2 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center sm:h-9 sm:px-4 text-[13px] leading-5 tracking-normal whitespace-nowrap shrink-0">Complete Run</button>}
