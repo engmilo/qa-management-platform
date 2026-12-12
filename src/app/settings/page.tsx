@@ -348,8 +348,8 @@ export default function SettingsPage() {
               Deactivate <span className="text-slate-900 dark:text-white">{nameOf(pendingDeactivate)}</span> ({emailOf(pendingDeactivate)})? They will lose access to this organization.
             </p>
             <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
-              <button onClick={() => setPendingDeactivate(null)} className="px-3 py-2.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal min-h-[44px]">Cancel</button>
-              <button onClick={confirmDeactivate} className="px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-normal min-h-[44px]">Deactivate</button>
+              <button onClick={() => setPendingDeactivate(null)} className="px-3 py-2.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal min-h-[44px] order-2 sm:order-1">Cancel</button>
+              <button onClick={confirmDeactivate} className="px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-normal min-h-[44px] order-1 sm:order-2">Deactivate</button>
             </div>
           </div>
         </div>

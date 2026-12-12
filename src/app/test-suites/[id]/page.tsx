@@ -34,7 +34,7 @@ const BinIcon = () => (
   <span aria-hidden="true" className="text-sm leading-none">🗑</span>
 );
 // Remove EXACT like Test Cases detail: solid red, white text, just Remove, no x
-const removeSolidBtn = "shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-10 min-h-[40px] whitespace-nowrap rounded cursor-pointer";
+const removeSolidBtn = "text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[40px] whitespace-nowrap shrink-0 flex items-center justify-center";
 // Saved banner EXACT like Project Details: subtle dark green tint, thin green border, green text, inside card
 const savedBannerCls = "w-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-normal rounded px-3 py-2.5";
 const errorBannerCls = "w-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-normal rounded px-3 py-2.5";
@@ -225,7 +225,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
               <button onClick={doDelete} className="text-xs font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl border border-red-600 px-3.5 py-2.5 min-h-[44px]">Move to Trash</button>
-              <button onClick={() => setShowDelete(false)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</button>
+              <button onClick={() => setShowDelete(false)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700 order-2 sm:order-1">Cancel</button>
             </div>
           </div>
         </div>
@@ -243,8 +243,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-              <button onClick={doRemove} className="text-xs font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[44px]">Remove case</button>
-              <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</button>
+              <button onClick={doRemove} className="text-xs font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[44px] order-1 sm:order-2">Remove case</button>
+              <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700 order-2 sm:order-1 h-9">Cancel</button>
             </div>
           </div>
         </div>

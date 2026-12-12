@@ -186,9 +186,8 @@ export default function NewTestCasePage() {
                 </FormField>
 
                 <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <span className={labelCls}>STEPS</span>
-                    <button type="button" onClick={addStep} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded-xl">+ Add Step</button>
+                  <div className="flex items-center justify-between gap-2 mb-2"><span className="text-sm font-semibold text-slate-900 dark:text-white">Steps & Expected Result</span>
+                    <button type="button" onClick={addStep} className="inline-flex items-center justify-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl ml-auto shrink-0">+ Add Step</button>
                   </div>
                   {steps.length === 0 && (
                     <p className="text-xs text-slate-500 dark:text-slate-400 py-1">No steps yet. Click + Add Step to add one.</p>
@@ -305,8 +304,8 @@ export default function NewTestCasePage() {
                       </div>
                       <p className="text-xs font-normal text-slate-600 dark:text-slate-300 leading-relaxed">This will remove this step. This cannot be undone.</p>
                       <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
-                        <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="px-3 py-1.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal min-h-[36px]">Cancel</button>
-                        <button type="button" onClick={() => { removeStep(confirmRemoveIdx); setConfirmRemoveIdx(null); }} className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-normal min-h-[36px]">Remove step</button>
+                        <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="px-3 py-1.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal min-h-[36px] order-2 sm:order-1">Cancel</button>
+                        <button type="button" onClick={() => { removeStep(confirmRemoveIdx); setConfirmRemoveIdx(null); }} className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-normal min-h-[36px] order-1 sm:order-2">Remove step</button>
                       </div>
                     </div>
                   </div>

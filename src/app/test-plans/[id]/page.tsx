@@ -177,7 +177,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                 {suites.length === 0 && <p className="text-xs font-normal text-slate-500">No suites linked to this plan.</p>}
               </div>
             </div>
-            <div className="mt-6 flex gap-2"><button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button><Link href="/test-plans" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link></div>
+            <div className="mt-6 flex gap-2 order-2 sm:order-1"><button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button><Link href="/test-plans" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link></div>
           </div>
         </main>
       </div>
