@@ -4,7 +4,50 @@ import { useRouter } from 'next/navigation';
 import { Search, X, FileText, ClipboardList, Bug, FolderOpen } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 
-type Result = { id: string; title: string; subtitle: string; kind: string; href: string };
+// SEARCH FIX: match any field, hyphen-insensitive, so TC-001 finds code TC-001 / TC001 / tc-001
+const normQ = (v: any) => String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const matchesQuery = (item: any, q: string) => {
+  if (!q) return false;
+  const nq = normQ(q);
+  const raw = String(q).toLowerCase().trim();
+  if (!nq) return false;
+  const vals: any[] = [];
+  const collect = (o: any) => {
+    if (o == null) return;
+    if (typeof o === 'string' || typeof o === 'number') { vals.push(o); return; }
+    if (Array.isArray(o)) { o.forEach(collect); return; }
+    if (typeof o === 'object') { Object.values(o).forEach(collect); }
+  };
+  collect(item);
+  return vals.some((v) => {
+    const s = String(v).toLowerCase();
+    return s.includes(raw) || normQ(v).includes(nq);
+  });
+};
+
+const normCode = (v: any) => {
+  const n = normQ(v);
+  // tc001 -> tc1, tc01 -> tc1, so TC-001 matches TC-1
+  return n.replace(/([a-z]+)0+(\d+)/g, '$1$2');
+};
+const matchesQueryDeep = (item: any, q: string) => {
+  if (!q) return false;
+  if (matchesQuery(item, q)) return true;
+  // Also check generated codes from numeric fields: number / sequence / index -> TC-001
+  const num = item?.number ?? item?.sequence ?? item?.seq ?? item?.index ?? item?.order ?? null;
+  if (num != null && String(num).trim() !== '') {
+    const gen1 = 'TC-' + String(num).padStart(3, '0');
+    const gen2 = 'TC-' + String(num);
+    if (matchesQuery({ code: gen1 }, q) || matchesQuery({ code: gen2 }, q)) return true;
+  }
+  // If raw is wrapped, check raw too
+  if (item?.raw && matchesQuery(item.raw, q)) return true;
+  return false;
+};
+
+
+
+type Result = { id: string; title: string; subtitle: string; kind: string; href: string; raw?: any; code?: string; };;
 
 function asArray(data: any): any[] {
   if (Array.isArray(data)) return data;
@@ -12,13 +55,13 @@ function asArray(data: any): any[] {
   return data.testCases ?? data.test_cases ?? data.cases ?? data.testPlans ?? data.test_plans ?? data.plans ?? data.defects ?? data.requirements ?? data.data ?? data.items ?? [];
 }
 function titleOf(item: any): string {
-  return item?.title ?? item?.name ?? item?.summary ?? item?.key ?? item?.code ?? String(item?.id ?? '');
+  return item?.title ?? item?.name ?? item?.summary ?? item?.case_key ?? item?.req_key ?? item?.defect_key ?? item?.key ?? item?.code ?? String(item?.id ?? '');
 }
 function subOf(item: any): string {
-  return item?.code ?? item?.testCaseCode ?? item?.test_case_code ?? item?.key ?? item?.defect_key ?? item?.status ?? '';
+  return item?.case_key ?? item?.req_key ?? item?.defect_key ?? item?.code ?? item?.testCaseCode ?? item?.test_case_code ?? item?.key ?? item?.case_id ?? item?.test_case_key ?? item?.status ?? '';
 }
 function mapItems(items: any[], kind: string, hrefBase: string): Result[] {
-  return items.map((it) => ({ id: String(it?.id ?? ''), title: titleOf(it), subtitle: subOf(it), kind, href: `${hrefBase}/${it?.id}` })).filter((r) => r.id);
+  return items.map((it) => ({ id: String(it?.id ?? ''), title: titleOf(it), subtitle: subOf(it), kind, href: `${hrefBase}/${it?.id}`, raw: it, code: String(it?.case_key ?? it?.req_key ?? it?.defect_key ?? it?.code ?? it?.testCaseCode ?? it?.test_case_code ?? it?.key ?? it?.custom_id ?? it?.case_code ?? '') })).filter((r) => r.id);
 }
 
 export function HeaderSearch() {
@@ -62,7 +105,7 @@ export function HeaderSearch() {
           ...mapItems(df.status === 'fulfilled' ? asArray(df.value) : [], isFi ? 'Vika' : 'Defect', '/defects'),
           ...mapItems(rq.status === 'fulfilled' ? asArray(rq.value) : [], isFi ? 'Vaatimus' : 'Requirement', '/requirements'),
         ];
-        const filtered = all.filter((r) => r.title.toLowerCase().includes(ql) || r.subtitle.toLowerCase().includes(ql) || r.id.toLowerCase().includes(ql)).slice(0, 10);
+        const filtered = all.filter((r: any) => matchesQueryDeep(r.raw ?? r, query) || matchesQueryDeep(r, query) || normCode(r.title).includes(normCode(query)) || normCode(r.subtitle).includes(normCode(query)) || normCode(r.code ?? '').includes(normCode(query)) || normCode(r.id).includes(normCode(query))).slice(0, 10);
         setResults(filtered); setOpen(true); setActive(-1);
       } catch { setResults([]); setOpen(true); } finally { setLoading(false); }
     }, 250);
