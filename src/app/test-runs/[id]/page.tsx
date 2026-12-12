@@ -172,12 +172,12 @@ export default function TestRunDetailPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white">{run?.name ?? 'Test Run'}</h1>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{run?.project_name ? `${run.project_name} · ` : ''}{run?.created_at ? new Date(run.created_at).toLocaleString() : ''}</p>
               </div>
-              <div className="flex flex-wrap sm:flex-nowrap gap-2 justify-end items-center">{runMsg && <span className="text-xs font-normal text-red-600">{runMsg}</span>}
-                <Link href="/test-runs/new" className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl py-2 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center text-[13px] leading-5 tracking-normal px-3 whitespace-nowrap shrink-0 sm:px-4">+ New Run</Link>
-                {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="font-normal bg-amber-500 hover:bg-amber-600 text-white rounded-xl px-3 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center disabled:opacity-50 sm:h-9 sm:px-4 text-[13px] leading-5 tracking-normal whitespace-nowrap shrink-0">{reopening ? 'Reopening...' : 'Reopen Run'}</button>}
-                {!isCompleted && <button onClick={() => setShowComplete(true)} className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl px-3 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center sm:h-9 sm:px-4 text-[13px] leading-5 tracking-normal whitespace-nowrap shrink-0">Complete Run</button>}
-        <span className={`inline-flex items-center justify-center whitespace-nowrap shrink-0 px-4 rounded-xl text-[13px] leading-5 tracking-normal font-normal min-h-[40px] h-9 ${isCompleted ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{(run?.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span>
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 py-2 min-h-[40px] min-w-[40px] h-9 flex justify-center text-[13px] leading-5 tracking-normal px-3 whitespace-nowrap shrink-0 sm:px-4"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
+              <div className="flex flex-nowrap gap-1 sm:gap-2 justify-start sm:justify-end items-center w-full sm:w-auto">{runMsg && <span className="text-xs font-normal text-red-600">{runMsg}</span>}
+                <Link href="/test-runs/new" className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl py-2 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center text-[13px] leading-5 tracking-normal px-2 whitespace-nowrap shrink-0 sm:px-4">+ New Run</Link>
+                {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="font-normal bg-amber-500 hover:bg-amber-600 text-white rounded-xl px-2 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center disabled:opacity-50 sm:h-9 sm:px-4 text-[13px] leading-5 tracking-normal whitespace-nowrap shrink-0">{reopening ? 'Reopening...' : 'Reopen Run'}</button>}
+                {!isCompleted && <button onClick={() => setShowComplete(true)} className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl px-2 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center sm:h-9 sm:px-4 text-[13px] leading-5 tracking-normal whitespace-nowrap shrink-0">Complete Run</button>}
+        <span className={`inline-flex items-center justify-center whitespace-nowrap shrink-0 px-2 sm:px-4 rounded-xl text-[13px] leading-5 tracking-normal font-normal min-h-[40px] h-9 ${isCompleted ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{(run?.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 py-2 min-h-[40px] min-w-[40px] h-9 flex justify-center text-[13px] leading-5 tracking-normal px-2 whitespace-nowrap shrink-0 sm:px-4"><Trash2 className="w-3.5 h-3.5" />Move to Bin</button>
               </div>
             </div>
 
@@ -217,7 +217,7 @@ export default function TestRunDetailPage() {
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
               <h2 className="text-base font-bold px-4 py-3 border-b border-slate-200 dark:border-slate-700/50 text-slate-900 dark:text-white">Execution History — Test Cases</h2>
               <table className="min-w-[640px] w-full text-xs font-normal">
-                <thead><tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400"><th className="px-4 py-2.5 font-bold">Test Case</th><th className="px-4 py-2.5 font-bold">Result</th><th className="px-4 py-2.5 font-bold">Actions</th></tr></thead>
+                <thead><tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400"><th className="px-4 py-2.5 font-bold text-[13px] leading-5">Test Case</th><th className="px-4 py-2.5 font-bold">Result</th><th className="px-4 py-2.5 font-bold">Actions</th></tr></thead>
                 <tbody>
                   {filteredExecs.map((ex) => {
                     const tc: TestCaseInfo = caseById[String(ex.test_case_id)] ?? ex.test_case ?? {};
@@ -228,7 +228,7 @@ export default function TestRunDetailPage() {
                     return (
                       <React.Fragment key={ex.id}>
                         <tr className="border-t border-slate-200 dark:border-slate-700/50 align-top">
-                          <td className="px-4 py-3 font-normal"><Link href={`/test-cases/${ex.test_case_id}`} className="text-[#667eea] dark:text-blue-400 hover:underline">{code ? `${code} — ${title || 'Untitled'}` : title}</Link></td>
+                          <td className="px-4 py-3 font-normal"><Link href={`/test-cases/${ex.test_case_id}`} className="text-[#667eea] dark:text-blue-400 hover:underline text-[13px] leading-5 font-normal">{code ? `${code} — ${title || 'Untitled'}` : title}</Link></td>
                           <td className="px-4 py-3 font-normal"><span className={`inline-block px-2 py-0.5 rounded-xl text-xs font-normal ${badge(ex.status)}`}>{ex.status.replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span></td>
                           <td className="px-4 py-3 font-normal"><button onClick={() => toggleSteps(ex.id)} className="font-normal text-[#667eea] dark:text-blue-400 hover:underline">{open ? 'Hide steps ▲' : 'View steps ▼'}</button></td>
                         </tr>
@@ -293,7 +293,7 @@ export default function TestRunDetailPage() {
         </div>
       )}
 
-      <ConfirmDialog open={showDelete} title="Move this test run to Trash?" message="You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
+      <ConfirmDialog open={showDelete} title="Move this test run to Bin?" message="You can restore it from Bin." confirmLabel="Move to Bin" deleting={deleting} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
     </div>
   );
 }
