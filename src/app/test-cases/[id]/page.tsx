@@ -214,7 +214,7 @@ export default function TestCaseDetailPage() {
                       <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 mt-2">Test Case Details</h2>
                       <p className="text-xs text-slate-500 mt-1 font-normal">Change any field and click Save Changes. There is no separate Edit button.</p>
                     </div>
-                    <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-10 min-h-[40px] whitespace-nowrap rounded justify-center"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
+                    <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl border border-red-600 justify-center"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
                   </div>
 
                   <div className="p-6 space-y-5">
@@ -236,14 +236,14 @@ export default function TestCaseDetailPage() {
                     <div><label className="block text-xs font-normal mb-1.5">Description</label><AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={3} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[13px] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden" /></div>
 
                     <div>
-                      <div className="flex justify-end mb-2"><button type="button" onClick={addStep} className="inline-flex items-center justify-center shrink-0 bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-3 h-8 min-h-[32px] whitespace-nowrap rounded">+ Add Step</button></div><div className="hidden sm:flex flex-row items-start gap-2 mb-1"><span className="text-xs text-slate-500 pt-2 w-4 shrink-0"></span><label className="flex-1 block text-xs font-normal px-3">Steps</label><span className="flex-1 text-xs font-normal px-3 whitespace-nowrap">Expected result</span><span className="w-[76px] shrink-0"></span></div>
+                      <div className="grid grid-cols-2 gap-2 justify-end mb-2"><button type="button" onClick={addStep} className="inline-flex items-center justify-center shrink-0 bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-3 h-8 min-h-[32px] whitespace-nowrap rounded">+ Add Step</button></div><div className="flex flex-row items-start gap-2 mb-1"><span className="text-xs text-slate-500 pt-2 w-4 shrink-0"></span><label className="flex-1 block text-xs font-normal px-3">Steps</label><span className="flex-1 text-xs font-normal px-3 whitespace-nowrap">Expected result</span><span className="w-[76px] shrink-0"></span></div>
                       <div className="space-y-2">
                         {steps.map((step, index) => (
                           <div key={index} className="grid grid-cols-[auto_1fr] gap-2 items-start">
                             <span className="text-xs text-slate-500 pt-2 w-4 shrink-0">{index + 1}.</span>
                             <AutoGrowTextarea value={step.action} onChange={(e) => updateStep(index, "action", e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} placeholder="Action" rows={1} className="flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[13px] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden min-h-[36px]" />
                             <AutoGrowTextarea value={step.expected} onChange={(e) => updateStep(index, "expected", e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} placeholder="Expected result" rows={1} className="col-start-2 flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[13px] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden min-h-[36px]" />
-                            <button type="button" onClick={() => { setStepToRemove(index); setShowRemoveStepConfirm(true); }} style={{ fontWeight: 400 }} className="col-start-2 justify-self-end inline-flex items-center justify-center bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-9 min-h-[36px] whitespace-nowrap rounded">Remove</button>
+                            <button type="button" onClick={() => { setStepToRemove(index); setShowRemoveStepConfirm(true); }} style={{ fontWeight: 400 }} className="col-start-2 justify-self-end inline-flex items-center justify-center bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-8 min-h-[36px] whitespace-nowrap rounded-xl">Remove</button>
                           </div>
                         ))}
                       </div>
@@ -269,8 +269,8 @@ export default function TestCaseDetailPage() {
 
                 
   <div className="mt-6 flex gap-2">
-  <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? "Saving..." : "Save Changes"}</button>
-  <Link href="/test-cases" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
+  <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50">{saving ? "Saving..." : "Save Changes"}</button>
+  <Link href="/test-cases" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded-xl">Cancel</Link>
 </div>
 
               </form>

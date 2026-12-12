@@ -55,7 +55,7 @@ export default function LoginPage() {
               </div>
               <input type="password" required placeholder="••••••••" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
             </div>
-            <button type="submit" className="w-full text-white text-sm font-normal py-2 rounded" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
+            <button type="submit" className="w-full text-white text-sm font-normal py-2 rounded-xl" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
               {loading ? t('auth.signingIn') : t('auth.signIn')}
             </button>
           </form>
@@ -115,7 +115,7 @@ export default function LoginPage() {
           <div className="text-right">
             <Link href={'/auth/forgot-password?lang=' + locale} className="text-xs text-[#667eea] font-normal hover:underline">{t('auth.forgotPassword')}</Link>
           </div>
-          <button type="submit" disabled={loading} className="w-full text-white text-sm font-normal py-2 rounded disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
+          <button type="submit" disabled={loading} className="w-full text-white text-sm font-normal py-2 rounded-xl disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
             {loading ? t('auth.signingIn') : t('auth.signIn')}
           </button>
         </form>

@@ -199,7 +199,7 @@ export default function ImportTestCasesPage() {
                 <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-[#e2e8f0] dark:border-[#28374d]">
                   <h3 className="text-sm font-normal">Preview</h3>
                   <span className="text-xs text-slate-500">{counts.total} rows · <span className="text-[#48a43f] font-normal">{counts.nNew} new</span> · <span className="text-amber-600">{counts.dup} duplicate (will skip)</span> · <span className="text-red-600">{counts.invalid} invalid</span></span>
-                  <button onClick={doImport} disabled={importing || !projectId || counts.nNew === 0} className="ml-auto bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal px-3.5 py-2 rounded">{importing ? 'Importing...' : `Import ${counts.nNew} new cases`}</button>
+                  <button onClick={doImport} disabled={importing || !projectId || counts.nNew === 0} className="ml-auto bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal px-3.5 py-2 rounded-xl">{importing ? 'Importing...' : `Import ${counts.nNew} new cases`}</button>
                 </div>
                 <div className="overflow-x-auto max-h- overflow-y-auto">
                   <table className="w-full min-w- text-left">

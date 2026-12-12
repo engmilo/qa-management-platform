@@ -61,8 +61,8 @@ export default function MilestonesPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-                <Link href="/milestones/new" className="text-sm font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">+ New Milestone</Link>
-                <Link href="/milestones/trash" className="text-sm font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700">Trash</Link>
+                <Link href="/milestones/new" className="text-sm font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center">+ New Milestone</Link>
+                <Link href="/milestones/trash" className="text-sm font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 hover:bg-red-700">Trash</Link>
               </div>
             </div>
 

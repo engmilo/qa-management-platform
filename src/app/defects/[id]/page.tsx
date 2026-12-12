@@ -119,7 +119,7 @@ export default function DefectDetailPage() {
                       <h1 className="text-lg font-bold mt-2">{defect.summary}</h1>
                       <p className="text-xs text-slate-500 mt-1">Created {defect.created_at ? new Date(defect.created_at).toLocaleString() : ''}</p>
                     </div>
-                    <button type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1.5 text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-1.5 whitespace-nowrap shrink-0"><Trash2 className="w-3.5 h-3.5" /> Move to Trash</button>
+                    <button type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1.5 text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 px-3 py-1.5 whitespace-nowrap shrink-0"><Trash2 className="w-3.5 h-3.5" /> Move to Trash</button>
                   </div>
                   <div className="p-6 space-y-5">
                     <div><label className={labelCls}>Summary *</label><input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} required className={inputCls} /></div>
@@ -133,13 +133,13 @@ export default function DefectDetailPage() {
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <label className="text-xs font-normal">Steps to Reproduce</label>
-                        <button type="button" onClick={addStep} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button>
+                        <button type="button" onClick={addStep} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded-xl">+ Add Step</button>
                       </div>
                       {steps.length === 0 ? <p className="text-xs text-slate-500 dark:text-slate-400">No steps yet. Click + Add Step.</p> : steps.map((step, index) => (
                         <div key={index} className="flex items-start gap-2 mb-2">
                           <span className="text-xs text-slate-500 pt-2 w-4 shrink-0">{index + 1}.</span>
                           <AutoGrowTextarea value={step} onChange={(e) => updateStep(index, e.target.value)} rows={1} placeholder="Step" className={`flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[13px] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden`} />
-                          <button type="button" onClick={() => { setStepToRemove(index); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-9 min-h-[36px] whitespace-nowrap rounded">Remove</button>
+                          <button type="button" onClick={() => { setStepToRemove(index); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-8 min-h-[36px] whitespace-nowrap rounded-xl">Remove</button>
                         </div>
                       ))}
                     </div>
@@ -162,7 +162,7 @@ export default function DefectDetailPage() {
               </section>
             )}
             {defect && (
-              <button type="submit" form="defect-form" disabled={saving} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded mt-4">{saving ? 'Saving...' : 'Save Changes'}</button>
+              <button type="submit" form="defect-form" disabled={saving} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded-xl mt-4">{saving ? 'Saving...' : 'Save Changes'}</button>
             )}
           </div>
           <ConfirmDialog open={showDeleteConfirm} title="Move this defect to Trash?" message="This will move this defect to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />

@@ -121,8 +121,8 @@ export default function TestRunsTrashPage() {
                       <td className="px-4 py-3">{x.deleted_at ? new Date(x.deleted_at).toLocaleString() : '-'}</td>
                       <td className="text-left px-4 py-3">
                         <div className="flex gap-2 whitespace-nowrap justify-start">
-                          <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded px-3 py-1.5 whitespace-nowrap shrink-0">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
-                          <button onClick={() => { setItemToDelete(x); setShowPermanent(true); }} className="text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded px-3 py-1.5 whitespace-nowrap shrink-0">Delete forever</button>
+                          <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
+                          <button onClick={() => { setItemToDelete(x); setShowPermanent(true); }} className="text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0">Delete forever</button>
                         </div>
                       </td>
                     </tr>

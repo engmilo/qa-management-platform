@@ -188,7 +188,7 @@ export default function NewTestCasePage() {
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <span className={labelCls}>STEPS</span>
-                    <button type="button" onClick={addStep} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button>
+                    <button type="button" onClick={addStep} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded-xl">+ Add Step</button>
                   </div>
                   {steps.length === 0 && (
                     <p className="text-xs text-slate-500 dark:text-slate-400 py-1">No steps yet. Click + Add Step to add one.</p>
@@ -199,7 +199,7 @@ export default function NewTestCasePage() {
                         <span className="text-xs font-normal text-slate-500 dark:text-slate-400 pt-2.5 w-5 shrink-0 sm:hidden">{idx + 1}.</span>
                         <AutoGrowTextarea value={s.action} onChange={(e) => updateStep(idx, 'action', e.target.value)} onInput={autoGrow} rows={1} placeholder="Step - e.g. Navigate to login page" className={`${inputCls} resize-none overflow-hidden min-h-[36px]`} />
                         <AutoGrowTextarea value={s.expected_result} onChange={(e) => updateStep(idx, 'expected_result', e.target.value)} onInput={autoGrow} rows={1} placeholder="e.g. Login page is shown" className={`${inputCls} resize-none overflow-hidden min-h-[36px]`} />
-                        <button type="button" onClick={() => setConfirmRemoveIdx(idx)} className="self-end inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded mt-0.5 h-9 min-h-[36px] min-w-[44px]">Remove</button>
+                        <button type="button" onClick={() => setConfirmRemoveIdx(idx)} className="self-end inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 py-1.5 rounded-xl mt-0.5 h-8 min-h-[36px] min-w-[44px]">Remove</button>
                       </div>
                     ))}
                   </div>
@@ -305,8 +305,8 @@ export default function NewTestCasePage() {
                       </div>
                       <p className="text-xs font-normal text-slate-600 dark:text-slate-300 leading-relaxed">This will remove this step. This cannot be undone.</p>
                       <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
-                        <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="px-3 py-1.5 rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal min-h-[36px]">Cancel</button>
-                        <button type="button" onClick={() => { removeStep(confirmRemoveIdx); setConfirmRemoveIdx(null); }} className="px-3 py-1.5 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-normal min-h-[36px]">Remove step</button>
+                        <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="px-3 py-1.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 text-xs font-normal min-h-[36px]">Cancel</button>
+                        <button type="button" onClick={() => { removeStep(confirmRemoveIdx); setConfirmRemoveIdx(null); }} className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-normal min-h-[36px]">Remove step</button>
                       </div>
                     </div>
                   </div>
@@ -315,8 +315,8 @@ export default function NewTestCasePage() {
               </div>
             </div>
             <div className="flex gap-2 mt-4">
-              <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded px-3 py-2.5 text-center">{saving ? 'Adding...' : 'Add Test Case'}</button>
-              <Link href="/test-cases" className="flex-1 text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 rounded px-3 py-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</Link>
+              <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 py-2.5 text-center">{saving ? 'Adding...' : 'Add Test Case'}</button>
+              <Link href="/test-cases" className="flex-1 text-xs font-normal border border-[#b6c2cf] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 rounded-xl px-3 py-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</Link>
             </div>
             </form>
           </div>

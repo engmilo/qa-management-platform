@@ -150,18 +150,18 @@ export function HeaderSearch() {
         <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (query.trim().length >= 2) setOpen(true); }} onKeyDown={onKey} placeholder={placeholder} aria-label={placeholder} className={inputCls} />
         {query && (<button type="button" aria-label="Clear search" onClick={() => { setQuery(''); setResults([]); setOpen(false); }} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><X className="h-4 w-4" /></button>)}
-        {open && query.trim().length >= 2 && (<div className="absolute left-0 right-0 top-full z-50 mt-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] shadow-lg">{list}</div>)}
+        {open && query.trim().length >= 2 && (<div className="absolute left-0 right-0 top-full z-50 mt-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] shadow-lg">{list}</div>)}
         {query.trim().length === 1 && open && (<div className="absolute left-0 right-0 top-full z-50 mt-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] px-3 py-2 text-[13px] text-slate-500 shadow-lg">{hintText}</div>)}
       </div>
       <div className="md:hidden">
-        <button type="button" aria-label={placeholder} onClick={() => setMobileOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-300"><Search className="h-4 w-4" /></button>
+        <button type="button" aria-label={placeholder} onClick={() => setMobileOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-300"><Search className="h-4 w-4" /></button>
       </div>
       {mobileOpen && (
         <div className="fixed inset-x-0 top-0 z-50 md:hidden">
           <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101622] px-3 py-2.5">
             <Search className="h-4 w-4 shrink-0 text-slate-400" />
             <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey} placeholder={placeholder} aria-label={placeholder} className="h-9 flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] px-3 text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none" />
-            <button type="button" aria-label="Close search" onClick={() => { setMobileOpen(false); setQuery(''); setOpen(false); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"><X className="h-4 w-4" /></button>
+            <button type="button" aria-label="Close search" onClick={() => { setMobileOpen(false); setQuery(''); setOpen(false); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"><X className="h-4 w-4" /></button>
           </div>
           {query.trim().length >= 2 && (<div className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] shadow-lg max-h-[60vh] overflow-y-auto">{list}</div>)}
           {query.trim().length === 1 && (<div className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] px-3 py-2 text-[13px] text-slate-500 shadow-lg">{hintText}</div>)}

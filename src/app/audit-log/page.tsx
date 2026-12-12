@@ -123,7 +123,7 @@ export default function AuditLogPage() {
         <select value={filterBy} onChange={(e) => setFilterBy(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal">
           <option value="all">All Users</option>
           {distinctUsers.map((u: string) => (<option key={u} value={u}>{u}</option>))}
-        </select>{hasFilter && <button onClick={() => { setFilterAction('all'); setFilterType('all'); setSearch(''); setFilterBy('all'); }} className="text-xs border rounded px-3 py-1.5">Clear</button>}</div>
+        </select>{hasFilter && <button onClick={() => { setFilterAction('all'); setFilterType('all'); setSearch(''); setFilterBy('all'); }} className="text-xs border rounded-xl px-3 py-1.5">Clear</button>}</div>
       <table className="w-full text-xs">
                           <thead><tr className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-700"><th className="py-2 pr-4 font-medium">Date</th><th className="py-2 pr-4 font-medium">Action</th><th className="py-2 pr-4 font-medium">Type</th><th className="py-2 pr-4 font-medium">Item</th><th className="py-2 pr-4 font-medium">By</th></tr></thead>
                           <tbody>{filtered.map((row) => (<tr key={row.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleString()}</td><td className="py-2 pr-4">{labelFor(row.action)}</td><td className="py-2 pr-4">{typeLabel(row.entity_type)}</td><td className="py-2 pr-4">{row.entity_name ?? '—'}</td><td className="py-2 pr-4">{row.user_email ?? '—'}</td></tr>))}</tbody>

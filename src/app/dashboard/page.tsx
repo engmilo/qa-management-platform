@@ -117,7 +117,7 @@ export default function DashboardPage() {
             <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5 mb-5">Overview of your testing activity.</p>
             {/* PHASE 2 GRID ONLY: grid-cols-1 sm:grid-cols-2 lg:grid-cols-4, items-stretch */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4 items-stretch">
-              <Link href="/test-cases" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-blue-500 transition">
+              <Link href="/test-cases" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-xl p-4 hover:border-blue-500 transition">
                 <p className="text-sm font-normal text-slate-500">TEST CASES</p>
                 <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.testCases}</p>
                 <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.manual} manual · ${d?.automated} automated`}</p>
@@ -125,7 +125,7 @@ export default function DashboardPage() {
                 <div className="flex-1" />
                 <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
               </Link>
-              <Link href="/test-runs" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-green-500 transition">
+              <Link href="/test-runs" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-xl p-4 hover:border-green-500 transition">
                 <p className="text-sm font-normal text-slate-500">TEST RUNS</p>
                 <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.testRuns}</p>
                 <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.completedRuns} completed · ${d?.inProgressRuns} in progress`}</p>
@@ -133,7 +133,7 @@ export default function DashboardPage() {
                 <div className="flex-1" />
                 <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
               </Link>
-              <Link href="/defects" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-red-500 transition">
+              <Link href="/defects" className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-xl p-4 hover:border-red-500 transition">
                 <p className="text-sm font-normal text-slate-500">OPEN DEFECTS</p>
                 <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.openDefects}</p>
                 <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.openDefects} open of ${d?.totalDefects} total · ${d?.fixedDefects} fixed`}</p>
@@ -143,7 +143,7 @@ export default function DashboardPage() {
                 <p className="text-xs font-normal text-[#667eea] hover:text-[#5a6fd6] mt-3">Click to view →</p>
               </Link>
               {/* PASS RATE — BAR, NOT RING. Same layout as other 3 cards: big number, 2 lines, bar, click to view */}
-              <Link href={d?.lastPassed?.runId ? `/test-runs/${d.lastPassed.runId}` : '/test-runs'} className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4 hover:border-emerald-500 transition">
+              <Link href={d?.lastPassed?.runId ? `/test-runs/${d.lastPassed.runId}` : '/test-runs'} className="dashboard-card flex flex-col bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-xl p-4 hover:border-emerald-500 transition">
                 <p className="text-sm font-normal text-slate-500">PASS RATE</p>
                 <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2 leading-none">{loading ? '—' : d?.passRate === null ? 'No data yet' : `${d?.passRate}%`}</p>
                 <p className="text-xs font-normal text-slate-500 mt-2">{loading ? '' : `${d?.passed} passed · ${d?.failed} failed`}</p>
@@ -158,9 +158,9 @@ export default function DashboardPage() {
               <div className="dashboard-card bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-4">
                 <h2 className="text-xs font-normal text-slate-900 dark:text-white mb-3">Quick Links</h2>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-2">
-                  <Link href="/test-cases/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Test Case</Link>
-                  <Link href="/test-runs/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Test Run</Link>
-                  <Link href="/defects/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Defect</Link>
+                  <Link href="/test-cases/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded-xl min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Test Case</Link>
+                  <Link href="/test-runs/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded-xl min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Test Run</Link>
+                  <Link href="/defects/new" className="bg-[#667eea] text-white text-xs font-normal px-3 py-1.5 rounded-xl min-h-[44px] sm:min-h-0 flex items-center justify-center w-full sm:w-auto">New Defect</Link>
                 </div>
                 <p className="text-xs font-normal text-slate-500 mt-3">{d ? `${d.completedRuns} of ${d.testRuns} runs completed.` : ''}</p>
                 <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2"><div className="h-full bg-green-500" style={{ width: `${runPct}%` }} /></div>

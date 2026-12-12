@@ -77,7 +77,7 @@ export function Header() {
     <header className="h-14 sm:h-16 bg-white/80 dark:bg-[#0b111a]/80 backdrop-blur-md border-b border-[#d8dee4] dark:border-[#28374d] flex min-w-0 items-center justify-between px-2 sm:px-6 gap-1 sm:gap-2 shrink-0 sticky top-0 z-30">
       {/* LEFT — hamburger only. No "QA Platform" text — that was the Phase 1 mistake. */}
       <div className="flex items-center gap-1 min-w-0 flex-1">
-        <button type="button" aria-label="Open menu" onClick={() => window.dispatchEvent(new CustomEvent('qa:toggle-sidebar'))} className="lg:hidden w-11 h-11 -ml-2 shrink-0 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button type="button" aria-label="Open menu" onClick={() => window.dispatchEvent(new CustomEvent('qa:toggle-sidebar'))} className="lg:hidden w-11 h-9 -ml-2 shrink-0 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
           <Menu className="w-5 h-5" />
         </button>
       <HeaderSearch />
@@ -97,7 +97,7 @@ export function Header() {
             <Plus className="w-4 h-4 shrink-0" /> New Project
           </Link>
         )}
-        <button type="button" onClick={toggleTheme} aria-label="Toggle theme" className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">{dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}</button>
+        <button type="button" onClick={toggleTheme} aria-label="Toggle theme" className="w-11 h-9 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">{dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}</button>
         <div ref={menuRef} className="relative ml-1">
           <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Account menu" className="flex items-center gap-2 hover:opacity-80 transition-opacity min-h-[44px] sm:min-h-0">
             <div className="w-9 h-9 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[11px] font-normal flex items-center justify-center shadow-md">{initials}</div>
@@ -109,8 +109,8 @@ export function Header() {
                 <p className="text-xs font-normal text-slate-900 dark:text-white truncate">{fullName}</p>
                 {email && <p className="text-[11px] text-slate-700 dark:text-white truncate mt-0.5 break-all">{email}</p>}
               </div>
-              <button type="button" onClick={goToProfile} className="w-full flex items-center gap-3 px-3 py-3 sm:py-2.5 min-h-[44px] sm:min-h-0 text-xs font-normal text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-left transition-colors"><User className="w-4 h-4" /> My Profile</button>
-              <button type="button" onClick={() => void handleSignOut()} disabled={signingOut} className="w-full flex items-center gap-3 px-3 py-3 sm:py-2.5 min-h-[44px] sm:min-h-0 text-xs font-normal text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg text-left transition-colors"><LogOut className="w-4 h-4" /> {signingOut ? 'Signing out...' : 'Sign Out'}</button>
+              <button type="button" onClick={goToProfile} className="w-full flex items-center gap-3 px-3 py-3 sm:py-2.5 min-h-[44px] sm:min-h-0 text-xs font-normal text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-left transition-colors"><User className="w-4 h-4" /> My Profile</button>
+              <button type="button" onClick={() => void handleSignOut()} disabled={signingOut} className="w-full flex items-center gap-3 px-3 py-3 sm:py-2.5 min-h-[44px] sm:min-h-0 text-xs font-normal text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl text-left transition-colors"><LogOut className="w-4 h-4" /> {signingOut ? 'Signing out...' : 'Sign Out'}</button>
             </div>
           )}
         </div>

@@ -50,7 +50,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
               const active = pathname === href || pathname?.startsWith(href + '/');
               return (
                 <Link key={href} href={href} onClick={onNavigate}
-                  className={`min-h-[44px] lg:min-h-0 lg:h-9 flex items-center gap-2.5 px-2.5 rounded-lg text-[13px] font-normal transition-colors ${active ? 'bg-[#667eea] text-white' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] hover:text-slate-900 dark:hover:text-white'}`}>
+                  className={`min-h-[44px] lg:min-h-0 lg:h-9 flex items-center gap-2.5 px-2.5 rounded-xl text-[13px] font-normal transition-colors ${active ? 'bg-[#667eea] text-white' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] hover:text-slate-900 dark:hover:text-white'}`}>
                   <Icon size={16} strokeWidth={1.8} className="shrink-0" />
                   <span className="truncate">{label}</span>
                 </Link>
@@ -118,7 +118,7 @@ export function Sidebar() {
       <aside aria-hidden={!open} className={`fixed inset-y-0 left-0 z-50 w-[280px] max-w-[calc(100vw-1rem)] flex flex-col bg-white dark:bg-[#141d28] border-r-[0.5px] border-[#e9edf1] dark:border-[#1e293b]/60 transition-transform duration-200 lg:hidden ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="h-16 shrink-0 flex items-center px-4 border-b-[0.5px] border-[#e9edf1] dark:border-[#1e293b]/60">
           <SidebarLogo />
-          <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="ml-auto w-11 h-11 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1E293B]"><X className="w-5 h-5" /></button>
+          <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="ml-auto w-11 h-9 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1E293B]"><X className="w-5 h-5" /></button>
         </div>
         <NavContent onNavigate={() => setOpen(false)} />
         <SidebarFooter />

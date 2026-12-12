@@ -97,13 +97,13 @@ export default function NewDefectPage() {
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <span className={labelCls + ' mb-0'}>Steps to Reproduce</span>
-                        <button type="button" onClick={() => setReproSteps([...reproSteps, ''])} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded">+ Add Step</button>
+                        <button type="button" onClick={() => setReproSteps([...reproSteps, ''])} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal text-xs px-2.5 py-1 rounded-xl">+ Add Step</button>
                       </div>
                       {reproSteps.map((step, i) => (
                         <div key={i} className="grid grid-cols-[2rem_1fr_auto] gap-2 mb-2 items-start">
                           <span className="text-xs font-normal pt-2">{i + 1}.</span>
                           <AutoGrowTextarea value={step} onChange={(e) => setReproSteps(reproSteps.map((x, j) => j === i ? e.target.value : x))} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={2} placeholder="Describe this step..." className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded font-normal px-2 py-1.5 text-xs text-slate-900 dark:text-white resize-none overflow-hidden" />
-                          <button type="button" onClick={() => { setStepToRemove(i); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-9 min-h-[36px] whitespace-nowrap rounded">Remove</button>
+                          <button type="button" onClick={() => { setStepToRemove(i); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-8 min-h-[36px] whitespace-nowrap rounded-xl">Remove</button>
                         </div>
                       ))}
                     </div>
@@ -116,8 +116,8 @@ export default function NewDefectPage() {
                 </div>
               </div>
               <div className="mt-6 flex gap-3">
-                <button disabled={saving} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal px-3 py-2.5 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Add Defect'}</button>
-                <Link href="/defects" className="flex-1 text-center border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 text-xs font-normal px-3 py-2.5 rounded hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</Link>
+                <button disabled={saving} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal px-3 py-2.5 rounded-xl disabled:opacity-50">{saving ? 'Saving...' : 'Add Defect'}</button>
+                <Link href="/defects" className="flex-1 text-center border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 text-xs font-normal px-3 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</Link>
               </div>
             </form>
           </div>

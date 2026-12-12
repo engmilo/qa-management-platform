@@ -179,7 +179,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">Test Suite Details</h2>
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{cases.length} test case(s)</p>
                 </div>
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1.5 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-10 min-h-[40px] whitespace-nowrap rounded justify-center"><BinIcon /><span>Move to Trash</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1.5 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal text-xs px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl border border-red-600 justify-center"><BinIcon /><span>Move to Trash</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
                 {savedFlash && <div className={savedBannerCls}>Saved.</div>}
@@ -192,7 +192,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               <h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Cases in this Suite</h2>
               <div className="flex gap-2 mt-3">
                 <select value={selected} onChange={(e) => setSelected(e.target.value)} className={inputCls + ' flex-1'}><option value="">Select a test case to add...</option>{allCases.map((c: TestCase) => (<option key={c.id} value={String(c.id)}>{c.case_key ?? c.code} - {c.title}</option>))}</select>
-                <button onClick={addCase} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded px-3 h-10 min-h-[40px] whitespace-nowrap shrink-0 flex items-center justify-center">Add Case</button>
+                <button onClick={addCase} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[40px] whitespace-nowrap shrink-0 flex items-center justify-center">Add Case</button>
               </div>
               <div className="mt-3 space-y-2">
                 {cases.map((c: TestCase) => (
@@ -205,8 +205,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="mt-6 flex gap-2">
-  <button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
-  <Link href="/test-suites" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded">Cancel</Link>
+  <button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
+  <Link href="/test-suites" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded-xl">Cancel</Link>
 </div>
           </div>
         </main>
@@ -224,8 +224,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-              <button onClick={doDelete} className="text-xs font-normal bg-red-600 hover:bg-red-700 text-white rounded-md px-3.5 py-2.5 min-h-[44px]">Move to Trash</button>
-              <button onClick={() => setShowDelete(false)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded-md px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</button>
+              <button onClick={doDelete} className="text-xs font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl border border-red-600 px-3.5 py-2.5 min-h-[44px]">Move to Trash</button>
+              <button onClick={() => setShowDelete(false)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</button>
             </div>
           </div>
         </div>
@@ -243,8 +243,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-              <button onClick={doRemove} className="text-xs font-normal bg-red-600 hover:bg-red-700 text-white rounded-md px-3.5 py-2.5 min-h-[44px]">Remove case</button>
-              <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded-md px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</button>
+              <button onClick={doRemove} className="text-xs font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[44px]">Remove case</button>
+              <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</button>
             </div>
           </div>
         </div>

@@ -49,7 +49,7 @@ export default function ForgotPasswordPage() {
               <label className="block text-xs font-normal text-slate-700 mb-1.5">{t('auth.email')}</label>
               <input type="email" required placeholder="you@company.com" className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
             </div>
-            <button type="submit" className="w-full text-white text-sm font-normal py-2 rounded" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
+            <button type="submit" className="w-full text-white text-sm font-normal py-2 rounded-xl" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
               {loading ? t('auth.sending') : t('auth.sendResetLink')}
             </button>
             <p className="text-xs text-slate-500 text-center leading-relaxed">
@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
               <label className="block text-xs font-normal text-slate-700 mb-1.5">{t('auth.email')}</label>
               <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('auth.emailPlaceholder')} className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
             </div>
-            <button type="submit" disabled={loading} className="w-full text-white text-sm font-normal py-2 rounded disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
+            <button type="submit" disabled={loading} className="w-full text-white text-sm font-normal py-2 rounded-xl disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
               {loading ? t('auth.sending') : t('auth.sendResetLink')}
             </button>
             <p className="text-xs text-slate-500 text-center leading-relaxed">
