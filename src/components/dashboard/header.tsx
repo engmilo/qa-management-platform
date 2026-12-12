@@ -6,10 +6,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun, Menu } from 'lucide-react';
-
-      <HeaderLanguage />
 // PHASE 1 FIX 2 — Header: "New Project" must show at 375px
-// BEFORE (wrong): <span>QA Platform</span> + <span class="hidden min-[400px]:inline">New Project</span><span>New</span> -> at 375px showed "New" only
+// BEFORE (wrong): <span>QA Platform</span> + New Project<span>New</span> -> at 375px showed "New" only
 // AFTER: No QA Platform text at all. Button always says "New Project", compact so it fits 375px.
 // Desktop unchanged.
 
@@ -76,23 +74,24 @@ export function Header() {
   };
   const goToProfile = () => { setOpen(false); window.location.href = '/profile'; };
   return (
-    <header className="h-14 sm:h-16 bg-white/80 dark:bg-[#0b111a]/80 backdrop-blur-md border-b border-[#d8dee4] dark:border-[#28374d] flex items-center justify-between px-4 sm:px-6 gap-2 shrink-0 sticky top-0 z-30">
-      <HeaderSearch />
+    <header className="h-14 sm:h-16 bg-white/80 dark:bg-[#0b111a]/80 backdrop-blur-md border-b border-[#d8dee4] dark:border-[#28374d] flex min-w-0 items-center justify-between px-2 sm:px-6 gap-1 sm:gap-2 shrink-0 sticky top-0 z-30">
       {/* LEFT — hamburger only. No "QA Platform" text — that was the Phase 1 mistake. */}
       <div className="flex items-center gap-1 min-w-0 flex-1">
         <button type="button" aria-label="Open menu" onClick={() => window.dispatchEvent(new CustomEvent('qa:toggle-sidebar'))} className="lg:hidden w-11 h-11 -ml-2 shrink-0 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
           <Menu className="w-5 h-5" />
         </button>
+      <HeaderSearch />
         <div className="hidden lg:block flex-1" />
       </div>
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {orgLoading ? (
-          <span className="flex items-center gap-2 h-9 px-3 sm:px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal text-[#4f6174] dark:text-[#64748b] animate-pulse min-w-0"><Building2 className="w-4 h-4 shrink-0" /> <span className="truncate max-w-[120px] sm:max-w-[180px]">Loading...</span></span>
+          <span className="hidden sm:flex items-center gap-2 h-9 px-3 sm:px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] text-xs font-normal text-[#4f6174] dark:text-[#64748b] animate-pulse min-w-0"><Building2 className="w-4 h-4 shrink-0" /> <span className="truncate max-w-[120px] sm:max-w-[180px]">Loading...</span></span>
         ) : orgName ? (
-          <Link href="/settings" className="flex items-center gap-2 h-9 px-3 sm:px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all max-w-[120px] sm:max-w-[180px] truncate min-w-0"><Building2 className="w-4 h-4 shrink-0" /> <span className="truncate">{orgName}</span></Link>
+          <Link href="/settings" className="hidden sm:flex items-center gap-2 h-9 px-3 sm:px-4 rounded-xl bg-[#f5f7f9] dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] hover:bg-[#e2e8f0] dark:hover:bg-[#28374d]/70 text-xs font-normal text-[#4f6174] dark:text-[#64748b] transition-all max-w-[120px] sm:max-w-[180px] truncate min-w-0"><Building2 className="w-4 h-4 shrink-0" /> <span className="truncate">{orgName}</span></Link>
         ) : (
-          <Link href="/organizations/new" className="flex items-center gap-2 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all"><Building2 className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">Create Organization</span></Link>
+          <Link href="/organizations/new" className="hidden sm:flex items-center gap-2 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all"><Building2 className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">Create Organization</span></Link>
         )}
+        <HeaderLanguage />
         {pathname !== '/projects' && (
           <Link href="/projects/new" className="flex items-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0">
             <Plus className="w-4 h-4 shrink-0" /> New Project
