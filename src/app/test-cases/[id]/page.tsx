@@ -186,17 +186,17 @@ export default function TestCaseDetailPage() {
 
   if (loading)
     return (
-      <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
-        <Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div>
+      <div className="flex h-dvh sm:h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+        <Sidebar /><div className="flex-1 flex flex-col overflow-hidden min-w-0 min-h-0"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div>
       </div>
     );
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100 transition-colors">
+    <div className="flex h-dvh sm:h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100 transition-colors">
       <Sidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0 min-h-0">
         <Header />
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto min-h-0 px-6 pt-6 pb-24 sm:p-6">
           <div className="w-full max-w-none">
             <div className="flex items-center text-xs text-slate-500 dark:text-slate-400 mb-5">
               <Link href="/test-cases" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline inline-flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Test Cases</Link>
