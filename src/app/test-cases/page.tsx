@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ListChecks } from 'lucide-react';
+import { ListChecks, Plus} from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -104,7 +104,7 @@ export default function TestCasesPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center w-full sm:w-auto sm:justify-end">
-                <Link href="/test-cases/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl py-2 min-h-[40px] min-w-[44px] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">+ New Test Case</Link>
+                <Link href="/test-cases/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[13px] leading-5 tracking-normal py-2 min-h-[40px] min-w-[44px] sm:min-h-0 sm:py-0"><Plus className="w-4 h-4 shrink-0" /> New Test Case</Link>
                 <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded-xl py-2 min-h-[40px] min-w-[44px] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">Export CSV</a>
                 <Link href="/test-cases/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[40px] min-w-[44px] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">Trash</Link>
               </div>

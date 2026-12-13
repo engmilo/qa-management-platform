@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Bug } from 'lucide-react';
+import { Bug, Plus} from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -74,7 +74,7 @@ export default function DefectsPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-                <Link href="/defects/new" className="w-full sm:w-auto font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl py-2 min-h-[40px] h-9 whitespace-nowrap flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal px-3 shrink-0">+ New Defect</Link>
+                <Link href="/defects/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[13px] leading-5 tracking-normal py-2 min-h-[40px] min-w-[44px] sm:min-h-0 sm:py-0"><Plus className="w-4 h-4 shrink-0" /> New Defect</Link>
               <Link href="/defects/trash" className="w-full sm:w-auto font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[40px] h-9 whitespace-nowrap flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal px-3 shrink-0">Trash</Link>
               </div>
             </div>

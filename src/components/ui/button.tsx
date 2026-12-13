@@ -24,9 +24,9 @@ export function Button({
   };
   
   const sizes = {
-    sm: 'h-8 px-3 text-xs',
-    md: 'h-9 px-4 text-xs',
-    lg: 'h-11 px-5 text-sm',
+    sm: 'h-8 px-3 text-xs lg:text-[13px] lg:leading-5 lg:tracking-normal lg:font-normal',
+    md: 'h-9 px-4 text-xs lg:text-[13px] lg:leading-5 lg:tracking-normal lg:font-normal',
+    lg: 'h-11 px-5 text-sm lg:text-[13px] lg:leading-5 lg:tracking-normal lg:font-normal',
   };
   
   return (

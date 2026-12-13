@@ -320,8 +320,9 @@ input[type="date"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
   small, .caption { font-family: var(--font-text); font-size: 12px; line-height: 1.33; letter-spacing: -0.01em; }
   label { font-family: var(--font-text); letter-spacing: -0.01em; line-height: 1.43; }
   button, [role="button"], a { font-family: var(--font-text); }
-  /* Keep buttons/nav semibold like Apple (17px/600, tracking -0.01em) without changing size/color */
-  button { letter-spacing: -0.01em; line-height: 1.24; }
+
+/* Keep buttons/nav semibold like Apple (17px/600, tracking -0.01em) without changing size/color */
+  /* DISABLED - was overriding button typography token: button { letter-spacing: -0.01em; line-height: 1.24; } */
   input, textarea, select { font-family: var(--font-text); letter-spacing: -0.01em; }
   code, pre, kbd { font-family: var(--font-mono); }
   /* Prevent overflow from tighter tracking + larger body: allow wrapping, keep Finnish words intact */
@@ -351,4 +352,22 @@ input::placeholder, textarea::placeholder {
 select option {
   font-size: 13px !important;
   font-weight: 400 !important;
+}
+
+/* QA BUTTON TYPOGRAPHY TOKEN — DESKTOP ONLY (lg: >=1024px) — matches + New Project — LAST IN FILE, WINS */
+@media (min-width: 1024px) {
+  button,
+  [role="button"],
+  a[class*="rounded-xl"],
+  a[class*="rounded-lg"] {
+    font-family: var(--font-text) !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 20px !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    text-rendering: optimizeLegibility !important;
+  }
 }
