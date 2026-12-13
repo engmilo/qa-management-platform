@@ -224,8 +224,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-              <button onClick={doDelete} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl border border-red-600 px-3.5 py-2.5 min-h-[44px] text-[13px] leading-5 tracking-normal order-1 sm:order-2">Move to Trash</button>
-       <button onClick={() => setShowDelete(false)} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700 text-[13px] leading-5 tracking-normal order-2 sm:order-1">Cancel</button>
+              <button onClick={doDelete} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl border border-red-600 px-3.5 py-2.5 min-h-[44px] text-[13px] leading-5 tracking-normal order-1 sm:order-1">Move to Trash</button>
+       <button onClick={() => setShowDelete(false)} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700 text-[13px] leading-5 tracking-normal order-2 sm:order-2">Cancel</button>
             </div>
           </div>
         </div>
@@ -243,8 +243,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-       <button onClick={doRemove} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[44px] text-[13px] leading-5 tracking-normal order-1 sm:order-2">Remove case</button>
-       <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700 h-9 text-[13px] leading-5 tracking-normal order-2 sm:order-1">Cancel</button>
+       <button onClick={doRemove} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[44px] text-[13px] leading-5 tracking-normal order-1 sm:order-1">Remove case</button>
+       <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700 h-9 text-[13px] leading-5 tracking-normal order-2 sm:order-2">Cancel</button>
             </div>
           </div>
         </div>

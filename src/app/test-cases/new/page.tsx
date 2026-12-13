@@ -304,8 +304,8 @@ export default function NewTestCasePage() {
                       </div>
                       <p className="text-[13px] leading-5 tracking-normal font-normal text-slate-600 dark:text-slate-300 leading-5">This will remove this step. This cannot be undone.</p>
                       <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
-            <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="px-3 py-1.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 font-normal min-h-[36px] text-[13px] leading-5 tracking-normal">Cancel</button>
             <button type="button" onClick={() => { removeStep(confirmRemoveIdx); setConfirmRemoveIdx(null); }} className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal min-h-[36px] text-[13px] leading-5 tracking-normal">Remove step</button>
+            <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="px-3 py-1.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 font-normal min-h-[36px] text-[13px] leading-5 tracking-normal">Cancel</button>
                       </div>
                     </div>
                   </div>

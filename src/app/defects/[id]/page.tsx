@@ -162,7 +162,7 @@ export default function DefectDetailPage() {
               </section>
             )}
             {defect && (
-              <button type="submit" form="defect-form" disabled={saving} className="w-full bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal py-2 rounded-xl mt-4 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button>
+              <button type="submit" form="defect-form" disabled={saving} className="w-full bg-[#667eea] hover:bg-[#5a6fd6] disabled:opacity-50 text-white text-xs font-normal py-2 rounded-xl mt-4 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button>
             )}
           </div>
           <ConfirmDialog open={showDeleteConfirm} title="Move this defect to Trash?" message="This will move this defect to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />

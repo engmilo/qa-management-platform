@@ -67,8 +67,8 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
 
 function SidebarLogo() {
   return (
-    <Link href="/dashboard" aria-label="QMP home" className="inline-flex">
-      <span className="inline-flex items-center justify-center h-9 px-3.5 rounded-full bg-[#667eea] text-white text-xs font-bold tracking-wide leading-none">QMP</span>
+    <Link href="/dashboard" aria-label="QMP home" className="flex w-full">
+      <span className="flex w-full items-center justify-center h-9 px-3.5 rounded-full bg-[#667eea] text-white text-xs font-bold tracking-wide leading-none">QMP</span>
     </Link>
   );
 }
