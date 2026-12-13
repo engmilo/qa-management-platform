@@ -214,9 +214,9 @@ export default function TestRunDetailPage() {
               )}
             </div>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
+            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-hidden sm:overflow-x-auto mt-4">
               <h2 className="text-base font-bold px-4 py-3 border-b border-slate-200 dark:border-slate-700/50 text-slate-900 dark:text-white">Execution History — Test Cases</h2>
-              <table className="min-w-[640px] w-full text-xs font-normal">
+              <table className="min-w-0 sm:min-w-[640px] w-full text-xs font-normal">
                 <thead><tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400"><th className="px-4 py-2.5 font-bold text-[13px] leading-5">Test Case</th><th className="px-4 py-2.5 font-bold">Result</th><th className="px-4 py-2.5 font-bold">Actions</th></tr></thead>
                 <tbody>
                   {filteredExecs.map((ex) => {
@@ -241,7 +241,7 @@ export default function TestRunDetailPage() {
                                     <div key={i} className="border border-[#b6c2cf] dark:border-[#28374d] rounded p-3 bg-white dark:bg-[#182232] flex flex-col gap-2 sm:grid sm:grid-cols-[1fr_auto] sm:items-start">
                                       
                                         <p className="font-normal sm:col-start-1 sm:row-start-1"><span className="text-slate-500">Step {s.step_number}:</span> {s.action}</p>
-                                      <p className="font-normal text-slate-500 sm:col-span-2 sm:row-start-2">Expected: {s.expected_result}</p>
+                                      <p className="font-normal sm:col-span-2 sm:row-start-2"><span className="text-slate-500">Expected:</span> {s.expected_result}</p>
                                       <AutoGrowTextarea disabled={isCompleted} value={s.actual_result} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], actual_result: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} placeholder="Actual result..." rows={1} style={{ overflow: 'hidden', resize: 'none' }} className="w-full text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[40px] sm:col-span-2 sm:row-start-3" />
                                       <select disabled={isCompleted} value={s.status === 'not_run' || s.status === 'Not Run' ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[40px] h-10 w-full min-w-[140px] sm:w-auto sm:col-start-2 sm:row-start-1 sm:justify-self-end">
                                           <option value="not_run">Not Run</option><option value="passed">Passed</option><option value="failed">Failed</option><option value="blocked">Blocked</option><option value="retest">Retest</option>
