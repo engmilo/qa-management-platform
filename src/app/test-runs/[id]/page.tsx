@@ -238,15 +238,14 @@ export default function TestRunDetailPage() {
                               {loadingSteps[ex.id] ? <p className="font-normal text-slate-500">Loading steps...</p> : steps.length === 0 ? <p className="font-normal text-slate-500">No steps defined for this test case. Add steps in Test Cases → {code}.</p> : (
                                 <div className="space-y-2">
                                   {steps.map((s, i) => (
-                                    <div key={i} className="border border-[#b6c2cf] dark:border-[#28374d] rounded p-3 bg-white dark:bg-[#182232]">
-                                      <div className="flex flex-col sm:flex-row sm:items-start gap-2 justify-between">
-                                        <p className="font-normal"><span className="text-slate-500">Step {s.step_number}:</span> {s.action}</p>
-                                        <select disabled={isCompleted} value={s.status === 'not_run' || s.status === 'Not Run' ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[40px] h-10 w-auto min-w-[140px] ml-auto sm:w-auto">
+                                    <div key={i} className="border border-[#b6c2cf] dark:border-[#28374d] rounded p-3 bg-white dark:bg-[#182232] flex flex-col gap-2 sm:grid sm:grid-cols-[1fr_auto] sm:items-start">
+                                      
+                                        <p className="font-normal sm:col-start-1 sm:row-start-1"><span className="text-slate-500">Step {s.step_number}:</span> {s.action}</p>
+                                      <p className="font-normal text-slate-500 sm:col-span-2 sm:row-start-2">Expected: {s.expected_result}</p>
+                                      <AutoGrowTextarea disabled={isCompleted} value={s.actual_result} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], actual_result: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} placeholder="Actual result..." rows={1} style={{ overflow: 'hidden', resize: 'none' }} className="w-full text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[40px] sm:col-span-2 sm:row-start-3" />
+                                      <select disabled={isCompleted} value={s.status === 'not_run' || s.status === 'Not Run' ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[40px] h-10 w-full min-w-[140px] sm:w-auto sm:col-start-2 sm:row-start-1 sm:justify-self-end">
                                           <option value="not_run">Not Run</option><option value="passed">Passed</option><option value="failed">Failed</option><option value="blocked">Blocked</option><option value="retest">Retest</option>
                                         </select>
-                                      </div>
-                                      <p className="font-normal text-slate-500 mt-1">Expected: {s.expected_result}</p>
-                                      <AutoGrowTextarea disabled={isCompleted} value={s.actual_result} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], actual_result: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} placeholder="Actual result..." rows={1} style={{ overflow: 'hidden', resize: 'none' }} className="w-full mt-2 text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[40px]" />
                                     </div>
                                   ))}
                                   {isCompleted && <p className="font-normal text-amber-600 dark:text-amber-400">Run is Completed — dropdowns are locked. Click Reopen Run (top right) first, then the dropdowns will open.</p>}
