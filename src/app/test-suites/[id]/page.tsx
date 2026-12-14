@@ -30,8 +30,8 @@ interface SuiteData {
   case_ids?: string[];
 }
 
-const BinIcon = () => (
-  <span aria-hidden="true" className="text-sm leading-none">🗑</span>
+const TrashIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /></svg>
 );
 // Remove EXACT like Test Cases detail: solid red, white text, just Remove, no x
 const removeSolidBtn = "text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[40px] whitespace-nowrap shrink-0 flex items-center justify-center";
@@ -179,7 +179,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">Test Suite Details</h2>
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{cases.length} test case(s)</p>
                 </div>
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1.5 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[13px] leading-5 tracking-normal sm:px-4"><BinIcon /><span>Move to Trash</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626 hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[13px] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>Move to Trash</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
                 {savedFlash && <div className={savedBannerCls}>Saved.</div>}
