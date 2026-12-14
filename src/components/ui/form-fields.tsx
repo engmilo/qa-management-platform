@@ -75,8 +75,8 @@ export function FormSelect({
 export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <FormField label={label}>
-      <div className="relative">
-        <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} pr-10 relative [color-scheme:light] dark:[color-scheme:dark]`} />
+      <div className="relative min-w-0 w-full max-w-full overflow-hidden">
+        <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} pr-10 relative min-w-0 max-w-full [color-scheme:light] dark:[color-scheme:dark]`} />
         <Calendar className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       </div>
     </FormField>
