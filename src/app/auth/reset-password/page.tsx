@@ -102,7 +102,8 @@ export default function ResetPasswordPage() {
     if (error) setError(error.message);
     else {
       setDone(true);
-      await supabase.auth.signOut();
+      // Global: kill all other sessions after password reset
+      await supabase.auth.signOut({ scope: 'global' });
     }
   };
 

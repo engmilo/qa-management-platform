@@ -81,8 +81,10 @@ export default function UpdatePasswordPage() {
         return;
       }
 
-      toast.success('Password updated!');
-      router.replace('/dashboard');
+      toast.success('Password updated! Please sign in again with your new password.');
+      // Global: kill all other sessions after password change
+      await supabase.auth.signOut({ scope: 'global' });
+      router.replace('/auth/login');
       router.refresh();
     } catch {
       setError('Could not update your password. Please request a new reset link and try again.');
