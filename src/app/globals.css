@@ -496,11 +496,7 @@ div:has(> input[type="date"]) {
 }
 
 /* date fix v6 - clip the card itself, no :has() */
-div[class*="rounded"][class*="border"] {
-  overflow-x: clip !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-}
+/* removed: capped language dropdown at button width */
 form, main {
   overflow-x: clip !important;
 }

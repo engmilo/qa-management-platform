@@ -37,7 +37,7 @@ export function HeaderLanguage() {
         <ChevronDown className={`hidden sm:block h-4 w-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-40 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] shadow-lg">
+        <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-44 min-w-[11rem] whitespace-nowrap overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] shadow-lg">
           <button type="button" role="menuitem" onClick={() => pick('en')} className={btn}><span className="flex-1">English</span>{locale === 'en' && <Check className="h-4 w-4 shrink-0 text-[#667eea]" />}</button>
           <button type="button" role="menuitem" onClick={() => pick('fi')} className={btn}><span className="flex-1">Suomi</span>{locale === 'fi' && <Check className="h-4 w-4 shrink-0 text-[#667eea]" />}</button>
         </div>
