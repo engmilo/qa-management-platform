@@ -17,3 +17,6 @@ make-mh-same-blue.py
 *.py
 # local patch scripts
 *.py
+
+# local patch scripts
+*.py
