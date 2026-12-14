@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit } from '@/lib/rate-limit';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import speakeasy from 'speakeasy';
 import crypto from 'crypto';
@@ -25,6 +26,15 @@ export async function POST(req: NextRequest) {
   const supabase = createRouteSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  // Rate limit: 5 attempts / 15 min per user — brute-force protection for 6-digit TOTP
+  const rl = checkRateLimit(`2fa-verify:${user.id}`, 5, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Too many attempts. Try again in ${rl.retryAfter}s.` },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } }
+    );
+  }
 
   let body: { code?: string };
   try {
