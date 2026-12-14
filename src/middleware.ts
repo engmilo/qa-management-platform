@@ -18,6 +18,29 @@ export async function middleware(request: NextRequest) {
     );
   }
 
+  // CSRF: cookie-auth API mutations must be same-origin.
+  // Skip when caller uses Authorization / x-api-key (not cookie auth, CSRF N/A).
+  const pathname2 = request.nextUrl.pathname;
+  const method = request.method;
+  const isApiMutation = pathname2.startsWith("/api/") && ["POST","PUT","PATCH","DELETE"].includes(method);
+  if (isApiMutation) {
+    const hasAuthHeader = request.headers.has("authorization") || request.headers.has("x-api-key");
+    if (!hasAuthHeader) {
+      const origin = request.headers.get("origin");
+      if (origin) {
+        try {
+          const originHost = new URL(origin).host;
+          const host = request.headers.get("host") || request.nextUrl.host;
+          if (originHost !== host) {
+            return NextResponse.json({ error: "CSRF: Origin mismatch" }, { status: 403 });
+          }
+        } catch {
+          return NextResponse.json({ error: "CSRF: Invalid Origin" }, { status: 403 });
+        }
+      }
+    }
+  }
+
   const supabase = createServerClient(
     envValidation.supabaseUrl,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -74,5 +97,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api/|_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 };
