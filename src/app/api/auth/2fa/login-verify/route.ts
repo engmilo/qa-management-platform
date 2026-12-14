@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import speakeasy from 'speakeasy';
+import crypto from 'crypto';
 
 interface User2FARow {
   secret: string;
@@ -53,7 +54,9 @@ export async function POST(req: NextRequest) {
 
   // Case 1: Recovery code (format XXXX-XXXX, contains a dash)
   if (code.includes('-')) {
-    const idx = recoveryCodes.findIndex((c) => c.toUpperCase() === code);
+    const hashedInput = crypto.createHash('sha256').update(`${user.id}:${code}`).digest('hex');
+    // New: compare hash. Legacy: compare plaintext for codes issued before hashing.
+    const idx = recoveryCodes.findIndex((c) => c === hashedInput || c.toUpperCase() === code);
     if (idx === -1) return NextResponse.json({ error: 'Invalid or already-used recovery code.' }, { status: 400 });
 
     // Burn the code — remove it so it can be used only once
