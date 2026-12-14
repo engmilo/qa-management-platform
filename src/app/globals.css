@@ -509,3 +509,21 @@ div:has(> input[type="date"]) {
   }
 }
 
+/* date fix v6 - clip the card itself, no :has() */
+div[class*="rounded"][class*="border"] {
+  overflow: hidden !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+form, main {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: clip !important;
+}
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] {
+    transform: scale(0.92);
+    transform-origin: left center;
+  }
+}
+
