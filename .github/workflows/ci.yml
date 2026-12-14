@@ -30,7 +30,7 @@ jobs:
         run: npm run lint
 
       - name: Run TypeScript type check
-        run: npx tsc --noEmit || true
+        run: npx tsc --noEmit
 
   build:
     name: Build
@@ -76,7 +76,7 @@ jobs:
         run: npm ci
 
       - name: Run tests
-        run: npm run test --if-present
+        run: npm run test
         # TODO: Add actual test commands when tests are implemented
         # run: npx vitest run
 
@@ -88,7 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     env:
-      PLAYWRIGHT_BASE_URL: https://qa-management-platform.vercel.app
+      PLAYWRIGHT_BASE_URL: ${{ vars.PLAYWRIGHT_BASE_URL }} # Set this to Vercel Preview URL, never prod
       TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
       TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
     steps:
