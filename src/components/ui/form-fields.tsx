@@ -73,10 +73,13 @@ export function FormSelect({
 
 // Same calendar fix as Milestones: our own icon, native icon hidden in globals.css
 export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const dateRef = useRef<HTMLInputElement>(null);
+  const display = value ? new Date(value + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
   return (
     <FormField label={label}>
       <div className="relative min-w-0 w-full max-w-full overflow-hidden">
-        <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} pr-10 relative min-w-0 max-w-full [color-scheme:light] dark:[color-scheme:dark]`} />
+        <input type="text" readOnly value={display} placeholder="dd/mm/yyyy" onClick={() => dateRef.current?.showPicker?.()} className={`${inputCls} pr-10 relative min-w-0 max-w-full truncate cursor-pointer`} />
+        <input ref={dateRef} type="date" value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
         <Calendar className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       </div>
     </FormField>
