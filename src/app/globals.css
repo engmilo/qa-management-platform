@@ -456,3 +456,43 @@ div:has(> input[type="date"]) {
   }
 }
 
+/* iOS date input fix v4 - * not div, so form/section/main cards are clipped too */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] {
+    font-size: 13px !important;
+    letter-spacing: -0.3px !important;
+    padding-left: 10px !important;
+    padding-right: 32px !important;
+    text-align: left !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  input[type="date"]::-webkit-datetime-edit,
+  input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+    font-size: 13px !important;
+    letter-spacing: -0.3px !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  /* ANY ancestor that contains a date input - form, section, div, main - must clip */
+  *:has(input[type="date"]) {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    overflow-x: clip !important;
+  }
+  /* the card itself must not let the field spill outside its border */
+  form:has(input[type="date"]),
+  section:has(input[type="date"]),
+  main:has(input[type="date"]) {
+    overflow-x: clip !important;
+  }
+}
+
