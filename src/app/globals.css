@@ -413,7 +413,46 @@ div:has(> input[type="date"]) {
 /* 16px on mobile stops iOS auto-zoom which makes the field look wider */
 @media (max-width: 768px) {
   input[type="date"] {
-    font-size: 16px;
+    font-size: 14px;
+  }
+}
+
+/* iOS date input fix v3 - iOS shows "Nov 24, 2026" which is wider than Chrome "24/11/2026" */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] {
+    font-size: 14px !important;
+    letter-spacing: -0.2px !important;
+    padding-left: 12px !important;
+    padding-right: 36px !important;
+    text-align: left !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis;
+  }
+  input[type="date"]::-webkit-datetime-edit,
+  input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+    font-size: 14px !important;
+    letter-spacing: -0.2px !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  input[type="date"]::-webkit-datetime-edit-text,
+  input[type="date"]::-webkit-datetime-edit-month-field,
+  input[type="date"]::-webkit-datetime-edit-day-field,
+  input[type="date"]::-webkit-datetime-edit-year-field {
+    font-size: 14px !important;
+    padding: 0 !important;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0 !important;
+  }
+  /* any ancestor that contains a date input must be allowed to shrink, not just direct parent */
+  form div:has(input[type="date"]),
+  div:has(input[type="date"]) {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
   }
 }
 
