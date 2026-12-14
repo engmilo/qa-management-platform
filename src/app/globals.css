@@ -496,3 +496,16 @@ div:has(> input[type="date"]) {
   }
 }
 
+/* date fix v5 - no :has(), works on old Safari. Transform shrinks visual width to fit card */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] {
+    transform: scale(0.92);
+    transform-origin: left center;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    font-size: 14px !important;
+  }
+}
+
