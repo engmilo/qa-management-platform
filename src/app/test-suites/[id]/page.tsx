@@ -179,7 +179,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">Test Suite Details</h2>
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{cases.length} test case(s)</p>
                 </div>
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626 hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[13px] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>Move to Trash</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[13px] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>Move to Trash</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
                 {savedFlash && <div className={savedBannerCls}>Saved.</div>}
