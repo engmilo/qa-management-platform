@@ -97,13 +97,20 @@ export default function NewMilestonePage() {
                       <label className={labelCls}>Due Date</label>
                       <div className="relative min-w-0 w-full max-w-full overflow-hidden">
                         <input
+                          type="text"
+                          readOnly
+                          value={form.due_date ? new Date(form.due_date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""}
+                          placeholder="dd/mm/yyyy"
+                          onClick={() => dateRef.current?.showPicker?.()}
+                          className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded pl-3 pr-10 py-2 text-sm cursor-pointer truncate"
+                        />
+                        <input
                           ref={dateRef}
                           type="date"
                           value={form.due_date}
                           onChange={(e) => setForm({ ...form, due_date: e.target.value })}
-                          onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
-                          style={{ colorScheme: 'light dark' }}
-                          className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded pl-3 pr-10 py-2 text-sm cursor-pointer [color-scheme:dark] [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:left-0 [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                          aria-label="Due Date"
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                         />
                         <button
                           type="button"
