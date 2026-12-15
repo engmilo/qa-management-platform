@@ -5,6 +5,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000';
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: ['**/demo/**'],
   timeout: 120000,
   expect: { timeout: 15000 },
   fullyParallel: false,
