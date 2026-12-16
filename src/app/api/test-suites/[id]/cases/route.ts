@@ -54,14 +54,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const links = (linksData ?? []) as TestSuiteCaseLink[];
   const cases = links.flatMap((l) => (Array.isArray(l.test_cases) ? l.test_cases : l.test_cases ? [l.test_cases] : [])).sort((a, b) => String(a.case_key ?? '').localeCompare(String(b.case_key ?? ''), undefined, { numeric: true }));
-  return NextResponse.json({ cases, testCases: cases, test_cases: cases });
+  return NextResponse.json({ testCases: cases });
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await getSupabase();
   const body = await req.json().catch(() => ({}));
-  const testCaseId = String(body.testCaseId ?? body.test_case_id ?? body.caseId ?? body.testCase_id ?? body.id ?? '').trim();
+  const testCaseId = String(body.testCaseId ?? '').trim();
   if (!testCaseId) return NextResponse.json({ error: 'testCaseId is required' }, { status: 400 });
   const apiKeyHeader = getApiKeyHeader(req);
   if (apiKeyHeader) {
@@ -92,7 +92,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { id } = await params;
   const supabase = await getSupabase();
   const url = new URL(req.url);
-  const testCaseId = String(url.searchParams.get('testCaseId') ?? url.searchParams.get('test_case_id') ?? url.searchParams.get('caseId') ?? '').trim();
+  const testCaseId = String(url.searchParams.get('testCaseId') ?? '').trim();
   if (!testCaseId) return NextResponse.json({ error: 'testCaseId is required' }, { status: 400 });
   const apiKeyHeader = getApiKeyHeader(req);
   if (apiKeyHeader) {

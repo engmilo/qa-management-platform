@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 }); }
-  const projectId = typeof body.projectId === 'string' && body.projectId ? body.projectId : typeof body.project_id === 'string' ? body.project_id : '';
+  const projectId = typeof body.projectId === 'string' ? body.projectId : '';
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   if (!projectId || !name) return NextResponse.json({ error: 'Project and suite name are required.' }, { status: 400 });
   const { data: project } = await supabase.from('projects').select('id, organization_id').eq('id', projectId).maybeSingle();
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
   const projectRow = project as { id: string; organization_id: string };
   try { await requireOrgPermission(supabase, user.id, projectRow.organization_id, 'canCreateTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   let testPlanId: string | null = null;
-  const rawTestPlanId = typeof body.testPlanId === 'string' && body.testPlanId ? body.testPlanId : typeof body.test_plan_id === 'string' ? body.test_plan_id : '';
+  const rawTestPlanId = typeof body.testPlanId === 'string' ? body.testPlanId : '';
   if (rawTestPlanId) {
     const { data: plan } = await supabase.from('test_plans').select('id').eq('id', rawTestPlanId).eq('project_id', projectRow.id).maybeSingle();
     if (!plan) return NextResponse.json({ error: 'Select a test plan from this project.' }, { status: 400 });

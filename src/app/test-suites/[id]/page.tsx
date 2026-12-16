@@ -11,23 +11,11 @@ interface TestCase {
   case_key?: string;
   code?: string;
   title: string;
-  suite_id?: string;
-  test_suite_id?: string;
-  suiteId?: string;
-  suite_ids?: string[];
-  suites?: unknown[];
-  suiteIds?: unknown[];
-  suite?: { id: string } | string;
 }
 
 interface SuiteData {
   name?: string;
   description?: string;
-  cases?: TestCase[];
-  testCases?: TestCase[];
-  test_cases?: TestCase[];
-  testCaseIds?: string[];
-  case_ids?: string[];
 }
 
 const TrashIcon = () => (
@@ -57,42 +45,19 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
   useEffect(() => {
     (async () => {
       try {
-        const [sRes, cRes, suiteCasesRes] = await Promise.all([
+        const [sRes, cRes] = await Promise.all([
           fetch(`/api/test-suites/${id}`, { cache: 'no-store' }),
           fetch('/api/test-cases', { cache: 'no-store' }),
-          fetch(`/api/test-suites/${id}/cases`, { cache: 'no-store' }),
         ]);
         const sJ = await sRes.json().catch(() => ({}));
-        const s = sJ.testSuite ?? sJ.suite ?? sJ ?? null;
+        const s = (sJ.testSuite ?? null) as SuiteData | null;
         setSuite(s);
         const cJ = await cRes.json().catch(() => ({}));
-        const all = cJ.testCases ?? cJ.cases ?? cJ ?? [];
-        const allArr = Array.isArray(all) ? all : [];
+        const allArr = Array.isArray(cJ.testCases) ? (cJ.testCases as TestCase[]) : [];
         setAllCases(allArr);
         if (s) {
           setForm({ name: s.name ?? '', description: s.description ?? '' });
-          const scJ = await suiteCasesRes.json().catch(() => ({}));
-          const fromCasesEndpoint = scJ.cases ?? scJ.testCases ?? scJ.test_cases ?? null;
-          let found: TestCase[] = [];
-          if (Array.isArray(fromCasesEndpoint) && fromCasesEndpoint.length > 0) {
-            found = fromCasesEndpoint;
-          } else {
-            const raw = s.cases ?? s.testCases ?? s.test_cases ?? s.testCaseIds ?? s.case_ids ?? null;
-            if (Array.isArray(raw) && raw.length > 0) {
-              if (typeof raw[0] === 'object') found = raw;
-              else found = raw.map((cid: unknown) => allArr.find((c: TestCase) => String(c.id) === String(cid))).filter(Boolean);
-            }
-          }
-          if (found.length === 0) {
-            found = allArr.filter((c: TestCase) => {
-              const sid = c.suite_id ?? c.test_suite_id ?? c.suiteId;
-              if (sid && String(sid) === String(id)) return true;
-              const arr = c.suite_ids ?? c.suites ?? c.suiteIds ?? [];
-              if (Array.isArray(arr) && arr.some((x: unknown) => String(typeof x === 'object' && x !== null ? (x as { id?: unknown }).id : x) === String(id))) return true;
-              if (c.suite && String(typeof c.suite === 'object' ? c.suite.id : c.suite) === String(id)) return true;
-              return false;
-            });
-          }
+          const found = Array.isArray(sJ.testCases) ? (sJ.testCases as TestCase[]) : [];
           setCases([...found].sort((a, b) => String(a.case_key ?? a.code ?? '').localeCompare(String(b.case_key ?? b.code ?? ''), undefined, { numeric: true })));
         }
       } catch {} finally { setLoading(false); }

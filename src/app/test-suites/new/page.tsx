@@ -53,7 +53,7 @@ export default function NewTestSuitePage() {
       const res = await fetch('/api/test-suites', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ project_id: projectId, test_plan_id: planId || null, testPlanId: planId || null, name: name.trim(), description: description.trim() }),
+        body: JSON.stringify({ projectId, testPlanId: planId || null, name: name.trim(), description: description.trim() }),
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Could not create test suite.');

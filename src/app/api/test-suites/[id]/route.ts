@@ -31,15 +31,23 @@ async function updateSuite(req: Request, id: string) {
     if (!scopes.includes('suites:write') && !scopes.includes('*')) {
       return NextResponse.json({ error: `Forbidden: scope required: suites:write, key has only: ${scopes.join(', ') || 'none'}` }, { status: 403 });
     }
-    const { data, error } = await supabase.from('test_suites').update({ name: body.name, description: body.description, updated_at: new Date().toISOString() }).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null).select('*').single();
+    const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (typeof body.name === 'string') patch.name = body.name;
+    if (typeof body.description === 'string' || body.description === null) patch.description = body.description;
+    if ('testPlanId' in body) patch.test_plan_id = typeof body.testPlanId === 'string' && body.testPlanId ? body.testPlanId : null;
+    const { data, error } = await supabase.from('test_suites').update(patch).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null).select('*').single();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ suite: data, test_suite: data, data, ...data });
+    return NextResponse.json({ testSuite: data });
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
-  const { data, error } = await supabase.from('test_suites').update({ name: body.name, description: body.description, updated_at: new Date().toISOString() }).eq('id', id).is('deleted_at', null).select('*').single();
+  const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  if (typeof body.name === 'string') patch.name = body.name;
+  if (typeof body.description === 'string' || body.description === null) patch.description = body.description;
+  if ('testPlanId' in body) patch.test_plan_id = typeof body.testPlanId === 'string' && body.testPlanId ? body.testPlanId : null;
+  const { data, error } = await supabase.from('test_suites').update(patch).eq('id', id).is('deleted_at', null).select('*').single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ suite: data, test_suite: data, data, ...data });
+  return NextResponse.json({ testSuite: data });
 }
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -59,14 +67,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if ((data as { deleted_at?: string | null } | null)?.deleted_at && !includeDeleted) return NextResponse.json({ error: 'Suite is in Trash.' }, { status: 404 });
     const { data: links } = await supabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
     const cases = ((links ?? []).map((l: { test_cases: unknown }) => l.test_cases).filter(Boolean) as { case_key?: string | null }[]).sort((a, b) => String(a?.case_key ?? '').localeCompare(String(b?.case_key ?? ''), undefined, { numeric: true }));
-    return NextResponse.json({ suite: data, test_suite: data, cases, data, ...data });
+    return NextResponse.json({ testSuite: data, testCases: cases });
   }
   const { data, error } = await supabase.from('test_suites').select('*').eq('id', id).single();
   if (error) return NextResponse.json({ error: error.message }, { status: 404 });
   if ((data as { deleted_at?: string | null } | null)?.deleted_at && !includeDeleted) return NextResponse.json({ error: 'Suite is in Trash.' }, { status: 404 });
   const { data: links } = await supabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
   const cases = ((links ?? []).map((l: { test_cases: unknown }) => l.test_cases).filter(Boolean) as { case_key?: string | null }[]).sort((a, b) => String(a?.case_key ?? '').localeCompare(String(b?.case_key ?? ''), undefined, { numeric: true }));
-  return NextResponse.json({ suite: data, test_suite: data, cases, data, ...data });
+  return NextResponse.json({ testSuite: data, testCases: cases });
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {

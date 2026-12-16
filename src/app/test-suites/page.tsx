@@ -22,7 +22,7 @@ export default function TestSuitesPage() {
       try {
         const r = await fetch('/api/test-suites', { cache: 'no-store' });
         const j = await r.json().catch(() => ({}));
-        setItems((j.testSuites ?? j ?? []) as TestSuiteItem[]);
+        setItems((Array.isArray(j.testSuites) ? j.testSuites : []) as TestSuiteItem[]);
       } catch {
         setItems([]);
       } finally {
