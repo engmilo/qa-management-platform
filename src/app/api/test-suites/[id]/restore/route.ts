@@ -31,12 +31,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { data, error } = await supabase.from('test_suites').update({ deleted_at: null, updated_at: new Date().toISOString() }).eq('id', id).eq('organization_id', auth.organization_id).not('deleted_at', 'is', null).select('*').single();
     if (error) return NextResponse.json({ error: 'Suite not found in Trash.' }, { status: 404 });
     await logAudit(supabase, { organizationId: (data as { organization_id?: string } | null)?.organization_id ?? auth.organization_id, userId: null, userEmail: 'api-key', action: 'test_suite.restore', entityType: 'test_suite', entityId: id, entityName: (data as { name?: string } | null)?.name ?? null, details: {} });
-    return NextResponse.json({ restored: true, suite: data });
+    return NextResponse.json({ restored: true, testSuite: data });
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
   const { data, error } = await supabase.from('test_suites').update({ deleted_at: null, updated_at: new Date().toISOString() }).eq('id', id).not('deleted_at', 'is', null).select('*').single();
   if (error) return NextResponse.json({ error: 'Suite not found in Trash.' }, { status: 404 });
   await logAudit(supabase, { organizationId: (data as { organization_id?: string } | null)?.organization_id ?? null, userId: user?.id ?? null, userEmail: user?.email ?? null, action: 'test_suite.restore', entityType: 'test_suite', entityId: id, entityName: (data as { name?: string } | null)?.name ?? null, details: {} });
-  return NextResponse.json({ restored: true, suite: data });
+  return NextResponse.json({ restored: true, testSuite: data });
 }
