@@ -13,11 +13,29 @@ export async function GET(request: NextRequest) {
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const projectId = request.nextUrl.searchParams.get('projectId');
-  let query = supabase.from('test_cases').select('*').order('case_key', { ascending: true });
+  const search = (request.nextUrl.searchParams.get('search') || '').trim();
+  const statusFilter = request.nextUrl.searchParams.get('status') || '';
+  const priorityFilter = request.nextUrl.searchParams.get('priority') || '';
+  const typeFilter = request.nextUrl.searchParams.get('type') || request.nextUrl.searchParams.get('testType') || '';
+  const pageParam = request.nextUrl.searchParams.get('page');
+  const limitParam = request.nextUrl.searchParams.get('limit');
+  const isPaginated = pageParam !== null || limitParam !== null;
+  const page = Math.max(1, parseInt(pageParam || '1', 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(limitParam || '50', 10) || 50));
+  let query = supabase.from('test_cases').select('*', { count: 'exact' }).order('case_key', { ascending: true });
   if (__trash) { query = query.not('deleted_at', 'is', null); } else { query = query.is('deleted_at', null); }
-
   if (projectId) query = query.eq('project_id', projectId);
-
+  if (statusFilter) query = query.eq('status', statusFilter);
+  if (priorityFilter) query = query.eq('priority', priorityFilter);
+  if (typeFilter) query = query.eq('test_type', typeFilter);
+  if (search) query = query.or(`case_key.ilike.%${search}%,title.ilike.%${search}%`);
+  if (isPaginated) {
+    const from = (page - 1) * limit;
+    const { data, count, error } = await query.range(from, from + limit - 1);
+    if (error) return NextResponse.json({ error: 'Could not load test cases.' }, { status: 500 });
+    const total = count ?? 0;
+    return NextResponse.json({ testCases: data ?? [], total, page, limit, totalPages: Math.ceil(total / limit) });
+  }
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: 'Could not load test cases.' }, { status: 500 });
   return NextResponse.json({ testCases: data ?? [] });

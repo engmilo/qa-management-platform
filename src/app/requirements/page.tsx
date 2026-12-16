@@ -34,37 +34,42 @@ export default function RequirementsPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const LIMIT = 50;
 
   useEffect(() => {
-    (async () => {
-      try {
-        const [rRes, pRes] = await Promise.all([fetch('/api/requirements', { cache: 'no-store' }), fetch('/api/projects', { cache: 'no-store' })]);
-        const rJ = await rRes.json().catch(() => ({}));
-        const pJ = await pRes.json().catch(() => ({}));
-        const list = rJ.requirements ?? rJ ?? [];
-        const arr = Array.isArray(list) ? list : [];
-        const sorted = [...arr].sort((a, b) =>
-          String(a.req_key ?? '').localeCompare(String(b.req_key ?? ''), undefined, { numeric: true })
-        );
-        setReqs(sorted);
-        setProjects(pJ.projects ?? pJ ?? []);
-      } catch { setReqs([]); } finally { setLoading(false); }
-    })();
+    fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).then((pJ) => setProjects(Array.isArray(pJ.projects) ? pJ.projects : [])).catch(() => {});
   }, []);
+  useEffect(() => { setPage(1); }, [search, projectFilter, statusFilter, priorityFilter, typeFilter]);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      (async () => {
+        setLoading(true);
+        try {
+          const qs = new URLSearchParams({ page: String(page), limit: String(LIMIT) });
+          if (search) qs.set('search', search);
+          if (projectFilter) qs.set('projectId', projectFilter);
+          if (statusFilter) qs.set('status', statusFilter);
+          if (priorityFilter) qs.set('priority', priorityFilter);
+          if (typeFilter) qs.set('type', typeFilter);
+          const rRes = await fetch(`/api/requirements?${qs.toString()}`, { cache: 'no-store' });
+          const rJ = await rRes.json().catch(() => ({}));
+          const list = Array.isArray(rJ.requirements) ? rJ.requirements : [];
+          setReqs(list);
+          setTotal(typeof rJ.total === 'number' ? rJ.total : list.length);
+        } catch { setReqs([]); } finally { setLoading(false); }
+      })();
+    }, 300);
+    return () => clearTimeout(t);
+  }, [search, projectFilter, statusFilter, priorityFilter, typeFilter, page]);
 
   const projName = (id: string | null | undefined) => {
     const p = projects.find((x: ProjectRow) => String(x.id) === String(id));
     return p ? `${p.key} — ${p.name}` : '';
   };
 
-  const filtered = reqs.filter((r) => {
-    if (search && !`${r.req_key ?? ''} ${r.title}`.toLowerCase().includes(search.toLowerCase())) return false;
-    if (projectFilter && String(r.project_id) !== projectFilter) return false;
-    if (statusFilter && r.status !== statusFilter) return false;
-    if (priorityFilter && r.priority !== priorityFilter) return false;
-    if (typeFilter && r.type !== typeFilter) return false;
-    return true;
-  });
+  const filtered = reqs;
 
   return (
     <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -121,6 +126,13 @@ export default function RequirementsPage() {
                   {filtered.length === 0 && !loading && <tr><td colSpan={6} className="px-4 py-6 text-center text-slate-500">No requirements found.</td></tr>}
                 </tbody>
               </table>
+            </div>
+            <div className="flex items-center justify-between gap-2 mt-4">
+              <span className="text-xs font-normal text-slate-500">Showing {reqs.length} of {total} — Page {page} of {Math.max(1, Math.ceil(total / LIMIT))}</span>
+              <div className="flex gap-2">
+                <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 disabled:opacity-50">Prev</button>
+                <button disabled={page >= Math.ceil(total / LIMIT) || total === 0} onClick={() => setPage(page + 1)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 disabled:opacity-50">Next</button>
+              </div>
             </div>
           </div>
         </main>

@@ -26,20 +26,36 @@ export default function TestCasesPage() {
   const [priorityFilter, setPriorityFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const LIMIT = 50;
   const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
-    (async () => {
-      try {
-        const [cRes, pRes] = await Promise.all([fetch('/api/test-cases', { cache: 'no-store' }), fetch('/api/projects', { cache: 'no-store' })]);
-        const cJ = await cRes.json().catch(() => ({}));
-        const pJ = await pRes.json().catch(() => ({}));
-        const list = cJ.testCases ?? cJ.cases ?? cJ.items ?? cJ ?? [];
-        setCases(Array.isArray(list) ? list : []);
-        setProjects(pJ.projects ?? pJ ?? []);
-      } catch { setCases([]); } finally { setLoading(false); }
-    })();
+    fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).then((pJ) => setProjects(Array.isArray(pJ.projects) ? pJ.projects : [])).catch(() => {});
   }, []);
+  useEffect(() => { setPage(1); }, [search, projectFilter, statusFilter, priorityFilter, typeFilter]);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      (async () => {
+        setLoading(true);
+        try {
+          const qs = new URLSearchParams({ page: String(page), limit: String(LIMIT) });
+          if (search) qs.set('search', search);
+          if (projectFilter) qs.set('projectId', projectFilter);
+          if (statusFilter) qs.set('status', statusFilter);
+          if (priorityFilter) qs.set('priority', priorityFilter);
+          if (typeFilter) qs.set('type', typeFilter);
+          const cRes = await fetch(`/api/test-cases?${qs.toString()}`, { cache: 'no-store' });
+          const cJ = await cRes.json().catch(() => ({}));
+          const list = Array.isArray(cJ.testCases) ? cJ.testCases : [];
+          setCases(list);
+          setTotal(typeof cJ.total === 'number' ? cJ.total : list.length);
+        } catch { setCases([]); } finally { setLoading(false); }
+      })();
+    }, 300);
+    return () => clearTimeout(t);
+  }, [search, projectFilter, statusFilter, priorityFilter, typeFilter, page]);
 
   const statusBadge = (s?: string) => getToneClass(getTestCaseStatusTone(s));
   const automationBadge = (s?: string) => getToneClass(getAutomationTone(s));
@@ -75,14 +91,7 @@ export default function TestCasesPage() {
     } finally { setSavingId(null); }
   };
 
-  const filtered = cases.filter((c) => {
-    if (search && !`${c.case_key ?? c.code ?? ''} ${c.title}`.toLowerCase().includes(search.toLowerCase())) return false;
-    if (projectFilter && String(c.project_id) !== projectFilter) return false;
-    if (statusFilter && (c.status ?? '') !== statusFilter) return false;
-    if (priorityFilter && String(c.priority ?? '').toLowerCase() !== priorityFilter) return false;
-    if (typeFilter && (c.test_type ?? c.type ?? '') !== typeFilter) return false;
-    return true;
-  });
+  const filtered = cases;
 
   return (
     <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -120,7 +129,7 @@ export default function TestCasesPage() {
               </select>
               <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">All Priority</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select>
               <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">All Types</option><option value="functional">Functional</option><option value="regression">Regression</option><option value="smoke">Smoke</option><option value="usability">Usability</option><option value="security">Security</option><option value="performance">Performance</option><option value="integration">Integration</option><option value="system">System</option><option value="exploratory">Exploratory</option><option value="ui">UI</option><option value="api">API</option><option value="automation">Automation</option><option value="e2e">E2E</option><option value="uat">UAT</option></select>
-              <span className="text-xs font-normal text-slate-500">{filtered.length} of {cases.length}</span>
+              <span className="text-xs font-normal text-slate-500">Showing {cases.length} of {total} — Page {page} of {Math.max(1, Math.ceil(total / LIMIT))}</span>
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
@@ -176,6 +185,13 @@ export default function TestCasesPage() {
                   {loading && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">Loading...</td></tr>}
                 </tbody>
               </table>
+            </div>
+            <div className="flex items-center justify-between gap-2 mt-4">
+              <span className="text-xs font-normal text-slate-500">Showing {cases.length} of {total} — Page {page} of {Math.max(1, Math.ceil(total / LIMIT))}</span>
+              <div className="flex gap-2">
+                <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 disabled:opacity-50">Prev</button>
+                <button disabled={page >= Math.ceil(total / LIMIT) || total === 0} onClick={() => setPage(page + 1)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 disabled:opacity-50">Next</button>
+              </div>
             </div>
           </div>
         </main>

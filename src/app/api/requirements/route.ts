@@ -31,21 +31,31 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
   const projectId = searchParams.get('projectId');
-
-  let query = supabase.from('requirements').select('*').order('req_key', { ascending: true });
+  const search = (searchParams.get('search') || '').trim();
+  const statusFilter = searchParams.get('status') || '';
+  const priorityFilter = searchParams.get('priority') || '';
+  const typeFilter = searchParams.get('type') || '';
+  const pageParam = searchParams.get('page');
+  const limitParam = searchParams.get('limit');
+  const isPaginated = pageParam !== null || limitParam !== null;
+  const page = Math.max(1, parseInt(pageParam || '1', 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(limitParam || '50', 10) || 50));
+  let query = supabase.from('requirements').select('*', { count: 'exact' }).order('req_key', { ascending: true });
   if (__trash) { query = query.not('deleted_at', 'is', null); } else { query = query.is('deleted_at', null); }
-
-
-  if (projectId) {
-    query = query.eq('project_id', projectId);
+  if (projectId) query = query.eq('project_id', projectId);
+  if (statusFilter) query = query.eq('status', statusFilter);
+  if (priorityFilter) query = query.eq('priority', priorityFilter);
+  if (typeFilter) query = query.eq('type', typeFilter);
+  if (search) query = query.or(`req_key.ilike.%${search}%,title.ilike.%${search}%`);
+  if (isPaginated) {
+    const from = (page - 1) * limit;
+    const { data: requirements, count, error: queryError } = await query.range(from, from + limit - 1);
+    if (queryError) return NextResponse.json({ error: queryError.message }, { status: 500 });
+    const total = count ?? 0;
+    return NextResponse.json({ requirements: requirements ?? [], total, page, limit, totalPages: Math.ceil(total / limit) });
   }
-
   const { data: requirements, error: queryError } = await query;
-
-  if (queryError) {
-    return NextResponse.json({ error: queryError.message }, { status: 500 });
-  }
-
+  if (queryError) return NextResponse.json({ error: queryError.message }, { status: 500 });
   return NextResponse.json({ requirements });
 }
 
