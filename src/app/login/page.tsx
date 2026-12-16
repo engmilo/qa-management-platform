@@ -108,12 +108,12 @@ export default function LoginPage() {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-xs font-normal text-slate-700">{t('auth.password')}</label>
-              <button type="button" onClick={() => setShowPassword(!showPassword)} className="text-xs text-[#667eea] font-normal hover:underline">{t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}</button>
+              <button type="button" onClick={() => setShowPassword(!showPassword)} className="font-[inherit] text-xs text-[#667eea] font-normal hover:underline">{t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}</button>
             </div>
             <input type={showPassword ? 'text' : 'password'} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('auth.passwordPlaceholder')} className="w-full border border-[#d8dee4] bg-white rounded font-normal px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]" />
           </div>
           <div className="text-right">
-            <Link href={'/auth/forgot-password?lang=' + locale} className="text-xs text-[#667eea] font-normal hover:underline">{t('auth.forgotPassword')}</Link>
+            <Link href={'/auth/forgot-password?lang=' + locale} className="font-[inherit] text-xs text-[#667eea] font-normal hover:underline">{t('auth.forgotPassword')}</Link>
           </div>
           <button type="submit" disabled={loading} className="w-full text-white text-sm font-normal py-2 rounded-xl disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
             {loading ? t('auth.signingIn') : t('auth.signIn')}
