@@ -37,7 +37,7 @@ function normalizeOrgs(data: unknown): Org[] {
           raw.label ??
           org?.name ??
           orgs?.name ??
-          'Zamir Oy'
+          'Organization'
         ),
       };
     })
@@ -65,9 +65,9 @@ export default function NewProjectPage() {
         }
       })
       .catch(() => {
-        // Fallback to real Zamir Oy if API fails
-        setOrgs([{ id: '4d42135d-da27-4f76-a587-184360b93648', name: 'Zamir Oy' }]);
-        setOrgId('4d42135d-da27-4f76-a587-184360b93648');
+        setOrgs([]);
+        setOrgId('');
+        setError('Could not load organizations. Please reload and try again.');
       });
   }, []);
 
@@ -76,7 +76,7 @@ export default function NewProjectPage() {
     setError('');
     if (!key.trim()) { setError('Project Identifier Key is required.'); return; }
     if (!name.trim()) { setError('Project Name is required.'); return; }
-    if (!orgId) { setError('Organization is required - please reload and pick Zamir Oy again.'); return; }
+    if (!orgId) { setError('Organization is required. Please reload and pick your organization again.'); return; }
     setSaving(true);
     try {
       const res = await fetch('/api/projects', {
@@ -92,6 +92,7 @@ export default function NewProjectPage() {
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Could not create project.');
+      sessionStorage.setItem('projectSaved', '1');
       router.push('/projects');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create project.');
@@ -132,7 +133,7 @@ export default function NewProjectPage() {
 
                   <FormField label="PROJECT IDENTIFIER KEY *">
                     <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="e.g. MBA, CRM, WEB" className={inputCls} />
-                    <p className="text- text-slate-500 dark:text-slate-400 mt-1">Short uppercase prefix for test case numbers (e.g. MBA-C1, MBA-C2)</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Short uppercase prefix for test case numbers (e.g. MBA-C1, MBA-C2)</p>
                   </FormField>
 
                   <FormField label="PROJECT NAME *">

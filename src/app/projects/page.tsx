@@ -31,6 +31,15 @@ export default function ProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (sessionStorage.getItem('projectSaved') !== '1') return;
+    sessionStorage.removeItem('projectSaved');
+    setSaved(true);
+    const t = setTimeout(() => setSaved(false), 4000);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -69,6 +78,11 @@ export default function ProjectsPage() {
               </div>
               <Link href="/projects/new" className="w-full sm:w-auto justify-center h-9 sm:h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-normal flex items-center shrink-0 sm:ml-auto sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal lg:text-[13px] lg:leading-5 lg:tracking-normal lg:font-normal">+ New Project</Link>
             </div>
+            {saved && (
+              <div role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
+                Project saved
+              </div>
+            )}
             <div className="bg-white dark:bg-[#0F172A] border border-[#e2e8f0] dark:border-[#1E293B] rounded-xl p-3 flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center mt-4">
               <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px]">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
