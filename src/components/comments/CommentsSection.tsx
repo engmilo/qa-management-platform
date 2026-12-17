@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Trash2 } from 'lucide-react';
 
 type CommentRow = {
   id: string;
+  author_id?: string | null;
   author_name: string;
   author_email?: string | null;
   content: string;
@@ -17,11 +20,14 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [currentUserId, setCurrentUserId] = useState('');
+  const [commentToDelete, setCommentToDelete] = useState<CommentRow | null>(null);
+  const [deletingComment, setDeletingComment] = useState(false);
 
   const load = useCallback(() => {
     fetch(`/api/comments?entity_type=${entityType}&entity_id=${entityId}`, { cache: 'no-store' })
       .then((r) => r.json())
-      .then((d) => setComments(d.comments || []))
+      .then((d) => { setComments(d.comments || []); setCurrentUserId(d.current_user_id || ''); })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [entityType, entityId]);
@@ -44,6 +50,18 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
     load();
   };
 
+  const deleteComment = async () => {
+    if (!commentToDelete || deletingComment) return;
+    setError('');
+    setDeletingComment(true);
+    const res = await fetch(`/api/comments?id=${commentToDelete.id}`, { method: 'DELETE' });
+    const d = await res.json().catch(() => ({}));
+    setDeletingComment(false);
+    if (!res.ok) { setError(d.error || 'Failed to delete comment'); return; }
+    setCommentToDelete(null);
+    load();
+  };
+
   return (
     <div className="mt-6 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-4">
       <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Comments ({comments.length})</h3>
@@ -59,6 +77,11 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{c.author_name}</span>
                 <span className="text-xs text-slate-400">{new Date(c.created_at).toLocaleString()}</span>
+                {c.author_id && c.author_id === currentUserId && (
+                  <button type="button" aria-label="Delete comment" title="Delete comment" onClick={() => setCommentToDelete(c)} className="ml-auto inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 whitespace-pre-wrap">{c.content}</p>
             </div>
@@ -75,12 +98,14 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
         className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded font-normal px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-[#276fbf] resize-none"
       />
       <button
+        type="button"
         onClick={addComment}
         disabled={!text.trim() || saving}
         className="mt-2 bg-[#667eea] hover:bg-[#5a6fd6] disabled:opacity-50 text-white text-xs font-semibold px-3 py-2 rounded lg:text-[13px] lg:leading-5 lg:tracking-normal lg:font-normal"
       >
         {saving ? 'Posting...' : 'Add Comment'}
       </button>
+      <ConfirmDialog open={!!commentToDelete} title="Delete this comment?" message="This will permanently delete your comment. This cannot be undone." confirmLabel="Delete comment" deleting={deletingComment} onConfirm={deleteComment} onCancel={() => setCommentToDelete(null)} />
     </div>
   );
 }

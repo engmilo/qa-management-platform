@@ -87,7 +87,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ comments: data || [] });
+    return NextResponse.json({ comments: data || [], current_user_id: user.id });
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : 'Internal Server Error' },
@@ -159,6 +159,53 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ comment: data }, { status: 201 });
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : 'Internal Server Error' },
+      { status: 500 }
+    );
+  }
+}
+
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const supabase = createRouteSupabaseClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
+    }
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id') || '';
+    if (!UUID_RE.test(id)) {
+      return NextResponse.json({ error: 'Invalid comment id format.' }, { status: 400 });
+    }
+    const { data: comment, error: findError } = await supabase
+      .from('comments')
+      .select('id, author_id, entity_type, entity_id')
+      .eq('id', id)
+      .maybeSingle();
+    if (findError) {
+      return NextResponse.json({ error: findError.message }, { status: 500 });
+    }
+    if (!comment) {
+      return NextResponse.json({ error: 'Comment not found.' }, { status: 404 });
+    }
+    if (comment.author_id !== user.id) {
+      return NextResponse.json({ error: 'Only the author can delete this comment.' }, { status: 403 });
+    }
+    const hasAccess = await verifyEntityAccess(supabase, user.id, comment.entity_type, comment.entity_id);
+    if (!hasAccess) {
+      return NextResponse.json({ error: 'Forbidden: Entity not found or access denied.' }, { status: 403 });
+    }
+    const { error } = await supabase.from('comments').delete().eq('id', id).eq('author_id', user.id);
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : 'Internal Server Error' },
