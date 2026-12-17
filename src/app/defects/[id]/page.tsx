@@ -7,6 +7,7 @@ import { Header } from '@/components/dashboard/header';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ArrowLeft, Trash2, Bug } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
+import CommentsSection from '@/components/comments/CommentsSection';
 
 export default function DefectDetailPage() {
   const params = useParams<{ id: string }>();
@@ -161,6 +162,7 @@ export default function DefectDetailPage() {
                 {!defect.test_execution_id && defect.test_cases && <p className="text-xs mt-2 text-slate-400">No execution linked.</p>}
               </section>
             )}
+            {defect && <CommentsSection entityType="defect" entityId={id} />}
             {defect && (
               <button type="submit" form="defect-form" disabled={saving} className="w-full bg-[#667eea] hover:bg-[#5a6fd6] disabled:opacity-50 text-white text-xs font-normal py-2 rounded-xl mt-4 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button>
             )}

@@ -57,7 +57,7 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
             <div key={c.id} className="border-b border-[#eef2f7] dark:border-[#28374d] pb-3 last:border-0">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{c.author_name}</span>
-                <span className="text- text-slate-400">{new Date(c.created_at).toLocaleString()}</span>
+                <span className="text-xs text-slate-400">{new Date(c.created_at).toLocaleString()}</span>
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 whitespace-pre-wrap">{c.content}</p>
             </div>
