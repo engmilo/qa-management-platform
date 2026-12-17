@@ -1,13 +1,12 @@
-
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import type { Database } from '@/types/supabase';
-import { validateEnvVarsSafe } from '@/lib/supabase/env-validation';
+import { validatePublicEnvVarsSafe } from '@/lib/supabase/env-validation';
 
 function createRequestSupabaseClient() {
-  const envValidation = validateEnvVarsSafe();
+  const envValidation = validatePublicEnvVarsSafe();
   if (!envValidation.valid) {
     // Return 503 so the UI can display a helpful message instead of crashing
     return new Response(JSON.stringify({ error: 'Supabase not configured: ' + envValidation.error }), {
@@ -20,7 +19,7 @@ function createRequestSupabaseClient() {
 
   return createServerClient<Database>(
     envValidation.supabaseUrl,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    envValidation.anonKey,
     {
       cookies: {
         get(name: string) {
@@ -184,6 +183,3 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({ organization }, { status: 201 });
 }
-
-
-
