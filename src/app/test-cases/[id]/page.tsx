@@ -8,6 +8,7 @@ import { Header } from "@/components/dashboard/header";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
+import CommentsSection from '@/components/comments/CommentsSection';
 
 interface ProjectRow {
   id: string;
@@ -275,6 +276,7 @@ export default function TestCaseDetailPage() {
 
               </form>
             )}
+            {testCase && <CommentsSection entityType="test_case" entityId={id} />}
           </div>
 
           <ConfirmDialog open={showRemoveStepConfirm} title="Remove this step?" message="This will remove this step. You can restore it from Trash." confirmLabel="Remove step" deleting={removingStep} onConfirm={confirmRemoveStep} onCancel={() => { setShowRemoveStepConfirm(false); setStepToRemove(null); }} />
