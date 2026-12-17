@@ -10,6 +10,16 @@ interface ProjectRow {
   deleted_at?: string | null;
 }
 
+async function withOrganizationName(supabase: any, project: any) {
+  if (!project?.organization_id) return project;
+  const { data: organization } = await supabase
+    .from('organizations')
+    .select('name')
+    .eq('id', project.organization_id)
+    .maybeSingle();
+  return { ...project, organization_name: organization?.name ?? null };
+}
+
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -21,7 +31,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   // Hide trashed projects from normal detail view - Trash page uses GET /api/projects?trash=true list
   if (projectRow.deleted_at) return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
   try { await requireOrgPermission(supabase, user.id, projectRow.organization_id, 'canViewReports'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
-  return NextResponse.json({ project });
+  return NextResponse.json({ project: await withOrganizationName(supabase, project) });
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
@@ -49,7 +59,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       entityName: projectRow.name ?? '',
       details: {},
     });
-    return NextResponse.json({ project: restored });
+    return NextResponse.json({ project: await withOrganizationName(supabase, restored) });
   }
 
   if (projectRow.deleted_at) return NextResponse.json({ error: 'Project is in Trash. Restore it first.' }, { status: 400 });
@@ -61,7 +71,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   if (!Object.keys(patch).length) return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 });
   const { data: updated, error } = await supabase.from('projects').update(patch).eq('id', params.id).select().single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ project: updated });
+  return NextResponse.json({ project: await withOrganizationName(supabase, updated) });
 }
 
 // POST /api/projects/[id] - Restore (fallback, same as POST /api/projects/[id]/restore)
@@ -85,7 +95,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     entityName: projectRow.name ?? '',
     details: {},
   });
-  return NextResponse.json({ project: restored });
+  return NextResponse.json({ project: await withOrganizationName(supabase, restored) });
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {

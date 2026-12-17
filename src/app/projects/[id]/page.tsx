@@ -17,7 +17,9 @@ type Project = {
   description: string | null;
   status: string;
   created_at: string;
+  organization_id?: string;
   organization_name?: string;
+  orgName?: string;
   organization?: { name?: string };
   organizations?: { name?: string };
 };
@@ -28,11 +30,13 @@ export default function ProjectDetailsPage() {
   const projectId = params.id;
   const [project, setProject] = useState<Project | null>(null);
   const descRef = useRef<HTMLTextAreaElement | null>(null);
-  const [form, setForm] = useState({ key: '', name: '', description: '', orgName: 'Zamir Oy' });
+  const [form, setForm] = useState({ key: '', name: '', description: '', orgName: '' });
   const [saving, setSaving] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [_loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (project) {
@@ -40,7 +44,7 @@ export default function ProjectDetailsPage() {
         key: project?.key ?? '',
         name: project?.name ?? '',
         description: project?.description ?? '',
-        orgName: project?.organization_name ?? project?.organization?.name ?? project?.organizations?.name ?? 'Zamir Oy',
+        orgName: project?.organization_name ?? project?.orgName ?? project?.organization?.name ?? project?.organizations?.name ?? 'Organization',
       });
     }
   }, [project]);
@@ -63,16 +67,16 @@ export default function ProjectDetailsPage() {
       const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: form.key.trim().toUpperCase(), name: form.name.trim(), description: form.description.trim(), orgName: form.orgName.trim() }),
+        body: JSON.stringify({ key: form.key.trim().toUpperCase(), name: form.name.trim(), description: form.description.trim() }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not save project.');
-      setProject(data.project ?? { ...project, key: form.key.trim().toUpperCase(), name: form.name.trim(), description: form.description.trim(), orgName: data.project?.orgName ?? form.orgName });
+      setProject(data.project ?? { ...project, key: form.key.trim().toUpperCase(), name: form.name.trim(), description: form.description.trim(), organization_name: form.orgName });
       setForm({
   key: data.project?.key ?? form.key,
   name: data.project?.name ?? form.name,
   description: data.project?.description ?? form.description,
-  orgName: data.project?.orgName ?? form.orgName,
+  orgName: data.project?.organization_name ?? data.project?.orgName ?? form.orgName,
 });
       setSaved(true);
     } catch (err) {
@@ -81,9 +85,6 @@ export default function ProjectDetailsPage() {
       setSaving(false);
     }
   };
-
-  const [_loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   // AUTO_DISMISS_BANNERS - success banners disappear after 4s, no refresh needed
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 4000); return () => clearTimeout(t); }, [saved]);
