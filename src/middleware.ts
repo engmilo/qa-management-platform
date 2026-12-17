@@ -1,6 +1,6 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { validateEnvVarsSafe } from '@/lib/supabase/env-validation';
+import { validatePublicEnvVarsSafe } from '@/lib/supabase/env-validation';
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
@@ -10,7 +10,7 @@ export async function middleware(request: NextRequest) {
   });
 
   // Validate environment variables - returns 503 if misconfigured instead of crashing
-  const envValidation = validateEnvVarsSafe();
+  const envValidation = validatePublicEnvVarsSafe();
   if (!envValidation.valid) {
     return NextResponse.json(
       { error: 'Supabase is not properly configured. ' + envValidation.error },
@@ -43,7 +43,7 @@ export async function middleware(request: NextRequest) {
 
   const supabase = createServerClient(
     envValidation.supabaseUrl,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    envValidation.anonKey,
     {
       cookies: {
         get(name: string) {

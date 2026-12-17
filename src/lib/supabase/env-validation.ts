@@ -163,5 +163,47 @@ export function validateEnvVarsSafe(): EnvValidationResult {
   return { valid: true, supabaseUrl: url, serviceKey };
 }
 
+export type PublicEnvValidationResult = {
+  valid: true;
+  supabaseUrl: string;
+  anonKey: string;
+} | {
+  valid: false;
+  error: string;
+};
+
+/**
+ * Validates only the public env vars. Used by middleware, which
+ * must not require the service role key to serve pages.
+ */
+export function validatePublicEnvVarsSafe(): PublicEnvValidationResult {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url) {
+    return { valid: false, error: 'Missing NEXT_PUBLIC_SUPABASE_URL environment variable' };
+  }
+
+  try {
+    new URL(url);
+  } catch {
+    return { valid: false, error: `Invalid NEXT_PUBLIC_SUPABASE_URL: "${url}". Must be a valid HTTP or HTTPS URL` };
+  }
+
+  if (url.includes('\r')) {
+    return { valid: false, error: 'NEXT_PUBLIC_SUPABASE_URL contains carriage return characters. Fix CRLF line endings in .env.local' };
+  }
+
+  if (!url.startsWith('https://')) {
+    return { valid: false, error: 'NEXT_PUBLIC_SUPABASE_URL must use HTTPS' };
+  }
+
+  if (!anonKey) {
+    return { valid: false, error: 'Missing NEXT_PUBLIC_SUPABASE_ANON_KEY environment variable' };
+  }
+
+  return { valid: true, supabaseUrl: url, anonKey };
+}
+
 // Named exports are preferred; default export removed
-export const envValidationUtils = { createSupabaseBrowserClient, createSupabaseServerClient, validateEnvVarsSafe };
+export const envValidationUtils = { createSupabaseBrowserClient, createSupabaseServerClient, validateEnvVarsSafe, validatePublicEnvVarsSafe };
