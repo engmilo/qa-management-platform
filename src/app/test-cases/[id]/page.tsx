@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { Header } from "@/components/dashboard/header";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -100,14 +100,6 @@ export default function TestCaseDetailPage() {
     fetch(`/api/requirements?projectId=${projId}`, { cache: 'no-store' }).then((r) => r.json()).then((rd) => setAllRequirements(rd.requirements ?? [])).catch(() => {});
   }, [testCase?.project_id, testCase?.project?.id]);
 
-  const commentRef = useRef<HTMLTextAreaElement>(null);
-  const autoGrowComment = () => {
-    const el = commentRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = el.scrollHeight + "px";
-  };
-  useEffect(() => { autoGrowComment(); }, [form.comment, loading]);
   useEffect(() => { fetch('/api/projects', { cache: 'no-store' }).then(r => r.json()).then(j => setProjects(j.projects ?? j.data ?? j ?? [])).catch(() => {}); }, []);
   const load = useCallback(async () => {
     const res = await fetch(`/api/test-cases/${id}`, { cache: "no-store" });
@@ -252,23 +244,11 @@ export default function TestCaseDetailPage() {
 
                     <div><label className="block text-xs font-normal mb-1.5">Linked Requirements</label><div className="border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[13px] bg-white dark:bg-[#101622] space-y-1">{allRequirements.length === 0 ? (<p className="text-xs text-slate-500">No requirements in this project.</p>) : (allRequirements.map((req: RequirementRow) => (<label key={String(req.id)} className="flex items-center gap-2 text-xs font-normal"><input type="checkbox" checked={linkedIds.includes(String(req.id))} onChange={(e) => { const rid = String(req.id); setLinkedIds((prev) => e.target.checked ? [...prev, rid] : prev.filter((x) => x !== rid)); }} className="accent-[#276fbf]" /> {req.req_key} — {req.title}</label>)))}</div></div>
 
-                    <div>
-                      <label className="block text-xs font-normal mb-1.5">Comment</label>
-                      <AutoGrowTextarea
-                        ref={commentRef}
-                        value={form.comment}
-                        onChange={(e) => { setForm({ ...form, comment: e.target.value }); autoGrowComment(); }}
-                        onFocus={() => autoGrowComment()}
-                        rows={2}
-                        placeholder="Add a comment..."
-                        style={{ overflow: "hidden", resize: "none" }}
-                        className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[13px] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]"
-                      />
-                    </div>
                   </div>
                 </div>
 
                 
+            {testCase && <CommentsSection entityType="test_case" entityId={id} />}
   <div className="mt-6 flex gap-2">
   <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? "Saving..." : "Save Changes"}</button>
   <Link href="/test-cases" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded-xl text-[13px] leading-5 tracking-normal font-normal">Cancel</Link>
@@ -276,7 +256,6 @@ export default function TestCaseDetailPage() {
 
               </form>
             )}
-            {testCase && <CommentsSection entityType="test_case" entityId={id} />}
           </div>
 
           <ConfirmDialog open={showRemoveStepConfirm} title="Remove this step?" message="This will remove this step. You can restore it from Trash." confirmLabel="Remove step" deleting={removingStep} onConfirm={confirmRemoveStep} onCancel={() => { setShowRemoveStepConfirm(false); setStepToRemove(null); }} />
