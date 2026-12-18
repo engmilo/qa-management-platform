@@ -19,12 +19,13 @@ export default function TestRunDetailPage() {
   const [loading, setLoading] = useState(true);
   const [testRunSaved, setTestRunSaved] = useState(false);
   useEffect(() => {
+    if (loading) return;
     if (sessionStorage.getItem('testRunSaved') !== '1') return;
     sessionStorage.removeItem('testRunSaved');
     setTestRunSaved(true);
     const t = setTimeout(() => setTestRunSaved(false), 4000);
     return () => clearTimeout(t);
-  }, []);
+  }, [loading]);
   const [run, setRun] = useState<Run | null>(null);
   const [execs, setExecs] = useState<Exec[]>([]);
   const [caseById, setCaseById] = useState<Record<string, TestCaseInfo>>({});
