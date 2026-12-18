@@ -86,7 +86,7 @@ export default function ProjectsPage() {
                 <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your QA projects and track testing progress.</p>
               </div>
               <div className="flex w-full sm:w-auto items-center gap-2 shrink-0 sm:ml-auto">
-                <Link href="/projects/new" className="flex-1 sm:flex-none justify-center h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-normal flex items-center text-[13px] leading-5 tracking-normal">+ New Project</Link>
+                <Link href="/projects/new" className="flex-1 sm:flex-none justify-center h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal flex items-center text-[13px] leading-5 tracking-normal">+ New Project</Link>
                 <Link href="/projects/trash" className="h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal flex items-center justify-center shrink-0 text-[13px] leading-5 tracking-normal">Trash</Link>
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function ProjectsPage() {
                         <tr key={p.id} className="border-b border-[#e2e8f0] dark:border-[#1E293B] last:border-0 hover:bg-slate-50 dark:hover:bg-[#1E293B]/50">
                           <td className="px-4 py-3">
                             <Link href={`/projects/${p.id}`} className="block lg:text-sm">
-                              <span className="text-[13px] text-[#667eea] hover:text-[#5a6fd6] hover:underline dark:text-[#8ea2ff] font-medium">{p.name}</span>
+                              <span className="text-[13px] text-[#667eea] hover:text-[#5a6fd6] hover:underline dark:text-[#8ea2ff] font-normal">{p.name}</span>
                               {p.description && <span className="block text-[12px] font-normal text-slate-500 dark:text-slate-400 truncate max-w-[320px]">{p.description}</span>}
                             </Link>
                           </td>
