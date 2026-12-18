@@ -38,7 +38,7 @@ function normalizeReqs(data: unknown): Requirement[] {
   const rawList: RawRecord[] = Array.isArray(data) ? (data as RawRecord[]) : Array.isArray(obj?.requirements) ? (obj.requirements as RawRecord[]) : Array.isArray(obj?.data) ? (obj.data as RawRecord[]) : [];
   return rawList.map((raw: RawRecord) => ({
     id: String(raw?.id ?? ''),
-    name: String(raw?.key ? `${String(raw.key)} — ${String(raw.title ?? raw.name ?? '')}` : (raw?.title ?? raw?.name ?? '')),
+    name: String((raw?.req_key || raw?.key || raw?.code) ? `${String(raw.req_key || raw.key || raw.code)} — ${String(raw.title ?? raw.name ?? '')}` : (raw?.title ?? raw?.name ?? '')),
   })).filter((r) => r.id && r.name);
 }
 
