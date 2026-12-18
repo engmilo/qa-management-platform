@@ -32,7 +32,7 @@ export default function TestPlansTrashPage() {
   const [deleting, setDeleting] = useState(false);
 
   const displayName = (x: TrashedItem) => x.title || x.name || (x as any).summary || 'Untitled';
-  const secondValue = (x: TrashedItem) => x.description || '-';
+  const secondValue = (x: TrashedItem) => (x as any).scope || x.description || '-';
 
   const load = async () => {
     setLoading(true);
@@ -108,7 +108,7 @@ export default function TestPlansTrashPage() {
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
                     <th className="px-4 py-2.5">Name</th>
-                    <th className="px-4 py-2.5">Description</th>
+                    <th className="px-4 py-2.5">Scope</th>
                     <th className="px-4 py-2.5">Deleted</th>
                     <th className="w-[230px] whitespace-nowrap text-left px-4 py-2.5">Actions</th>
                   </tr>

@@ -32,7 +32,7 @@ export default function RequirementsTrashPage() {
   const [deleting, setDeleting] = useState(false);
 
   const displayName = (x: TrashedItem) => x.title || x.name || (x as any).summary || 'Untitled';
-  const secondValue = (x: TrashedItem) => x.key || x.code || (x as any).requirement_key || (x as any).defect_key || (x as any).test_case_key || (x as any).test_plan_key || (x as any).test_run_key || '-';
+  const secondValue = (x: TrashedItem) => (x as any).req_key || x.key || x.code || (x as any).requirement_key || (x as any).defect_key || (x as any).test_case_key || (x as any).test_plan_key || (x as any).test_run_key || '-';
 
   const load = async () => {
     setLoading(true);
