@@ -176,6 +176,7 @@ export default function NewTestRunPage() {
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Could not create test run.');
       const runId = result.testRun?.id || result.id || result.run?.id || result.data?.id;
+      sessionStorage.setItem('testRunSaved', '1');
       router.push(runId ? `/test-runs/${runId}` : '/test-runs');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create test run.');

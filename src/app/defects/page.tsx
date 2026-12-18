@@ -20,6 +20,14 @@ type Defect = {
 export default function DefectsPage() {
   const [items, setItems] = useState<Defect[]>([]);
   const [loading, setLoading] = useState(true);
+  const [defectSaved, setDefectSaved] = useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem('defectSaved') !== '1') return;
+    sessionStorage.removeItem('defectSaved');
+    setDefectSaved(true);
+    const t = setTimeout(() => setDefectSaved(false), 4000);
+    return () => clearTimeout(t);
+  }, []);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [severityFilter, setSeverityFilter] = useState('');
@@ -61,6 +69,11 @@ export default function DefectsPage() {
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
+            {defectSaved && (
+              <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
+                Defect saved
+              </div>
+            )}
             <div className="flex flex-wrap gap-2 items-start justify-between">
               <div>
                 <div className="flex items-center gap-2.5">

@@ -57,6 +57,7 @@ export default function NewTestSuitePage() {
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Could not create test suite.');
+      sessionStorage.setItem('testSuiteSaved', '1');
       router.push('/test-suites');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create test suite.');

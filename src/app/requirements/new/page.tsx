@@ -81,6 +81,7 @@ export default function NewRequirementPage() {
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Could not create requirement.');
+      sessionStorage.setItem('requirementSaved', '1');
       router.push('/requirements');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create requirement.');

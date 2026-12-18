@@ -80,6 +80,11 @@ export default function ProjectsPage() {
         <Header />
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="w-full max-w-none">
+            {saved && (
+              <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
+                Project saved
+              </div>
+            )}
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-start justify-between">
               <div className="min-w-0">
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Projects</h1>
@@ -90,11 +95,6 @@ export default function ProjectsPage() {
                 <Link href="/projects/trash" className="h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal flex items-center justify-center shrink-0 text-[13px] leading-5 tracking-normal">Trash</Link>
               </div>
             </div>
-            {saved && (
-              <div role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
-                Project saved
-              </div>
-            )}
             {error && (
               <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
                 {error}

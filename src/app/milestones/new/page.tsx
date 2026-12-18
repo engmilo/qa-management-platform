@@ -39,6 +39,7 @@ export default function NewMilestonePage() {
       const text = await res.text();
       const data = text ? JSON.parse(text) : {};
       if (!res.ok) throw new Error(data.error || 'Could not create milestone.');
+      sessionStorage.setItem('milestoneSaved', '1');
       router.push('/milestones');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create milestone.');

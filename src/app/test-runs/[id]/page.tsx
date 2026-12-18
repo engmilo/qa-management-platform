@@ -17,6 +17,14 @@ export default function TestRunDetailPage() {
   const params = useParams();
   const id = String(params?.id ?? '');
   const [loading, setLoading] = useState(true);
+  const [testRunSaved, setTestRunSaved] = useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem('testRunSaved') !== '1') return;
+    sessionStorage.removeItem('testRunSaved');
+    setTestRunSaved(true);
+    const t = setTimeout(() => setTestRunSaved(false), 4000);
+    return () => clearTimeout(t);
+  }, []);
   const [run, setRun] = useState<Run | null>(null);
   const [execs, setExecs] = useState<Exec[]>([]);
   const [caseById, setCaseById] = useState<Record<string, TestCaseInfo>>({});
@@ -166,6 +174,11 @@ export default function TestRunDetailPage() {
         <Header />
         <main className="flex-1 overflow-y-auto min-h-0 px-2 pt-6 pb-24 sm:p-6">
           <div className="w-full max-w-none">
+            {testRunSaved && (
+              <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
+                Test run saved
+              </div>
+            )}
             <Link href="/test-runs" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">← Test Runs &amp; Results</Link>
             <div className="flex flex-wrap gap-2 items-start justify-between mt-3">
               <div>

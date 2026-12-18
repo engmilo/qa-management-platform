@@ -121,6 +121,7 @@ export default function NewTestCasePage() {
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Could not create test case.');
+      sessionStorage.setItem('testCaseSaved', '1');
       router.push('/test-cases');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create test case.');

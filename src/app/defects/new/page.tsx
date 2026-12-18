@@ -54,6 +54,7 @@ export default function NewDefectPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not create defect.');
+      sessionStorage.setItem('defectSaved', '1');
       router.push('/defects');
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not create defect.'); }
     finally { setSaving(false); }

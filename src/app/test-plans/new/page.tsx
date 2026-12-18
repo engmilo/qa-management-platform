@@ -103,6 +103,7 @@ export default function NewTestPlanPage() {
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Could not create test plan.');
       setSaved(true);
+      sessionStorage.setItem('testPlanSaved', '1');
       setTimeout(() => router.push('/test-plans'), 1200);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create test plan.');
