@@ -21,7 +21,7 @@ function normalizeProjects(data: unknown): Project[] {
 
 function normalizePlans(data: unknown): Plan[] {
   const obj2 = data as Record<string, unknown>;
-  const rawList: Row[] = Array.isArray(data) ? (data as Row[]) : Array.isArray(obj2?.test_plans) ? (obj2.test_plans as Row[]) : Array.isArray(obj2?.data) ? (obj2.data as Row[]) : [];
+  const rawList: Row[] = Array.isArray(data) ? (data as Row[]) : Array.isArray(obj2?.testPlans) ? (obj2.testPlans as Row[]) : Array.isArray(obj2?.test_plans) ? (obj2.test_plans as Row[]) : Array.isArray(obj2?.plans) ? (obj2.plans as Row[]) : Array.isArray(obj2?.items) ? (obj2.items as Row[]) : Array.isArray(obj2?.data) ? (obj2.data as Row[]) : [];
   return rawList.map((raw: Row) => ({ id: String(raw?.id ?? ''), name: String(raw?.name ?? raw?.title ?? '') })).filter((p) => p.id && p.name);
 }
 
