@@ -176,7 +176,7 @@ export default function TestRunDetailPage() {
           <div className="w-full max-w-none">
             {testRunSaved && (
               <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
-                Test run saved
+                Test Run saved
               </div>
             )}
             <Link href="/test-runs" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">← Test Runs &amp; Results</Link>

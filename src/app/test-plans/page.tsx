@@ -58,7 +58,7 @@ export default function TestPlansPage() {
           <div className="w-full max-w-none">
             {testPlanSaved && (
               <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
-                Test plan saved
+                Test Plan saved
               </div>
             )}
             <div className="flex flex-wrap gap-2 items-start justify-between">
