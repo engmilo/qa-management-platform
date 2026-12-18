@@ -283,7 +283,7 @@ export default function SettingsPage() {
                           <option value="viewer" className="text-xs font-normal">Viewer</option>
                         </select>
                       </div>
-                      <button onClick={invite} className="self-end bg-[#276fbf] hover:bg-[#1e5a9e] text-white text-xs font-normal px-4 py-2 rounded-xl whitespace-nowrap lg:text-[13px] lg:leading-5 lg:tracking-normal">Invite</button>
+                      <button onClick={invite} className="self-end bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal px-4 py-2 rounded-xl whitespace-nowrap lg:text-[13px] lg:leading-5 lg:tracking-normal">Invite</button>
                     </div>
                   </>
                 ) : (
@@ -320,7 +320,7 @@ export default function SettingsPage() {
                               <option key="viewer" value="viewer">Viewer</option>
                             </select>
                           )}
-                          {isYou ? <span className="text-xs font-normal text-[#276fbf]">You</span> : (
+                          {isYou ? <span className="text-xs font-normal text-[#667eea] dark:text-[#8ea2ff]">You</span> : (
                             isOrgAdmin ? <button onClick={() => setPendingDeactivate(m)} disabled={busy} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-normal px-3 py-1.5 rounded-xl text-[13px] leading-5 tracking-normal">{busy ? 'Deactivating...' : 'Deactivate'}</button> : null
                           )}
                         </div>
