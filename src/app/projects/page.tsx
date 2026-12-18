@@ -3,8 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Search, Trash2 } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 type Project = {
   id: string;
@@ -39,9 +38,6 @@ export default function ProjectsPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
-  const [trashTarget, setTrashTarget] = useState<Project | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [trashedName, setTrashedName] = useState('');
 
   useEffect(() => {
     if (sessionStorage.getItem('projectSaved') !== '1') return;
@@ -50,12 +46,6 @@ export default function ProjectsPage() {
     const t = setTimeout(() => setSaved(false), 4000);
     return () => clearTimeout(t);
   }, []);
-
-  useEffect(() => {
-    if (!trashedName) return;
-    const t = setTimeout(() => setTrashedName(''), 4000);
-    return () => clearTimeout(t);
-  }, [trashedName]);
 
   useEffect(() => {
     (async () => {
@@ -83,24 +73,6 @@ export default function ProjectsPage() {
     });
   }, [projects, search, statusFilter]);
 
-  const moveToTrash = async () => {
-    if (!trashTarget) return;
-    setDeleting(true);
-    setError('');
-    try {
-      const res = await fetch(`/api/projects/${encodeURIComponent(trashTarget.id)}`, { method: 'DELETE' });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Could not move project to Trash.');
-      setProjects((current) => current.filter((p) => p.id !== trashTarget.id));
-      setTrashedName(trashTarget.name);
-      setTrashTarget(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not move project to Trash.');
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   return (
     <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#0F172A] text-slate-800 dark:text-slate-100">
       <Sidebar />
@@ -113,16 +85,14 @@ export default function ProjectsPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Projects</h1>
                 <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your QA projects and track testing progress.</p>
               </div>
-              <Link href="/projects/new" className="w-full sm:w-auto justify-center h-9 sm:h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-normal flex items-center shrink-0 sm:ml-auto sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal lg:text-[13px] lg:leading-5 lg:tracking-normal lg:font-normal">+ New Project</Link>
+              <div className="flex w-full sm:w-auto items-center gap-2 shrink-0 sm:ml-auto">
+                <Link href="/projects/new" className="flex-1 sm:flex-none justify-center h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-normal flex items-center text-[13px] leading-5 tracking-normal">+ New Project</Link>
+                <Link href="/projects/trash" className="h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal flex items-center justify-center shrink-0 text-[13px] leading-5 tracking-normal">Trash</Link>
+              </div>
             </div>
             {saved && (
               <div role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
                 Project saved
-              </div>
-            )}
-            {trashedName && (
-              <div role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
-                {trashedName} moved to Trash
               </div>
             )}
             {error && (
@@ -144,7 +114,7 @@ export default function ProjectsPage() {
             </div>
 
             <div className="bg-white dark:bg-[#0F172A] border border-[#e2e8f0] dark:border-[#1E293B] rounded-xl overflow-x-auto mt-4">
-              <table className="min-w-[760px] w-full text-left lg:text-xs lg:font-normal">
+              <table className="min-w-[640px] w-full text-left lg:text-xs lg:font-normal">
                 <thead>
                   <tr className="border-b border-[#e2e8f0] dark:border-[#1E293B]">
                     <th className="px-4 py-3 text-[13px] font-normal text-slate-500 dark:text-slate-400">Name</th>
@@ -152,14 +122,13 @@ export default function ProjectsPage() {
                     <th className="px-4 py-3 text-[13px] font-normal text-slate-500 dark:text-slate-400">Progress</th>
                     <th className="px-4 py-3 text-[13px] font-normal text-slate-500 dark:text-slate-400">Team</th>
                     <th className="px-4 py-3 text-[13px] font-normal text-slate-500 dark:text-slate-400">Created</th>
-                    <th className="px-4 py-3 text-[13px] font-normal text-slate-500 dark:text-slate-400 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
-                    <tr><td colSpan={6} className="px-4 py-8 text-center text-[13px] font-normal text-slate-500 dark:text-slate-400">Loading...</td></tr>
+                    <tr><td colSpan={5} className="px-4 py-8 text-center text-[13px] font-normal text-slate-500 dark:text-slate-400">Loading...</td></tr>
                   ) : filtered.length === 0 ? (
-                    <tr><td colSpan={6} className="px-4 py-8 text-center text-[13px] font-normal text-slate-500 dark:text-slate-400">No projects found.</td></tr>
+                    <tr><td colSpan={5} className="px-4 py-8 text-center text-[13px] font-normal text-slate-500 dark:text-slate-400">No projects found.</td></tr>
                   ) : (
                     filtered.map((p) => {
                       const progress = typeof p.progress === 'number' ? p.progress : 0;
@@ -168,7 +137,7 @@ export default function ProjectsPage() {
                         <tr key={p.id} className="border-b border-[#e2e8f0] dark:border-[#1E293B] last:border-0 hover:bg-slate-50 dark:hover:bg-[#1E293B]/50">
                           <td className="px-4 py-3">
                             <Link href={`/projects/${p.id}`} className="block lg:text-sm">
-                              <span className="text-[13px] text-purple-600 hover:text-purple-800 hover:underline dark:text-purple-400 dark:hover:text-purple-300 font-medium">{p.name}</span>
+                              <span className="text-[13px] text-[#667eea] hover:text-[#5a6fd6] hover:underline dark:text-[#8ea2ff] font-medium">{p.name}</span>
                               {p.description && <span className="block text-[12px] font-normal text-slate-500 dark:text-slate-400 truncate max-w-[320px]">{p.description}</span>}
                             </Link>
                           </td>
@@ -176,12 +145,6 @@ export default function ProjectsPage() {
                           <td className="px-4 py-3"><div className="flex items-center gap-2"><div className="w-24 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div className="h-full bg-blue-600" style={{ width: `${progress}%` }} /></div><span className="text-[12px] font-normal text-slate-500 dark:text-slate-400">{progress}%</span></div></td>
                           <td className="px-4 py-3"><div className="flex -space-x-1.5">{team.slice(0, 3).map((m: any, i: number) => (<span key={i} className="w-7 h-7 rounded-full bg-blue-600 text-white text-[11px] font-normal flex items-center justify-center border-2 border-white dark:border-[#0F172A]">{String(m?.name ?? m ?? 'M').slice(0, 1).toUpperCase()}</span>))}{team.length === 0 && <span className="text-[12px] font-normal text-slate-400">—</span>}</div></td>
                           <td className="px-4 py-3 text-[13px] font-normal text-slate-500 dark:text-slate-400">{p.created_at ? new Date(p.created_at).toLocaleDateString() : '—'}</td>
-                          <td className="px-4 py-3 text-right">
-                            <button type="button" onClick={() => { setError(''); setTrashTarget(p); }} title="Move to Trash" aria-label={`Move ${p.name} to Trash`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-[12px] font-medium text-red-600 hover:bg-red-50 dark:border-red-900 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/40">
-                              <Trash2 className="w-3.5 h-3.5" />
-                              Move to Trash
-                            </button>
-                          </td>
                         </tr>
                       );
                     })
@@ -191,15 +154,6 @@ export default function ProjectsPage() {
             </div>
             <p className="text-xs text-slate-400 mt-2 sm:hidden">← Swipe table sideways to see all columns</p>
           </div>
-          <ConfirmDialog
-            open={!!trashTarget}
-            title="Move this project to Trash?"
-            message={trashTarget ? `Move "${trashTarget.name}" to Trash? You can restore it from Trash.` : ''}
-            confirmLabel="Move to Trash"
-            deleting={deleting}
-            onConfirm={moveToTrash}
-            onCancel={() => setTrashTarget(null)}
-          />
         </main>
       </div>
     </div>
