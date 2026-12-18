@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, X, FileText, ClipboardList, Bug, FolderOpen, Briefcase } from 'lucide-react';
+import { Search, X, FileText, ClipboardList, Bug, FolderOpen, Briefcase, Building2 } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
+import { filterHeaderSearchResults, mapOrganizationResults, type HeaderSearchResult } from '@/lib/header-search';
 
-type Result = { id: string; title: string; subtitle: string; kind: string; href: string };
+type Result = HeaderSearchResult;
 
 function asArray(data: any): any[] {
   if (Array.isArray(data)) return data;
@@ -32,7 +33,7 @@ export function HeaderSearch() {
   const [active, setActive] = useState(-1);
   const boxRef = useRef<HTMLDivElement>(null);
   const isFi = locale === 'fi';
-  const placeholder = isFi ? 'Hae projekteja, testitapauksia, suunnitelmia, vikoja...' : 'Search projects, test cases, plans, defects...';
+  const placeholder = isFi ? 'Hae organisaatioita, projekteja, testitapauksia, suunnitelmia, vikoja...' : 'Search organizations, projects, test cases, plans, defects...';
   const noMatchText = isFi ? 'Ei tuloksia haulle' : 'No matches for';
   const searchingText = isFi ? 'Haetaan...' : 'Searching...';
   const hintText = isFi ? 'Kirjoita vähintään 2 merkkiä' : 'Type at least 2 characters';
@@ -49,25 +50,23 @@ export function HeaderSearch() {
     setLoading(true);
     const t = setTimeout(async () => {
       try {
-        const [pr, tc, tp, df, rq] = await Promise.allSettled([
+        const [org, pr, tc, tp, df, rq] = await Promise.allSettled([
+          fetch('/api/organizations', { cache: 'no-store' }).then((r) => r.json()).catch(() => []),
           fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).catch(() => []),
           fetch('/api/test-cases', { cache: 'no-store' }).then((r) => r.json()).catch(() => []),
           fetch('/api/test-plans', { cache: 'no-store' }).then((r) => r.json()).catch(() => []),
           fetch('/api/defects', { cache: 'no-store' }).then((r) => r.json()).catch(() => []),
           fetch('/api/requirements', { cache: 'no-store' }).then((r) => r.json()).catch(() => []),
         ]);
-        const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
         const all: Result[] = [
+          ...mapOrganizationResults(org.status === 'fulfilled' ? org.value : [], isFi ? 'Organisaatio' : 'Organization'),
           ...mapItems(pr.status === 'fulfilled' ? asArray(pr.value) : [], isFi ? 'Projekti' : 'Project', '/projects'),
           ...mapItems(tc.status === 'fulfilled' ? asArray(tc.value) : [], isFi ? 'Testitapaus' : 'Test Case', '/test-cases'),
           ...mapItems(tp.status === 'fulfilled' ? asArray(tp.value) : [], isFi ? 'Testisuunnitelma' : 'Test Plan', '/test-plans'),
           ...mapItems(df.status === 'fulfilled' ? asArray(df.value) : [], isFi ? 'Vika' : 'Defect', '/defects'),
           ...mapItems(rq.status === 'fulfilled' ? asArray(rq.value) : [], isFi ? 'Vaatimus' : 'Requirement', '/requirements'),
         ];
-        const filtered = all.filter((r) => {
-          const haystack = `${r.title} ${r.subtitle} ${r.kind} ${r.id}`.toLowerCase();
-          return tokens.every((token) => haystack.includes(token));
-        }).slice(0, 10);
+        const filtered = filterHeaderSearchResults(all, q, 10);
         setResults(filtered); setOpen(true); setActive(-1);
       } catch { setResults([]); setOpen(true); } finally { setLoading(false); }
     }, 250);
@@ -82,6 +81,7 @@ export function HeaderSearch() {
     if (e.key === 'Enter' && active >= 0 && results[active]) go(results[active]);
   };
   const iconFor = (kind: string) => {
+    if (kind.toLowerCase().includes('organization') || kind.toLowerCase().includes('organisaatio')) return <Building2 className="h-4 w-4 shrink-0 text-[#667eea]" />;
     if (kind.toLowerCase().includes('project') || kind.toLowerCase().includes('projekti')) return <Briefcase className="h-4 w-4 shrink-0 text-[#667eea]" />;
     if (kind.toLowerCase().includes('plan')) return <ClipboardList className="h-4 w-4 shrink-0 text-[#667eea]" />;
     if (kind.toLowerCase().includes('defect') || kind.toLowerCase().includes('vika')) return <Bug className="h-4 w-4 shrink-0 text-red-500" />;
