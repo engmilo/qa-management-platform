@@ -90,9 +90,9 @@ export default function ProjectsPage() {
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Projects</h1>
                 <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your QA projects and track testing progress.</p>
               </div>
-              <div className="flex w-full sm:w-auto items-center gap-2 shrink-0 sm:ml-auto">
-                <Link href="/projects/new" className="flex-1 sm:flex-none justify-center h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal flex items-center text-[13px] leading-5 tracking-normal">+ New Project</Link>
-                <Link href="/projects/trash" className="h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal flex items-center justify-center shrink-0 text-[13px] leading-5 tracking-normal">Trash</Link>
+              <div className="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-2 shrink-0 sm:ml-auto">
+                <Link href="/projects/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal flex items-center text-[13px] leading-5 tracking-normal">+ New Project</Link>
+                <Link href="/projects/trash" className="w-full sm:w-auto h-11 sm:h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal flex items-center justify-center shrink-0 text-[13px] leading-5 tracking-normal">Trash</Link>
               </div>
             </div>
             {error && (
