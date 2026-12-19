@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { ProjectSelector, type ProjectOption } from '@/components/forms/project-selector';
+import { TestCaseSelector } from '@/components/forms/test-case-selector';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ArrowLeft, Bug } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
@@ -12,6 +13,8 @@ import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 export default function NewDefectPage() {
   const router = useRouter();
   const [project, setProject] = useState<ProjectOption | null>(null);
+  const [testCaseId, setTestCaseId] = useState('');
+  const handleProjectChange = (p: ProjectOption | null) => { setProject(p); setTestCaseId(''); };
   const [form, setForm] = useState({ defectKey: '', summary: '', description: '', severity: 'major', priority: 'medium', environment: '', expectedResult: '', actualResult: '' });
   const [reproSteps, setReproSteps] = useState<string[]>(['']);
   const [showStepConfirm, setShowStepConfirm] = useState(false);
@@ -50,6 +53,8 @@ export default function NewDefectPage() {
           expected_result: form.expectedResult,
           actualResult: form.actualResult,
           actual_result: form.actualResult,
+          testCaseId: testCaseId || undefined,
+          test_case_id: testCaseId || undefined,
         }),
       });
       const data = await res.json();
@@ -83,7 +88,10 @@ export default function NewDefectPage() {
                 <div className="p-6">
                   {error && <div role="alert" className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{error}</div>}
                   <div className="space-y-5">
-                    <div><label className={labelCls}>Target Project <span className="text-red-500">*</span></label><ProjectSelector value={project?.id ?? ''} onChange={setProject} /></div>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div><label className={labelCls}>Target Project <span className="text-red-500">*</span></label><ProjectSelector value={project?.id ?? ''} onChange={handleProjectChange} /></div>
+                      <div><label className={labelCls}>Linked Test Case</label><TestCaseSelector projectId={project?.id ?? ''} value={testCaseId} onChange={setTestCaseId} /></div>
+                    </div>
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div><label className={labelCls}>Defect Key</label><input value={form.defectKey} onChange={(e) => setForm({ ...form, defectKey: e.target.value })} placeholder="e.g. BUG-101 (leave empty to auto-generate)" className={inputCls} /></div>
                       <div><label className={labelCls}>Summary <span className="text-red-500">*</span></label><input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} placeholder="e.g. Session expires immediately when switching tabs" required className={inputCls} /></div>

@@ -59,13 +59,16 @@ export async function POST(request: NextRequest) {
   let testCaseId: string | null = null;
   let testExecutionId: string | null = null;
   if (body.testCaseId) {
-    const { data: tc } = await supabase.from('test_cases').select('id').eq('id', body.testCaseId).eq('project_id', projectId).maybeSingle();
+    const { data: tc } = await supabase.from('test_cases').select('id').eq('id', body.testCaseId).eq('project_id', projectId).eq('organization_id', projectRow.organization_id).is('deleted_at', null).maybeSingle();
     if (!tc) return NextResponse.json({ error: 'Linked test case must belong to this project.' }, { status: 400 });
     testCaseId = tc.id;
   }
   if (body.testExecutionId) {
     const { data: ex } = await supabase.from('test_executions').select('id, test_case_id, test_runs!inner(project_id)').eq('id', body.testExecutionId).maybeSingle();
-    if (!ex) return NextResponse.json({ error: 'Linked execution not found.' }, { status: 400 });
+    const runRaw = (ex as any)?.test_runs;
+    const run = Array.isArray(runRaw) ? runRaw[0] : runRaw;
+    if (!ex || run?.project_id !== projectId) return NextResponse.json({ error: 'Linked execution must belong to this project.' }, { status: 400 });
+    if (testCaseId && ex.test_case_id !== testCaseId) return NextResponse.json({ error: 'Linked execution does not match the linked test case.' }, { status: 400 });
     testExecutionId = ex.id;
     if (!testCaseId) testCaseId = ex.test_case_id;
   }

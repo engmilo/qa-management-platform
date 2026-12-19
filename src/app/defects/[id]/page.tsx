@@ -7,6 +7,7 @@ import { Header } from '@/components/dashboard/header';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ArrowLeft, Trash2, Bug } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
+import { TestCaseSelector } from '@/components/forms/test-case-selector';
 import CommentsSection from '@/components/comments/CommentsSection';
 
 export default function DefectDetailPage() {
@@ -25,7 +26,7 @@ export default function DefectDetailPage() {
   const [stepToRemove, setStepToRemove] = useState<number | null>(null);
   const [form, setForm] = useState({
     summary: '', description: '', severity: 'major', priority: 'medium', status: 'new',
-    environment: '', expectedResult: '', actualResult: '',
+    environment: '', expectedResult: '', actualResult: '', testCaseId: '',
   });
   const [steps, setSteps] = useState<string[]>([]);
 
@@ -54,6 +55,7 @@ export default function DefectDetailPage() {
           environment: data.defect.environment ?? '',
           expectedResult: data.defect.expected_result ?? '',
           actualResult: data.defect.actual_result ?? '',
+          testCaseId: data.defect.test_case_id ?? '',
         });
         setSteps(parseDefectSteps(data.defect));
       } catch (e) { setError(e instanceof Error ? e.message : 'Could not load defect.'); }
@@ -70,7 +72,7 @@ export default function DefectDetailPage() {
     e.preventDefault();
     setSaving(true); setError(''); setSaved(false);
     try {
-      const res = await fetch(`/api/defects/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, steps_to_reproduce: steps.join('\n'), steps }) });
+      const res = await fetch(`/api/defects/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, stepsToReproduce: steps.join('\n'), steps_to_reproduce: steps.join('\n'), steps }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not save.');
       setDefect(data.defect); setSaved(true);
@@ -125,10 +127,14 @@ export default function DefectDetailPage() {
                   </div>
                   <div className="p-6 space-y-5">
                     <div><label className={labelCls}>Summary *</label><input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} required className={inputCls} /></div>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div><label className={labelCls}>Project</label><div className={inputCls + ' bg-slate-50 text-slate-600'}>{defect.projects ? `${defect.projects.key}, ${defect.projects.name}` : (defect.project_id ?? 'Unknown project')}</div></div>
+                    <div><label className={labelCls}>Linked Test Case</label><TestCaseSelector projectId={defect.project_id ?? ''} value={form.testCaseId} onChange={(id) => setForm({ ...form, testCaseId: id })} disabled={Boolean(defect.test_execution_id)} />{defect.test_execution_id && <p className="text-xs text-slate-400 mt-1">Linked from test execution. Test case link is locked.</p>}</div>
+                  </div>
                     <div className="grid sm:grid-cols-3 gap-4">
                       <div><label className={labelCls}>Severity</label><select value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })} className={inputCls}>{['trivial','minor','major','critical','blocker'].map((v) => <option key={v} value={v}>{v.charAt(0).toUpperCase() + v.slice(1)}</option>)}</select></div>
                       <div><label className={labelCls}>Priority</label><select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className={inputCls}>{['low','medium','high','critical'].map((v) => <option key={v} value={v}>{v.charAt(0).toUpperCase() + v.slice(1)}</option>)}</select></div>
-                      <div><label className={labelCls}>Status</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls}><option value="new">New</option><option value="open">Open</option><option value="in_progress">In Progress</option><option value="fixed">Fixed</option><option value="ready_for_retest">Ready For Retest</option><option value="closed">Closed</option><option value="rejected">Rejected</option></select></div>
+                      <div><label className={labelCls}>Status</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls}><option value="new">New</option><option value="open">Open</option><option value="in_progress">In Progress</option><option value="fixed">Fixed</option><option value="ready_for_retest">Ready For Retest</option><option value="reopened">Reopened</option><option value="closed">Closed</option><option value="rejected">Rejected</option></select></div>
                     </div>
                     <div><label className={labelCls}>Environment</label><input value={form.environment} onChange={(e) => setForm({ ...form, environment: e.target.value })} placeholder="Chrome / Windows, iOS 17..." className={inputCls} /></div>
                     <div><label className={labelCls}>Description</label><AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className={`${inputCls} resize-none overflow-hidden`} /></div>
@@ -155,10 +161,10 @@ export default function DefectDetailPage() {
             )}
             {defect && (
               <section className="mt-6 bg-white border rounded-md p-5">
-                <h3 className="text-sm font-bold mb-3 flex items-center gap-1.5"><Bug className="w-4 h-4" /> Linked From Test Execution</h3>
+                <h3 className="text-sm font-bold mb-3 flex items-center gap-1.5"><Bug className="w-4 h-4" /> Linked Test Case</h3>
                 {defect.test_cases ? (
                   <p className="text-xs">Test case: <Link href={`/test-cases/${defect.test_case_id}`} className="text-[#276fbf] hover:underline font-semibold">{defect.test_cases.case_key} — {defect.test_cases.title}</Link></p>
-                ) : <p className="text-xs text-slate-400">No test case linked. Created manually, or from the Defects page.</p>}
+                ) : <p className="text-xs text-slate-400">No test case linked. Select a linked test case above and save changes.</p>}
                 {defect.test_execution_id && <p className="text-xs mt-2 text-slate-500">Execution: <span className="font-mono">{String(defect.test_execution_id).slice(0, 8)}</span> · Status: {defect.test_executions?.status ?? '—'}</p>}
                 {!defect.test_execution_id && defect.test_cases && <p className="text-xs mt-2 text-slate-400">No execution linked.</p>}
               </section>

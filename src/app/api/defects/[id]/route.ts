@@ -31,7 +31,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Defect not found.' }, { status: 404 });
-  const { data: d, error: queryError } = await supabase.from('defects').select('*, test_cases(case_key,title), test_executions(id,status)').eq('id', params.id).maybeSingle();
+  const { data: d, error: queryError } = await supabase.from('defects').select('*, projects(name,key), test_cases(case_key,title), test_executions(id,status)').eq('id', params.id).maybeSingle();
   if (queryError || !d) return NextResponse.json({ error: 'Defect not found.' }, { status: 404 });
   const defectRow = d as DefectRow;
   try { await requireOrgPermission(supabase, user.id, defectRow.organization_id, 'canViewReports'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
@@ -46,7 +46,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Defect not found.' }, { status: 404 });
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 }); }
-  const { data: d } = await supabase.from('defects').select('id, organization_id, project_id').eq('id', params.id).maybeSingle();
+  const { data: d } = await supabase.from('defects').select('id, organization_id, project_id, test_case_id, test_execution_id').eq('id', params.id).maybeSingle();
   if (!d) return NextResponse.json({ error: 'Defect not found.' }, { status: 404 });
   const defectRow = d as DefectRow;
   try { await requireOrgPermission(supabase, user.id, defectRow.organization_id, 'canEditDefect'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
@@ -69,7 +69,22 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     const { data: m } = await supabase.from('organization_members').select('user_id').eq('organization_id', defectRow.organization_id).eq('user_id', patch.assigned_to as string).maybeSingle();
     if (!m) return NextResponse.json({ error: 'Assignee must be a member of this organization.' }, { status: 400 });
   }
-  const { data: updated, error: updateError } = await supabase.from('defects').update(patch).eq('id', params.id).select().single();
+  const effectiveTestCaseId = Object.prototype.hasOwnProperty.call(patch, 'test_case_id') ? patch.test_case_id : (defectRow.test_case_id ?? null);
+  const effectiveTestExecutionId = Object.prototype.hasOwnProperty.call(patch, 'test_execution_id') ? patch.test_execution_id : (defectRow.test_execution_id ?? null);
+  if (effectiveTestCaseId) {
+    if (typeof effectiveTestCaseId !== 'string' || !UUID_RE.test(effectiveTestCaseId)) return NextResponse.json({ error: 'Linked test case is invalid.' }, { status: 400 });
+    const { data: tc } = await supabase.from('test_cases').select('id').eq('id', effectiveTestCaseId).eq('organization_id', defectRow.organization_id).eq('project_id', defectRow.project_id).is('deleted_at', null).maybeSingle();
+    if (!tc) return NextResponse.json({ error: 'Linked test case must belong to this project.' }, { status: 400 });
+  }
+  if (effectiveTestExecutionId) {
+    if (typeof effectiveTestExecutionId !== 'string' || !UUID_RE.test(effectiveTestExecutionId)) return NextResponse.json({ error: 'Linked execution is invalid.' }, { status: 400 });
+    const { data: ex } = await supabase.from('test_executions').select('id, test_case_id, test_runs!inner(project_id)').eq('id', effectiveTestExecutionId).maybeSingle();
+    const runRaw = (ex as any)?.test_runs;
+    const run = Array.isArray(runRaw) ? runRaw[0] : runRaw;
+    if (!ex || run?.project_id !== defectRow.project_id) return NextResponse.json({ error: 'Linked execution must belong to this project.' }, { status: 400 });
+    if (effectiveTestCaseId && ex.test_case_id !== effectiveTestCaseId) return NextResponse.json({ error: 'Linked execution does not match the linked test case.' }, { status: 400 });
+  }
+  const { data: updated, error: updateError } = await supabase.from('defects').update(patch).eq('id', params.id).select('*, projects(name,key), test_cases(case_key,title), test_executions(id,status)').single();
   if (updateError) return NextResponse.json({ error: updateError.message }, { status: 400 });
   return NextResponse.json({ defect: updated });
 }
