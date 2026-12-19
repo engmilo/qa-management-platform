@@ -24,7 +24,7 @@ export async function middleware(request: NextRequest) {
   // Add Content-Security-Policy header with nonce
   response.headers.set(
     'Content-Security-Policy',
-    `default-src 'self'; script-src 'self' 'nonce-${nonce}' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co https://*.upstash.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
+    `default-src 'self'; script-src 'self' 'nonce-${nonce}' 'unsafe-inline' https://vercel.live; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co https://*.upstash.io https://vercel.live wss://*.vercel.live; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
   );
 
   // Validate environment variables - returns 503 if misconfigured instead of crashing
