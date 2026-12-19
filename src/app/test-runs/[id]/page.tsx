@@ -191,7 +191,7 @@ export default function TestRunDetailPage() {
                 {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="font-normal bg-amber-500 hover:bg-amber-600 text-white rounded-xl px-1.5 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center disabled:opacity-50 sm:h-9 sm:px-4 text-[13px] leading-5 tracking-normal whitespace-nowrap shrink-0">{reopening ? 'Reopening...' : 'Reopen Run'}</button>}
                 {!isCompleted && <button onClick={() => setShowComplete(true)} className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl px-1.5 min-h-[40px] min-w-[40px] h-9 flex items-center justify-center sm:h-9 sm:px-4 text-[13px] leading-5 tracking-normal whitespace-nowrap shrink-0">Complete Run</button>}
         <span className={`inline-flex items-center justify-center whitespace-nowrap shrink-0 px-1.5 sm:px-4 rounded-xl text-[13px] leading-5 tracking-normal font-normal min-h-[40px] h-9 ${isCompleted ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{(run?.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span>
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 py-2 min-h-[40px] min-w-[40px] h-9 flex justify-center text-[13px] leading-5 tracking-normal px-1.5 whitespace-nowrap shrink-0 sm:px-4"><Trash2 className="w-3 h-3" />Move to Bin</button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 py-2 min-h-[40px] min-w-[40px] h-9 flex justify-center text-[13px] leading-5 tracking-normal px-1.5 whitespace-nowrap shrink-0 sm:px-4"><Trash2 className="w-3 h-3" />Move to Trash</button>
               </div>
             </div>
 
@@ -306,7 +306,7 @@ export default function TestRunDetailPage() {
         </div>
       )}
 
-      <ConfirmDialog open={showDelete} title="Move this test run to Bin?" message="You can restore it from Bin." confirmLabel="Move to Bin" deleting={deleting} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
+      <ConfirmDialog open={showDelete} title="Move this test run to Trash?" message="This will move this test run to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
     </div>
   );
 }
