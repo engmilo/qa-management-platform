@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   // Rate limit: 5 attempts / 15 min per user — brute-force protection for 6-digit TOTP
-  const rl = checkRateLimit(`2fa-verify:${user.id}`, 5, 15 * 60 * 1000);
+  const rl = await checkRateLimit(`2fa-verify:${user.id}`, 5, 15 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Too many attempts. Try again in ${rl.retryAfter}s.` },

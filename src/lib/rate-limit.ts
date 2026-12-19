@@ -1,36 +1,61 @@
-// src/lib/rate-limit.ts — REQ-106 Rate limiting on API key endpoints
-// Per-API-key fixed-window limiter. In-memory Map — no Redis / DB table yet.
-// Note: on serverless / multi-instance deploys each instance has its own
-// bucket. That's enough for REQ-106 (429 + Retry-After per key per instance).
-// If you later need a shared bucket, swap this store for Redis / Supabase.
+// src/lib/rate-limit.ts — Rate limiting with Redis backend (Upstash)
+// Backward-compatible wrapper around the new Redis-based implementation
 
+import { checkRateLimit as redisCheckRateLimit, checkApiKeyRateLimit as redisCheckApiKeyRateLimit, type RateLimitResult } from './ratelimit-redis';
+
+// Re-export constants for backward compatibility
 export const API_KEY_RATE_LIMIT = 60;
 export const API_KEY_RATE_WINDOW_MS = 60_000; // 60 seconds
 
-type RateLimitEntry = { count: number; windowStart: number };
+export type { RateLimitResult };
 
-const store = new Map<string, RateLimitEntry>();
+/**
+ * Generic fixed-window check using Redis backend.
+ * Works across all serverless instances — shared bucket.
+ * @param key Unique identifier for the rate limit bucket
+ * @param limit Maximum requests allowed in the window (default: 60)
+ * @param windowMs Window duration in milliseconds (default: 60000)
+ */
+export async function checkRateLimit(
+  key: string,
+  limit: number = API_KEY_RATE_LIMIT,
+  windowMs: number = API_KEY_RATE_WINDOW_MS
+): Promise<RateLimitResult> {
+  return redisCheckRateLimit(key, limit, windowMs);
+}
 
-export type RateLimitResult = {
-  allowed: boolean;
-  limit: number;
-  remaining: number;
-  /** Seconds until the current window resets. 0 when allowed. */
-  retryAfter: number;
-};
+/**
+ * REQ-106 convenience wrapper: bucket is per API key + per endpoint.
+ * Pass `auth.apiKey?.id` — falls back to organization_id so a key without
+ * an id still gets limited, never unlimited.
+ */
+export async function checkApiKeyRateLimit(
+  apiKeyId: string | null | undefined,
+  organizationId: string | null | undefined,
+  endpoint: string,
+  limit: number = API_KEY_RATE_LIMIT,
+  windowMs: number = API_KEY_RATE_WINDOW_MS
+): Promise<RateLimitResult> {
+  return redisCheckApiKeyRateLimit(apiKeyId, organizationId, endpoint, limit, windowMs);
+}
+
+// Synchronous fallback for any legacy callers that can't be async
+// This uses an in-memory Map as a last resort (not for production use)
+const legacyStore = new Map<string, { count: number; windowStart: number }>();
 
 function pruneExpired(now: number, windowMs: number) {
-  if (store.size < 5000) return;
-  for (const [key, entry] of store) {
-    if (now - entry.windowStart >= windowMs) store.delete(key);
+  if (legacyStore.size < 5000) return;
+  for (const [key, entry] of legacyStore) {
+    if (now - entry.windowStart >= windowMs) legacyStore.delete(key);
   }
 }
 
 /**
- * Generic fixed-window check. `key` must already be scoped by the caller,
- * e.g. `test-runs:POST:<apiKeyId>` so different endpoints don't share a bucket.
+ * @deprecated Use async checkRateLimit instead. This synchronous version
+ * uses in-memory storage and will NOT work correctly in serverless/multi-instance deployments.
+ * Only kept for backward compatibility with any legacy synchronous callers.
  */
-export function checkRateLimit(
+export function checkRateLimitSync(
   key: string,
   limit: number = API_KEY_RATE_LIMIT,
   windowMs: number = API_KEY_RATE_WINDOW_MS
@@ -38,10 +63,10 @@ export function checkRateLimit(
   const now = Date.now();
   pruneExpired(now, windowMs);
   const windowStart = Math.floor(now / windowMs) * windowMs;
-  const existing = store.get(key);
+  const existing = legacyStore.get(key);
 
   if (!existing || existing.windowStart !== windowStart) {
-    store.set(key, { count: 1, windowStart });
+    legacyStore.set(key, { count: 1, windowStart });
     return { allowed: true, limit, remaining: limit - 1, retryAfter: 0 };
   }
 
@@ -51,20 +76,4 @@ export function checkRateLimit(
     return { allowed: false, limit, remaining: 0, retryAfter };
   }
   return { allowed: true, limit, remaining: limit - existing.count, retryAfter: 0 };
-}
-
-/**
- * REQ-106 convenience wrapper: bucket is per API key + per endpoint.
- * Pass `auth.apiKey?.id` — falls back to organization_id so a key without
- * an id still gets limited, never unlimited.
- */
-export function checkApiKeyRateLimit(
-  apiKeyId: string | null | undefined,
-  organizationId: string | null | undefined,
-  endpoint: string,
-  limit: number = API_KEY_RATE_LIMIT,
-  windowMs: number = API_KEY_RATE_WINDOW_MS
-): RateLimitResult {
-  const keyPart = apiKeyId || organizationId || 'unknown';
-  return checkRateLimit(`${endpoint}:${keyPart}`, limit, windowMs);
 }

@@ -2,6 +2,7 @@
 // REQ-PROD-002 TC-PROD-010 — returns scopes so Delete Suite can enforce 403
 import { createHash } from 'crypto';
 import { validateEnvVarsSafe } from '@/lib/supabase/env-validation';
+import { checkApiKeyRateLimit as redisCheckApiKeyRateLimit } from './ratelimit-redis';
 
 interface ApiKeyRow {
   id: string;
@@ -68,28 +69,14 @@ export function hasScope(scopes: string[], required: string): boolean {
   return scopes.includes(required) || scopes.includes('*') || scopes.includes('admin');
 }
 
-// Simple in-memory rate limiter (replace with Redis in production)
-const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
-
-export function checkApiKeyRateLimit(keyId: string | undefined, orgId: string, operation: string): { allowed: boolean; retryAfter: number } {
+// Redis-backed rate limiter (uses Upstash Redis for distributed rate limiting)
+export async function checkApiKeyRateLimit(
+  keyId: string | undefined,
+  orgId: string,
+  operation: string
+): Promise<{ allowed: boolean; retryAfter: number }> {
   if (!keyId) return { allowed: true, retryAfter: 0 };
 
-  const key = `${orgId}:${keyId}:${operation}`;
-  const now = Date.now();
-  const windowMs = 60 * 1000; // 1 minute
-  const maxRequests = 60; // 60 requests per minute
-
-  const existing = rateLimitStore.get(key);
-  if (!existing || now > existing.resetAt) {
-    rateLimitStore.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true, retryAfter: 0 };
-  }
-
-  if (existing.count >= maxRequests) {
-    const retryAfter = Math.ceil((existing.resetAt - now) / 1000);
-    return { allowed: false, retryAfter };
-  }
-
-  existing.count++;
-  return { allowed: true, retryAfter: 0 };
+  const result = await redisCheckApiKeyRateLimit(keyId, orgId, operation);
+  return { allowed: result.allowed, retryAfter: result.retryAfter };
 }

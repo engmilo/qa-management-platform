@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit } from '@/lib/rate-limit';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import speakeasy from 'speakeasy';
 import QRCode from 'qrcode';
@@ -9,6 +10,15 @@ export async function POST() {
   const supabase = createRouteSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  // Rate limit: 3 attempts / 15 min per user — prevent 2FA setup spam
+  const rl = await checkRateLimit(`2fa-setup:${user.id}`, 3, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Too many attempts. Try again in ${rl.retryAfter}s.` },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } }
+    );
+  }
 
   const generated = speakeasy.generateSecret({
     length: 20,
