@@ -181,7 +181,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
           </div>
         </main>
       </div>
-      <ConfirmDialog open={showDelete} title="Move this test plan to Trash?" message="This will permanently delete this test plan. You can restore it from Trash." confirmLabel="Move to Trash" deleting={false} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
+      <ConfirmDialog open={showDelete} title="Move this test plan to Trash?" message="This will move this test plan to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={false} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
       <ConfirmDialog open={showRemove && !!suiteToRemove} title="Remove suite from plan?" message={suiteToRemove ? `Remove ${suiteToRemove.name} from this plan? The suite itself will not be deleted.` : ''} confirmLabel="Remove" deleting={false} onConfirm={async () => { const sid = suiteToRemove?.id; if (!sid) return; setShowRemove(false); try { const res = await fetch(`/api/test-suites/${sid}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ testPlanId: null }) }); if (!res.ok) throw new Error(); setSuites(suites.filter((x: Suite) => x.id !== sid)); setSaved(true); setTimeout(() => setSaved(false), 3000); } catch { setError('Remove failed'); } setSuiteToRemove(null); }} onCancel={() => { setShowRemove(false); setSuiteToRemove(null); }} />
     </div>
   );

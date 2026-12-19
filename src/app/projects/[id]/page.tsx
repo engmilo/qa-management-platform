@@ -187,7 +187,7 @@ export default function ProjectDetailsPage() {
             ) : null}
           </div>
         
-        <ConfirmDialog open={showDeleteConfirm} title="Move this project to Trash?" message="This will permanently delete this project and all its requirements, test cases, test plans, test runs and defects. You can restore it from Trash." confirmLabel="Delete project" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} /></main>
+        <ConfirmDialog open={showDeleteConfirm} title="Move this project to Trash?" message="This will move this project and all its requirements, test cases, test plans, test runs and defects to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} /></main>
       </div>
     </div>
   );

@@ -175,7 +175,7 @@ export default function MilestoneDetailPage() {
               </form>
             )}
           </div>
-          <ConfirmDialog open={showDeleteConfirm} title="Move this milestone to Trash?" message="This will permanently delete this milestone. Test plans linked to it will lose their milestone link. You can restore it from Trash." confirmLabel="Delete milestone" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />
+          <ConfirmDialog open={showDeleteConfirm} title="Move this milestone to Trash?" message="This will move this milestone to Trash. Test plans linked to it will lose their milestone link. You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />
         </main>
       </div>
     </div>

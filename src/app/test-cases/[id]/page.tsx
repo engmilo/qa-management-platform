@@ -258,8 +258,8 @@ export default function TestCaseDetailPage() {
             )}
           </div>
 
-          <ConfirmDialog open={showRemoveStepConfirm} title="Remove this step?" message="This will remove this step. You can restore it from Trash." confirmLabel="Remove step" deleting={removingStep} onConfirm={confirmRemoveStep} onCancel={() => { setShowRemoveStepConfirm(false); setStepToRemove(null); }} />
-          <ConfirmDialog open={showDeleteConfirm} title="Move this test case to Trash?" message="This will permanently delete this test case. You can restore it from Trash." confirmLabel="Delete test case" deleting={deleting} onConfirm={removeTestCase} onCancel={() => setShowDeleteConfirm(false)} />
+          <ConfirmDialog open={showRemoveStepConfirm} title="Remove this step?" message="This will remove this step." confirmLabel="Remove step" deleting={removingStep} onConfirm={confirmRemoveStep} onCancel={() => { setShowRemoveStepConfirm(false); setStepToRemove(null); }} />
+          <ConfirmDialog open={showDeleteConfirm} title="Move this test case to Trash?" message="This will move this test case to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={removeTestCase} onCancel={() => setShowDeleteConfirm(false)} />
         </main>
       </div>
     </div>
