@@ -92,12 +92,6 @@
     "resetLinkSentTo": "Palautuslinkki lähetetty osoitteeseen ",
     "checkInboxSpam": "Tarkista vastaanotetut viestit ja roskapostikansio — palautusviestit saattavat joutua sinne. Jos löydät sen sieltä, valitse Ei roskapostia.",
     "login": {
-      "eyebrow": "Yksi työtila laadunvarmistukseen",
-      "brandHeadline": "Jatka siitä, mihin tiimisi jäi.",
-      "brandSubtitle": "Vaatimukset, testitapaukset, ajot, virheet ja raportit samassa työtilassa – kirjaudu sisään ja vie julkaisu maaliin.",
-      "point1": "Suunnittele testit vaatimusten pohjalta",
-      "point2": "Seuraa ajoja, tuloksia ja virheitä yhdessä paikassa",
-      "point3": "Jaa kattavuus ja edistyminen raporteilla",
       "welcome": "Tervetuloa takaisin",
       "title": "Kirjaudu työtilaan",
       "subtitle": "Anna sähköpostisi ja salasanasi jatkaaksesi.",

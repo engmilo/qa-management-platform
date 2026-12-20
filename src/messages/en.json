@@ -92,12 +92,6 @@
     "email": "Email",
     "password": "Password",
     "login": {
-      "eyebrow": "One workspace for QA",
-      "brandHeadline": "Pick up right where your team left off.",
-      "brandSubtitle": "Requirements, test cases, runs, defects and reports live in one workspace — sign in and keep the release moving.",
-      "point1": "Plan tests against your requirements",
-      "point2": "Track runs, results and defects in one place",
-      "point3": "Share coverage and progress with reports",
       "welcome": "Welcome back",
       "title": "Sign in to your workspace",
       "subtitle": "Enter your email and password to continue.",

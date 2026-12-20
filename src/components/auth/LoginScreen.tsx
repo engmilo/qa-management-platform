@@ -4,10 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Activity,
   ArrowLeft,
   ArrowRight,
-  Check,
   Eye,
   EyeOff,
   Loader2,
@@ -88,23 +86,15 @@ export function LoginScreen() {
     }
   };
 
-  const points = ['auth.login.point1', 'auth.login.point2', 'auth.login.point3'] as const;
-  const previewStats = [
-    { key: 'passed', label: 'testRuns.passed', value: 13 },
-    { key: 'failed', label: 'testRuns.failed', value: 2 },
-    { key: 'blocked', label: 'testRuns.blocked', value: 1 },
-    { key: 'notRun', label: 'testRuns.notRun', value: 8 },
-  ] as const;
-
   return (
     <div className="qauth">
       <AuthBackdrop />
 
       <div className="qauth-shell">
-        <aside className="qauth-brand-panel">
+        <div className="qauth-topbar">
           <Link href="/" className="qauth-brand">
             <span className="qauth-brand-mark">
-              <BrandMark size={42} />
+              <BrandMark size={38} />
             </span>
             <span className="qauth-brand-text">
               <strong>QMP</strong>
@@ -112,84 +102,16 @@ export function LoginScreen() {
             </span>
           </Link>
 
-          <div className="qauth-brand-copy">
-            <span className="qauth-eyebrow">
-              <span className="qauth-pulse" aria-hidden="true" />
-              {t('auth.login.eyebrow')}
-            </span>
-            <p className="qauth-headline">{t('auth.login.brandHeadline')}</p>
-            <p className="qauth-brand-sub">{t('auth.login.brandSubtitle')}</p>
-
-            <div className="qauth-preview" aria-hidden="true">
-              <div className="qauth-preview-head">
-                <span className="qauth-preview-icon">
-                  <Activity />
-                </span>
-                <div className="qauth-preview-title">
-                  <strong>{t('landing.showcase.mock.run1')}</strong>
-                  <span>{t('landing.showcase.mock.runMeta')}</span>
-                </div>
-                <span className="qauth-preview-status">
-                  <i />
-                  {t('landing.showcase.mock.runInProgress')}
-                </span>
-              </div>
-
-              <div className="qauth-preview-progress">
-                <div className="qauth-preview-progress-row">
-                  <span>{t('landing.showcase.mock.executed', { done: 16, total: 24 })}</span>
-                  <b>67%</b>
-                </div>
-                <div className="qauth-progress">
-                  <i style={{ width: '67%' }} />
-                </div>
-              </div>
-
-              <div className="qauth-preview-stats">
-                {previewStats.map((stat) => (
-                  <span key={stat.key} className={`qauth-pill qauth-pill-${stat.key}`}>
-                    <i />
-                    {t(stat.label)}
-                    <b>{stat.value}</b>
-                  </span>
-                ))}
-              </div>
-            </div>
+          <div className="qauth-topbar-right">
+            <Link href="/" className="qauth-home-link" aria-label={t('auth.login.backHome')}>
+              <ArrowLeft aria-hidden="true" />
+              <span>{t('auth.login.backHome')}</span>
+            </Link>
+            <LanguageSelectorLanding />
           </div>
-
-          <ul className="qauth-points">
-            {points.map((key) => (
-              <li key={key}>
-                <span className="qauth-point-check" aria-hidden="true">
-                  <Check />
-                </span>
-                <span>{t(key)}</span>
-              </li>
-            ))}
-          </ul>
-        </aside>
+        </div>
 
         <main className="qauth-main">
-          <div className="qauth-main-top">
-            <Link href="/" className="qauth-brand qauth-mobile-brand">
-              <span className="qauth-brand-mark">
-                <BrandMark size={36} />
-              </span>
-              <span className="qauth-brand-text">
-                <strong>QMP</strong>
-                <span>{t('landing.nav.brandTag')}</span>
-              </span>
-            </Link>
-
-            <div className="qauth-main-top-right">
-              <Link href="/" className="qauth-home-link" aria-label={t('auth.login.backHome')}>
-                <ArrowLeft aria-hidden="true" />
-                <span>{t('auth.login.backHome')}</span>
-              </Link>
-              <LanguageSelectorLanding />
-            </div>
-          </div>
-
           <div className="qauth-card-wrap">
             <span className="qauth-card-aura" aria-hidden="true" />
 
