@@ -150,13 +150,39 @@ Browser
 
 ---
 
+## Login Page
+
+**Routes:** `/login` (`src/app/login/page.tsx`) and `/auth/login` (`src/app/auth/login/page.tsx`). Both are thin route files that render the same `LoginScreen` client component (`src/components/auth/LoginScreen.tsx`): `/login` is the link used by the landing page, `/auth/login` is the middleware redirect target for signed-out users. Each route has its own `layout.tsx` that loads Inter + Plus Jakarta Sans through `src/lib/auth-fonts.ts`, sets the page title (`Sign in — QA Management Platform`) and imports the scoped stylesheet `src/components/auth/login.css` (all rules namespaced under `.qauth`).
+
+**What it does:** Always-dark split-screen sign-in page that matches the landing page's visual language. Auth behaviour is unchanged: `getSupabaseBrowserClient()`, session check → `/dashboard`, `signInWithPassword({ email, password })`, `toast.error(error.message)` on failure and `router.replace('/dashboard')` on success.
+
+**Layout:**
+
+- **Left brand panel (≥1061px):** QMP brand link to `/`, eyebrow, headline ("Pick up right where your team left off."), supporting copy, a decorative run-summary card (`aria-hidden`, real QMP terminology and statuses) and three capability bullets. Hidden below 1061px.
+- **Right form column:** compact brand link + `Back to home` + `LanguageSelectorLanding` on top; glass form card with "Welcome back" kicker, title, supporting copy, labelled email / password fields (icons, show/hide password toggle with `aria-pressed`, correct `autoComplete`), `Forgot password?` → `/auth/forgot-password?lang=<locale>`, gradient `Sign in` submit button with loading spinner / `aria-busy`, and `Create one` → `/auth/signup?lang=<locale>`; copyright note underneath.
+- **Missing Supabase config:** renders a small centred card with `auth.supabaseNotConfigured` and a link back to `/`.
+
+**Rules (enforced):**
+
+- **Preserve behaviour:** auth logic lives in `LoginScreen.tsx` only and must not change; `/login` and `/auth/login` stay in sync by sharing it.
+- **Copy:** every new string is under `auth.login.*` in `src/messages/en.json` / `fi.json`; existing `auth.*`, `landing.nav.brandTag`, `landing.showcase.mock.*`, `testRuns.*` and `landing.footer.rights` keys are reused.
+- **Scoping:** `.qauth`-namespaced CSS overrides the global `!important` input / button rules from `globals.css` (dark inputs, focus ring, 16px input font on mobile) and stays dark even when the root theme is light.
+- **Motion:** transform / opacity only; all animation and hover transforms are disabled under `prefers-reduced-motion`, with no content hidden.
+- **Accessibility:** labelled inputs, show/hide toggle with accessible name, visible focus rings, semantic `aside` + `main`, responsive from 320px with no horizontal overflow.
+- **Scope note:** Sign Up, Forgot Password, Reset Password and Update Password still use the previous purple-gradient layout; only the two login routes were redesigned.
+
+**Use it when:** You change sign-in copy, layout, or auth behaviour — update `LoginScreen.tsx` and `login.css` once and verify both `/login` and `/auth/login` in English and Finnish.
+
+---
+
 ## Authentication & Passwords
 
 Routes:
 
 | Route | File | Purpose |
 | --- | --- | --- |
-| `/auth/login` | `src/app/auth/login/page.tsx` | Sign In |
+| `/login` | `src/app/login/page.tsx` | Sign In (shared `LoginScreen`; linked from landing / sign-out) |
+| `/auth/login` | `src/app/auth/login/page.tsx` | Sign In (shared `LoginScreen`; middleware redirect target) |
 | `/auth/signup` | `src/app/auth/signup/page.tsx` | Create account |
 | `/auth/forgot-password` | `src/app/auth/forgot-password/page.tsx` | Step 1: Enter email → request reset link |
 | `/auth/reset-password` | `src/app/auth/reset-password/page.tsx` | Step 2: After clicking link → choose new password |
@@ -165,14 +191,14 @@ Routes:
 ### Wording — unified
 
 - Use **Sign In / Sign Up** everywhere, not Log In.
-- Header on all auth pages:
+- Header on Sign Up / Forgot / Reset / Update Password pages (Sign In uses the `LoginScreen` split-screen layout above):
   ```
   [ Q ]  ← white circle, purple Q, on top
   QA Management Platform  ← centered
   Test Management for your team  ← centered directly underneath
   ```
-- Header is `flex flex-col items-center text-center`. Q on top, title + subtitle centered. Do not use horizontal `flex items-center gap-3` header on auth pages — it left-aligns the subtitle.
-- Sign Up background matches Sign In: `linear-gradient(135deg, #667eea 0%, #764ba2 100%)`. Do not use blue `#3B82F6` for Sign Up.
+- Header is `flex flex-col items-center text-center`. Q on top, title + subtitle centered. Do not use horizontal `flex items-center gap-3` header on auth pages — it left-aligns the subtitle. This header rule does not apply to Sign In.
+- Sign Up background: `linear-gradient(135deg, #667eea 0%, #764ba2 100%)`. Do not use blue `#3B82F6` for Sign Up.
 - Footer: `© 2026 QA Management Platform. All rights reserved.`
 - If already signed in, Sign Up / Login redirect to `/dashboard` — **except** Reset Password, see below.
 
@@ -885,9 +911,9 @@ src/
   app/
     (marketing)/  ← Landing route group: layout.tsx (landing fonts), page.tsx, landing.css
     layout.tsx  ← Root layout (theme script, providers, Toaster)
-    login/page.tsx  ← Sign in destination linked from the landing page
+    login/  ← /login: layout.tsx (fonts + metadata), page.tsx → LoginScreen
     auth/
-      login/page.tsx
+      login/  ← /auth/login: layout.tsx, page.tsx → LoginScreen
       signup/page.tsx
       forgot-password/page.tsx
       reset-password/page.tsx
@@ -941,6 +967,9 @@ src/
       dashboard/route.ts
       ai/generate/route.ts
   components/
+    auth/
+      LoginScreen.tsx  ← shared sign-in UI for /login and /auth/login
+      login.css  ← .qauth-scoped dark split-screen design
     dashboard/
       sidebar.tsx  ← QMP, Q logo w-10 h-10, no collapse button
       header.tsx
@@ -949,6 +978,7 @@ src/
       confirm-dialog.tsx
       # qmp-toast.tsx — REMOVED, do not re-add, use sonner directly
   lib/
+    auth-fonts.ts  ← Inter + Plus Jakarta Sans for the login layouts
     supabase/
       route-client.ts
       browser-client.ts
@@ -964,6 +994,7 @@ src/
 - Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
 - Auth manual: Sign Up with weak password → should show red rule → strong password → green `Strong password ✓` → create → Sign In → Forgot Password → check Inbox + Spam → click link → Reset Password with weak password → blocked → strong → success → Sign In with new password.
 - Landing manual: Nav has language toggle + Sign in (`/login`) + Sign up (`/auth/signup`); hero has Get Started + Explore Features; showcase tabs switch with mouse and arrow keys; pause/play tour works; language toggle reloads in Finnish; no horizontal scroll at 320–1440px; reduced-motion disables autoplay and reveal animations.
+- Login manual (`/login` and `/auth/login`): single QMP brand at desktop, brand panel hidden with compact top bar below 1061px; one QMP brand at every width; show/hide password toggle works and updates its label; `Forgot password?` goes to `/auth/forgot-password?lang=<locale>` and `Create one` to `/auth/signup?lang=<locale>`; language toggle switches EN / FI copy and hrefs; invalid credentials show the Sonner error toast with the Supabase message; valid login lands on `/dashboard`; page stays dark in light root theme and has no horizontal scroll at 320–1440px; reduced-motion keeps everything visible with no animation.
 - Sidebar manual: QMP fits one line, Q logo `w-10 h-10`, no collapse button, dark mode white text.
 - Branding manual: All New buttons purple, Save green, Passed green, Delete red, Remove red.
 - Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
@@ -991,7 +1022,7 @@ npx tsc --noEmit
 - **Supabase:** Run migrations / `supabase_schema.sql` in SQL Editor. Enable RLS on all tables. Verify `test_case_requirements` join table exists.
 - **Post-deploy checks:**
   1. Landing `/` loads with hero, product showcase (4 working tabs + tour pause/play), 4 feature cards, workflow, CTA and footer; nav links `/login` and `/auth/signup`; EN / FI toggle works.
-  2. Login works, header centered, Q on top, subtitle centered.
+  2. Login (`/login` and `/auth/login`) shows the dark split-screen design, works, toggles EN / FI and shows an error toast for bad credentials.
   3. Sign Up with weak password shows red rule, strong shows green.
   4. Forgot Password shows Spam note under Send Reset Link + in toast + green box.
   5. Reset Password with weak password is blocked, strong works, no redirect to Dashboard during recovery.
@@ -1008,7 +1039,8 @@ npx tsc --noEmit
 ## What Is Implemented
 
 - [x] Landing page redesign — dark animated SaaS landing: gradient hero ("Quality Assurance. Reimagined."), interactive product showcase with accessible tabs and optional autoplay tour, 4 glass feature cards with pointer spotlight, 5-step workflow + AI Assistant callout, final CTA and footer; EN / FI copy; sticky glass nav with language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); responsive 320–1440px; reduced-motion support
-- [x] Auth unification (Sign In / Sign Up wording, centered Q header, `QA Management Platform / Test Management for your team`, Sign Up bg matches Sign In)
+- [x] Login page redesign — shared dark split-screen `LoginScreen` for `/login` and `/auth/login`: brand panel with headline, run-summary preview and capability bullets; glass form card with show/hide password, loading state, forgot-password and sign-up links, back-to-home and language toggle; EN / FI copy under `auth.login.*`; responsive 320–1440px; reduced-motion support; auth logic unchanged
+- [x] Auth unification (Sign In / Sign Up wording, centered Q header on Sign Up / Forgot / Reset / Update Password, `QA Management Platform / Test Management for your team`)
 - [x] Password rules on Sign Up, Reset Password, Update Password (8 / upper / lower / number / special + live red / green / hint, old `< 6` removed)
 - [x] Forgot Password (Spam / Junk note in toast + green box + under button, centered header)
 - [x] Reset Password (PKCE `token_hash` / `code` / `PASSWORD_RECOVERY`, no auto-redirect, one-time link, resend form, Spam note)
