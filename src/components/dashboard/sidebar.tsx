@@ -105,7 +105,7 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="qmp-sidebar hidden lg:flex w-60 shrink-0 h-screen flex-col overflow-hidden">
+      <aside className="qmp-sidebar hidden lg:flex w-64 shrink-0 h-screen flex-col overflow-hidden">
         <div className="h-[60px] shrink-0 flex items-center px-4 border-b border-[var(--app-border)]">
           <SidebarLogo />
         </div>

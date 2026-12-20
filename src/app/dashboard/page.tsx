@@ -66,14 +66,14 @@ export default function DashboardPage() {
   const caseAutoPct = d && d.testCases ? Math.round((d.automated / d.testCases) * 100) : 0;
   const passRateVal = d?.passRate ?? null;
   const passPct = passRateVal ?? 0;
-  const passColor = passRateVal === null ? 'bg-[var(--app-border-strong)]' : passRateVal >= 80 ? 'bg-[var(--app-success)]' : passRateVal >= 50 ? 'bg-[var(--app-warning)]' : 'bg-[var(--app-danger)]';
+  const passColor = passRateVal === null ? '' : passRateVal >= 80 ? 'is-green' : passRateVal >= 50 ? 'is-amber' : 'is-red';
 
   if (orgLoading) {
     return (
       <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+          <main className="flex-1 overflow-y-auto p-4 sm:p-7 flex items-center justify-center">
             <p className="text-sm text-[var(--app-muted)]">Loading your workspace...</p>
           </main>
         </div>
@@ -86,7 +86,7 @@ export default function DashboardPage() {
       <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <main className="flex-1 overflow-y-auto p-4 sm:p-7">
             <div className="w-full max-w-2xl">
               <h1 className="text-[var(--app-text)]">Dashboard</h1>
               <p className="text-[13px] text-[var(--app-muted)] mt-1 mb-6">Overview of your testing activity.</p>
@@ -112,7 +112,7 @@ export default function DashboardPage() {
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-7">
           <div className="w-full max-w-none">
             <div className="mb-6">
               <h1 className="text-[var(--app-text)]">Dashboard</h1>
@@ -169,7 +169,7 @@ export default function DashboardPage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
               {/* Quick links */}
               <section className="qmp-card p-5 lg:col-span-2">
                 <h2 className="qmp-section-title">Quick Links</h2>
