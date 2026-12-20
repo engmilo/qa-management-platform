@@ -96,6 +96,14 @@
       "title": "Kirjaudu työtilaan",
       "subtitle": "Anna sähköpostisi ja salasanasi jatkaaksesi.",
       "backHome": "Takaisin etusivulle"
+    },
+    "signup": {
+      "eyebrow": "Aloita tästä",
+      "title": "Luo tilisi",
+      "subtitle": "Anna tietosi ja aloita testien hallinta QMP:ssä."
+    },
+    "forgot": {
+      "eyebrow": "Salasanan palautus"
     }
   },
   "navigation": {

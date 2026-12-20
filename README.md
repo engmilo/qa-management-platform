@@ -150,29 +150,44 @@ Browser
 
 ---
 
-## Login Page
+## Auth Pages (Login, Sign Up, Forgot Password)
 
-**Routes:** `/login` (`src/app/login/page.tsx`) and `/auth/login` (`src/app/auth/login/page.tsx`). Both are thin route files that render the same `LoginScreen` client component (`src/components/auth/LoginScreen.tsx`): `/login` is the link used by the landing page, `/auth/login` is the middleware redirect target for signed-out users. Each route has its own `layout.tsx` that loads Inter + Plus Jakarta Sans through `src/lib/auth-fonts.ts`, sets the page title (`Sign in — QA Management Platform`) and imports the scoped stylesheet `src/components/auth/login.css` (all rules namespaced under `.qauth`).
+**Routes & files:**
 
-**What it does:** Always-dark single-column sign-in page that matches the landing page's visual language. Auth behaviour is unchanged: `getSupabaseBrowserClient()`, session check → `/dashboard`, `signInWithPassword({ email, password })`, `toast.error(error.message)` on failure and `router.replace('/dashboard')` on success.
+| Route | Route file | Screen component |
+| --- | --- | --- |
+| `/login` | `src/app/login/page.tsx` | `src/components/auth/LoginScreen.tsx` |
+| `/auth/login` | `src/app/auth/login/page.tsx` | `src/components/auth/LoginScreen.tsx` |
+| `/auth/signup` | `src/app/auth/signup/page.tsx` | `src/components/auth/SignupScreen.tsx` |
+| `/auth/forgot-password` | `src/app/auth/forgot-password/page.tsx` | `src/components/auth/ForgotPasswordScreen.tsx` |
+
+All four routes are thin `'use client'` files (`export const dynamic = 'force-dynamic'`) that render a shared screen; each has its own `layout.tsx` that loads Inter + Plus Jakarta Sans through `src/lib/auth-fonts.ts`, sets the page title (`Sign in / Sign up / Reset password — QA Management Platform`) and imports the scoped stylesheet `src/components/auth/login.css` (all rules namespaced under `.qauth`). `AuthShell.tsx` provides the shared chrome: `AuthBackdrop`, top bar, card slot, copyright note, `AuthMissing` and `AuthSuccess`.
+
+**What they do (behaviour preserved):**
+
+- **Sign in** (`LoginScreen`): `getSupabaseBrowserClient()`, session check → `/dashboard`, `signInWithPassword({ email, password })`, `toast.error(error.message)` on failure, `router.replace('/dashboard')` on success.
+- **Sign up** (`SignupScreen`): session check → `/dashboard`; inline password rule check + `toast.error(passwordError)` (English messages unchanged), `Passwords do not match.` toast, `signUp({ email, password, options: { data: { full_name: fullName } } })`, error toast, session → `Account created!` toast + `/dashboard`, otherwise the confirmation panel (`auth.accountCreated` + email + `auth.checkInbox`). Password rule order: 8+ chars, 1 uppercase, 1 lowercase, 1 number, 1 special character — keep it identical on Sign Up, Reset Password and Update Password.
+- **Forgot password** (`ForgotPasswordScreen`): `resetPasswordForEmail(email, { redirectTo: '<origin>/auth/reset-password' })`, error toast on failure, success toast (`auth.resetLinkSent`) + confirmation panel (`auth.resetLinkSentTo` + email + `auth.checkInboxSpam`), Spam / Junk note under the button.
 
 **Layout:**
 
 - **Top bar:** QMP brand link to `/` on the left, `Back to home` (icon-only on phones) and `LanguageSelectorLanding` on the right.
-- **Centred form card (max 440px):** glass card with "Welcome back" kicker, title, supporting copy, labelled email / password fields (icons, show/hide password toggle with `aria-pressed`, correct `autoComplete`), `Forgot password?` → `/auth/forgot-password?lang=<locale>`, gradient `Sign in` submit button with loading spinner / `aria-busy`, and `Create one` → `/auth/signup?lang=<locale>`; copyright note underneath. No marketing copy or product preview — the sign-in card is the only content.
-- **Missing Supabase config:** renders a small centred card with `auth.supabaseNotConfigured` and a link back to `/`.
+- **Centred glass card (max 440px) over the animated dark backdrop:** kicker, title, supporting copy, labelled inputs with icons and `autoComplete`, gradient submit button with loading spinner / `aria-busy`, and a bottom switch row (`No account yet? Create one` → `/auth/signup?lang=<locale>`; `Already have an account? Sign in` → `/auth/login?lang=<locale>`; `Remember your password? Return to sign in` → `/auth/login?lang=<locale>`). No marketing copy or product preview — the card is the only content.
+- **Sign in:** email + password fields, show/hide password toggle, `Forgot password?` → `/auth/forgot-password?lang=<locale>`.
+- **Sign up:** Full Name, Email, Password and Confirm Password fields (show/hide toggle on both passwords), always-visible requirements line with red rule error or green `Strong password ✓` as the user types.
+- **Forgot password:** Email field, `Send Reset Link`, Spam / Junk note under the button.
+- **Missing Supabase config:** Sign In and Sign Up render a small centred card with `auth.supabaseNotConfigured` and a link back to `/`.
 
 **Rules (enforced):**
 
-- **Preserve behaviour:** auth logic lives in `LoginScreen.tsx` only and must not change; `/login` and `/auth/login` stay in sync by sharing it.
-- **Copy:** every new string is under `auth.login.*` in `src/messages/en.json` / `fi.json`; existing `auth.*`, `landing.nav.brandTag`, `landing.showcase.mock.*`, `testRuns.*` and `landing.footer.rights` keys are reused.
+- **Preserve behaviour:** auth logic lives in the screen components only and must not change.
+- **Copy:** new strings live under `auth.login.*`, `auth.signup.*` and `auth.forgot.eyebrow` in `src/messages/en.json` / `fi.json`; existing `auth.*`, `landing.nav.brandTag` and `landing.footer.rights` keys are reused.
 - **Scoping:** `.qauth`-namespaced CSS overrides the global `!important` input / button rules from `globals.css` (dark inputs, focus ring, 16px input font on mobile) and stays dark even when the root theme is light.
 - **Motion:** transform / opacity only; all animation and hover transforms are disabled under `prefers-reduced-motion`, with no content hidden.
-- **Accessibility:** labelled inputs, show/hide toggle with accessible name, visible focus rings, semantic `aside` + `main`, responsive from 320px with no horizontal overflow.
-- **Scope note:** Sign Up, Forgot Password, Reset Password and Update Password still use the previous purple-gradient layout; only the two login routes were redesigned.
+- **Accessibility:** labelled inputs (`htmlFor`), accessible show/hide toggles with `aria-pressed` / `aria-controls`, visible focus rings, semantic `main`, `role="status"` confirmation panels, responsive from 320px with no horizontal overflow.
+- **Scope note:** Reset Password (`/auth/reset-password`) and Update Password (`/auth/update-password`) still use the previous purple-gradient layout; `/auth/register` is the legacy unlinked register route and was not redesigned.
 
-**Use it when:** You change sign-in copy, layout, or auth behaviour — update `LoginScreen.tsx` and `login.css` once and verify both `/login` and `/auth/login` in English and Finnish. The brand panel copy was removed on request; keep the sign-in card as the only content in the shell.
-
+**Use it when:** You change auth copy, layout, or behaviour — edit the screen component + `login.css` once and verify `/login`, `/auth/login`, `/auth/signup` and `/auth/forgot-password` in English and Finnish. The brand panel copy on login was removed on request; keep the card as the only content in the shell.
 ---
 
 ## Authentication & Passwords
@@ -183,23 +198,23 @@ Routes:
 | --- | --- | --- |
 | `/login` | `src/app/login/page.tsx` | Sign In (shared `LoginScreen`; linked from landing / sign-out) |
 | `/auth/login` | `src/app/auth/login/page.tsx` | Sign In (shared `LoginScreen`; middleware redirect target) |
-| `/auth/signup` | `src/app/auth/signup/page.tsx` | Create account |
-| `/auth/forgot-password` | `src/app/auth/forgot-password/page.tsx` | Step 1: Enter email → request reset link |
+| `/auth/signup` | `src/app/auth/signup/page.tsx` | Create account (shared `SignupScreen`; dark auth design) |
+| `/auth/forgot-password` | `src/app/auth/forgot-password/page.tsx` | Step 1: Enter email → request reset link (shared `ForgotPasswordScreen`; dark auth design) |
 | `/auth/reset-password` | `src/app/auth/reset-password/page.tsx` | Step 2: After clicking link → choose new password |
 | `/auth/update-password` | `src/app/auth/update-password/page.tsx` | Alternate reset / update flow (same rules) |
 
 ### Wording — unified
 
 - Use **Sign In / Sign Up** everywhere, not Log In.
-- Header on Sign Up / Forgot / Reset / Update Password pages (Sign In uses the `LoginScreen` split-screen layout above):
+- Header on Reset Password / Update Password pages (Sign In, Sign Up and Forgot Password use the `AuthShell` card layout above):
   ```
   [ Q ]  ← white circle, purple Q, on top
   QA Management Platform  ← centered
   Test Management for your team  ← centered directly underneath
   ```
-- Header is `flex flex-col items-center text-center`. Q on top, title + subtitle centered. Do not use horizontal `flex items-center gap-3` header on auth pages — it left-aligns the subtitle. This header rule does not apply to Sign In.
-- Sign Up background: `linear-gradient(135deg, #667eea 0%, #764ba2 100%)`. Do not use blue `#3B82F6` for Sign Up.
-- Footer: `© 2026 QA Management Platform. All rights reserved.`
+- Header is `flex flex-col items-center text-center`. Q on top, title + subtitle centered. Do not use horizontal `flex items-center gap-3` header on auth pages — it left-aligns the subtitle. This header rule applies only to Reset Password / Update Password, not to Sign In, Sign Up or Forgot Password.
+- Legacy purple-gradient auth pages (Reset Password / Update Password): background `linear-gradient(135deg, #667eea 0%, #764ba2 100%)`. Do not use blue `#3B82F6`.
+- Footer: legacy pages use `© 2026 QA Management Platform. All rights reserved.`; the redesigned auth pages use `landing.footer.rights` (`© 2026 QMP. All rights reserved.`).
 - If already signed in, Sign Up / Login redirect to `/dashboard` — **except** Reset Password, see below.
 
 ### Password rules — same on Sign Up, Reset Password, Update Password
@@ -914,8 +929,8 @@ src/
     login/  ← /login: layout.tsx (fonts + metadata), page.tsx → LoginScreen
     auth/
       login/  ← /auth/login: layout.tsx, page.tsx → LoginScreen
-      signup/page.tsx
-      forgot-password/page.tsx
+      signup/  ← /auth/signup: layout.tsx, page.tsx → SignupScreen
+      forgot-password/  ← /auth/forgot-password: layout.tsx, page.tsx → ForgotPasswordScreen
       reset-password/page.tsx
       update-password/page.tsx
     dashboard/page.tsx
@@ -968,8 +983,11 @@ src/
       ai/generate/route.ts
   components/
     auth/
+      AuthShell.tsx  ← shared backdrop, top bar, card slot, AuthMissing, AuthSuccess
       LoginScreen.tsx  ← shared sign-in UI for /login and /auth/login
-      login.css  ← .qauth-scoped dark single-column sign-in design
+      SignupScreen.tsx  ← /auth/signup screen
+      ForgotPasswordScreen.tsx  ← /auth/forgot-password screen
+      login.css  ← .qauth-scoped dark single-column auth design
     dashboard/
       sidebar.tsx  ← QMP, Q logo w-10 h-10, no collapse button
       header.tsx
@@ -994,7 +1012,7 @@ src/
 - Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
 - Auth manual: Sign Up with weak password → should show red rule → strong password → green `Strong password ✓` → create → Sign In → Forgot Password → check Inbox + Spam → click link → Reset Password with weak password → blocked → strong → success → Sign In with new password.
 - Landing manual: Nav has language toggle + Sign in (`/login`) + Sign up (`/auth/signup`); hero has Get Started + Explore Features; showcase tabs switch with mouse and arrow keys; pause/play tour works; language toggle reloads in Finnish; no horizontal scroll at 320–1440px; reduced-motion disables autoplay and reveal animations.
-- Login manual (`/login` and `/auth/login`): single-column layout with one QMP brand in the top bar, no marketing copy or preview card, card centred above the fold at 1280×720; show/hide password toggle works and updates its label; `Forgot password?` goes to `/auth/forgot-password?lang=<locale>` and `Create one` to `/auth/signup?lang=<locale>`; language toggle switches EN / FI copy and hrefs; invalid credentials show the Sonner error toast with the Supabase message; valid login lands on `/dashboard`; page stays dark in light root theme and has no horizontal scroll at 320–1440px; reduced-motion keeps everything visible with no animation.
+- Auth pages manual (`/login`, `/auth/login`, `/auth/signup`, `/auth/forgot-password`): single-column layout with one QMP brand in the top bar, no marketing copy or preview card, card centred above the fold at 1280×720 (on short viewports Sign Up tightens spacing and field heights to fit the four fields without scrolling); show/hide password toggles work and update their labels; links keep the `?lang=<locale>` param (`Forgot password?`, `Create one`, `Create one` → `/auth/signup`, `Sign in` / `Return to sign in` → `/auth/login`); language toggle switches EN / FI copy and hrefs; invalid login shows the Sonner error toast; signup shows the red password rule / green `Strong password ✓`, rejects weak or mismatched passwords with a toast, and shows the confirmation panel (or lands on `/dashboard` with a session); forgot password shows the error toast on failure, and the success toast + confirmation panel + Spam note on success; pages stay dark in light root theme and have no horizontal scroll at 320–1440px; reduced-motion keeps everything visible with no animation.
 - Sidebar manual: QMP fits one line, Q logo `w-10 h-10`, no collapse button, dark mode white text.
 - Branding manual: All New buttons purple, Save green, Passed green, Delete red, Remove red.
 - Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
@@ -1023,8 +1041,8 @@ npx tsc --noEmit
 - **Post-deploy checks:**
   1. Landing `/` loads with hero, product showcase (4 working tabs + tour pause/play), 4 feature cards, workflow, CTA and footer; nav links `/login` and `/auth/signup`; EN / FI toggle works.
   2. Login (`/login` and `/auth/login`) shows the dark split-screen design, works, toggles EN / FI and shows an error toast for bad credentials.
-  3. Sign Up with weak password shows red rule, strong shows green.
-  4. Forgot Password shows Spam note under Send Reset Link + in toast + green box.
+  3. Sign Up (`/auth/signup`) shows the dark card; weak password shows red rule, strong shows green `Strong password ✓`; mismatched passwords show a toast; valid sign-up shows the confirmation panel (or `/dashboard` with a session).
+  4. Forgot Password (`/auth/forgot-password`) shows the dark card with the Spam note under Send Reset Link; submit shows the success toast + confirmation panel + Spam note (or an error toast on failure).
   5. Reset Password with weak password is blocked, strong works, no redirect to Dashboard during recovery.
   6. Login works (original check, kept).
   7. `/projects` lists projects.
@@ -1040,7 +1058,8 @@ npx tsc --noEmit
 
 - [x] Landing page redesign — dark animated SaaS landing: gradient hero ("Quality Assurance. Reimagined."), interactive product showcase with accessible tabs and optional autoplay tour, 4 glass feature cards with pointer spotlight, 5-step workflow + AI Assistant callout, final CTA and footer; EN / FI copy; sticky glass nav with language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); responsive 320–1440px; reduced-motion support
 - [x] Login page redesign — shared dark single-column `LoginScreen` for `/login` and `/auth/login`: top bar with brand, back-to-home and language toggle; centred glass form card with show/hide password, loading state, forgot-password and sign-up links; EN / FI copy under `auth.login.*`; responsive 320–1440px; reduced-motion support; auth logic unchanged
-- [x] Auth unification (Sign In / Sign Up wording, centered Q header on Sign Up / Forgot / Reset / Update Password, `QA Management Platform / Test Management for your team`)
+- [x] Sign Up and Forgot Password redesign — same dark `AuthShell` card layout as login: Sign Up with Full Name / Email / Password / Confirm Password, show/hide toggles, live password rules (red error / green `Strong password ✓`) and confirmation panel; Forgot Password with email field, Spam / Junk note, success toast + confirmation panel; EN / FI copy; responsive 320–1440px; auth behaviour unchanged
+- [x] Auth unification (Sign In / Sign Up wording, centered Q header on Reset / Update Password, `QA Management Platform / Test Management for your team`)
 - [x] Password rules on Sign Up, Reset Password, Update Password (8 / upper / lower / number / special + live red / green / hint, old `< 6` removed)
 - [x] Forgot Password (Spam / Junk note in toast + green box + under button, centered header)
 - [x] Reset Password (PKCE `token_hash` / `code` / `PASSWORD_RECOVERY`, no auto-redirect, one-time link, resend form, Spam note)

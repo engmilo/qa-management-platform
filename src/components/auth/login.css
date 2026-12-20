@@ -753,6 +753,110 @@
   text-align: center;
 }
 
+/* Sign Up / Forgot Password specifics */
+
+.qauth-card-signup {
+  padding: clamp(24px, 2.5vw, 32px);
+}
+
+.qauth-card-signup .qauth-card-desc {
+  margin-bottom: 18px;
+}
+
+.qauth-form-compact {
+  gap: 12px;
+}
+
+.qauth-card-signup .qauth-label {
+  margin-bottom: 6px;
+}
+
+.qauth-card-signup .qauth-switch {
+  margin-top: 18px;
+  padding-top: 16px;
+}
+
+.qauth-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 7px;
+}
+
+.qauth-card-signup .qauth-hints {
+  gap: 2px;
+  margin-top: 5px;
+}
+
+.qauth .qauth-hint {
+  margin: 0;
+  color: var(--ink-4);
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.qauth .qauth-hint-error {
+  color: #fca5a5;
+  font-weight: 500;
+}
+
+.qauth .qauth-hint-ok {
+  color: #86efac;
+  font-weight: 600;
+}
+
+.qauth .qauth-form-note {
+  margin: -2px 0 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.qauth-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  background: rgba(34, 197, 94, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: #bbf7d0;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.qauth-success-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+}
+
+.qauth-success-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.qauth .qauth-success-text {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qauth .qauth-success-text b {
+  color: #ffffff;
+  font-weight: 700;
+}
+
 /* Not-configured / error state */
 
 .qauth-missing {
@@ -829,6 +933,49 @@
 
   .qauth .qauth-footer-note {
     margin-top: 14px;
+  }
+
+}
+
+/* Sign Up has four fields: tighten it on short desktop/laptop viewports so
+   1280x720 shows the whole card without scrolling. Phones keep larger padding. */
+@media (max-height: 760px) and (min-width: 521px) {
+  .qauth .qauth-card-wrap:has(.qauth-card-signup) {
+    padding-top: 8px;
+  }
+
+  .qauth-card-wrap:has(.qauth-card-signup) .qauth-footer-note {
+    margin-top: 8px;
+  }
+
+  .qauth .qauth-card-signup {
+    padding: 20px 28px;
+  }
+
+  .qauth .qauth-card-signup .qauth-card-desc {
+    margin-bottom: 12px;
+  }
+
+  .qauth .qauth-form-compact {
+    gap: 8px;
+  }
+
+  .qauth .qauth-card-signup .qauth-label {
+    margin-bottom: 4px;
+  }
+
+  .qauth .qauth-card-signup .qauth-input,
+  .qauth .qauth-card-signup .qauth-submit {
+    height: 44px;
+  }
+
+  .qauth .qauth-card-signup .qauth-hints {
+    margin-top: 4px;
+  }
+
+  .qauth .qauth-card-signup .qauth-switch {
+    margin-top: 12px;
+    padding-top: 12px;
   }
 }
 

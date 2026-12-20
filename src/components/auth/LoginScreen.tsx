@@ -3,39 +3,17 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  Mail,
-} from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from '@/lib/i18n';
-import { BrandMark } from '@/components/landing/BrandMark';
-import { LanguageSelectorLanding } from '@/components/ui/language-selector';
+import { AuthMissing, AuthShell } from '@/components/auth/AuthShell';
 
 /**
  * Shared login experience for `/login` and `/auth/login`.
  * Authentication behaviour is unchanged: Supabase password sign-in, session
  * check redirect to /dashboard and error toasts. Only the presentation is new.
  */
-
-function AuthBackdrop() {
-  return (
-    <div className="qauth-bg" aria-hidden="true">
-      <div className="qauth-orb qauth-orb-1" />
-      <div className="qauth-orb qauth-orb-2" />
-      <div className="qauth-orb qauth-orb-3" />
-      <div className="qauth-grid" />
-      <div className="qauth-stars" />
-      <div className="qauth-noise" />
-    </div>
-  );
-}
 
 export function LoginScreen() {
   const { t, locale } = useTranslation();
@@ -54,22 +32,7 @@ export function LoginScreen() {
   }, [router, supabase]);
 
   if (!supabase) {
-    return (
-      <div className="qauth">
-        <AuthBackdrop />
-        <main className="qauth-missing">
-          <section className="qauth-card qauth-card-center" role="alert">
-            <BrandMark size={44} />
-            <h1 className="qauth-card-title">{t('auth.signIn')}</h1>
-            <p className="qauth-error-text">{t('auth.supabaseNotConfigured')}</p>
-            <Link href="/" className="qauth-home-link">
-              <ArrowLeft aria-hidden="true" />
-              <span>{t('auth.login.backHome')}</span>
-            </Link>
-          </section>
-        </main>
-      </div>
-    );
+    return <AuthMissing title={t('auth.signIn')} />;
   }
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -87,148 +50,116 @@ export function LoginScreen() {
   };
 
   return (
-    <div className="qauth">
-      <AuthBackdrop />
+    <AuthShell>
+      <section className="qauth-card" aria-labelledby="qauth-title">
+        <header className="qauth-card-head">
+          <p className="qauth-card-kicker">
+            <span className="qauth-card-kicker-dot" aria-hidden="true" />
+            {t('auth.login.welcome')}
+          </p>
+          <h1 id="qauth-title" className="qauth-card-title">
+            {t('auth.login.title')}
+          </h1>
+          <p className="qauth-card-desc">{t('auth.login.subtitle')}</p>
+        </header>
 
-      <div className="qauth-shell">
-        <div className="qauth-topbar">
-          <Link href="/" className="qauth-brand">
-            <span className="qauth-brand-mark">
-              <BrandMark size={38} />
-            </span>
-            <span className="qauth-brand-text">
-              <strong>QMP</strong>
-              <span>{t('landing.nav.brandTag')}</span>
-            </span>
+        <form onSubmit={handleLogin} className="qauth-form">
+          <div className="qauth-field">
+            <label htmlFor="qauth-email" className="qauth-label">
+              {t('auth.email')}
+            </label>
+            <div className="qauth-input-wrap">
+              <Mail className="qauth-input-icon" aria-hidden="true" />
+              <input
+                id="qauth-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                inputMode="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t('auth.emailPlaceholder')}
+                className="qauth-input"
+              />
+            </div>
+          </div>
+
+          <div className="qauth-field">
+            <div className="qauth-label-row">
+              <label htmlFor="qauth-password" className="qauth-label">
+                {t('auth.password')}
+              </label>
+              <Link
+                href={'/auth/forgot-password?lang=' + locale}
+                className="qauth-inline-link"
+              >
+                {t('auth.forgotPassword')}
+              </Link>
+            </div>
+            <div className="qauth-input-wrap has-toggle">
+              <Lock className="qauth-input-icon" aria-hidden="true" />
+              <input
+                id="qauth-password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t('auth.passwordPlaceholder')}
+                className="qauth-input"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="qauth-eye"
+                aria-label={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
+                aria-pressed={showPassword}
+                title={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
+              >
+                {showPassword ? (
+                  <EyeOff aria-hidden="true" />
+                ) : (
+                  <Eye aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            aria-busy={loading}
+            className="qauth-submit"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="qauth-spin" aria-hidden="true" />
+                <span>{t('auth.signingIn')}</span>
+              </>
+            ) : (
+              <>
+                <span>{t('auth.signIn')}</span>
+                <ArrowRight className="qauth-submit-arrow" aria-hidden="true" />
+              </>
+            )}
+          </button>
+        </form>
+
+        <p className="qauth-switch">
+          <span>{t('auth.noAccount')}</span>{' '}
+          <Link
+            href={'/auth/signup?lang=' + locale}
+            className="qauth-switch-link"
+          >
+            {t('auth.createOne')}
+            <ArrowRight aria-hidden="true" />
           </Link>
-
-          <div className="qauth-topbar-right">
-            <Link href="/" className="qauth-home-link" aria-label={t('auth.login.backHome')}>
-              <ArrowLeft aria-hidden="true" />
-              <span>{t('auth.login.backHome')}</span>
-            </Link>
-            <LanguageSelectorLanding />
-          </div>
-        </div>
-
-        <main className="qauth-main">
-          <div className="qauth-card-wrap">
-            <span className="qauth-card-aura" aria-hidden="true" />
-
-            <section className="qauth-card" aria-labelledby="qauth-title">
-              <header className="qauth-card-head">
-                <p className="qauth-card-kicker">
-                  <span className="qauth-card-kicker-dot" aria-hidden="true" />
-                  {t('auth.login.welcome')}
-                </p>
-                <h1 id="qauth-title" className="qauth-card-title">
-                  {t('auth.login.title')}
-                </h1>
-                <p className="qauth-card-desc">{t('auth.login.subtitle')}</p>
-              </header>
-
-              <form onSubmit={handleLogin} className="qauth-form">
-                <div className="qauth-field">
-                  <label htmlFor="qauth-email" className="qauth-label">
-                    {t('auth.email')}
-                  </label>
-                  <div className="qauth-input-wrap">
-                    <Mail className="qauth-input-icon" aria-hidden="true" />
-                    <input
-                      id="qauth-email"
-                      name="email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      inputMode="email"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={t('auth.emailPlaceholder')}
-                      className="qauth-input"
-                    />
-                  </div>
-                </div>
-
-                <div className="qauth-field">
-                  <div className="qauth-label-row">
-                    <label htmlFor="qauth-password" className="qauth-label">
-                      {t('auth.password')}
-                    </label>
-                    <Link
-                      href={'/auth/forgot-password?lang=' + locale}
-                      className="qauth-inline-link"
-                    >
-                      {t('auth.forgotPassword')}
-                    </Link>
-                  </div>
-                  <div className="qauth-input-wrap has-toggle">
-                    <Lock className="qauth-input-icon" aria-hidden="true" />
-                    <input
-                      id="qauth-password"
-                      name="password"
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder={t('auth.passwordPlaceholder')}
-                      className="qauth-input"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="qauth-eye"
-                      aria-label={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
-                      aria-pressed={showPassword}
-                      title={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
-                    >
-                      {showPassword ? (
-                        <EyeOff aria-hidden="true" />
-                      ) : (
-                        <Eye aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  aria-busy={loading}
-                  className="qauth-submit"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="qauth-spin" aria-hidden="true" />
-                      <span>{t('auth.signingIn')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{t('auth.signIn')}</span>
-                      <ArrowRight className="qauth-submit-arrow" aria-hidden="true" />
-                    </>
-                  )}
-                </button>
-              </form>
-
-              <p className="qauth-switch">
-                <span>{t('auth.noAccount')}</span>{' '}
-                <Link
-                  href={'/auth/signup?lang=' + locale}
-                  className="qauth-switch-link"
-                >
-                  {t('auth.createOne')}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </p>
-            </section>
-
-            <p className="qauth-footer-note">{t('landing.footer.rights')}</p>
-          </div>
-        </main>
-      </div>
-    </div>
+        </p>
+      </section>
+    </AuthShell>
   );
 }

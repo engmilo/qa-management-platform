@@ -96,6 +96,14 @@
       "title": "Sign in to your workspace",
       "subtitle": "Enter your email and password to continue.",
       "backHome": "Back to home"
+    },
+    "signup": {
+      "eyebrow": "Get started",
+      "title": "Create your account",
+      "subtitle": "Enter your details to start managing tests with QMP."
+    },
+    "forgot": {
+      "eyebrow": "Account recovery"
     }
   },
   "navigation": {
