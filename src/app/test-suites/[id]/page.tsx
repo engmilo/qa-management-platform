@@ -127,10 +127,10 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
   const inputCls = "text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full";
   const labelCls = "text-xs font-semibold text-slate-500 dark:text-slate-400";
 
-  if (loading) return (<div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
+  if (loading) return (<div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -170,8 +170,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="mt-6 flex gap-2">
-  <button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button>
-  <Link href="/test-suites" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded-xl text-[13px] leading-5 tracking-normal font-normal">Cancel</Link>
+  <button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? 'Saving...' : 'Save Changes'}</button>
+  <Link href="/test-suites" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link>
 </div>
           </div>
         </main>

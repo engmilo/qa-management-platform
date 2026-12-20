@@ -54,7 +54,7 @@ export default function TestRunsPage() {
   });
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -83,17 +83,21 @@ export default function TestRunsPage() {
              </div>
             </div>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4 flex flex-col gap-3">
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search run..."
-                className="text-sm font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full min-h-[44px]"
-              />
+            <div className="qmp-card p-3 mt-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+              <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px] sm:max-w-md">
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search run..."
+                  aria-label="Search runs"
+                  className="w-full h-11 sm:h-9 px-3 text-base sm:text-[13px]"
+                />
+              </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="text-sm font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full min-h-[44px]"
+                aria-label="Filter by status"
+                className="w-full sm:w-auto h-11 sm:h-9 px-3 text-base sm:text-[13px] sm:ml-auto"
               >
                 <option value="">All Status</option>
                 <option value="completed">Completed</option>

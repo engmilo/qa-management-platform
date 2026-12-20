@@ -120,7 +120,7 @@ export default function ProjectDetailsPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100 transition-colors">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100 transition-colors">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -179,8 +179,8 @@ export default function ProjectDetailsPage() {
                   </div>
 
                   <div className="mt-6 flex gap-2">
-                    <button type="submit" disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button>
-                    <Link href="/projects" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-0.5 rounded-xl shadow-sm font-normal py-2 rounded-xl text-[13px] leading-5 tracking-normal">Cancel</Link>
+                    <button type="submit" disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? 'Saving...' : 'Save Changes'}</button>
+                    <Link href="/projects" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link>
                   </div>
                 </form>
               </div>

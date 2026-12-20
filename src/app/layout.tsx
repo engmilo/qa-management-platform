@@ -4,6 +4,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Toaster } from "sonner";
 import "./globals.css";
+import "./app.css";
 
 export const metadata: Metadata = {
   title: "QA Management Platform",
@@ -37,7 +38,7 @@ export default function RootLayout({
         <ThemeProvider>
           <ErrorBoundary><AuthProvider>{children}</AuthProvider></ErrorBoundary>
         </ThemeProvider>
-        <Toaster position="top-right" theme="system" toastOptions={{ className: "bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d]", style: { marginTop: '72px' } }} />
+        <Toaster position="top-right" theme="system" toastOptions={{ className: "!bg-white dark:!bg-[#111726] !border !border-[#e6e9f0] dark:!border-[#1f293d] !text-slate-900 dark:!text-[#e8ecf5] !rounded-xl !shadow-lg", style: { marginTop: '72px' } }} />
       </body>
     </html>
   );

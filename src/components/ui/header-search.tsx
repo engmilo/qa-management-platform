@@ -81,24 +81,24 @@ export function HeaderSearch() {
     if (e.key === 'Enter' && active >= 0 && results[active]) go(results[active]);
   };
   const iconFor = (kind: string) => {
-    if (kind.toLowerCase().includes('organization') || kind.toLowerCase().includes('organisaatio')) return <Building2 className="h-4 w-4 shrink-0 text-[#667eea]" />;
-    if (kind.toLowerCase().includes('project') || kind.toLowerCase().includes('projekti')) return <Briefcase className="h-4 w-4 shrink-0 text-[#667eea]" />;
-    if (kind.toLowerCase().includes('plan')) return <ClipboardList className="h-4 w-4 shrink-0 text-[#667eea]" />;
-    if (kind.toLowerCase().includes('defect') || kind.toLowerCase().includes('vika')) return <Bug className="h-4 w-4 shrink-0 text-red-500" />;
-    if (kind.toLowerCase().includes('requirement') || kind.toLowerCase().includes('vaatimus')) return <FolderOpen className="h-4 w-4 shrink-0 text-emerald-500" />;
-    return <FileText className="h-4 w-4 shrink-0 text-slate-500" />;
+    if (kind.toLowerCase().includes('organization') || kind.toLowerCase().includes('organisaatio')) return <Building2 className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />;
+    if (kind.toLowerCase().includes('project') || kind.toLowerCase().includes('projekti')) return <Briefcase className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />;
+    if (kind.toLowerCase().includes('plan')) return <ClipboardList className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />;
+    if (kind.toLowerCase().includes('defect') || kind.toLowerCase().includes('vika')) return <Bug className="h-4 w-4 shrink-0 text-[var(--app-danger-text)]" />;
+    if (kind.toLowerCase().includes('requirement') || kind.toLowerCase().includes('vaatimus')) return <FolderOpen className="h-4 w-4 shrink-0 text-[var(--app-success-text)]" />;
+    return <FileText className="h-4 w-4 shrink-0 text-[var(--app-muted)]" />;
   };
   const list = (
-    <div className="overflow-hidden rounded-lg">
-      {loading ? (<div className="px-3 py-3 text- text-slate-500 dark:text-slate-400">{searchingText}</div>) : results.length === 0 ? (
-        <div className="px-3 py-3"><p className="text- text-slate-600 dark:text-slate-300">{noMatchText} &ldquo;{query.trim()}&rdquo;</p><p className="mt-0.5 text-xs text-slate-400">{isFi ? 'Kokeile toista hakusanaa.' : 'Try a different search term.'}</p></div>
+    <div className="overflow-hidden">
+      {loading ? (<div className="px-3.5 py-3 text-[13px] text-[var(--app-muted)]">{searchingText}</div>) : results.length === 0 ? (
+        <div className="px-3.5 py-3"><p className="text-[13px] text-[var(--app-text-2)]">{noMatchText} &ldquo;{query.trim()}&rdquo;</p><p className="mt-0.5 text-xs text-[var(--app-muted)]">{isFi ? 'Kokeile toista hakusanaa.' : 'Try a different search term.'}</p></div>
       ) : (
         <ul className="max-h-80 overflow-y-auto py-1">
           {results.map((r, i) => (
             <li key={`${r.kind}-${r.id}`}>
-              <button type="button" onClick={() => go(r)} onMouseEnter={() => setActive(i)} className={`flex w-full items-start gap-2.5 px-3 py-2 text-left ${i === active ? 'bg-slate-100 dark:bg-slate-800' : ''}`}>
-                {iconFor(r.kind)}
-                <span className="min-w-0 flex-1"><span className="block truncate text- font-medium text-slate-900 dark:text-white">{r.title}</span><span className="block truncate text-xs text-slate-500 dark:text-slate-400">{r.subtitle ? `${r.subtitle} • ` : ''}{r.kind}</span></span>
+              <button type="button" onClick={() => go(r)} onMouseEnter={() => setActive(i)} className={`flex w-full items-start gap-2.5 px-3 py-2 text-left transition-colors ${i === active ? 'bg-[var(--app-hover)]' : ''}`}>
+                <span className="mt-0.5">{iconFor(r.kind)}</span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium text-[var(--app-text)]">{r.title}</span><span className="block truncate text-xs text-[var(--app-muted)]">{r.subtitle ? `${r.subtitle} • ` : ''}{r.kind}</span></span>
               </button>
             </li>
           ))}
@@ -106,28 +106,32 @@ export function HeaderSearch() {
       )}
     </div>
   );
-  const inputCls = "h-9 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] pl-9 pr-8 text- text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#667eea]/40";
+  const inputCls = "qmp-input-bare h-9 w-full pl-9 pr-8 text-[13px] text-[var(--app-text)] placeholder:text-[var(--app-muted)]";
   return (
     <>
       <div ref={boxRef} className="relative hidden w-full max-w-xs flex-1 md:block lg:max-w-sm">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-muted)]" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (query.trim().length >= 2) setOpen(true); }} onKeyDown={onKey} placeholder={placeholder} aria-label={placeholder} className={inputCls} />
-        {query && (<button type="button" aria-label="Clear search" onClick={() => { setQuery(''); setResults([]); setOpen(false); }} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><X className="h-4 w-4" /></button>)}
-        {open && query.trim().length >= 2 && (<div className="absolute left-0 right-0 top-full z-50 mt-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] shadow-lg">{list}</div>)}
-        {query.trim().length === 1 && open && (<div className="absolute left-0 right-0 top-full z-50 mt-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] px-3 py-2 text- text-slate-500 shadow-lg">{hintText}</div>)}
+        {query && (<button type="button" aria-label="Clear search" onClick={() => { setQuery(''); setResults([]); setOpen(false); }} className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-[var(--app-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)]"><X className="h-4 w-4" /></button>)}
+        {open && query.trim().length >= 2 && (<div className="qmp-menu absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden p-0">{list}</div>)}
+        {query.trim().length === 1 && open && (<div className="qmp-menu absolute left-0 right-0 top-full z-50 mt-2 px-3.5 py-2.5 text-[13px] text-[var(--app-muted)]">{hintText}</div>)}
       </div>
       <div className="md:hidden">
-        <button type="button" aria-label={placeholder} onClick={() => setMobileOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-300"><Search className="h-4 w-4" /></button>
+        <button type="button" aria-label={placeholder} onClick={() => setMobileOpen(true)} className="qmp-icon-btn">
+          <Search className="h-[18px] w-[18px]" />
+        </button>
       </div>
       {mobileOpen && (
         <div className="fixed inset-x-0 top-0 z-50 md:hidden">
-          <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101622] px-3 py-2.5">
-            <Search className="h-4 w-4 shrink-0 text-slate-400" />
-            <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey} placeholder={placeholder} aria-label={placeholder} className="h-9 flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] px-3 text- text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none" />
-            <button type="button" aria-label="Close search" onClick={() => { setMobileOpen(false); setQuery(''); setOpen(false); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"><X className="h-4 w-4" /></button>
+          <div className="flex items-center gap-2 border-b border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2.5">
+            <Search className="h-4 w-4 shrink-0 text-[var(--app-muted)]" />
+            <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey} placeholder={placeholder} aria-label={placeholder} className="h-9 flex-1 px-3 text-[13px] text-[var(--app-text)] placeholder:text-[var(--app-muted)]" />
+            <button type="button" aria-label="Close search" onClick={() => { setMobileOpen(false); setQuery(''); setOpen(false); }} className="qmp-icon-btn shrink-0">
+              <X className="h-4 w-4" />
+            </button>
           </div>
-          {query.trim().length >= 2 && (<div className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] shadow-lg max-h- overflow-y-auto">{list}</div>)}
-          {query.trim().length === 1 && (<div className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182232] px-3 py-2 text- text-slate-500 shadow-lg">{hintText}</div>)}
+          {query.trim().length >= 2 && (<div className="max-h-[70vh] overflow-y-auto border-b border-[var(--app-border)] bg-[var(--app-surface)] shadow-lg">{list}</div>)}
+          {query.trim().length === 1 && (<div className="border-b border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 py-2.5 text-[13px] text-[var(--app-muted)] shadow-lg">{hintText}</div>)}
         </div>
       )}
     </>

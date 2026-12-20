@@ -131,7 +131,7 @@ export default function NewTestCasePage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -289,7 +289,7 @@ export default function NewTestCasePage() {
                     ))}
                   </div>
                   {selectedReqs.length > 0 && (
-                    <p className="text- text-slate-500 dark:text-slate-400 mt-1">{selectedReqs.length} requirement(s) selected</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{selectedReqs.length} requirement(s) selected</p>
                   )}
                 </div>
 
@@ -306,7 +306,7 @@ export default function NewTestCasePage() {
                       <p className="text-[13px] leading-5 tracking-normal font-normal text-slate-600 dark:text-slate-300 leading-5">This will remove this step. This cannot be undone.</p>
                       <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
             <button type="button" onClick={() => { removeStep(confirmRemoveIdx); setConfirmRemoveIdx(null); }} className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal min-h-[36px] text-[13px] leading-5 tracking-normal">Remove step</button>
-            <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="px-3 py-1.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 font-normal min-h-[36px] text-[13px] leading-5 tracking-normal">Cancel</button>
+            <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="qmp-btn qmp-btn-secondary">Cancel</button>
                       </div>
                     </div>
                   </div>
@@ -315,8 +315,8 @@ export default function NewTestCasePage() {
               </div>
             </div>
             <div className="flex gap-2 mt-4">
-              <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 py-2.5 text-center lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Adding...' : 'Add Test Case'}</button>
-              <Link href="/test-cases" className="flex-1 font-normal border border-[#b6c2cf] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-700 dark:text-slate-200 rounded-xl px-3 py-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-700 text-[13px] leading-5 tracking-normal">Cancel</Link>
+              <button type="submit" disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? 'Adding...' : 'Add Test Case'}</button>
+              <Link href="/test-cases" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link>
             </div>
             </form>
           </div>

@@ -159,7 +159,7 @@ export default function TestRunDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex h-dvh sm:h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+      <div className="qmp-app flex h-dvh sm:h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0 min-h-0"><Header />
           <main className="flex-1 overflow-y-auto min-h-0 px-2 pt-6 pb-24 sm:p-6"><div className="w-full max-w-none"><div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md p-4 text-center text-xs font-normal text-slate-500">Loading test run...</div></div></main>
@@ -169,7 +169,7 @@ export default function TestRunDetailPage() {
   }
 
   return (
-    <div className="flex h-dvh sm:h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-dvh sm:h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0 min-h-0">
         <Header />

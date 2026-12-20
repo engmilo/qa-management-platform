@@ -97,13 +97,13 @@ export default function DefectDetailPage() {
     setShowStepConfirm(false);
   };
 
-  if (loading) return <div className="flex h-screen bg-[#f5f7f9]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div></div>;
+  if (loading) return <div className="qmp-app flex h-screen bg-[#f5f7f9]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div></div>;
 
   const inputCls = "w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[13px] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]";
   const labelCls = "block text-xs font-normal mb-1.5";
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9]">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9]">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -171,7 +171,7 @@ export default function DefectDetailPage() {
             )}
             {defect && <CommentsSection entityType="defect" entityId={id} />}
             {defect && (
-              <button type="submit" form="defect-form" disabled={saving} className="w-full bg-[#667eea] hover:bg-[#5a6fd6] disabled:opacity-50 text-white text-xs font-normal py-2 rounded-xl mt-4 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button>
+              <button type="submit" form="defect-form" disabled={saving} className="qmp-btn qmp-btn-primary w-full mt-4">{saving ? 'Saving...' : 'Save Changes'}</button>
             )}
           </div>
           <ConfirmDialog open={showDeleteConfirm} title="Move this defect to Trash?" message="This will move this defect to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />

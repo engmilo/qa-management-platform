@@ -101,7 +101,7 @@ export default function RequirementDetailPage() {
   };
 
   if (loading) return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div>
     </div>
@@ -111,7 +111,7 @@ export default function RequirementDetailPage() {
   const labelCls = "block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5";
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden"><Header />
         <main className="flex-1 overflow-y-auto p-6"><div className="w-full max-w-none">
@@ -154,7 +154,7 @@ export default function RequirementDetailPage() {
 
               <div className="mt-6 flex gap-2">
                 <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button>
-                <Link href="/requirements" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded-xl text-[13px] leading-5 tracking-normal font-normal">Cancel</Link>
+                <Link href="/requirements" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link>
               </div>
             </form>
           )}

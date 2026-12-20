@@ -3,23 +3,29 @@ import { cn } from '@/lib/utils';
 
 export type BadgeTone = 'slate' | 'green' | 'red' | 'blue' | 'orange' | 'yellow' | 'amber' | 'teal' | 'violet' | 'purple' | 'cyan' | 'pink' | 'indigo' | 'emerald' | 'fuchsia' | 'rose';
 
+const TONE_SLATE = 'bg-[var(--app-surface-3)] text-[var(--app-text-2)]';
+const TONE_ACCENT = 'bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]';
+const TONE_SUCCESS = 'bg-[var(--app-success-soft)] text-[var(--app-success-text)]';
+const TONE_WARNING = 'bg-[var(--app-warning-soft)] text-[var(--app-warning-text)]';
+const TONE_DANGER = 'bg-[var(--app-danger-soft)] text-[var(--app-danger-text)]';
+
 const toneClasses: Record<BadgeTone, string> = {
-  slate: 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
-  green: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300',
-  red: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
-  blue: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
-  orange: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
-  yellow: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300',
-  amber: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-  teal: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300',
-  violet: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
-  purple: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
-  cyan: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300',
-  pink: 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300',
-  indigo: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
-  emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-  fuchsia: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300',
-  rose: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+  slate: TONE_SLATE,
+  green: TONE_SUCCESS,
+  red: TONE_DANGER,
+  blue: TONE_ACCENT,
+  orange: TONE_WARNING,
+  yellow: TONE_WARNING,
+  amber: TONE_WARNING,
+  teal: TONE_ACCENT,
+  violet: TONE_ACCENT,
+  purple: TONE_ACCENT,
+  cyan: TONE_ACCENT,
+  pink: TONE_ACCENT,
+  indigo: TONE_ACCENT,
+  emerald: TONE_SUCCESS,
+  fuchsia: TONE_ACCENT,
+  rose: TONE_DANGER,
 };
 
 export function getToneClass(tone: BadgeTone): string {
@@ -27,7 +33,7 @@ export function getToneClass(tone: BadgeTone): string {
 }
 
 export function StatusBadge({ tone, children, className }: { tone: BadgeTone; children: ReactNode; className?: string }) {
-  return <span className={cn('inline-block lg:text-xs whitespace-nowrap shrink-0 px-2 py-0.5 rounded capitalize font-normal', toneClasses[tone], className)}>{children}</span>;
+  return <span className={cn('inline-flex items-center whitespace-nowrap shrink-0 px-2 py-0.5 rounded-md text-[11.5px] font-medium leading-[1.55] capitalize', toneClasses[tone], className)}>{children}</span>;
 }
 
 export function formatBadgeLabel(value?: string | null): string {

@@ -74,7 +74,7 @@ export default function ProjectsPage() {
   }, [projects, search, statusFilter]);
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#0F172A] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#0F172A] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -100,12 +100,12 @@ export default function ProjectsPage() {
                 {error}
               </div>
             )}
-            <div className="bg-white dark:bg-[#0F172A] border border-[#e2e8f0] dark:border-[#1E293B] rounded-xl p-3 flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center mt-4">
-              <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px]">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search projects..." aria-label="Search projects" className="w-full h-11 sm:h-9 bg-slate-100 dark:bg-[#0B1220] border border-[#e2e8f0] dark:border-[#1E293B] rounded-lg pl-9 pr-3 text-base sm:text-[13px] font-normal text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+            <div className="qmp-card p-3 flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center mt-4">
+              <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px] sm:max-w-md">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--app-muted)] pointer-events-none" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search projects..." aria-label="Search projects" className="w-full h-11 sm:h-9 pl-9 pr-3 text-base sm:text-[13px] text-[var(--app-text)] placeholder:text-[var(--app-muted)]" />
               </div>
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-auto h-11 sm:h-9 bg-slate-100 dark:bg-[#0B1220] border border-[#e2e8f0] dark:border-[#1E293B] rounded-lg px-3 text-base sm:text-[13px] font-normal text-slate-700 dark:text-slate-200 focus:outline-none">
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-auto h-11 sm:h-9 px-3 text-base sm:text-[13px] sm:ml-auto">
                 <option value="">All Status</option>
                 <option value="Active">Active</option>
                 <option value="Archived">Archived</option>
@@ -113,7 +113,7 @@ export default function ProjectsPage() {
               </select>
             </div>
 
-            <div className="bg-white dark:bg-[#0F172A] border border-[#e2e8f0] dark:border-[#1E293B] rounded-xl overflow-x-auto mt-4">
+            <div className="qmp-card overflow-x-auto mt-4">
               <table className="min-w-[640px] w-full text-left lg:text-xs lg:font-normal">
                 <thead>
                   <tr className="border-b border-[#e2e8f0] dark:border-[#1E293B]">

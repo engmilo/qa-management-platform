@@ -7,14 +7,14 @@ interface StatsCardProps {
 
 export function StatsCard({ label, value, change, trend = 'up' }: StatsCardProps) {
   return (
-    <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg p-5 shadow-sm border-t-2 border-t-[#276fbf]">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-xs font-semibold text-[#6e7d8c] uppercase tracking-wide">{label}</p>
-          <p className="text-2xl font-bold text-[#1d2d3e] mt-1.5">{value}</p>
+    <div className="qmp-card p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[11.5px] font-semibold text-[var(--app-muted)] uppercase tracking-[0.06em]">{label}</p>
+          <p className="text-[28px] font-semibold text-[var(--app-text)] mt-2 leading-none tracking-[-0.03em]">{value}</p>
         </div>
         {change && (
-          <span className={`text-xs font-normal px-1.5 py-0.5 rounded ${trend === 'up' ? 'bg-green-50 text-[#3d8c36]' : 'bg-red-50 text-red-600'}`}>
+          <span className={`text-[11.5px] font-medium px-2 py-0.5 rounded-md ${trend === 'up' ? 'bg-[var(--app-success-soft)] text-[var(--app-success-text)]' : 'bg-[var(--app-danger-soft)] text-[var(--app-danger-text)]'}`}>
             {change}
           </span>
         )}
