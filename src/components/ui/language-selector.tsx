@@ -147,35 +147,32 @@ export function LanguageSelectorButton() {
   );
 }
 
+/**
+ * Landing-page language toggle.
+ * Same behaviour as before: switches between English and Suomi, persists the
+ * choice in the `qa_locale` cookie and reloads so every string re-renders.
+ * Styled with the landing page's own `qmp-lang` class (see landing.css).
+ */
 export function LanguageSelectorLanding() {
   const { t, locale } = useTranslation();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const handleLocaleChange = (newLocale: Locale) => {
     setLocaleCookie(newLocale);
     window.location.reload();
   };
 
-  if (!mounted) {
-    return null;
-  }
+  const label = locale === 'fi' ? 'Suomi' : 'English';
 
   return (
-    <a
-      href="#"
-      onClick={(e) => {
-        e.preventDefault();
-        handleLocaleChange(locale === 'en' ? 'fi' : 'en');
-      }}
-      className="flex flex-1 min-w-0 h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/60 px-2.5 text-sm font-normal text-white hover:bg-white/10 transition-colors"
-      aria-label={t('navigation.language')}
+    <button
+      type="button"
+      onClick={() => handleLocaleChange(locale === 'en' ? 'fi' : 'en')}
+      className="qmp-lang"
+      aria-label={`${t('navigation.language')}: ${label}`}
+      title={t('landing.nav.switchLanguage')}
     >
-      <Globe className="w-4 h-4" />
-      <span>{locale === 'fi' ? 'Suomi' : 'English'}</span>
-    </a>
+      <Globe aria-hidden="true" />
+      <span>{label}</span>
+    </button>
   );
 }
