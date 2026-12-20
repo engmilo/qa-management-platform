@@ -1,10 +1,23 @@
 import type { Metadata } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Toaster } from "sonner";
 import "./globals.css";
 import "./app.css";
+
+const appSans = Inter({
+  subsets: ["latin"],
+  variable: "--font-app-sans",
+  display: "swap",
+});
+
+const appDisplay = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-app-display",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "QA Management Platform",
@@ -24,7 +37,7 @@ export default function RootLayout({
             __html: `
               try {
                 var theme = localStorage.getItem('qa_theme');
-                if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                if (theme !== 'light') {
                   document.documentElement.classList.add('dark');
                 } else {
                   document.documentElement.classList.remove('dark');
@@ -34,11 +47,11 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="font-sans antialiased bg-background text-foreground transition-colors duration-150">
+      <body className={`${appSans.variable} ${appDisplay.variable} font-sans antialiased bg-background text-foreground transition-colors duration-150`}>
         <ThemeProvider>
           <ErrorBoundary><AuthProvider>{children}</AuthProvider></ErrorBoundary>
         </ThemeProvider>
-        <Toaster position="top-right" theme="system" toastOptions={{ className: "!bg-white dark:!bg-[#111726] !border !border-[#e6e9f0] dark:!border-[#1f293d] !text-slate-900 dark:!text-[#e8ecf5] !rounded-xl !shadow-lg", style: { marginTop: '72px' } }} />
+        <Toaster position="top-right" theme="system" toastOptions={{ className: "!bg-[#0a0d1c]/95 !border !border-white/10 !text-[#f5f6fc] !rounded-xl !shadow-2xl backdrop-blur-xl", style: { marginTop: '72px' } }} />
       </body>
     </html>
   );

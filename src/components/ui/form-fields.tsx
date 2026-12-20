@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Calendar, ChevronDown } from 'lucide-react';
 
 export const inputCls =
-  'w-full h-9 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-input-bg)] px-3 text-[13px] text-[var(--app-text)] placeholder:text-[var(--app-muted)] focus:outline-none focus:border-[var(--app-accent)] focus:ring-2 focus:ring-[var(--app-accent-ring)]';
+  'w-full h-9 rounded-[10px] border border-[var(--app-input-border)] bg-[var(--app-input-bg)] px-3 text-[13px] text-[var(--app-text)] shadow-[var(--app-inset)] placeholder:text-[var(--app-muted)] transition-colors hover:border-[var(--app-input-border-hover)] focus:outline-none focus:border-[var(--app-focus-border)] focus:ring-[3px] focus:ring-[var(--app-accent-ring)]';
 
 export const labelCls =
   'block text-[12.5px] font-medium text-[var(--app-text-2)] mb-1.5';

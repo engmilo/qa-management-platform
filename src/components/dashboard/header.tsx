@@ -11,7 +11,7 @@ export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [initials, setInitials] = useState('MH');
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('Milo Haireche');
@@ -20,7 +20,7 @@ export function Header() {
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const saved = typeof window !== 'undefined' ? localStorage.getItem('qa_theme') : null;
-    const isDark = saved ? saved === 'dark' : document.documentElement.classList.contains('dark');
+    const isDark = saved !== 'light';
     setDark(isDark);
     document.documentElement.classList.toggle('dark', isDark);
   }, []);

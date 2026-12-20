@@ -5,7 +5,8 @@
    ========================================================================== */
 
 .qmp-app {
-  /* Light tokens */
+  --font-text: var(--font-app-sans), Inter, system-ui, sans-serif;
+  --font-display: var(--font-app-display), "Plus Jakarta Sans", Inter, sans-serif;
   --app-bg: #f6f7fb;
   --app-surface: #ffffff;
   --app-surface-2: #f8f9fc;
@@ -17,11 +18,12 @@
   --app-text: #0f172a;
   --app-text-2: #3b4658;
   --app-muted: #667085;
-  --app-accent: #5b5cf0;
-  --app-accent-hover: #4c4de0;
-  --app-accent-text: #4f50e0;
+  --app-accent: #6065f0;
+  --app-accent-hover: #5055e6;
+  --app-accent-text: #4f54d8;
   --app-accent-soft: #eef0ff;
-  --app-accent-ring: rgba(91, 92, 240, 0.18);
+  --app-accent-ring: rgba(96, 101, 240, 0.20);
+  --app-accent-gradient: linear-gradient(135deg, #6065f0 0%, #7a5af8 100%);
   --app-success: #16a34a;
   --app-success-soft: #e9f8ef;
   --app-success-text: #157f3b;
@@ -36,12 +38,15 @@
   --app-warning-text: #b45309;
   --app-warning-border: #f5d9a8;
   --app-input-bg: #ffffff;
+  --app-input-border: #d5dae4;
+  --app-input-border-hover: #b9c2d6;
+  --app-focus-border: #6065f0;
+  --app-inset: inset 0 1px 0 rgba(255, 255, 255, 0.65);
   --app-sidebar-bg: #ffffff;
   --app-header-bg: rgba(255, 255, 255, 0.86);
   --app-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
   --app-shadow-md: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
   --app-shadow-lg: 0 14px 34px -10px rgba(16, 24, 40, 0.18), 0 4px 10px -4px rgba(16, 24, 40, 0.06);
-
   font-family: var(--font-text);
   font-size: 14px;
   line-height: 1.5;
@@ -53,41 +58,51 @@
 }
 
 html.dark .qmp-app {
-  --app-bg: #0a0d16;
-  --app-surface: #111726;
-  --app-surface-2: #151c2c;
-  --app-surface-3: #1c2537;
-  --app-hover: #1a2234;
-  --app-hover-strong: #232d42;
-  --app-border: #1f293d;
-  --app-border-strong: #2c3950;
-  --app-text: #e8ecf5;
-  --app-text-2: #bcc6d8;
-  --app-muted: #8b95ab;
-  --app-accent: #5b5cf0;
-  --app-accent-hover: #4c4de0;
-  --app-accent-text: #a5b4fc;
-  --app-accent-soft: rgba(99, 102, 241, 0.16);
-  --app-accent-ring: rgba(124, 131, 255, 0.28);
-  --app-success: #16a34a;
-  --app-success-soft: rgba(22, 163, 74, 0.15);
-  --app-success-text: #6ee7a0;
-  --app-success-border: rgba(22, 163, 74, 0.35);
-  --app-danger: #dc2626;
-  --app-danger-hover: #ef4444;
-  --app-danger-soft: rgba(220, 38, 38, 0.15);
+  --app-bg: #05060f;
+  --app-surface: #0a0d1c;
+  --app-surface-2: #0d1124;
+  --app-surface-3: #151b33;
+  --app-hover: #121832;
+  --app-hover-strong: #1a2142;
+  --app-border: rgba(255, 255, 255, 0.08);
+  --app-border-strong: rgba(255, 255, 255, 0.15);
+  --app-text: #f5f6fc;
+  --app-text-2: #c3c9e2;
+  --app-muted: #959cbe;
+  --app-accent: #6065f0;
+  --app-accent-hover: #7378ff;
+  --app-accent-text: #aeb3ff;
+  --app-accent-soft: rgba(96, 101, 240, 0.16);
+  --app-accent-ring: rgba(96, 101, 240, 0.32);
+  --app-accent-gradient: linear-gradient(135deg, #6065f0 0%, #7a5af8 100%);
+  --app-success: #22c55e;
+  --app-success-soft: rgba(34, 197, 94, 0.14);
+  --app-success-text: #86efac;
+  --app-success-border: rgba(34, 197, 94, 0.34);
+  --app-danger: #ef4444;
+  --app-danger-hover: #f87171;
+  --app-danger-soft: rgba(239, 68, 68, 0.14);
   --app-danger-text: #fca5a5;
-  --app-danger-border: rgba(220, 38, 38, 0.35);
-  --app-warning: #d97706;
-  --app-warning-soft: rgba(217, 119, 6, 0.15);
+  --app-danger-border: rgba(239, 68, 68, 0.34);
+  --app-warning: #f59e0b;
+  --app-warning-soft: rgba(245, 158, 11, 0.14);
   --app-warning-text: #fcd34d;
-  --app-warning-border: rgba(217, 119, 6, 0.35);
-  --app-input-bg: #0e1422;
-  --app-sidebar-bg: #0d121d;
-  --app-header-bg: rgba(13, 18, 29, 0.82);
-  --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --app-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.3);
-  --app-shadow-lg: 0 18px 44px -10px rgba(0, 0, 0, 0.6), 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+  --app-warning-border: rgba(245, 158, 11, 0.34);
+  --app-input-bg: rgba(255, 255, 255, 0.04);
+  --app-input-border: rgba(255, 255, 255, 0.11);
+  --app-input-border-hover: rgba(255, 255, 255, 0.20);
+  --app-focus-border: #6065f0;
+  --app-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --app-sidebar-bg: rgba(7, 9, 24, 0.78);
+  --app-header-bg: rgba(5, 6, 15, 0.72);
+  --app-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --app-shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.72);
+  --app-shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 56px -18px rgba(0, 0, 0, 0.78);
+  color: var(--app-text);
+  background-color: var(--app-bg);
+  background-image:
+    radial-gradient(900px 520px at 88% -12%, rgba(96, 101, 240, 0.16), transparent 62%),
+    radial-gradient(760px 480px at -12% 110%, rgba(122, 90, 248, 0.10), transparent 60%);
 }
 
 /* --------------------------------------------------------------------------
@@ -118,6 +133,8 @@ html.dark .qmp-app {
 .qmp-sidebar {
   background-color: var(--app-sidebar-bg);
   border-right: 1px solid var(--app-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
 .qmp-brand {
@@ -134,7 +151,7 @@ html.dark .qmp-app {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: linear-gradient(135deg, #5468f0 0%, #6d4ae0 100%);
+  background: var(--app-accent-gradient);
   color: #ffffff;
   font-family: var(--font-display);
   font-size: 13px;
@@ -179,12 +196,12 @@ html.dark .qmp-app {
   gap: 10px;
   height: 36px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 450;
   color: var(--app-text-2);
   text-decoration: none;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
 }
 .qmp-nav-item svg {
   color: var(--app-muted);
@@ -201,6 +218,7 @@ html.dark .qmp-app {
   background-color: var(--app-accent-soft);
   color: var(--app-accent-text);
   font-weight: 550;
+  box-shadow: inset 0 0 0 1px rgba(96, 101, 240, 0.24);
 }
 .qmp-nav-item.is-active svg {
   color: var(--app-accent-text);
@@ -232,8 +250,8 @@ html.dark .qmp-app {
 .qmp-header {
   height: 60px;
   background-color: var(--app-header-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   border-bottom: 1px solid var(--app-border);
 }
 
@@ -244,13 +262,13 @@ html.dark .qmp-app {
   gap: 6px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, filter 120ms ease;
   cursor: pointer;
 }
 .qmp-btn:disabled {
@@ -280,27 +298,31 @@ html.dark .qmp-app {
 }
 .qmp-btn-primary {
   background-color: var(--app-accent);
-  border: 1px solid var(--app-accent);
+  background-image: var(--app-accent-gradient);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   color: #ffffff;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 24px -14px rgba(96, 101, 240, 0.85);
 }
 .qmp-btn-primary:hover {
-  background-color: var(--app-accent-hover);
-  border-color: var(--app-accent-hover);
+  filter: brightness(1.08);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 .qmp-btn-secondary {
   background-color: var(--app-surface);
   border: 1px solid var(--app-border-strong);
   color: var(--app-text-2);
+  box-shadow: var(--app-inset);
 }
 .qmp-btn-secondary:hover {
   background-color: var(--app-hover);
+  border-color: var(--app-border-strong);
   color: var(--app-text);
 }
 .qmp-btn-danger {
   background-color: var(--app-danger);
   border: 1px solid var(--app-danger);
   color: #ffffff;
+  box-shadow: var(--app-inset);
 }
 .qmp-btn-danger:hover {
   background-color: var(--app-danger-hover);
@@ -323,11 +345,11 @@ html.dark .qmp-app {
   min-width: 36px;
   min-height: 36px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid transparent;
   color: var(--app-text-2);
   background: transparent;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
   cursor: pointer;
 }
 .qmp-icon-btn:hover {
@@ -341,7 +363,7 @@ html.dark .qmp-app {
   gap: 8px;
   height: 36px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid var(--app-border);
   background-color: var(--app-surface);
   color: var(--app-text-2);
@@ -349,10 +371,12 @@ html.dark .qmp-app {
   font-weight: 450;
   text-decoration: none;
   max-width: 190px;
+  box-shadow: var(--app-inset);
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 .qmp-pill:hover {
   background-color: var(--app-hover);
+  border-color: var(--app-border-strong);
   color: var(--app-text);
 }
 .qmp-pill svg {
@@ -367,7 +391,7 @@ html.dark .qmp-app {
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #5468f0 0%, #6d4ae0 100%);
+  background: var(--app-accent-gradient);
   color: #ffffff;
   font-size: 11.5px;
   font-weight: 600;
@@ -377,10 +401,13 @@ html.dark .qmp-app {
 
 .qmp-menu {
   background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: var(--app-shadow-lg);
   padding: 6px;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 .qmp-menu-item {
   display: flex;
@@ -388,7 +415,7 @@ html.dark .qmp-app {
   gap: 10px;
   width: 100%;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 450;
   color: var(--app-text-2);
@@ -414,8 +441,9 @@ html.dark .qmp-app {
 
 .qmp-card {
   background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0));
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--app-shadow-sm);
 }
 
@@ -425,8 +453,9 @@ html.dark .qmp-app {
   min-height: 168px;
   padding: 18px 18px 16px;
   background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0));
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--app-shadow-sm);
   text-decoration: none;
   transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
@@ -434,6 +463,7 @@ html.dark .qmp-app {
 .qmp-stat-card:hover {
   border-color: var(--app-border-strong);
   box-shadow: var(--app-shadow-md);
+  transform: translateY(-1px);
 }
 .qmp-stat-head {
   display: flex;
@@ -454,7 +484,7 @@ html.dark .qmp-app {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 10px;
   background-color: var(--app-accent-soft);
   color: var(--app-accent-text);
   flex-shrink: 0;
@@ -499,6 +529,7 @@ html.dark .qmp-app {
   height: 100%;
   border-radius: 999px;
   background-color: var(--app-accent);
+  background-image: var(--app-accent-gradient);
 }
 .qmp-progress > span.is-green { background-color: var(--app-success); }
 .qmp-progress > span.is-amber { background-color: var(--app-warning); }
@@ -518,13 +549,15 @@ html.dark .qmp-app {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--app-border);
   background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0));
   color: var(--app-text-2);
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
+  box-shadow: var(--app-inset);
   transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
 }
 .qmp-quick-link:hover {
@@ -538,7 +571,7 @@ html.dark .qmp-app {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: 9px;
   background-color: var(--app-accent-soft);
   color: var(--app-accent-text);
   flex-shrink: 0;
@@ -584,9 +617,10 @@ html.dark .qmp-app {
   justify-content: center;
   text-align: center;
   padding: 28px 16px;
-  border-radius: 10px;
+  border-radius: 14px;
   border: 1px dashed var(--app-border-strong);
   background-color: var(--app-surface-2);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0));
   color: var(--app-muted);
   font-size: 13px;
 }
@@ -597,9 +631,12 @@ html.dark .qmp-app {
 
 .qmp-dialog {
   background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0));
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: var(--app-shadow-lg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 .qmp-dialog-icon {
   display: inline-flex;
@@ -610,6 +647,7 @@ html.dark .qmp-app {
   border-radius: 999px;
   flex-shrink: 0;
   background-color: var(--app-danger-soft);
+  border: 1px solid var(--app-danger-border);
   color: var(--app-danger-text);
 }
 .qmp-dialog-title {
@@ -1043,9 +1081,13 @@ html.dark .qmp-app {
   background-color: var(--app-input-bg);
   border-width: 1px;
   border-style: solid;
-  border-color: var(--app-border-strong);
-  border-radius: 8px;
+  border-color: var(--app-input-border);
+  border-radius: 10px;
+  box-shadow: var(--app-inset);
   transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.qmp-app :where(input, select, textarea):hover {
+  border-color: var(--app-input-border-hover);
 }
 .qmp-app .qmp-input-bare,
 .qmp-app .qmp-input-bare:focus {
@@ -1057,7 +1099,7 @@ html.dark .qmp-app {
 .qmp-app :where(select):focus,
 .qmp-app :where(textarea):focus {
   outline: none;
-  border-color: var(--app-accent);
+  border-color: var(--app-focus-border);
   box-shadow: 0 0 0 3px var(--app-accent-ring);
 }
 .qmp-app .qmp-input-bare:focus {
@@ -1085,7 +1127,8 @@ html.dark .qmp-app {
   font-size: 13px;
 }
 .qmp-app thead th {
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.035em;
   color: var(--app-muted);
   white-space: nowrap;
 }
@@ -1111,3 +1154,268 @@ html.dark .qmp-app {
 .qmp-app ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+.qmp-app ::selection {
+  background-color: rgba(96, 101, 240, 0.38);
+  color: #ffffff;
+}
+.qmp-app :where(a, button):focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+.qmp-app tbody tr {
+  transition: background-color 120ms ease;
+}
+.qmp-app ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--app-hover-strong);
+}
+
+/* QMP authenticated legacy overrides */
+.qmp-app {
+  font-family: Inter, ui-sans-system, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.qmp-app ::selection { background: rgba(96, 101, 240, 0.35); }
+.qmp-app :where(a, button, [role="button"]):focus-visible {
+  outline: 2px solid var(--app-accent-ring);
+  outline-offset: 2px;
+}
+
+/* Legacy card, panel, menu and input surfaces */
+.qmp-app .bg-white.dark\:bg-\[\#182232\],
+.qmp-app .bg-white.rounded-md.shadow-sm,
+.qmp-app .bg-secondary {
+  background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0) 42%);
+}
+.qmp-app .bg-white.dark\:bg-\[\#101622\],
+.qmp-app .bg-background {
+  background-color: var(--app-input-bg);
+  background-image: none;
+}
+.dark .qmp-app .dark\:bg-\[\#182232\] { background-color: var(--app-surface); }
+.dark .qmp-app .dark\:bg-\[\#101622\] { background-color: var(--app-input-bg); }
+.qmp-app .bg-slate-50,
+.qmp-app .bg-gray-50,
+.dark .qmp-app .dark\:bg-\[\#1a2639\] {
+  background-color: var(--app-surface-2, var(--app-surface-3));
+}
+.qmp-app .bg-slate-100,
+.qmp-app .bg-gray-100,
+.qmp-app span.bg-white { background-color: var(--app-surface-3); }
+.qmp-app span.bg-white {
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+.qmp-app .bg-slate-200,
+.qmp-app .bg-gray-200 { background-color: var(--app-border-strong); }
+.qmp-app .bg-slate-500 { background-color: #646b8a; }
+.qmp-app .border-slate-500 { border-color: #646b8a; }
+.qmp-app .bg-slate-800 { background-color: #232946; }
+
+/* Legacy borders and dividers */
+.qmp-app .border-\[\#d8dee4\],
+.qmp-app .border-\[\#cbd5e1\],
+.qmp-app .border-\[\#eef2f7\],
+.qmp-app .border-slate-100,
+.qmp-app .border-slate-200,
+.qmp-app .border-gray-100,
+.qmp-app .border-gray-200,
+.qmp-app .border-border { border-color: var(--app-border); }
+.dark .qmp-app .dark\:border-\[\#28374d\],
+.dark .qmp-app .dark\:border-slate-700 { border-color: var(--app-border); }
+.qmp-app .border-slate-300,
+.qmp-app .border-gray-300 { border-color: var(--app-border-strong); }
+.qmp-app .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.qmp-app .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+.qmp-app .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+.qmp-app .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+.qmp-app .dark\:divide-\[\#28374d\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--app-border);
+}
+
+/* Legacy text */
+.qmp-app .text-slate-900,
+.qmp-app .text-slate-800,
+.qmp-app .text-gray-900,
+.qmp-app .text-gray-800,
+.qmp-app .text-foreground,
+.qmp-app .text-slate-900.dark\:text-white,
+.qmp-app .text-slate-800.dark\:text-slate-200 { color: var(--app-text); }
+.qmp-app .text-slate-700,
+.qmp-app .text-slate-600,
+.qmp-app .text-gray-700,
+.qmp-app .text-gray-600,
+.qmp-app .text-slate-700.dark\:text-slate-200,
+.qmp-app .text-slate-700.dark\:text-slate-300 { color: var(--app-text-2); }
+.qmp-app .text-slate-500,
+.qmp-app .text-slate-400,
+.qmp-app .text-gray-500,
+.qmp-app .text-gray-400,
+.qmp-app .text-muted-foreground,
+.qmp-app .text-slate-500.dark\:text-slate-400 { color: var(--app-muted); }
+.dark .qmp-app .dark\:text-slate-200 { color: var(--app-text); }
+.dark .qmp-app .dark\:text-slate-300 { color: var(--app-text-2); }
+.dark .qmp-app .dark\:text-slate-400 { color: var(--app-muted); }
+.qmp-app .placeholder\:text-slate-400::placeholder,
+.qmp-app .placeholder\:text-gray-400::placeholder { color: var(--app-muted); }
+.qmp-app .hover\:text-slate-900:hover,
+.qmp-app .hover\:text-gray-900:hover { color: var(--app-text); }
+.dark .qmp-app .dark\:hover\:text-white:hover { color: var(--app-text); }
+
+/* Legacy hover surfaces */
+.qmp-app .hover\:bg-slate-50:hover,
+.qmp-app .hover\:bg-slate-100:hover,
+.qmp-app .hover\:bg-gray-50:hover,
+.qmp-app .hover\:bg-gray-100:hover,
+.qmp-app .hover\:bg-muted:hover {
+  background-color: var(--app-hover);
+  background-image: none;
+}
+.dark .qmp-app .dark\:hover\:bg-\[\#1e2a3a\]:hover,
+.dark .qmp-app .dark\:hover\:bg-slate-800:hover { background-color: var(--app-hover); }
+
+/* Legacy primary and accent colors */
+.qmp-app .bg-\[\#667eea\],
+.qmp-app .bg-primary,
+.qmp-app .bg-qa-primary,
+.qmp-app .bg-\[\#48a43f\],
+.qmp-app .bg-qa-blue,
+.qmp-app .bg-\[\#3B82F6\] {
+  background-color: #6065f0;
+  background-image: linear-gradient(135deg, #6065f0, #7a5af8);
+}
+.qmp-app .hover\:bg-\[\#5a6fd6\]:hover,
+.qmp-app .hover\:bg-primary\/90:hover,
+.qmp-app .hover\:bg-qa-primaryHover:hover,
+.qmp-app .hover\:bg-\[\#3d8c36\]:hover,
+.qmp-app .hover\:bg-qa-blueHover:hover,
+.qmp-app .hover\:bg-\[\#2563EB\]:hover {
+  background-color: #6a6ff5;
+  background-image: linear-gradient(135deg, #6a6ff5, #8466ff);
+}
+.qmp-app .bg-\[\#667eea\]\/10 {
+  background-color: var(--app-accent-soft);
+  background-image: none;
+}
+.qmp-app .text-\[\#667eea\],
+.qmp-app .text-primary,
+.qmp-app .text-qa-primary,
+.qmp-app .text-\[\#276fbf\] { color: var(--app-accent-text); }
+.dark .qmp-app .dark\:text-\[\#a5b4fc\] { color: var(--app-accent-text); }
+.qmp-app .focus\:border-\[\#276fbf\]:focus { border-color: var(--app-focus-border); }
+.qmp-app .focus\:ring-\[\#276fbf\]:focus,
+.qmp-app .focus\:ring-primary:focus,
+.qmp-app .focus\:ring-qa-primary:focus,
+.qmp-app .focus\:ring-slate-300:focus { --tw-ring-color: var(--app-accent-ring); }
+.qmp-app .shadow-\[\#667eea\]\/20 { --tw-shadow-color: rgba(96, 101, 240, 0.32); }
+
+/* Legacy semantic soft colors */
+.qmp-app .bg-blue-50,
+.qmp-app .bg-indigo-50,
+.qmp-app .bg-violet-50,
+.qmp-app .bg-purple-50,
+.qmp-app .bg-teal-50,
+.qmp-app .bg-cyan-50 { background-color: var(--app-accent-soft); }
+.qmp-app .bg-green-50,
+.qmp-app .bg-emerald-50 { background-color: var(--app-success-soft); }
+.qmp-app .bg-red-50,
+.qmp-app .bg-rose-50 { background-color: var(--app-danger-soft); }
+.qmp-app .bg-amber-50,
+.qmp-app .bg-yellow-50,
+.qmp-app .bg-orange-50 { background-color: var(--app-warning-soft); }
+.dark .qmp-app .dark\:bg-blue-950\/40,
+.dark .qmp-app .dark\:bg-purple-950\/40 { background-color: var(--app-accent-soft); }
+.dark .qmp-app .dark\:bg-green-950\/40 { background-color: var(--app-success-soft); }
+.dark .qmp-app .dark\:bg-red-950\/40 { background-color: var(--app-danger-soft); }
+.dark .qmp-app .dark\:bg-amber-950\/40 { background-color: var(--app-warning-soft); }
+.qmp-app .text-blue-600,
+.qmp-app .text-blue-700,
+.qmp-app .text-indigo-600,
+.qmp-app .text-indigo-700,
+.qmp-app .text-violet-600,
+.qmp-app .text-violet-700,
+.qmp-app .text-purple-600,
+.qmp-app .text-purple-700,
+.qmp-app .text-teal-600,
+.qmp-app .text-teal-700,
+.qmp-app .text-cyan-600,
+.qmp-app .text-cyan-700 { color: var(--app-accent-text); }
+.qmp-app .text-green-500,
+.qmp-app .text-green-600,
+.qmp-app .text-green-700,
+.qmp-app .text-emerald-600,
+.qmp-app .text-emerald-700 { color: var(--app-success-text); }
+.qmp-app .text-red-600,
+.qmp-app .text-red-700,
+.qmp-app .text-rose-600,
+.qmp-app .text-rose-700,
+.qmp-app .text-red-600.dark\:text-red-400 { color: var(--app-danger-text); }
+.qmp-app .text-amber-600,
+.qmp-app .text-amber-700,
+.qmp-app .text-yellow-600,
+.qmp-app .text-yellow-700,
+.qmp-app .text-orange-600,
+.qmp-app .text-orange-700 { color: var(--app-warning-text); }
+.qmp-app .border-blue-200,
+.qmp-app .border-indigo-200,
+.qmp-app .border-violet-200,
+.qmp-app .border-purple-200 {
+  border-color: color-mix(in srgb, var(--app-accent-text) 32%, transparent);
+}
+.qmp-app .border-green-200,
+.qmp-app .border-emerald-200 {
+  border-color: color-mix(in srgb, var(--app-success-text) 32%, transparent);
+}
+.qmp-app .border-red-200,
+.qmp-app .border-rose-200 {
+  border-color: color-mix(in srgb, var(--app-danger-text) 32%, transparent);
+}
+.qmp-app .border-amber-200,
+.qmp-app .border-yellow-200,
+.qmp-app .border-orange-200 {
+  border-color: color-mix(in srgb, var(--app-warning-text) 32%, transparent);
+}
+.qmp-app .bg-red-600 { background-color: var(--app-danger); }
+.qmp-app .hover\:bg-red-700:hover { background-color: var(--app-danger-hover); }
+.qmp-app .hover\:text-red-600:hover { color: var(--app-danger-text); }
+.qmp-app .hover\:bg-red-50:hover { background-color: var(--app-danger-soft); }
+.dark .qmp-app .dark\:hover\:bg-red-950\/40:hover { background-color: var(--app-danger-soft); }
+
+/* Shared overlay, shadow and radius treatment */
+.qmp-app .bg-black\/50,
+.qmp-app .bg-black\/60,
+.qmp-app .bg-slate-950\/45,
+.qmp-app .bg-slate-950\/50 {
+  background-color: rgba(5, 6, 15, 0.68);
+  backdrop-filter: blur(6px) saturate(130%);
+  -webkit-backdrop-filter: blur(6px) saturate(130%);
+}
+.qmp-app .shadow-sm,
+.dark .qmp-app .dark\:shadow-none {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 1px 2px rgba(2,4,12,0.16), 0 10px 24px -22px rgba(2,4,12,0.45);
+}
+.qmp-app .shadow-md {
+  box-shadow: 0 12px 28px -18px rgba(2,4,12,0.42), 0 2px 8px rgba(2,4,12,0.14);
+}
+.qmp-app .shadow-lg {
+  box-shadow: 0 20px 44px -20px rgba(2,4,12,0.52), 0 4px 14px rgba(2,4,12,0.18);
+}
+.qmp-app .shadow-xl,
+.qmp-app .shadow-2xl {
+  box-shadow: 0 24px 56px -24px rgba(2,4,12,0.58), 0 6px 18px rgba(2,4,12,0.20);
+}
+.qmp-app .bg-\[\#667eea\].shadow-lg {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 24px -14px rgba(91,92,240,0.75);
+}
+.qmp-app .rounded-md { border-radius: 12px; }
+.qmp-app .rounded-lg { border-radius: 10px; }
+.qmp-app .rounded-lg.shadow-sm,
+.qmp-app .rounded-lg.shadow-xl,
+.qmp-app .bg-secondary.rounded-lg { border-radius: 14px; }
+.qmp-app :where(button, a).rounded { border-radius: 10px; }
+.qmp-app :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: 10px;
+}
+.qmp-app input[type="checkbox"],
+.qmp-app input[type="radio"],
+.qmp-app input[type="range"] { accent-color: #6065f0; }
