@@ -53,7 +53,7 @@ Built for a single QA team workflow: **one project → requirements → test pla
 | UI Library | **React 18** | Hooks, client-side state, forms, modals. |
 | Language | **TypeScript** | Strict typing for pages, API handlers, and Supabase row types. |
 | Styling | **Tailwind CSS** | Utility-first. Dark mode via `dark:` variants. Shared palette: `#101622` background, `#182232` cards, `#28374d` borders, brand purple `#667eea`, hover `#5a6fd6`, secondary `#eef2ff`, delete/remove red `#dc2626`, semantic green `#48a43f` / `#16a34a` kept only for Passed / success / progress. Old primary blue `#276fbf` is no longer used for primary actions. |
-| Icons | **Lucide React** (`lucide-react`) | Sidebar icons, warnings, close (`X`), etc. Landing uses Lucide icons inside gradient tiles plus an inline SVG brand mark (`BrandMark.tsx`). Emoji is avoided for icons except the Bin (`🗑`) which is used as a text glyph where SVG icons get stripped on copy-paste. |
+| Icons | **Lucide React** (`lucide-react`) | Sidebar icons, warnings, close (`X`), etc. Landing uses plain Lucide icons (no tiles) plus an inline SVG brand mark (`BrandMark.tsx`). Emoji is avoided for icons except the Bin (`🗑`) which is used as a text glyph where SVG icons get stripped on copy-paste. |
 | Forms | Native React controlled inputs + shared `FormField` / `FormSelect` components in `src/components/ui/form-fields.tsx` | `inputCls` / `labelCls` shared classes for consistent inputs. |
 | Layout | `Sidebar` + `Header` on every dashboard page | `src/components/dashboard/sidebar.tsx`, `src/components/dashboard/header.tsx`. Full-height flex layout, `overflow-y-auto` main content. |
 | Toasts | **Sonner** (`sonner`) | `Toaster` in `src/app/layout.tsx`, `position="top-center"`, `marginTop: 72px`. No custom QMP toast. No Signed in toast — sign-in is silent. |
@@ -123,28 +123,27 @@ Browser
 
 **Route:** `/` — `src/app/(marketing)/page.tsx` (route group with its own `layout.tsx` that loads the landing-only fonts Inter + Plus Jakarta Sans; all styles live in `src/app/(marketing)/landing.css` under the `.qmp` prefix).
 
-**What it does:** Public marketing / entry page for QMP. Dark, animated SaaS landing with a full EN / FI translation. It is intentionally self-contained: no auth logic, API calls, or app state are touched, and the rest of the app keeps its own typography and design tokens.
+**What it does:** Public entry page for QMP. A calm, mostly flat dark page that tells a first-time visitor what QMP does and how to get started. It has a full EN / FI translation and is intentionally self-contained: no auth logic, API calls, or app state are touched, and the rest of the app keeps its own typography and design tokens.
 
 **Page structure (components in `src/components/landing/`):**
 
-- `LandingPage.tsx` — client shell: owns the active showcase tab + tour state, wires `useTranslation()` and the feature-card "See it in action" jump.
-- `LandingNav.tsx` — sticky glass nav (glass turns on once scrolled), scroll-spy links (Product / Features / Workflow), `LanguageSelectorLanding` (cookie `qa_locale` + reload, same behaviour as before), `Sign in` → `/login`, `Sign up` → `/auth/signup`, mobile menu (Escape / backdrop close, focus returns to the trigger, closes at ≥960px).
-- `Hero.tsx` — "Quality Assurance. Reimagined." headline, subtitle, `Get Started` → `/auth/signup` + `Explore Features` → `#features`, three proof points, floating glass signal chips on wide screens (≥1380px).
-- `Showcase.tsx` — interactive product preview in browser chrome with four tabs (Test Cases, Test Runs, Reports, Collaboration). Accessible tablist (arrow keys / Home / End), optional autoplay tour with a pause/play button (pauses on hover and keyboard focus, stops when a tab is picked, starts paused for `prefers-reduced-motion` and on phones ≤640px), subtle pointer tilt on fine pointers. The mock screens use the real product's terminology and data shapes (defect statuses, execution statuses, roles, coverage, modules) and are `aria-hidden` decorative markup.
-- `FeatureCards.tsx` — four glass cards with gradient border, icon tile, pointer spotlight, hover lift and staggered scroll reveal; each "See it in action" link switches the showcase tab and scrolls to `#product`.
-- `Workflow.tsx` — five-step requirement → release flow plus an AI Assistant callout.
-- `FinalCta.tsx` / `LandingFooter.tsx` — closing call to action and footer (Product / Features / Workflow links).
-- `Reveal.tsx` — IntersectionObserver + CSS transition reveal primitive (falls back to visible when IO is unavailable or reduced motion is requested; `<noscript>` fallback in `page.tsx`).
-- `AmbientBackground.tsx` / `BrandMark.tsx` — fixed gradient orb/grid/noise backdrop and the inline SVG brand mark.
+- `LandingPage.tsx` — thin client shell: wires `useTranslation()` and composes the skip link, nav, `<main>` (Hero, Features, HowItWorks) and footer.
+- `LandingNav.tsx` — sticky flat bar with the brand (`BrandMark.tsx`), two section links (`Features` → `#features`, `How it works` → `#how-it-works`), `LanguageSelectorLanding` (cookie `qa_locale` + reload, same behaviour as before), `Sign in` → `/login`, `Sign up` → `/auth/signup`. No hamburger: below 880px the section links hide, the brand tagline hides below 700px, and below 560px the sign-in link hides and the language toggle becomes icon-only, so the bar always fits down to 320px.
+- `Hero.tsx` — "Simple QA management for small teams" headline, one plain description, primary `Create an account` → `/auth/signup`, quiet secondary `See how it works` → `#how-it-works`, and a single static product preview (one test run with five rows and Passed / Failed / Blocked / Not run pills). The preview is decorative `aria-hidden` markup; there are no tabs or autoplay.
+- `Features.tsx` — "What you can do": four plain items (Test cases, Test runs, Defects, Reports), each a plain Lucide icon + title + one sentence. No cards, tags or buttons.
+- `HowItWorks.tsx` — "How it works": three numbered steps (create an account, set up your organization, add tests and start a run) followed by a closing `Create an account` CTA and an `Already have an account? Sign in` link.
+- `LandingFooter.tsx` — brand, section links, `Sign in` and the copyright line (`landing.footer.rights`).
+- `BrandMark.tsx` — inline SVG brand mark, shared with the auth pages (`AuthShell.tsx`) — do not delete or restyle it for the landing page only.
 
 **Rules (enforced):**
 
-- **Preserve behaviour:** nav keeps `Sign in` (`/login`) and `Sign up` (`/auth/signup`); sign-out still goes to `/` (landing).
-- **Copy:** benefit-driven, only real platform capabilities; every string has an English and Finnish entry under `landing.*` in `src/messages/en.json` / `fi.json`.
-- **Motion:** transform / opacity only, all decorative motion disabled under `prefers-reduced-motion` (including autoplay).
+- **Preserve behaviour:** nav keeps `Sign in` (`/login`) and `Sign up` (`/auth/signup`); sign-out still goes to `/` (landing). Keep `landing.nav.brandTag`, `landing.nav.switchLanguage` and `landing.footer.rights` — the auth pages and `LanguageSelectorLanding` reuse them — and keep the `.qmp .qmp-lang` rules in `landing.css`, since `LanguageSelectorLanding` only looks right on the landing page because of them.
+- **Copy:** plain, human, everyday wording; only real platform capabilities; no hype or generic SaaS phrasing ("revolutionize", "unlock the power", "seamlessly streamline", "the ultimate solution"). Every string has an English and Finnish entry under `landing.*` in `src/messages/en.json` / `fi.json`, with matching keys.
+- **Less is more:** three sections only — hero + static preview, what you can do, how it works. Do not add more cards, tabs, tours, floating chips, scroll reveals or background animation.
+- **Motion:** colour transitions on hover only; all transitions disabled under `prefers-reduced-motion`. No scroll-triggered reveals — content is always visible without JavaScript.
 - **Scoping:** selectors are namespaced under `.qmp`; landing CSS overrides the global button typography rules with `!important` where needed and avoids `.bg-white`, `rounded-xl` / `rounded-lg` and `<header>` borders so `globals.css` light-mode overrides never leak in.
-- **Accessibility:** semantic landmarks, skip link, keyboard-operable tabs and menu, visible focus rings, WCAG AA contrast.
-- **Visuals:** deep indigo / electric blue / soft violet / cyan on a near-black `#05060f` canvas with glass surfaces; the light product mock inside the browser frame uses AA-contrast status pills.
+- **Accessibility:** semantic landmarks, skip link, one `h1`, labelled sections, visible focus rings, WCAG AA contrast.
+- **Visuals:** near-black `#05060f` canvas, a raised `#0a0d1c` surface for the preview, one accent purple (`#6065f0`) with soft indigo `#a5b4fc` for icons/numbers, one soft radial glow behind the hero; Inter for body text, Plus Jakarta Sans for headings.
 
 **Use it when:** You want to check visual consistency — landing, auth, and app must feel like one product, and you need to keep the marketing page's dark theme isolated from the app's theme provider.
 
@@ -869,7 +868,7 @@ Test Management for your team  ← text-sm text-white/80, centered
 - Card header: `flex items-start justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700/50`, title `text-base font-bold`, subtitle `text-xs text-slate-500`.
 - Card body: `px-5 py-4 space-y-4` (detail) / `p-6 space-y-6` (new).
 - Auth card: `w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6`, title `text-base font-bold text-slate-900`, subtitle `text-xs text-slate-500`.
-- Landing cards: glass cards, not plain white.
+- Landing: flat dark sections on `#05060f` with one accent colour; plain surfaces and a single raised preview panel — no glass cards, gradients, orbs or scroll animations.
 
 ### Font weights
 
@@ -1011,7 +1010,7 @@ src/
 
 - Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
 - Auth manual: Sign Up with weak password → should show red rule → strong password → green `Strong password ✓` → create → Sign In → Forgot Password → check Inbox + Spam → click link → Reset Password with weak password → blocked → strong → success → Sign In with new password.
-- Landing manual: Nav has language toggle + Sign in (`/login`) + Sign up (`/auth/signup`); hero has Get Started + Explore Features; showcase tabs switch with mouse and arrow keys; pause/play tour works; language toggle reloads in Finnish; no horizontal scroll at 320–1440px; reduced-motion disables autoplay and reveal animations.
+- Landing manual: Nav has Features / How it works anchors, language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); hero has Create an account (`/auth/signup`) + See how it works (`#how-it-works`) and the static test-run preview; What you can do has 4 plain items; How it works has 3 steps + closing Create an account CTA + Sign in link; footer has brand, links and copyright; anchors scroll under the sticky nav; language toggle reloads in Finnish (EN / FI copy); no horizontal scroll at 320–1440px; reduced-motion disables the hover transitions and smooth scroll; page stays dark with light root theme.
 - Auth pages manual (`/login`, `/auth/login`, `/auth/signup`, `/auth/forgot-password`): single-column layout with one QMP brand in the top bar, no marketing copy or preview card, card centred above the fold at 1280×720 (on short viewports Sign Up tightens spacing and field heights to fit the four fields without scrolling); show/hide password toggles work and update their labels; links keep the `?lang=<locale>` param (`Forgot password?`, `Create one`, `Create one` → `/auth/signup`, `Sign in` / `Return to sign in` → `/auth/login`); language toggle switches EN / FI copy and hrefs; invalid login shows the Sonner error toast; signup shows the red password rule / green `Strong password ✓`, rejects weak or mismatched passwords with a toast, and shows the confirmation panel (or lands on `/dashboard` with a session); forgot password shows the error toast on failure, and the success toast + confirmation panel + Spam note on success; pages stay dark in light root theme and have no horizontal scroll at 320–1440px; reduced-motion keeps everything visible with no animation.
 - Sidebar manual: QMP fits one line, Q logo `w-10 h-10`, no collapse button, dark mode white text.
 - Branding manual: All New buttons purple, Save green, Passed green, Delete red, Remove red.
@@ -1039,7 +1038,7 @@ npx tsc --noEmit
 - **Email (optional, for Inbox delivery):** Configure Resend custom SMTP in Supabase → Authentication → SMTP, see [Authentication & Passwords](#authentication--passwords).
 - **Supabase:** Run migrations / `supabase_schema.sql` in SQL Editor. Enable RLS on all tables. Verify `test_case_requirements` join table exists.
 - **Post-deploy checks:**
-  1. Landing `/` loads with hero, product showcase (4 working tabs + tour pause/play), 4 feature cards, workflow, CTA and footer; nav links `/login` and `/auth/signup`; EN / FI toggle works.
+  1. Landing `/` loads with hero + static test-run preview, 4 "What you can do" items, 3 "How it works" steps + closing CTA and the footer; nav links `/login` and `/auth/signup`; EN / FI toggle works.
   2. Login (`/login` and `/auth/login`) shows the dark split-screen design, works, toggles EN / FI and shows an error toast for bad credentials.
   3. Sign Up (`/auth/signup`) shows the dark card; weak password shows red rule, strong shows green `Strong password ✓`; mismatched passwords show a toast; valid sign-up shows the confirmation panel (or `/dashboard` with a session).
   4. Forgot Password (`/auth/forgot-password`) shows the dark card with the Spam note under Send Reset Link; submit shows the success toast + confirmation panel + Spam note (or an error toast on failure).
@@ -1056,7 +1055,7 @@ npx tsc --noEmit
 
 ## What Is Implemented
 
-- [x] Landing page redesign — dark animated SaaS landing: gradient hero ("Quality Assurance. Reimagined."), interactive product showcase with accessible tabs and optional autoplay tour, 4 glass feature cards with pointer spotlight, 5-step workflow + AI Assistant callout, final CTA and footer; EN / FI copy; sticky glass nav with language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); responsive 320–1440px; reduced-motion support
+- [x] Landing page simplification — calm flat dark page for small QA teams: hero ("Simple QA management for small teams") with static test-run preview, 4 plain "What you can do" items (Test cases, Test runs, Defects, Reports), 3 "How it works" steps with closing CTA, minimal footer; EN / FI copy; sticky flat nav with section anchors, language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); responsive 320–1440px; reduced-motion support; former animated landing (orbs, scroll reveals, 4-tab product tour, 4 card feature grid, 5-step workflow + AI strip) removed
 - [x] Login page redesign — shared dark single-column `LoginScreen` for `/login` and `/auth/login`: top bar with brand, back-to-home and language toggle; centred glass form card with show/hide password, loading state, forgot-password and sign-up links; EN / FI copy under `auth.login.*`; responsive 320–1440px; reduced-motion support; auth logic unchanged
 - [x] Sign Up and Forgot Password redesign — same dark `AuthShell` card layout as login: Sign Up with Full Name / Email / Password / Confirm Password, show/hide toggles, live password rules (red error / green `Strong password ✓`) and confirmation panel; Forgot Password with email field, Spam / Junk note, success toast + confirmation panel; EN / FI copy; responsive 320–1440px; auth behaviour unchanged
 - [x] Auth unification (Sign In / Sign Up wording, centered Q header on Reset / Update Password, `QA Management Platform / Test Management for your team`)

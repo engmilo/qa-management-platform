@@ -1,101 +1,67 @@
-import type { CSSProperties } from 'react';
-import { ArrowDown, ArrowRight, Check, GitBranch, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { TranslateFn } from '@/lib/i18n';
+
+const PREVIEW_ROWS = [
+  { id: 'TC-001', titleKey: 'landing.hero.preview.tc1', status: 'passed', statusKey: 'landing.hero.preview.passed' },
+  { id: 'TC-003', titleKey: 'landing.hero.preview.tc3', status: 'failed', statusKey: 'landing.hero.preview.failed' },
+  { id: 'TC-004', titleKey: 'landing.hero.preview.tc4', status: 'blocked', statusKey: 'landing.hero.preview.blocked' },
+  { id: 'TC-005', titleKey: 'landing.hero.preview.tc5', status: 'passed', statusKey: 'landing.hero.preview.passed' },
+  { id: 'TC-006', titleKey: 'landing.hero.preview.tc6', status: 'notrun', statusKey: 'landing.hero.preview.notRun' },
+] as const;
 
 export function Hero({ t }: { t: TranslateFn }) {
   return (
     <section className="qmp-hero" aria-labelledby="qmp-hero-title">
-      <div className="qmp-hero-decor" aria-hidden="true">
-        <span className="qmp-orbit qmp-orbit-1" />
-        <span className="qmp-orbit qmp-orbit-2" />
-        <span className="qmp-hero-beam" />
-        <span className="qmp-hero-streak qmp-hero-streak-1" />
-        <span className="qmp-hero-streak qmp-hero-streak-2" />
-      </div>
-
       <div className="qmp-container qmp-hero-inner">
-        <p className="qmp-hero-badge">
-          <span className="qmp-hero-badge-tag">
-            <i className="qmp-pulse-dot" aria-hidden="true" />
-            {t('landing.hero.badgeTag')}
-          </span>
-          <span className="qmp-hero-badge-text">{t('landing.hero.badge')}</span>
-        </p>
-
         <h1 id="qmp-hero-title" className="qmp-hero-title">
-          <span className="qmp-h1-line">
-            <span className="qmp-h1-anim qmp-h1-a">{t('landing.hero.title')}</span>
-          </span>
-          <span className="qmp-h1-line">
-            <span className="qmp-h1-anim qmp-h1-b qmp-grad-text">{t('landing.hero.titleAccent')}</span>
-          </span>
+          {t('landing.hero.title')}
         </h1>
+        <p className="qmp-hero-desc">{t('landing.hero.description')}</p>
 
-        <p className="qmp-hero-sub">
-          <strong>{t('landing.hero.subtitleLead')}</strong>
-          <span>{t('landing.hero.subtitleRest')}</span>
-        </p>
-
-        <div className="qmp-hero-ctas">
-          <span className="qmp-cta-wrap">
-            <span className="qmp-cta-halo" aria-hidden="true" />
-            <a href="/auth/signup" className="qmp-btn qmp-btn-primary qmp-btn-lg qmp-hero-cta-primary">
-              {t('landing.hero.ctaPrimary')}
-              <ArrowRight aria-hidden="true" className="qmp-btn-icon" />
-            </a>
-          </span>
-          <a href="#features" className="qmp-btn qmp-btn-ghost qmp-btn-lg">
+        <div className="qmp-hero-actions">
+          <a href="/auth/signup" className="qmp-btn qmp-btn-primary qmp-btn-lg">
+            {t('landing.hero.ctaPrimary')}
+            <ArrowRight aria-hidden="true" />
+          </a>
+          <a href="#how-it-works" className="qmp-link-arrow">
             {t('landing.hero.ctaSecondary')}
-            <ArrowDown aria-hidden="true" className="qmp-btn-icon qmp-btn-icon-down" />
+            <ArrowDown aria-hidden="true" />
           </a>
         </div>
-
-        <ul className="qmp-hero-points">
-          <li>
-            <Check aria-hidden="true" />
-            {t('landing.hero.point1')}
-          </li>
-          <li>
-            <Check aria-hidden="true" />
-            {t('landing.hero.point2')}
-          </li>
-          <li>
-            <Check aria-hidden="true" />
-            {t('landing.hero.point3')}
-          </li>
-        </ul>
       </div>
 
-      {/* Floating product signals — decorative, hidden on smaller viewports. */}
-      <div className="qmp-floats" aria-hidden="true">
-        <div className="qmp-float qmp-float-a">
-          <span className="qmp-ring" style={{ '--p': 67 } as CSSProperties}>
-            <span>67%</span>
-          </span>
-          <span className="qmp-float-text">
-            <span className="qmp-float-label">{t('landing.hero.chipCoverageLabel')}</span>
-            <span className="qmp-float-value">{t('landing.hero.chipCoverageValue')}</span>
-          </span>
-        </div>
+      <div className="qmp-container">
+        {/* Static look at a test run — decorative, the copy above carries the meaning. */}
+        <div className="qmp-preview" aria-hidden="true">
+          <div className="qmp-preview-head">
+            <div className="qmp-preview-title-row">
+              <span className="qmp-preview-project">{t('landing.hero.preview.project')}</span>
+              <span className="qmp-preview-slash">/</span>
+              <span className="qmp-preview-run">{t('landing.hero.preview.runTitle')}</span>
+            </div>
+            <span className="qmp-preview-count">
+              {t('landing.hero.preview.caseCount', { n: 24 })}
+            </span>
+          </div>
 
-        <div className="qmp-float qmp-float-b">
-          <span className="qmp-float-icon qmp-float-icon-violet">
-            <Sparkles aria-hidden="true" />
-          </span>
-          <span className="qmp-float-text">
-            <span className="qmp-float-label">{t('landing.hero.chipAiLabel')}</span>
-            <span className="qmp-float-value">{t('landing.hero.chipAiValue')}</span>
-          </span>
-        </div>
+          <div className="qmp-preview-progress">
+            <div className="qmp-preview-track">
+              <span className="qmp-preview-fill" />
+            </div>
+            <span className="qmp-preview-progress-label">
+              {t('landing.hero.preview.progress', { done: 19, total: 24 })}
+            </span>
+          </div>
 
-        <div className="qmp-float qmp-float-c">
-          <span className="qmp-float-icon qmp-float-icon-cyan">
-            <GitBranch aria-hidden="true" />
-          </span>
-          <span className="qmp-float-text">
-            <span className="qmp-float-label">{t('landing.hero.chipTraceLabel')}</span>
-            <span className="qmp-float-value qmp-float-mono">{t('landing.hero.chipTraceValue')}</span>
-          </span>
+          <ul className="qmp-preview-rows">
+            {PREVIEW_ROWS.map((row) => (
+              <li key={row.id} className="qmp-preview-row">
+                <span className="qmp-preview-id">{row.id}</span>
+                <span className="qmp-preview-name">{t(row.titleKey)}</span>
+                <span className={`qmp-pill qmp-pill-${row.status}`}>{t(row.statusKey)}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
