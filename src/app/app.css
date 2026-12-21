@@ -1503,13 +1503,14 @@ html.dark .qmp-app {
   .qmp-app form .px-6 { padding-left: 1rem; padding-right: 1rem; }
   .qmp-app form > div { overflow: visible; }
   .qmp-app select { min-width: 0; max-width: 100%; }
-  .qmp-app table select { width: max-content; max-width: 10rem; min-height: 2rem; height: auto; }
+  .qmp-app table select { width: max-content; max-width: 8.5rem; min-height: 2rem; height: auto; }
   .qmp-app .qmp-menu { max-width: calc(100vw - 2rem); overflow-x: hidden; }
   .qmp-app form .qmp-menu li { overflow-wrap: anywhere; }
   @supports (appearance: base-select) {
     .qmp-app select,
     .qmp-app select::picker(select) { appearance: base-select; }
     .qmp-app select { overflow: hidden; }
+    .qmp-app select > button { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
     .qmp-app select selectedcontent {
       display: block;
       flex: 1 1 auto;
@@ -1534,7 +1535,7 @@ html.dark .qmp-app {
       overflow-x: hidden;
       overscroll-behavior: contain;
       position-area: block-end span-inline-start;
-      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --qmp-picker-viewport-end, --qmp-picker-viewport-start, --qmp-picker-viewport-end-above, --qmp-picker-viewport-start-above;
       margin-block: 0.25rem;
       padding: 0.25rem;
       border: 1px solid var(--app-border-strong);
@@ -1556,6 +1557,36 @@ html.dark .qmp-app {
       color: var(--app-accent-text);
       font-weight: 600;
     }
-    .qmp-app select::picker-icon { flex: 0 0 auto; margin-inline-start: 0.5rem; color: var(--app-muted); }
+    .qmp-app select::picker-icon { flex: 0 0 auto; margin-inline-start: auto; padding-inline-start: 0.5rem; color: var(--app-muted); }
   }
+}
+
+/* Referenced only by the mobile select picker above. */
+@position-try --qmp-picker-viewport-end {
+  position-area: none;
+  inset: auto;
+  inset-inline-end: 1rem;
+  inset-block-start: anchor(bottom);
+  margin-block: 0.25rem 0;
+}
+@position-try --qmp-picker-viewport-start {
+  position-area: none;
+  inset: auto;
+  inset-inline-start: 1rem;
+  inset-block-start: anchor(bottom);
+  margin-block: 0.25rem 0;
+}
+@position-try --qmp-picker-viewport-end-above {
+  position-area: none;
+  inset: auto;
+  inset-inline-end: 1rem;
+  inset-block-end: calc(100dvh - anchor(top));
+  margin-block: 0 0.25rem;
+}
+@position-try --qmp-picker-viewport-start-above {
+  position-area: none;
+  inset: auto;
+  inset-inline-start: 1rem;
+  inset-block-end: calc(100dvh - anchor(top));
+  margin-block: 0 0.25rem;
 }
