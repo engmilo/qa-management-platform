@@ -227,7 +227,7 @@ const generate = async () => {
                     {filteredReqs.map((r) => (<option key={r.id} value={r.id}>{r.label}</option>))}
                   </select>
                 </div>
-                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:ml-auto"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? tx('Generating...') : tx('Generate')}</button>
+                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? tx('Generating...') : tx('Generate')}</button>
               </div>
               {genError && (<p className="text-xs text-red-600 dark:text-red-400 mt-2">{genError}</p>)}
               {genMsg && (<p className="text-xs text-green-700 dark:text-green-400 mt-2">{genMsg}</p>)}
