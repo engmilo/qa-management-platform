@@ -2,18 +2,18 @@
 import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { ArrowLeft, Calendar } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
+import { DateField } from '@/components/ui/form-fields';
 
 type Project = { id: string; name: string; key: string };
 
 export default function NewMilestonePage() {
-  const { tx, locale } = useTranslation();
+  const { tx } = useTranslation();
   const router = useRouter();
-  const dateRef = useRef<HTMLInputElement>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [form, setForm] = useState({ project_id: '', name: '', description: '', status: 'planned', due_date: '' });
   const [saving, setSaving] = useState(false);
@@ -96,35 +96,7 @@ export default function NewMilestonePage() {
                         <option value="archived">{tx('Archived')}</option>
                       </select>
                     </div>
-                    <div>
-                      <label className={labelCls}>{tx('Due Date')}</label>
-                      <div className="relative min-w-0 w-full max-w-full overflow-hidden">
-                        <input
-                          type="text"
-                          readOnly
-                          value={form.due_date ? new Date(form.due_date + "T00:00:00").toLocaleDateString(locale === 'fi' ? 'fi-FI' : 'en-US', { month: "short", day: "numeric", year: "numeric" }) : ""}
-                          placeholder={tx('dd/mm/yyyy')}
-                          onClick={() => dateRef.current?.showPicker?.()}
-                          className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded pl-3 pr-10 py-2 text-sm cursor-pointer truncate"
-                        />
-                        <input
-                          ref={dateRef}
-                          type="date"
-                          value={form.due_date}
-                          onChange={(e) => setForm({ ...form, due_date: e.target.value })}
-                          aria-label={tx('Due Date')}
-                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                        />
-                        <button
-                          type="button"
-                          aria-label={tx('Open calendar')}
-                          onClick={() => dateRef.current?.showPicker?.()}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white dark:text-slate-300 dark:hover:text-white p-0.5"
-                        >
-                          <Calendar className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
+                    <DateField label="Due Date" labelClassName={labelCls} value={form.due_date} onChange={(v) => setForm({ ...form, due_date: v })} inputClassName="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded pl-3 pr-10 py-2 text-sm cursor-pointer" />
                   </div>
                   <div>
                     <label className={labelCls}>{tx('Description')}</label>

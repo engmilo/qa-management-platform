@@ -1502,14 +1502,23 @@ html.dark .qmp-app {
   .qmp-app form .p-6 { padding: 1rem; }
   .qmp-app form .px-6 { padding-left: 1rem; padding-right: 1rem; }
   .qmp-app form > div { overflow: visible; }
+  .qmp-app select { min-width: 0; max-width: 100%; }
+  .qmp-app .qmp-menu { max-width: calc(100vw - 2rem); overflow-x: hidden; }
+  .qmp-app form .qmp-menu li { overflow-wrap: anywhere; }
   @supports (appearance: base-select) {
     .qmp-app select,
     .qmp-app select::picker(select) { appearance: base-select; }
     .qmp-app select::picker(select) {
-      width: anchor-size(width);
-      max-width: calc(100vw - 2rem);
-      max-height: 16rem;
+      width: max-content;
+      min-width: min(anchor-size(width), calc(100vw - 2rem));
+      max-width: min(24rem, calc(100vw - 2rem));
+      max-height: min(16rem, calc(100dvh - 2rem));
       overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+      margin-block: 0.25rem;
       padding: 0.25rem;
       border: 1px solid var(--app-border-strong);
       border-radius: 0.75rem;
@@ -1520,10 +1529,15 @@ html.dark .qmp-app {
       font-size: 13px; line-height: 1.35;
       padding: 0.5rem 0.625rem; border-radius: 0.5rem;
       white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      text-align: left;
     }
+    .qmp-app select option::checkmark { display: none; }
     .qmp-app select option:checked {
       background-color: var(--app-accent-soft);
       color: var(--app-accent-text);
+      font-weight: 600;
     }
     .qmp-app select::picker-icon { color: var(--app-muted); }
   }
