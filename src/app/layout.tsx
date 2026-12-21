@@ -51,7 +51,7 @@ export default function RootLayout({
         <ThemeProvider>
           <ErrorBoundary><AuthProvider>{children}</AuthProvider></ErrorBoundary>
         </ThemeProvider>
-        <Toaster position="top-right" theme="system" toastOptions={{ className: "!bg-[#0a0d1c]/95 !border !border-white/10 !text-[#f5f6fc] !rounded-xl !shadow-2xl backdrop-blur-xl", style: { marginTop: '72px' } }} />
+        <Toaster position="top-right" theme="system" toastOptions={{ className: "!bg-[#0a0d1c]/95 !border !border-white/10 !text-[#f5f6fc] !rounded-xl !shadow-2xl backdrop-blur-xl", style: { marginTop: '4.5rem' } }} />
       </body>
     </html>
   );

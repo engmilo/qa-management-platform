@@ -131,7 +131,7 @@ export default function NewMilestonePage() {
                 </div>
               </div>
               <div className="mt-6 flex gap-2">
-                <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Creating...' : 'Create Milestone'}</button>
+                <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{saving ? 'Creating...' : 'Create Milestone'}</button>
                 <Link href="/milestones" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link>
               </div>
             </form>

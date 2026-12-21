@@ -65,7 +65,7 @@ export default function NewDefectPage() {
     finally { setSaving(false); }
   };
 
-  const inputCls = 'w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[13px] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-[#276fbf]';
+  const inputCls = 'w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-[#276fbf]';
   const selectCls = inputCls + ' dark:[color-scheme:dark]';
   const labelCls = 'block text-xs font-semibold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-slate-300';
 
@@ -106,13 +106,13 @@ export default function NewDefectPage() {
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <span className={labelCls + ' mb-0'}>Steps to Reproduce</span>
-                        <button type="button" onClick={() => setReproSteps([...reproSteps, ''])} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal px-2.5 py-1 rounded-xl text-[13px] leading-5 tracking-normal">+ Add Step</button>
+                        <button type="button" onClick={() => setReproSteps([...reproSteps, ''])} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal px-2.5 py-1 rounded-xl text-[0.8125rem] leading-5 tracking-normal">+ Add Step</button>
                       </div>
                       {reproSteps.map((step, i) => (
                         <div key={i} className="grid grid-cols-[2rem_1fr_auto] gap-2 mb-2 items-start">
                           <span className="text-xs font-normal pt-2">{i + 1}.</span>
                           <AutoGrowTextarea value={step} onChange={(e) => setReproSteps(reproSteps.map((x, j) => j === i ? e.target.value : x))} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={2} placeholder="Describe this step..." className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded font-normal px-2 py-1.5 text-xs text-slate-900 dark:text-white resize-none overflow-hidden" />
-                          <button type="button" onClick={() => { setStepToRemove(i); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[36px] whitespace-nowrap rounded-xl text-[13px] leading-5 tracking-normal">Remove</button>
+                          <button type="button" onClick={() => { setStepToRemove(i); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.25rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal">Remove</button>
                         </div>
                       ))}
                     </div>

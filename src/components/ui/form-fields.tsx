@@ -6,10 +6,10 @@ import Link from 'next/link';
 import { Calendar, ChevronDown } from 'lucide-react';
 
 export const inputCls =
-  'w-full h-9 rounded-[10px] border border-[var(--app-input-border)] bg-[var(--app-input-bg)] px-3 text-[13px] text-[var(--app-text)] shadow-[var(--app-inset)] placeholder:text-[var(--app-muted)] transition-colors hover:border-[var(--app-input-border-hover)] focus:outline-none focus:border-[var(--app-focus-border)] focus:ring-[3px] focus:ring-[var(--app-accent-ring)]';
+  'w-full h-9 rounded-[0.625rem] border border-[var(--app-input-border)] bg-[var(--app-input-bg)] px-3 text-[0.8125rem] text-[var(--app-text)] shadow-[var(--app-inset)] placeholder:text-[var(--app-muted)] transition-colors hover:border-[var(--app-input-border-hover)] focus:outline-none focus:border-[var(--app-focus-border)] focus:ring-[0.1875rem] focus:ring-[var(--app-accent-ring)]';
 
 export const labelCls =
-  'block text-[12.5px] font-medium text-[var(--app-text-2)] mb-1.5';
+  'block text-[0.78125rem] font-medium text-[var(--app-text-2)] mb-1.5';
 
 type Option = { value: string; label: string };
 
@@ -57,10 +57,10 @@ export function FormSelect({
         {open && (
           <ul className={`qmp-menu absolute z-50 left-0 right-0 ${dropUp ? 'bottom-full mb-1' : 'top-full mt-1'} max-h-60 overflow-y-auto p-1`}>
             {placeholder !== undefined && (
-              <li onClick={() => { onChange(''); setOpen(false); }} className="px-2.5 py-2 text-[13px] rounded-lg cursor-pointer text-[var(--app-muted)] hover:bg-[var(--app-hover)]">{placeholder}</li>
+              <li onClick={() => { onChange(''); setOpen(false); }} className="px-2.5 py-2 text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-muted)] hover:bg-[var(--app-hover)]">{placeholder}</li>
             )}
             {options.map((o) => (
-              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className={o.value === value ? "px-2.5 py-2 text-[13px] rounded-lg cursor-pointer bg-[var(--app-accent-soft)] text-[var(--app-accent-text)] font-medium" : "px-2.5 py-2 text-[13px] rounded-lg cursor-pointer text-[var(--app-text)] hover:bg-[var(--app-hover)]"}>{o.label}</li>
+              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className={o.value === value ? "px-2.5 py-2 text-[0.8125rem] rounded-lg cursor-pointer bg-[var(--app-accent-soft)] text-[var(--app-accent-text)] font-medium" : "px-2.5 py-2 text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-text)] hover:bg-[var(--app-hover)]"}>{o.label}</li>
             ))}
           </ul>
         )}

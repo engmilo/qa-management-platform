@@ -99,7 +99,7 @@ export default function TestSuitesTrashPage() {
                     <th className="px-4 py-2.5">Name</th>
                     <th className="px-4 py-2.5">Cases</th>
                     <th className="px-4 py-2.5">Deleted</th>
-                    <th className="w-[230px] whitespace-nowrap text-left px-4 py-2.5">Actions</th>
+                    <th className="w-[14.375rem] whitespace-nowrap text-left px-4 py-2.5">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -111,7 +111,7 @@ export default function TestSuitesTrashPage() {
                       <td className="text-left px-4 py-3">
                         <div className="flex gap-2 whitespace-nowrap justify-start">
                           <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
-                          <button onClick={() => { setSuiteToDelete(x); setShowPermanent(true); }} className="font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0 text-[13px] leading-5 tracking-normal">Delete forever</button>
+                          <button onClick={() => { setSuiteToDelete(x); setShowPermanent(true); }} className="font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal">Delete forever</button>
                         </div>
                       </td>
                     </tr>
@@ -129,7 +129,7 @@ export default function TestSuitesTrashPage() {
         </main>
       </div>
       {showPermanent && suiteToDelete && (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-[2px] p-4" onClick={() => { setShowPermanent(false); setSuiteToDelete(null); }}><div className="qmp-dialog w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}><div className="flex gap-3 text-[13px] leading-5 tracking-normal font-normal"><div className="qmp-dialog-icon" aria-hidden="true"><AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" /></div><div className="flex-1 min-w-0 text-[13px] leading-5 tracking-normal font-normal"><h3 className="qmp-dialog-title">Permanently delete this test suite?</h3><p className="qmp-dialog-message">This will permanently delete {suiteToDelete.name} and unlink its test cases. The test cases themselves are kept. This cannot be undone, even from Trash.</p></div></div><div className="flex gap-2 mt-5 justify-end text-[13px] leading-5 tracking-normal font-normal"><button onClick={() => { setShowPermanent(false); setSuiteToDelete(null); }} className="qmp-btn qmp-btn-secondary">Cancel</button><button onClick={doPermanentDelete} disabled={deleting} className="qmp-btn qmp-btn-danger">{deleting ? 'Deleting...' : 'Delete forever'}</button></div></div></div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-[0.125rem] p-4" onClick={() => { setShowPermanent(false); setSuiteToDelete(null); }}><div className="qmp-dialog w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}><div className="flex gap-3 text-[0.8125rem] leading-5 tracking-normal font-normal"><div className="qmp-dialog-icon" aria-hidden="true"><AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" /></div><div className="flex-1 min-w-0 text-[0.8125rem] leading-5 tracking-normal font-normal"><h3 className="qmp-dialog-title">Permanently delete this test suite?</h3><p className="qmp-dialog-message">This will permanently delete {suiteToDelete.name} and unlink its test cases. The test cases themselves are kept. This cannot be undone, even from Trash.</p></div></div><div className="flex gap-2 mt-5 justify-end text-[0.8125rem] leading-5 tracking-normal font-normal"><button onClick={() => { setShowPermanent(false); setSuiteToDelete(null); }} className="qmp-btn qmp-btn-secondary">Cancel</button><button onClick={doPermanentDelete} disabled={deleting} className="qmp-btn qmp-btn-danger">{deleting ? 'Deleting...' : 'Delete forever'}</button></div></div></div>
       )}
     </div>
   );

@@ -94,16 +94,16 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <h1 className="text-[var(--app-text)]">Dashboard</h1>
-              <p className="text-[13px] text-[var(--app-muted)] mt-1">Overview of your testing activity.</p>
+              <p className="text-[0.8125rem] text-[var(--app-muted)] mt-1">Overview of your testing activity.</p>
                 </div>
               </div>
               <div className="qmp-card p-8 text-center">
                 <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]">
                   <Building2 className="h-5 w-5" />
                 </div>
-                <h2 className="text-[15px] font-semibold text-[var(--app-text)]">Create your organization to start</h2>
-                <p className="mx-auto mt-2 max-w-lg text-[13px] leading-relaxed text-[var(--app-muted)]">An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.</p>
-                <p className="mt-4 text-[13px] font-medium text-[var(--app-accent-text)]">Use the Create Organization button in the top right header to create your organization.</p>
+                <h2 className="text-[0.9375rem] font-semibold text-[var(--app-text)]">Create your organization to start</h2>
+                <p className="mx-auto mt-2 max-w-lg text-[0.8125rem] leading-relaxed text-[var(--app-muted)]">An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.</p>
+                <p className="mt-4 text-[0.8125rem] font-medium text-[var(--app-accent-text)]">Use the Create Organization button in the top right header to create your organization.</p>
               </div>
             </div>
           </main>
@@ -127,7 +127,7 @@ export default function DashboardPage() {
                 </div>
               <div>
                 <h1 className="text-[var(--app-text)]">Dashboard</h1>
-              <p className="text-[13px] text-[var(--app-muted)] mt-1">Overview of your testing activity.</p>
+              <p className="text-[0.8125rem] text-[var(--app-muted)] mt-1">Overview of your testing activity.</p>
               </div>
             </div>
 
@@ -172,7 +172,7 @@ export default function DashboardPage() {
                   <span className="qmp-stat-label">Pass Rate</span>
                   <span className="qmp-stat-icon is-amber"><TrendingUp className="h-4 w-4" /></span>
                 </div>
-                <p className="qmp-stat-value">{loading ? '—' : d?.passRate === null ? <span className="text-[20px] text-[var(--app-muted)] font-medium tracking-normal">No data yet</span> : `${d?.passRate}%`}</p>
+                <p className="qmp-stat-value">{loading ? '—' : d?.passRate === null ? <span className="text-[1.25rem] text-[var(--app-muted)] font-medium tracking-normal">No data yet</span> : `${d?.passRate}%`}</p>
                 <p className="qmp-stat-meta">{loading ? '\u00a0' : `${d?.passed} passed · ${d?.failed} failed`}</p>
                 <p className="qmp-stat-meta !mt-1">{loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}</p>
                 <div className="qmp-progress"><span className={passColor} style={{ width: `${passPct}%` }} /></div>
@@ -204,7 +204,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="mt-5 pt-4 border-t border-[var(--app-border)]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[12.5px] font-medium text-[var(--app-text-2)]">Run progress</span>
+                    <span className="text-[0.78125rem] font-medium text-[var(--app-text-2)]">Run progress</span>
                     <span className="text-xs text-[var(--app-muted)]">{d ? `${runPct}%` : ''}</span>
                   </div>
                   <p className="text-xs text-[var(--app-muted)] mt-1">{d ? `${d.completedRuns} of ${d.testRuns} runs completed.` : ''}</p>

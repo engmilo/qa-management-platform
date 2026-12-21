@@ -12,7 +12,7 @@ export function showQMPToast(title: string, subtitle?: string) {
         Q
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] font-semibold leading-tight">{title}</div>
+        <div className="truncate text-[0.8125rem] font-semibold leading-tight">{title}</div>
         {subtitle && (
           <div className="truncate text-xs leading-tight text-[#959cbe]">{subtitle}</div>
         )}

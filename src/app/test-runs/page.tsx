@@ -61,7 +61,7 @@ export default function TestRunsPage() {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
             {testRunSaved && (
-              <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
+              <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[0.8125rem] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
                 Test Run saved
               </div>
             )}
@@ -78,26 +78,26 @@ export default function TestRunsPage() {
             </div>
               </div>
              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-             <Link href="/test-runs/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl py-2 min-h-[44px] min-w-[44px] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">+ New Test Run</Link>
-               <Link href="/test-runs/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal h-9 min-h-[40px] px-3 whitespace-nowrap shrink-0">Trash</Link>
+             <Link href="/test-runs/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">+ New Test Run</Link>
+               <Link href="/test-runs/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 min-h-[2.5rem] px-3 whitespace-nowrap shrink-0">Trash</Link>
              </div>
             </div>
 
             <div className="qmp-card p-3 mt-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-              <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px] sm:max-w-md">
+              <div className="relative flex-1 min-w-0 w-full sm:min-w-[13.75rem] sm:max-w-md">
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search run..."
                   aria-label="Search runs"
-                  className="w-full h-11 sm:h-9 px-3 text-base sm:text-[13px]"
+                  className="w-full h-11 sm:h-9 px-3 text-base sm:text-[0.8125rem]"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="Filter by status"
-                className="w-full sm:w-auto h-11 sm:h-9 px-3 text-base sm:text-[13px] sm:ml-auto"
+                className="w-full sm:w-auto h-11 sm:h-9 px-3 text-base sm:text-[0.8125rem] sm:ml-auto"
               >
                 <option value="">All Status</option>
                 <option value="completed">Completed</option>
@@ -106,7 +106,7 @@ export default function TestRunsPage() {
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
-              <table className="min-w-[640px] w-full text-sm font-normal lg:text-xs">
+              <table className="min-w-[40rem] w-full text-sm font-normal lg:text-xs">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
                     <th className="px-4 py-2.5">Run</th>
