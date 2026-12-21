@@ -1535,7 +1535,7 @@ html.dark .qmp-app {
       overflow-x: hidden;
       overscroll-behavior: contain;
       position-area: block-end span-inline-start;
-      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --qmp-picker-viewport-end, --qmp-picker-viewport-start, --qmp-picker-viewport-end-above, --qmp-picker-viewport-start-above;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
       margin-block: 0.25rem;
       padding: 0.25rem;
       border: 1px solid var(--app-border-strong);
@@ -1559,34 +1559,4 @@ html.dark .qmp-app {
     }
     .qmp-app select::picker-icon { flex: 0 0 auto; margin-inline-start: auto; padding-inline-start: 0.5rem; color: var(--app-muted); }
   }
-}
-
-/* Referenced only by the mobile select picker above. */
-@position-try --qmp-picker-viewport-end {
-  position-area: none;
-  inset: auto;
-  inset-inline-end: 1rem;
-  inset-block-start: anchor(bottom);
-  margin-block: 0.25rem 0;
-}
-@position-try --qmp-picker-viewport-start {
-  position-area: none;
-  inset: auto;
-  inset-inline-start: 1rem;
-  inset-block-start: anchor(bottom);
-  margin-block: 0.25rem 0;
-}
-@position-try --qmp-picker-viewport-end-above {
-  position-area: none;
-  inset: auto;
-  inset-inline-end: 1rem;
-  inset-block-end: calc(100dvh - anchor(top));
-  margin-block: 0 0.25rem;
-}
-@position-try --qmp-picker-viewport-start-above {
-  position-area: none;
-  inset: auto;
-  inset-inline-start: 1rem;
-  inset-block-end: calc(100dvh - anchor(top));
-  margin-block: 0 0.25rem;
 }

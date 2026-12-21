@@ -169,6 +169,7 @@ export default function TestCasesPage() {
                           disabled={savingId === c.id}
                           onChange={(e) => updateStatus(c.id, e.target.value)}
                           onClick={(e) => e.stopPropagation()}
+                          onFocus={(e) => { if (window.matchMedia('(max-width: 639px)').matches) e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
                           className={`text-xs font-normal rounded px-2 py-1 border border-transparent cursor-pointer ${statusBadge(c.status)} disabled:opacity-50`}
                         >
                           <option value="draft">{tx('Draft')}</option>
@@ -184,6 +185,7 @@ export default function TestCasesPage() {
                           disabled={savingId === c.id}
                           onChange={(e) => updateAutomation(c.id, e.target.value)}
                           onClick={(e) => e.stopPropagation()}
+                          onFocus={(e) => { if (window.matchMedia('(max-width: 639px)').matches) e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
                           className={`text-xs font-normal rounded px-2 py-1 border border-transparent cursor-pointer ${automationBadge(autoVal)} disabled:opacity-50`}
                         >
                           <option value="manual">{tx('Manual')}</option>
