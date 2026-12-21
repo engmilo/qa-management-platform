@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { ListChecks, PlayCircle, Bug, TrendingUp, Plus, ArrowRight, Activity, Building2 } from 'lucide-react';
+import { LayoutDashboard, ListChecks, PlayCircle, Bug, TrendingUp, Plus, ArrowRight, Activity, Building2 } from 'lucide-react';
 
 type Dash = {
   testCases: number;
@@ -88,8 +88,15 @@ export default function DashboardPage() {
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
           <main className="flex-1 overflow-y-auto p-4 sm:p-7">
             <div className="w-full max-w-2xl">
-              <h1 className="text-[var(--app-text)]">Dashboard</h1>
-              <p className="text-[13px] text-[var(--app-muted)] mt-1 mb-6">Overview of your testing activity.</p>
+              <div className="flex items-center gap-2.5 mb-6">
+                <div className="w-9 h-9 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border)] flex items-center justify-center shrink-0">
+                  <LayoutDashboard className="w-5 h-5 text-[var(--app-accent-text)]" />
+                </div>
+                <div>
+                  <h1 className="text-[var(--app-text)]">Dashboard</h1>
+              <p className="text-[13px] text-[var(--app-muted)] mt-1">Overview of your testing activity.</p>
+                </div>
+              </div>
               <div className="qmp-card p-8 text-center">
                 <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]">
                   <Building2 className="h-5 w-5" />
@@ -114,9 +121,14 @@ export default function DashboardPage() {
         <Header />
         <main className="flex-1 overflow-y-auto p-4 sm:p-7">
           <div className="w-full max-w-none">
-            <div className="mb-6">
-              <h1 className="text-[var(--app-text)]">Dashboard</h1>
+            <div className="flex items-center gap-2.5 mb-6">
+                <div className="w-9 h-9 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border)] flex items-center justify-center shrink-0">
+                  <LayoutDashboard className="w-5 h-5 text-[var(--app-accent-text)]" />
+                </div>
+              <div>
+                <h1 className="text-[var(--app-text)]">Dashboard</h1>
               <p className="text-[13px] text-[var(--app-muted)] mt-1">Overview of your testing activity.</p>
+              </div>
             </div>
 
             {/* Stat cards */}

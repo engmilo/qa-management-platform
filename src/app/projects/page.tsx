@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { Search } from 'lucide-react';
+import { Search, FolderKanban } from 'lucide-react';
 
 type Project = {
   id: string;
@@ -87,8 +87,15 @@ export default function ProjectsPage() {
             )}
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-start justify-between">
               <div className="min-w-0">
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Projects</h1>
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border)] flex items-center justify-center shrink-0">
+                    <FolderKanban className="w-5 h-5 text-[var(--app-accent-text)]" />
+                  </div>
+                  <div>
+                    <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Projects</h1>
                 <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your QA projects and track testing progress.</p>
+                  </div>
+                </div>
               </div>
               <div className="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-2 shrink-0 sm:ml-auto">
                 <Link href="/projects/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal flex items-center text-[13px] leading-5 tracking-normal">+ New Project</Link>
