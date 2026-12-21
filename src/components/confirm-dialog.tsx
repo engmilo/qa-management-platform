@@ -33,12 +33,12 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', c
             <p className="qmp-dialog-message">{message}</p>
           </div>
         </div>
-        <div className="px-6 pb-5 pt-1 flex flex-col-reverse sm:flex-row justify-end gap-2">
-          <button type="button" onClick={onCancel} disabled={deleting} className="qmp-btn qmp-btn-secondary qmp-btn-lg">
-            {cancelLabel}
-          </button>
+        <div className="px-6 pb-5 pt-1 flex flex-col sm:flex-row justify-end gap-2">
           <button type="button" onClick={onConfirm} disabled={deleting} className="qmp-btn qmp-btn-danger qmp-btn-lg">
             {deleting ? 'Deleting...' : confirmLabel}
+          </button>
+          <button type="button" onClick={onCancel} disabled={deleting} className="qmp-btn qmp-btn-secondary qmp-btn-lg">
+            {cancelLabel}
           </button>
         </div>
       </div>
