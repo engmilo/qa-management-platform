@@ -1439,6 +1439,8 @@
     "active": "active",
     "archived": "archived",
     "Coverage = Covered if at least 1 test case is linked via test_case_requirements. Defects = defects linked to that requirement, or to any of its linked test cases.": "Coverage = Covered if at least 1 test case is linked via test_case_requirements. Defects = defects linked to that requirement, or to any of its linked test cases.",
-    "Coverage = Covered if at least 1 test case is linked via test_case_requirements — same definition as Traceability.": "Coverage = Covered if at least 1 test case is linked via test_case_requirements — same definition as Traceability."
+    "Coverage = Covered if at least 1 test case is linked via test_case_requirements — same definition as Traceability.": "Coverage = Covered if at least 1 test case is linked via test_case_requirements — same definition as Traceability.",
+    "SUITES (OPTIONAL — EMPTY = NONE)": "SUITES (OPTIONAL — EMPTY = NONE)",
+    "TEST CASES (OPTIONAL — EMPTY = NONE)": "TEST CASES (OPTIONAL — EMPTY = NONE)"
   }
 }
