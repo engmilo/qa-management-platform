@@ -109,7 +109,7 @@ export default function TraceabilityPage() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-normal ${r.coverage === 'Covered' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`}>{r.coverage}</span>
+                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-normal ${r.coverage === 'Covered' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`}>{tx(r.coverage)}</span>
                       </td>
                     </tr>
                   ))}
@@ -119,7 +119,7 @@ export default function TraceabilityPage() {
                 </tbody>
               </table>
             </div>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-3">Coverage = Covered if at least 1 test case is linked via test_case_requirements. Defects = defects linked to that requirement, or to any of its linked test cases.</p>
+            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-3">{tx('Coverage = Covered if at least 1 test case is linked via test_case_requirements. Defects = defects linked to that requirement, or to any of its linked test cases.')}</p>
           </div>
         </main>
       </div>

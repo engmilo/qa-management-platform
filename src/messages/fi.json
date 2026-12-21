@@ -1433,6 +1433,12 @@
     "e.g. MBA, CRM, WEB": "esim. MBA, CRM, WEB",
     "e.g. Milo Haireche": "esim. Milo Haireche",
     "e.g. REQ-101": "esim. REQ-101",
-    "e.g. TC-001": "esim. TC-001"
+    "e.g. TC-001": "esim. TC-001",
+    "Not Covered": "Ei katettu",
+    "Not covered": "Ei katettu",
+    "active": "aktiivinen",
+    "archived": "arkistoitu",
+    "Coverage = Covered if at least 1 test case is linked via test_case_requirements. Defects = defects linked to that requirement, or to any of its linked test cases.": "Kattavuus = Katettu, jos vähintään 1 testitapaus on linkitetty test_case_requirements-taulun kautta. Virheet = tähän vaatimukseen tai sen linkitettyihin testitapauksiin linkitetyt virheet.",
+    "Coverage = Covered if at least 1 test case is linked via test_case_requirements — same definition as Traceability.": "Kattavuus = Katettu, jos vähintään 1 testitapaus on linkitetty test_case_requirements-taulun kautta — sama määritelmä kuin Jäljitettävyydessä."
   }
 }

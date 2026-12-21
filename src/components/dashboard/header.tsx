@@ -101,8 +101,8 @@ export function Header() {
         )}
         <HeaderLanguage />
         {pathname !== '/projects' && (
-          <Link href="/projects/new" className="qmp-btn qmp-btn-primary px-3 sm:px-3.5">
-            <Plus className="w-4 h-4 shrink-0" /> {tx('New Project')}
+          <Link href="/projects/new" aria-label={tx('New Project')} className="qmp-btn qmp-btn-primary px-2.5 sm:px-3.5">
+            <Plus className="w-4 h-4 shrink-0" /><span className="hidden sm:inline">{tx('New Project')}</span>
           </Link>
         )}
         <button type="button" onClick={toggleTheme} aria-label={tx('Toggle theme')} className="qmp-icon-btn">

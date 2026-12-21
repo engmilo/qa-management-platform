@@ -1433,6 +1433,12 @@
     "e.g. MBA, CRM, WEB": "e.g. MBA, CRM, WEB",
     "e.g. Milo Haireche": "e.g. Milo Haireche",
     "e.g. REQ-101": "e.g. REQ-101",
-    "e.g. TC-001": "e.g. TC-001"
+    "e.g. TC-001": "e.g. TC-001",
+    "Not Covered": "Not Covered",
+    "Not covered": "Not covered",
+    "active": "active",
+    "archived": "archived",
+    "Coverage = Covered if at least 1 test case is linked via test_case_requirements. Defects = defects linked to that requirement, or to any of its linked test cases.": "Coverage = Covered if at least 1 test case is linked via test_case_requirements. Defects = defects linked to that requirement, or to any of its linked test cases.",
+    "Coverage = Covered if at least 1 test case is linked via test_case_requirements — same definition as Traceability.": "Coverage = Covered if at least 1 test case is linked via test_case_requirements — same definition as Traceability."
   }
 }
