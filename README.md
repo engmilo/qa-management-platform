@@ -788,41 +788,48 @@ These are enforced across all pages — if you add a new page, follow them.
 
 ### Branding
 
-| Use | Color |
+| Use | Color (light / dark) |
 | --- | --- |
-| **Primary brand** | `#667eea` |
-| **Primary hover** | `#5a6fd6` |
-| **Secondary / light purple bg** | `#eef2ff` |
-| **Gradient** | `linear-gradient(135deg, #667eea 0%, #764ba2 100%)` |
-| **Semantic green** | Kept only for Passed / success / progress / Saved banner. Do not use green for generic primary buttons. |
+| **Primary brand (app)** | `#5b5cf0`, hover `#4c4de0`; accent text `#4f50e0` / `#a5b4fc` |
+| **Soft accent bg** | `#eef0ff` / `rgba(99, 102, 241, .16)` |
+| **Semantic green** | `#16a34a` — Passed / success / progress only. Do not use green for generic primary buttons. |
+| **Danger** | `#dc2626`, hover `#c11f1f` (dark `#ef4444`) |
+| **Warning** | `#d97706` |
 
-- All **New** buttons (Milestones through Defects: New Project, New Milestone, New Requirement, New Test Plan, New Suite, New Test Case, New Run, Report Defect) are **purple** `bg-[#667eea] hover:bg-[#5a6fd6]`. This includes old `bg-qa-blue` / `bg-qa-blueHover` classes — they were mapped to purple. Fix any `hover:hover` double-hover bug.
-- Auth + Landing + App use the same purple. No blue `#3B82F6` / `#276fbf` for primary actions.
+- Landing + auth use the flat dark palette `#05060f` / `#0a0d1c`, accent gradient `#5468f0 → #5d5cf0 → #6d4ae0`, soft indigo `#a5b4fc`, Inter + Plus Jakarta Sans; tokens live in `.qmp` (`landing.css`) and `.qauth` (`login.css`).
+- The authenticated app uses one shared design system: `src/app/app.css`, imported in `src/app/layout.tsx` after `globals.css`. Every authenticated `page.tsx` root carries the `.qmp-app` marker class.
+- Legacy Tailwind palettes (`#667eea`, `#276fbf`, `#182232`, …) are remapped by override blocks in `app.css` — new UI should use the `.qmp-*` classes / CSS variables instead of hardcoded colours.
+
+### App design system (`src/app/app.css`)
+
+- **Tokens** (CSS variables, light / dark): `--app-bg` `#f6f7fb` / `#0a0d16`; `--app-surface` `#fff` / `#111726`; `--app-surface-2` `#f8f9fc` / `#151c2c`; `--app-surface-3` `#eef1f6` / `#1c2537`; `--app-hover` `#f1f3f8` / `#1a2234`; `--app-border` `#e6e9f0` / `#1f293d`; `--app-border-strong` `#d5dae4` / `#2c3950`; `--app-text` `#0f172a` / `#e8ecf5`; `--app-text-2` `#3b4658` / `#bcc6d8`; `--app-muted` `#667085` / `#8b95ab`; `--app-accent` `#5b5cf0`; `--app-accent-hover` `#4c4de0`; `--app-accent-text` `#4f50e0` / `#a5b4fc`; `--app-accent-soft` `#eef0ff` / `rgba(99,102,241,.16)`; `--app-accent-ring`; `--app-success` `#16a34a`; `--app-danger` `#dc2626` / `#ef4444`; `--app-warning` `#d97706`; `--app-input-bg` `#fff` / `#0e1422`; `--app-sidebar-bg` `#fff` / `#0d121d`; plus `-soft` / `-text` / `-border` variants for semantic colours.
+- **Metrics**: card radius 12px, dialog radius 16px, control radius 8px, sidebar 240px, header 60px, base control font 13px, table font 13px.
+- **Components**: `.qmp-sidebar`, `.qmp-brand` / `-mark` / `-name` / `-sub`, `.qmp-nav` / `-label` / `-item` (+ `.is-active`) / `-footer` / `-version`, `.qmp-header`, `.qmp-btn` + `-primary` / `-secondary` / `-danger` / `-sm` / `-lg`, `.qmp-icon-btn`, `.qmp-pill`, `.qmp-avatar`, `.qmp-menu` / `-item` (+ `.is-danger`), `.qmp-card`, `.qmp-stat-card` / `-head` / `-label` / `-icon` / `-value` / `-meta` / `-foot`, `.qmp-progress`, `.qmp-section-title`, `.qmp-quick-link`, `.qmp-activity-row`, `.qmp-empty`, `.qmp-dialog` / `-icon` / `-title` / `-message`, `.qmp-input-bare`.
+- **Shared components already on the system**: `dashboard/sidebar.tsx`, `dashboard/header.tsx`, `ui/header-search.tsx`, `ui/header-language.tsx`, `ui/form-fields.tsx`, `ui/status-badge.tsx`, both `confirm-dialog.tsx` copies, `ui/qmp-toast.tsx`, `ui/button.tsx`, `ui/stats-card.tsx`, `ui/project-card.tsx`, `test-runs/step-execution-panel.tsx`.
+- **Cascade note**: `app.css` is unlayered, so its rules beat Tailwind layered utilities regardless of specificity; element-level rules use `:where(...)` to keep specificity at (0,1,0) so utility classes like `.bg-green-100` still win. Keep it that way when adding overrides.
+- **Base inputs** get `1px solid var(--app-border-strong)`, `--app-input-bg`, radius 8px, 13px text and an accent focus ring from `app.css`; header search uses `.qmp-input-bare` for the borderless look with no focus ring.
+- **Themes**: every token has a `.dark` value; verify new UI in both light and dark.
 
 ### Save / Create buttons
 
 | Page type | Pattern |
 | --- | --- |
-| **Detail** (`/x/[id]`) | **Save Changes** — full-width green `bg-green-600`, **outside** cards at page bottom, `mt-4`, `py-2.5`, `Saving...` while saving |
-| **New** (`/x/new`) | **Half/half, outside card:** `Create` / `Add X` (green, `flex-1`, 50%) + **Cancel** (border, `flex-1`, 50%, centered). `<form>` wraps card + buttons. Do **not** use `FormActions` (it renders small left-aligned buttons). |
-| **List** (`/x`) | **New X** — purple, top-right, `bg-[#667eea] hover:bg-[#5a6fd6]` |
+| **Detail** (`/x/[id]`) | **Save Changes** — `qmp-btn qmp-btn-primary`, outside cards at page bottom, `Saving...` while saving |
+| **New** (`/x/new`) | **Half/half, outside card:** `Create` / `Add X` (`qmp-btn qmp-btn-primary flex-1`) + **Cancel** (`qmp-btn qmp-btn-secondary flex-1`, centered). `<form>` wraps card + buttons. |
+| **List** (`/x`) | **New X** — `qmp-btn qmp-btn-primary`, top-right |
 
 ### Saved banner
 
 - **Inside** the top card, under the header, above the first field.
-- Subtle, **not** solid bright green:
-  ```
-  w-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs rounded px-3 py-2.5
-  Saved.
-  ```
-- Error banner is the red mirror: `bg-red-500/10 border-red-500/30 text-red-400`.
+- Subtle, **not** solid bright green: `bg-[var(--app-success-soft)] border border-[var(--app-success-border)] text-[var(--app-success-text)]` (legacy `bg-green-500/10 border-green-500/30 text-green-400` classes are mapped to the same tokens in `app.css`).
+- Error banner is the red mirror.
 - Auto-hides after 3s (`setTimeout(..., 3000)`).
 
 ### Breadcrumb + Title (detail pages)
 
 ```
-← Test Plans                    ← link, text-xs, purple `#667eea`, on its own line
-Production Readiness - P1 - Hardening   ← h1, text-lg font-bold, mt-2, outside card
+← Test Plans                    ← link, text-xs, accent, on its own line
+Production Readiness - P1 - Hardening   ← h1, normalized to 22px / 600 / -0.02em display, outside card
 [ Test Plan Details card ]      ← card header is "Test Plan Details", not the title again
 ```
 
@@ -844,39 +851,39 @@ Test Management for your team  ← text-sm text-white/80, centered
 
 | Action | Style |
 | --- | --- |
-| **Remove** (remove from suite / step / link) | Solid red, white text, just `Remove`, **no `x`**: `shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs px-3.5 py-2 rounded` |
-| **Delete** (delete entity) | Solid red button with Bin icon + `Delete` text: `bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs px-3 py-1.5 rounded` + `🗑` glyph |
-| **Confirm modals** | Warning icon (`!` in red circle) + title + explanation + **Cancel** (border) + **Delete / Remove** (solid red). Centered, `max-w-md`, `bg-black/50` overlay. |
+| **Remove** (remove from suite / step / link) | Solid red, white text, just `Remove`, **no `x`**: `qmp-btn qmp-btn-danger qmp-btn-sm` (legacy `bg-[#dc2626]` classes map to `--app-danger`) |
+| **Delete** (delete entity) | Solid red button with Bin icon + `Delete` text, `qmp-btn qmp-btn-danger qmp-btn-sm` |
+| **Confirm modals** | `.qmp-dialog`: warning icon (`.qmp-dialog-icon`) + title + explanation + **Cancel** (`qmp-btn-secondary`, first) + **Delete / Remove** (`qmp-btn-danger`, last). Centered, `max-w-md`, `bg-slate-950/45 backdrop-blur-[2px]` overlay. Escape, overlay click and Cancel all close. |
 
 ### Add Case / Add Step
 
-- **Add Case** / **Add Step**: Purple `bg-[#667eea] hover:bg-[#5a6fd6]`, white text, `text-xs px-2.5 py-1 rounded` (Add Step) / `px-3.5 py-2` (Add Case).
+- **Add Case** / **Add Step**: `qmp-btn qmp-btn-primary qmp-btn-sm` (or accent-mapped legacy purple), white text.
 - **STEPS gap:** Header row must be `flex justify-between items-center mb-2` (8px gap) — same on Test Cases / new and Defects / new. Missing `mb-2` makes `+ Add Step` sit flush on `Remove`.
 
 ### Inputs
 
-- `inputCls`: `text-xs bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full`
-- `labelCls`: `text-xs font-semibold text-slate-500 dark:text-slate-400`
+- Shared `Input` / `Select` / `Textarea` / `Field` in `src/components/ui/form-fields.tsx` — use these for new forms. Base `input`, `select`, `textarea` inside `.qmp-app` are also styled by `app.css` (13px, radius 8px, `--app-input-bg`, `--app-border-strong`, accent focus ring).
+- `labelCls`: `text-[13px] font-medium text-[var(--app-text-2)]`; required marker `*` in `--app-danger`.
 - Textareas: `resize-none overflow-hidden`, auto-grow via `onInput` (`height = auto; height = scrollHeight`), `rows=1..3` initial, no scrollbar.
-- Auth inputs: `border-[#d8dee4] bg-white rounded px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]`
+- Auth inputs: `border-[#d8dee4] bg-white rounded px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#667eea]` (auth pages keep `.qauth` styling).
 
 ### Cards / Layout
 
-- Page: `flex h-screen bg-[#f5f7f9] dark:bg-[#101622]` + `Sidebar` + `flex-1 flex flex-col overflow-hidden` + `Header` + `main flex-1 overflow-y-auto p-6`.
+- Page: `qmp-app flex h-screen bg-[#f5f7fb] dark:bg-[#101622]` (legacy roots) + `Sidebar` + `flex-1 flex flex-col overflow-hidden` + `Header` + `main flex-1 overflow-y-auto p-6`.
 - Content: `w-full mx-auto` (detail / new) or `w-full max-w-none` (list / reports).
-- Card: `bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] rounded-md overflow-hidden` (or `overflow-visible` where dropdowns need to escape).
-- Card header: `flex items-start justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700/50`, title `text-base font-bold`, subtitle `text-xs text-slate-500`.
+- Card: `.qmp-card` (`--app-surface`, 1px `--app-border`, radius 12px, subtle shadow). Legacy `bg-white dark:bg-[#182232] border ...` cards are remapped to the same tokens in `app.css`.
+- Card header: `flex items-start justify-between px-5 py-4 border-b border-[var(--app-border)]`, title `text-sm font-semibold`, subtitle `text-xs text-[var(--app-muted)]`.
 - Card body: `px-5 py-4 space-y-4` (detail) / `p-6 space-y-6` (new).
 - Auth card: `w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6`, title `text-base font-bold text-slate-900`, subtitle `text-xs text-slate-500`.
 - Landing: flat dark sections on `#05060f` with one accent colour; plain surfaces and a single raised preview panel — no glass cards, gradients, orbs or scroll animations.
 
 ### Font weights
 
-- Page titles (outside card): `text-lg font-bold` (700) — same as Test Plans, Test Suites, etc.
-- Card headers: `text-base font-bold`.
-- Labels: `text-xs font-semibold`.
-- Body / inputs: `text-xs font-normal`.
-- Do not use `font-medium` for titles — `font-bold` is the standard.
+- Page titles (outside card): normalized by `app.css` to 22px / 600 / -0.02em in the display face (Plus Jakarta Sans).
+- Card headers: `text-sm font-semibold` (600) or `text-base font-bold` on legacy pages.
+- Labels: `text-[13px] font-medium`.
+- Body / inputs: `13px` regular (`--app-text` / `--app-text-2`), muted secondary text `--app-muted`.
+- Do not use `font-medium` for page titles — 600/700 is the standard.
 
 ---
 
@@ -1012,8 +1019,8 @@ src/
 - Auth manual: Sign Up with weak password → should show red rule → strong password → green `Strong password ✓` → create → Sign In → Forgot Password → check Inbox + Spam → click link → Reset Password with weak password → blocked → strong → success → Sign In with new password.
 - Landing manual: Nav has Features / How it works anchors, language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); hero has Create an account (`/auth/signup`) + See how it works (`#how-it-works`) and the static test-run preview; What you can do has 4 plain items; How it works has 3 steps + closing Create an account CTA + Sign in link; footer has brand, links and copyright; anchors scroll under the sticky nav; language toggle reloads in Finnish (EN / FI copy); no horizontal scroll at 320–1440px; reduced-motion disables the hover transitions and smooth scroll; page stays dark with light root theme.
 - Auth pages manual (`/login`, `/auth/login`, `/auth/signup`, `/auth/forgot-password`): single-column layout with one QMP brand in the top bar, no marketing copy or preview card, card centred above the fold at 1280×720 (on short viewports Sign Up tightens spacing and field heights to fit the four fields without scrolling); show/hide password toggles work and update their labels; links keep the `?lang=<locale>` param (`Forgot password?`, `Create one`, `Create one` → `/auth/signup`, `Sign in` / `Return to sign in` → `/auth/login`); language toggle switches EN / FI copy and hrefs; invalid login shows the Sonner error toast; signup shows the red password rule / green `Strong password ✓`, rejects weak or mismatched passwords with a toast, and shows the confirmation panel (or lands on `/dashboard` with a session); forgot password shows the error toast on failure, and the success toast + confirmation panel + Spam note on success; pages stay dark in light root theme and have no horizontal scroll at 320–1440px; reduced-motion keeps everything visible with no animation.
-- Sidebar manual: QMP fits one line, Q logo `w-10 h-10`, no collapse button, dark mode white text.
-- Branding manual: All New buttons purple, Save green, Passed green, Delete red, Remove red.
+- Sidebar manual: QMP brand mark + name/subtitle, grouped nav (OVERVIEW / WORKSPACE / TEST DESIGN / EXECUTION / INSIGHTS) with clear `.is-active` state, footer QMP v1.0; mobile drawer opens from the header menu button, closes on Escape / overlay / navigation; dark mode readable.
+- App design-system manual: authenticated pages use `app.css` tokens — light and dark both readable; 22px page titles; 13px inputs/tables; accent primary buttons, secondary outline buttons, red destructive buttons; confirm dialogs use `.qmp-dialog` with Cancel first and Delete/Remove last; tables scroll horizontally inside their card on narrow widths without page-level horizontal scroll (390 / 768 / 1024 / 1440); header search dropdown, language menu, profile menu, and toasts styled consistently; no legacy `#667eea` bars or white-on-white headings.
 - Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
 
 ### Playwright specs (documented cases)
@@ -1049,13 +1056,14 @@ npx tsc --noEmit
   9. `/reports` with `QA Management Platform` shows `11 · 64%` (not `0%`).
   10. `/test-runs` with Project filter shows correct runs (UNION).
   11. `/test-suites/[id]` Save shows subtle Saved banner inside card, not solid green.
-  12. All New buttons are purple `#667eea`, Save is green, Delete / Remove are red.
+  12. All New buttons use the accent `#5b5cf0` primary style, Delete / Remove are red, and the app is readable in both light and dark themes.
 
 ---
 
 ## What Is Implemented
 
 - [x] Landing page simplification — calm flat dark page for small QA teams: hero ("Simple QA management for small teams") with static test-run preview, 4 plain "What you can do" items (Test cases, Test runs, Defects, Reports), 3 "How it works" steps with closing CTA, minimal footer; EN / FI copy; sticky flat nav with section anchors, language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); responsive 320–1440px; reduced-motion support; former animated landing (orbs, scroll reveals, 4-tab product tour, 4 card feature grid, 5-step workflow + AI strip) removed
+- [x] Authenticated app redesign (visual only) — shared design system in `src/app/app.css` scoped by `.qmp-app`; rewritten `globals.css`; new sidebar, header, search, language menu, form fields, status badges, confirm dialogs, toasts; redesigned dashboard, API keys settings, project/test-run filter bars, form action buttons, trash dialogs, step execution panel; light + dark tokens; responsive 390–1440px
 - [x] Login page redesign — shared dark single-column `LoginScreen` for `/login` and `/auth/login`: top bar with brand, back-to-home and language toggle; centred glass form card with show/hide password, loading state, forgot-password and sign-up links; EN / FI copy under `auth.login.*`; responsive 320–1440px; reduced-motion support; auth logic unchanged
 - [x] Sign Up and Forgot Password redesign — same dark `AuthShell` card layout as login: Sign Up with Full Name / Email / Password / Confirm Password, show/hide toggles, live password rules (red error / green `Strong password ✓`) and confirmation panel; Forgot Password with email field, Spam / Junk note, success toast + confirmation panel; EN / FI copy; responsive 320–1440px; auth behaviour unchanged
 - [x] Auth unification (Sign In / Sign Up wording, centered Q header on Reset / Update Password, `QA Management Platform / Test Management for your team`)

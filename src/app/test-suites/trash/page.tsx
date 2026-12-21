@@ -81,7 +81,7 @@ export default function TestSuitesTrashPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -99,7 +99,7 @@ export default function TestSuitesTrashPage() {
                     <th className="px-4 py-2.5">Name</th>
                     <th className="px-4 py-2.5">Cases</th>
                     <th className="px-4 py-2.5">Deleted</th>
-                    <th className="w-[230px] whitespace-nowrap text-left px-4 py-2.5">Actions</th>
+                    <th className="w-[14.375rem] whitespace-nowrap text-left px-4 py-2.5">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -111,7 +111,7 @@ export default function TestSuitesTrashPage() {
                       <td className="text-left px-4 py-3">
                         <div className="flex gap-2 whitespace-nowrap justify-start">
                           <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
-                          <button onClick={() => { setSuiteToDelete(x); setShowPermanent(true); }} className="font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0 text-[13px] leading-5 tracking-normal">Delete forever</button>
+                          <button onClick={() => { setSuiteToDelete(x); setShowPermanent(true); }} className="font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal">Delete forever</button>
                         </div>
                       </td>
                     </tr>
@@ -129,7 +129,7 @@ export default function TestSuitesTrashPage() {
         </main>
       </div>
       {showPermanent && suiteToDelete && (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => { setShowPermanent(false); setSuiteToDelete(null); }}><div className="bg-white dark:bg-[#182232] rounded-lg p-5 w-full max-w-md shadow-xl text-[13px] leading-5 tracking-normal font-normal" onClick={(e) => e.stopPropagation()}><div className="flex gap-3 text-[13px] leading-5 tracking-normal font-normal"><div className="shrink-0 w-10 h-10 rounded-full bg-red-500/15 flex items-center justify-center text-[13px] leading-5 tracking-normal font-normal" aria-hidden="true"><AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" /></div><div className="flex-1 min-w-0 text-[13px] leading-5 tracking-normal font-normal"><h3 className="text-slate-900 dark:text-white text-[13px] leading-5 tracking-normal font-semibold">Permanently delete this test suite?</h3><p className="text-slate-400 dark:text-slate-400 mt-1.5 text-[13px] leading-5 tracking-normal font-normal">This will permanently delete {suiteToDelete.name} and unlink its test cases. The test cases themselves are kept. This cannot be undone, even from Trash.</p></div></div><div className="flex gap-2 mt-5 justify-end text-[13px] leading-5 tracking-normal font-normal"><button onClick={doPermanentDelete} disabled={deleting} className="font-normal bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-md px-3.5 py-2 text-[13px] leading-5 tracking-normal">{deleting ? 'Deleting...' : 'Delete forever'}</button><button onClick={() => { setShowPermanent(false); setSuiteToDelete(null); }} className="font-normal border border-slate-300 dark:border-slate-600 rounded-md px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-700 text-[13px] leading-5 tracking-normal">Cancel</button></div></div></div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-[0.125rem] p-4" onClick={() => { setShowPermanent(false); setSuiteToDelete(null); }}><div className="qmp-dialog w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}><div className="flex gap-3 text-[0.8125rem] leading-5 tracking-normal font-normal"><div className="qmp-dialog-icon" aria-hidden="true"><AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" /></div><div className="flex-1 min-w-0 text-[0.8125rem] leading-5 tracking-normal font-normal"><h3 className="qmp-dialog-title">Permanently delete this test suite?</h3><p className="qmp-dialog-message">This will permanently delete {suiteToDelete.name} and unlink its test cases. The test cases themselves are kept. This cannot be undone, even from Trash.</p></div></div><div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end text-[0.8125rem] leading-5 tracking-normal font-normal"><button onClick={doPermanentDelete} disabled={deleting} className="qmp-btn qmp-btn-danger">{deleting ? 'Deleting...' : 'Delete forever'}</button><button onClick={() => { setShowPermanent(false); setSuiteToDelete(null); }} className="qmp-btn qmp-btn-secondary">Cancel</button></div></div></div>
       )}
     </div>
   );

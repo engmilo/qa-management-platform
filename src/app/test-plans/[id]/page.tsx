@@ -99,10 +99,10 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
   const inputCls = "text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full";
   const labelCls = "text-xs font-normal text-slate-500 dark:text-slate-400 uppercase tracking-wide";
 
-  if (loading) return (<div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
+  if (loading) return (<div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -121,7 +121,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{projectName(form.project_id)}{form.milestone_id ? ` · Milestone: ${releaseName(form.milestone_id)}` : ''}</p>
                 </div>
                 {/* FIX: Delete = solid red like Projects / Milestones / Requirements. Remove below stays plain red text. */}
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[13px] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>Move to Trash</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>Move to Trash</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
                 <div><label className={labelCls}>Title *</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls + ' mt-1'} /></div>
@@ -149,7 +149,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
-              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded px-3 h-10 min-h-[40px] whitespace-nowrap flex items-center justify-center lg:rounded-xl lg:h-9 lg:px-4 lg:text-[13px] lg:leading-5 lg:tracking-normal lg:border lg:border-[#667eea]">Create Run from Plan</Link></div>
+              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="qmp-btn qmp-btn-primary whitespace-nowrap">Create Run from Plan</Link></div>
               <div className="mt-3 space-y-2">
                 {runs.map((r: Run) => (
                   <div key={r.id} className="flex items-center justify-between border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
@@ -170,14 +170,14 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex-1 min-w-0 text-xs font-normal">{s.name} — <span className="text-slate-500">{s.description}</span></span>
                       {/* FIX 2: Remove stays plain red text, X left of Remove, no box — UNCHANGED */}
-                      <button onClick={() => { setSuiteToRemove(s); setShowRemove(true); }} className="inline-flex items-center gap-1 shrink-0 whitespace-nowrap bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[40px] rounded-xl justify-center text-[13px] leading-5 tracking-normal"><span>Remove</span></button>
+                      <button onClick={() => { setSuiteToRemove(s); setShowRemove(true); }} className="inline-flex items-center gap-1 shrink-0 whitespace-nowrap bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.5rem] rounded-xl justify-center text-[0.8125rem] leading-5 tracking-normal"><span>Remove</span></button>
                     </div>
                   </div>
                 ))}
                 {suites.length === 0 && <p className="text-xs font-normal text-slate-500">No suites linked to this plan.</p>}
               </div>
             </div>
-      <div className="mt-6 flex gap-2  text-[13px] leading-5 tracking-normal font-normal"><button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white font-normal py-2 rounded disabled:opacity-50 text-[13px] leading-5 tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button><Link href="/test-plans" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded text-[13px] leading-5 tracking-normal font-normal">Cancel</Link></div>
+      <div className="mt-6 flex gap-2  text-[0.8125rem] leading-5 tracking-normal font-normal"><button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? 'Saving...' : 'Save Changes'}</button><Link href="/test-plans" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link></div>
           </div>
         </main>
       </div>

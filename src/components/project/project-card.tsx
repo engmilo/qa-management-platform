@@ -11,37 +11,37 @@ interface ProjectCardProps {
 
 export function ProjectCard({ key, name, description, status, requirements, testCases, passRate }: ProjectCardProps) {
   return (
-    <div className="bg-secondary border border-border rounded-lg p-6 hover:border-primary/50 transition-colors">
-      <div className="flex items-start justify-between mb-4">
+    <div className="qmp-card p-5 hover:border-[var(--app-border-strong)] transition-colors">
+      <div className="flex items-start justify-between mb-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-mono text-muted-foreground">{key}</span>
-            <span className={`text-xs px-2 py-1 rounded ${
-              status === 'active' 
-                ? 'bg-green-500/20 text-green-400' 
-                : 'bg-gray-500/20 text-gray-400'
+            <span className="text-xs font-mono text-[var(--app-muted)]">{key}</span>
+            <span className={`text-[0.71875rem] font-medium px-2 py-0.5 rounded-md ${
+              status === 'active'
+                ? 'bg-[var(--app-success-soft)] text-[var(--app-success-text)]'
+                : 'bg-[var(--app-surface-3)] text-[var(--app-text-2)]'
             }`}>
               {status}
             </span>
           </div>
-          <h3 className="text-lg font-semibold text-foreground mt-2">{name}</h3>
+          <h3 className="text-base font-semibold text-[var(--app-text)] mt-2">{name}</h3>
         </div>
       </div>
-      
-      <p className="text-sm text-muted-foreground mb-4">{description}</p>
-      
-      <div className="space-y-2 text-sm">
+
+      <p className="text-[0.8125rem] text-[var(--app-muted)] mb-4">{description}</p>
+
+      <div className="space-y-2 text-[0.8125rem]">
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Requirements</span>
-          <span className="text-foreground">{requirements}</span>
+          <span className="text-[var(--app-muted)]">Requirements</span>
+          <span className="text-[var(--app-text)] font-medium">{requirements}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Test Cases</span>
-          <span className="text-foreground">{testCases}</span>
+          <span className="text-[var(--app-muted)]">Test Cases</span>
+          <span className="text-[var(--app-text)] font-medium">{testCases}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Pass Rate</span>
-          <span className="text-foreground">{passRate}%</span>
+          <span className="text-[var(--app-muted)]">Pass Rate</span>
+          <span className="text-[var(--app-text)] font-medium">{passRate}%</span>
         </div>
       </div>
     </div>

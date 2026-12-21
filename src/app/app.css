@@ -1,0 +1,1470 @@
+/* Desktop density: reproduce the 80% browser-zoom appearance at 100% zoom.
+   Scoped to authenticated pages (.qmp-app) and the lg layout where the
+   sidebar appears, so landing, auth, tablet, and mobile are unchanged.
+   All app sizing tokens are rem-based; px values in this file and in
+   arbitrary Tailwind classes were converted to rem equivalents, which are
+   pixel-identical at the mobile 16px root and 80% at this desktop root. */
+@media (min-width: 1024px) {
+  html:has(.qmp-app) {
+    font-size: 80%;
+  }
+}
+
+/* ==========================================================================
+   QMP App — authenticated workspace design system
+   Scoped under .qmp-app so the public landing (.qmp) and auth (.qauth) pages
+   are completely untouched.
+   ========================================================================== */
+
+.qmp-app {
+  --font-text: var(--font-app-sans), Inter, system-ui, sans-serif;
+  --font-display: var(--font-app-display), "Plus Jakarta Sans", Inter, sans-serif;
+  --app-bg: #edf0f8;
+  --app-surface: #ffffff;
+  --app-surface-2: #f7f8fd;
+  --app-surface-3: #e7ebf6;
+  --app-hover: #e9edf8;
+  --app-hover-strong: #dde4f3;
+  --app-border: #dbe1ee;
+  --app-border-strong: #c3cde0;
+  --app-text: #0f172a;
+  --app-text-2: #3b4658;
+  --app-muted: #5d6980;
+  --app-accent: #6065f0;
+  --app-accent-hover: #5055e6;
+  --app-accent-text: #4f54d8;
+  --app-accent-soft: #e8eaff;
+  --app-accent-ring: rgba(96, 101, 240, 0.20);
+  --app-accent-gradient: linear-gradient(135deg, #6065f0 0%, #7a5af8 100%);
+  --app-success: #16a34a;
+  --app-success-soft: #e9f8ef;
+  --app-success-text: #157f3b;
+  --app-success-border: #bfe8cf;
+  --app-danger: #dc2626;
+  --app-danger-hover: #c11f1f;
+  --app-danger-soft: #fdecec;
+  --app-danger-text: #b42318;
+  --app-danger-border: #f6c9c9;
+  --app-warning: #d97706;
+  --app-warning-soft: #fdf3e3;
+  --app-warning-text: #b45309;
+  --app-warning-border: #f5d9a8;
+  --app-input-bg: #ffffff;
+  --app-input-border: #c3cde0;
+  --app-input-border-hover: #aebbd4;
+  --app-focus-border: #6065f0;
+  --app-inset: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --app-sidebar-bg: rgba(255, 255, 255, 0.90);
+  --app-header-bg: rgba(247, 248, 253, 0.84);
+  --app-shadow-sm: 0 1px 0.125rem rgba(16, 24, 40, 0.05), 0 0.875rem 2.125rem -1.625rem rgba(79, 84, 216, 0.34);
+  --app-shadow-md: 0 1.125rem 2.625rem -1.5rem rgba(16, 24, 40, 0.22), 0 0.25rem 0.75rem -0.375rem rgba(16, 24, 40, 0.08);
+  --app-shadow-lg: 0 1.75rem 4rem -1.5rem rgba(16, 24, 40, 0.30), 0 0.5rem 1.25rem -0.5rem rgba(16, 24, 40, 0.12);
+  font-family: var(--font-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--app-text);
+  background-color: var(--app-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background-image: radial-gradient(56.25rem 32.5rem at 88% -12%, rgba(96, 101, 240, 0.12), transparent 62%), radial-gradient(47.5rem 30rem at -12% 110%, rgba(122, 90, 248, 0.08), transparent 60%);
+
+}
+
+html.dark .qmp-app {
+  --app-bg: #070912;
+  --app-surface: #10142a;
+  --app-surface-2: #141a33;
+  --app-surface-3: #1c2444;
+  --app-hover: #182040;
+  --app-hover-strong: #222c54;
+  --app-border: rgba(154, 166, 255, 0.15);
+  --app-border-strong: rgba(154, 166, 255, 0.26);
+  --app-text: #f5f6fc;
+  --app-text-2: #ccd2ea;
+  --app-muted: #a8afd1;
+  --app-accent: #6065f0;
+  --app-accent-hover: #7378ff;
+  --app-accent-text: #aeb3ff;
+  --app-accent-soft: rgba(96, 101, 240, 0.20);
+  --app-accent-ring: rgba(96, 101, 240, 0.32);
+  --app-accent-gradient: linear-gradient(135deg, #6065f0 0%, #7a5af8 100%);
+  --app-success: #22c55e;
+  --app-success-soft: rgba(34, 197, 94, 0.14);
+  --app-success-text: #86efac;
+  --app-success-border: rgba(34, 197, 94, 0.34);
+  --app-danger: #ef4444;
+  --app-danger-hover: #f87171;
+  --app-danger-soft: rgba(239, 68, 68, 0.14);
+  --app-danger-text: #fca5a5;
+  --app-danger-border: rgba(239, 68, 68, 0.34);
+  --app-warning: #f59e0b;
+  --app-warning-soft: rgba(245, 158, 11, 0.14);
+  --app-warning-text: #fcd34d;
+  --app-warning-border: rgba(245, 158, 11, 0.34);
+  --app-input-bg: rgba(255, 255, 255, 0.06);
+  --app-input-border: rgba(154, 166, 255, 0.18);
+  --app-input-border-hover: rgba(154, 166, 255, 0.30);
+  --app-focus-border: #6065f0;
+  --app-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --app-sidebar-bg: rgba(10, 13, 30, 0.90);
+  --app-header-bg: rgba(7, 9, 20, 0.84);
+  --app-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0.875rem 2.125rem -1.5rem rgba(0, 0, 0, 0.78);
+  --app-shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1.125rem 2.625rem -1.25rem rgba(0, 0, 0, 0.82);
+  --app-shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1.75rem 4rem -1.25rem rgba(0, 0, 0, 0.86);
+  color: var(--app-text);
+  background-color: var(--app-bg);
+  background-image: radial-gradient(62.5rem 35rem at 86% -14%, rgba(96, 101, 240, 0.30), transparent 62%), radial-gradient(51.25rem 32.5rem at 8% -8%, rgba(122, 90, 248, 0.18), transparent 60%), radial-gradient(47.5rem 32.5rem at 55% 115%, rgba(96, 101, 240, 0.10), transparent 62%);
+}
+
+/* --------------------------------------------------------------------------
+   Typography
+   -------------------------------------------------------------------------- */
+
+.qmp-app h1 {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.qmp-app h1[class*="text-[0.8125rem]"] {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.qmp-app h2,
+.qmp-app h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar
+   -------------------------------------------------------------------------- */
+
+.qmp-sidebar {
+  background-color: var(--app-sidebar-bg);
+  border-right: 1px solid var(--app-border);
+  backdrop-filter: blur(1.125rem) saturate(140%);
+  -webkit-backdrop-filter: blur(1.125rem) saturate(140%);
+}
+
+.qmp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  text-decoration: none;
+}
+.qmp-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 0.625rem;
+  background: var(--app-accent-gradient);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 0.625rem 1.5rem -0.625rem rgba(96,101,240,0.90);
+
+}
+.qmp-brand-name {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--app-text);
+  line-height: 1.2;
+}
+.qmp-brand-sub {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: var(--app-muted);
+  line-height: 1.3;
+}
+
+.qmp-nav {
+  padding: 0.875rem 0.75rem 1rem;
+  gap: 1.125rem;
+}
+.qmp-nav-label {
+  font-size: 0.65625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+  opacity: 1;
+  padding: 0 0.625rem;
+  margin-bottom: 0.375rem;
+}
+.qmp-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.375rem;
+  padding: 0 0.6875rem;
+  border-radius: 0.6875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--app-text-2);
+  text-decoration: none;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+.qmp-nav-item svg {
+  color: var(--app-muted);
+  transition: color 120ms ease;
+}
+.qmp-nav-item:hover {
+  background-color: var(--app-hover);
+  color: var(--app-text);
+  transform: translateX(0.125rem);
+
+}
+.qmp-nav-item:hover svg {
+  color: var(--app-text-2);
+}
+.qmp-nav-item.is-active {
+  background-color: rgba(96, 101, 240, 0.20);
+  color: var(--app-accent-text);
+  font-weight: 600;
+  box-shadow: inset 0.1875rem 0 0 #8b7cff, inset 0 0 0 1px rgba(139,146,255,0.38), 0 0.625rem 1.375rem -1rem rgba(96,101,240,0.85);
+  background-image: linear-gradient(90deg, rgba(96,101,240,0.26), rgba(122,90,248,0.13));
+
+}
+.qmp-nav-item.is-active svg {
+  color: var(--app-accent-text);
+}
+.qmp-nav-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--app-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--app-muted);
+}
+.qmp-nav-version {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--app-muted);
+  background-color: var(--app-surface-2);
+  border: 1px solid var(--app-border);
+  padding: 1px 0.4375rem;
+  border-radius: 999px;
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Header
+   -------------------------------------------------------------------------- */
+
+.qmp-header {
+  height: 3.75rem;
+  background-color: var(--app-header-bg);
+  backdrop-filter: blur(1rem) saturate(140%);
+  -webkit-backdrop-filter: blur(1rem) saturate(140%);
+  border-bottom: 1px solid var(--app-border);
+  box-shadow: 0 0.75rem 2rem -1.75rem rgba(0,0,0,0.80);
+
+}
+
+.qmp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, filter 120ms ease, transform 120ms ease;
+  cursor: pointer;
+}
+.qmp-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* Keep Tailwind responsive display utilities working on component classes */
+.qmp-btn.hidden,
+.qmp-pill.hidden,
+.qmp-icon-btn.hidden,
+.qmp-quick-link.hidden {
+  display: none;
+}
+@media (min-width: 640px) {
+  .qmp-btn.sm\:inline-flex,
+  .qmp-pill.sm\:inline-flex,
+  .qmp-icon-btn.sm\:inline-flex {
+    display: inline-flex;
+  }
+}
+@media (min-width: 1024px) {
+  .qmp-btn.lg\:hidden,
+  .qmp-pill.lg\:hidden,
+  .qmp-icon-btn.lg\:hidden {
+    display: none;
+  }
+}
+.qmp-btn-primary {
+  background-color: var(--app-accent);
+  background-image: var(--app-accent-gradient);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 0.875rem 1.875rem -0.875rem rgba(96,101,240,0.95);
+}
+.qmp-btn-primary:hover {
+  filter: brightness(1.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+
+}
+.qmp-btn-secondary {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border-strong);
+  color: var(--app-text-2);
+  box-shadow: var(--app-inset);
+}
+.qmp-btn-secondary:hover {
+  background-color: var(--app-hover);
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
+}
+.qmp-btn-danger {
+  background-color: var(--app-danger);
+  border: 1px solid var(--app-danger);
+  color: #ffffff;
+  box-shadow: var(--app-inset);
+}
+.qmp-btn-danger:hover {
+  background-color: var(--app-danger-hover);
+  border-color: var(--app-danger-hover);
+}
+.qmp-btn-sm {
+  height: 2rem;
+  padding: 0 0.6875rem;
+  font-size: 0.78125rem;
+}
+.qmp-btn-lg {
+  height: 2.5rem;
+  padding: 0 1rem;
+}
+
+.qmp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  border-radius: 0.625rem;
+  border: 1px solid transparent;
+  color: var(--app-text-2);
+  background: transparent;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  cursor: pointer;
+}
+.qmp-icon-btn:hover {
+  background-color: var(--app-hover);
+  color: var(--app-text);
+}
+
+.qmp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--app-border);
+  background-color: var(--app-surface-2);
+  color: var(--app-text-2);
+  font-size: 0.8125rem;
+  font-weight: 450;
+  text-decoration: none;
+  max-width: 11.875rem;
+  box-shadow: var(--app-inset);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.010));
+  border-color: var(--app-border-strong);
+
+}
+.qmp-pill:hover {
+  background-color: var(--app-hover);
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
+}
+.qmp-pill svg {
+  color: var(--app-muted);
+  flex-shrink: 0;
+}
+
+.qmp-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--app-accent-gradient);
+  color: #ffffff;
+  font-size: 0.71875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 0.125rem rgba(154,166,255,0.18), 0 0.625rem 1.375rem -0.75rem rgba(96,101,240,0.90);
+
+}
+
+.qmp-menu {
+  background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
+  border: 1px solid var(--app-border);
+  border-radius: 0.875rem;
+  box-shadow: var(--app-shadow-lg);
+  padding: 0.375rem;
+  backdrop-filter: blur(1.125rem) saturate(140%);
+  -webkit-backdrop-filter: blur(1.125rem) saturate(140%);
+  border-color: var(--app-border-strong);
+
+}
+.qmp-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 450;
+  color: var(--app-text-2);
+  text-align: left;
+  transition: background-color 100ms ease, color 100ms ease;
+  cursor: pointer;
+}
+.qmp-menu-item:hover {
+  background-color: var(--app-hover);
+  color: var(--app-text);
+}
+.qmp-menu-item.is-danger {
+  color: var(--app-danger-text);
+}
+.qmp-menu-item.is-danger:hover {
+  background-color: var(--app-danger-soft);
+  color: var(--app-danger-text);
+}
+
+/* --------------------------------------------------------------------------
+   Cards / dashboard
+   -------------------------------------------------------------------------- */
+
+.qmp-card {
+  background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012));
+  border: 1px solid var(--app-border);
+  border-radius: 1.125rem;
+  box-shadow: var(--app-shadow-sm);
+}
+
+.qmp-stat-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 11rem;
+  padding: 1.25rem;
+  background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012));
+  border: 1px solid var(--app-border);
+  border-radius: 1.125rem;
+  box-shadow: var(--app-shadow-sm);
+  text-decoration: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+.qmp-stat-card:hover {
+  border-color: rgba(139,146,255,0.45);
+  box-shadow: var(--app-shadow-md), 0 1.125rem 2.375rem -1.5rem rgba(96,101,240,0.55);
+  transform: translateY(-0.125rem);
+}
+.qmp-stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.qmp-stat-label {
+  font-size: 0.71875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+.qmp-stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 0.6875rem;
+  background-color: var(--app-accent-soft);
+  color: var(--app-accent-text);
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 0.75rem 1.5rem -1rem currentColor;
+
+}
+.qmp-stat-icon.is-green { background-color: var(--app-success-soft); color: var(--app-success-text); }
+.qmp-stat-icon.is-red { background-color: var(--app-danger-soft); color: var(--app-danger-text); }
+.qmp-stat-icon.is-amber { background-color: var(--app-warning-soft); color: var(--app-warning-text); }
+.qmp-stat-value {
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--app-text);
+  margin-top: 0.625rem;
+}
+.qmp-stat-meta {
+  font-size: 0.78125rem;
+  color: var(--app-muted);
+  margin-top: 0.375rem;
+  line-height: 1.45;
+}
+.qmp-stat-foot {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.78125rem;
+  font-weight: 500;
+  color: var(--app-accent-text);
+}
+.qmp-progress {
+  height: 0.4375rem;
+  border-radius: 999px;
+  background-color: var(--app-surface-3);
+  overflow: hidden;
+  margin-top: 0.75rem;
+  box-shadow: inset 0 0 0 1px var(--app-border);
+
+}
+.qmp-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--app-accent);
+  background-image: var(--app-accent-gradient);
+  box-shadow: 0 0 0.875rem rgba(96,101,240,0.45);
+
+}
+.qmp-progress > span.is-green { background-color: var(--app-success); }
+.qmp-progress > span.is-amber { background-color: var(--app-warning); }
+.qmp-progress > span.is-red { background-color: var(--app-danger); }
+
+.qmp-section-title {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--app-text);
+  margin: 0;
+  background-image: none;
+
+}
+
+.qmp-quick-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.8125rem 0.875rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--app-border);
+  background-color: var(--app-surface-2);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012));
+  color: var(--app-text-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: var(--app-inset);
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+.qmp-quick-link:hover {
+  border-color: rgba(139,146,255,0.42);
+  background-color: var(--app-hover);
+  color: var(--app-text);
+  box-shadow: 0 0.875rem 1.875rem -1.5rem rgba(96,101,240,0.65);
+  transform: translateX(0.125rem);
+
+}
+.qmp-quick-link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+  background-color: var(--app-accent-soft);
+  color: var(--app-accent-text);
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 0.75rem 1.5rem -1rem currentColor;
+
+}
+
+.qmp-activity-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--app-border);
+}
+.qmp-activity-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.qmp-activity-row:first-child { padding-top: 0; }
+.qmp-activity-type {
+  display: inline-block;
+  font-size: 0.65625rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--app-accent-text);
+  margin-bottom: 0.125rem;
+}
+.qmp-activity-title {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--app-text);
+  line-height: 1.4;
+}
+.qmp-activity-date {
+  font-size: 0.75rem;
+  color: var(--app-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+.qmp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1rem;
+  border-radius: 0.875rem;
+  border: 1px dashed var(--app-border-strong);
+  background-color: var(--app-surface-2);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012));
+  color: var(--app-muted);
+  font-size: 0.8125rem;
+}
+
+/* --------------------------------------------------------------------------
+   Dialogs
+   -------------------------------------------------------------------------- */
+
+.qmp-dialog {
+  background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012));
+  border: 1px solid var(--app-border);
+  border-radius: 1.25rem;
+  box-shadow: var(--app-shadow-lg);
+  backdrop-filter: blur(1.125rem) saturate(140%);
+  -webkit-backdrop-filter: blur(1.125rem) saturate(140%);
+}
+.qmp-dialog-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.875rem;
+  flex-shrink: 0;
+  background-color: var(--app-danger-soft);
+  border: 1px solid var(--app-danger-border);
+  color: var(--app-danger-text);
+}
+.qmp-dialog-title {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--app-text);
+  line-height: 1.35;
+}
+.qmp-dialog-message {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--app-muted);
+  margin-top: 0.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   Legacy utility overrides (old palette -> tokens)
+   -------------------------------------------------------------------------- */
+
+/* Surfaces */
+.qmp-app .bg-white,
+.dark .qmp-app .dark\:bg-\[\#182232\],
+.dark .qmp-app .dark\:bg-\[\#0F172A\],
+.dark .qmp-app .dark\:bg-\[\#141d28\],
+.dark .qmp-app .dark\:bg-\[\#1e2a3a\],
+.dark .qmp-app .dark\:bg-\[\#1a2639\],
+.dark .qmp-app .dark\:bg-\[\#1a2636\],
+.dark .qmp-app .dark\:bg-\[\#1e2a3d\] {
+  background-color: var(--app-surface);
+}
+.qmp-app .bg-qa-cardBg,
+.dark .qmp-app .dark\:bg-qa-cardBgDark {
+  background-color: var(--app-surface);
+}
+.qmp-app .bg-\[\#f8fafc\],
+.qmp-app .bg-slate-50,
+.qmp-app .bg-slate-50\/50,
+.qmp-app .bg-gray-50,
+.dark .qmp-app .dark\:bg-\[\#172739\],
+.dark .qmp-app .dark\:bg-\[\#1f2c3f\] {
+  background-color: var(--app-surface-2);
+}
+.qmp-app .bg-slate-100,
+.qmp-app .bg-slate-200,
+.qmp-app .bg-\[\#e2e8f0\],
+.qmp-app .bg-slate-300,
+.dark .qmp-app .dark\:bg-slate-700,
+.dark .qmp-app .dark\:bg-slate-800,
+.dark .qmp-app .dark\:bg-slate-600,
+.dark .qmp-app .dark\:bg-\[\#1E293B\],
+.dark .qmp-app .dark\:bg-\[\#28374d\] {
+  background-color: var(--app-surface-3);
+}
+.qmp-app .bg-\[\#eef2ff\] {
+  background-color: var(--app-accent-soft);
+}
+.qmp-app .bg-\[\#667eea\]\/10 {
+  background-color: var(--app-accent-soft);
+}
+.dark .qmp-app .dark\:bg-\[\#667eea\]\/40,
+.dark .qmp-app .dark\:bg-\[\#667eea\]\/20 {
+  background-color: var(--app-accent-soft);
+}
+.qmp-app .bg-slate-950,
+.qmp-app .bg-\[\#0B1220\],
+.dark .qmp-app .dark\:bg-\[\#0B1220\],
+.dark .qmp-app .dark\:bg-\[\#101622\] {
+  background-color: var(--app-input-bg);
+}
+
+/* Text */
+.qmp-app .text-slate-900,
+.qmp-app .text-slate-800,
+.qmp-app .text-slate-700,
+.qmp-app .text-\[\#1d2d3e\],
+.dark .qmp-app .dark\:text-white {
+  color: var(--app-text);
+}
+.qmp-app .text-slate-600,
+.dark .qmp-app .dark\:text-slate-200,
+.dark .qmp-app .dark\:text-slate-300 {
+  color: var(--app-text-2);
+}
+.qmp-app .text-slate-500,
+.qmp-app .text-slate-400,
+.qmp-app .text-\[\#6e7d8c\],
+.qmp-app .text-\[\#4f6174\],
+.dark .qmp-app .dark\:text-slate-400,
+.dark .qmp-app .dark\:text-slate-500 {
+  color: var(--app-muted);
+}
+.qmp-app .text-\[\#667eea\],
+.qmp-app .text-\[\#5a6fd6\],
+.qmp-app .text-\[\#276fbf\],
+.qmp-app .text-\[\#48a43f\],
+.qmp-app .text-\[\#3d8c36\],
+.qmp-app .text-\[\#7e22ce\],
+.qmp-app .text-blue-500,
+.qmp-app .text-blue-600,
+.qmp-app .text-blue-700,
+.qmp-app .text-indigo-600,
+.qmp-app .text-indigo-700,
+.qmp-app .text-violet-700,
+.qmp-app .text-purple-700,
+.qmp-app .text-teal-700,
+.qmp-app .text-cyan-700,
+.qmp-app .text-pink-700,
+.qmp-app .text-fuchsia-700,
+.qmp-app .text-sky-700,
+.dark .qmp-app .dark\:text-\[\#4da3ff\],
+.dark .qmp-app .dark\:text-\[\#a5b4fc\],
+.dark .qmp-app .dark\:text-\[\#8ea2ff\],
+.dark .qmp-app .dark\:text-blue-400,
+.dark .qmp-app .dark\:text-indigo-300,
+.dark .qmp-app .dark\:text-violet-300,
+.dark .qmp-app .dark\:text-purple-300,
+.dark .qmp-app .dark\:text-\[\#d3adf7\] {
+  color: var(--app-accent-text);
+}
+.qmp-app .text-red-600,
+.qmp-app .text-red-700,
+.qmp-app .text-red-800,
+.qmp-app .text-rose-600,
+.qmp-app .text-rose-700,
+.qmp-app .text-\[\#a94442\],
+.qmp-app .text-\[\#ff7875\],
+.dark .qmp-app .dark\:text-red-200,
+.dark .qmp-app .dark\:text-red-300,
+.dark .qmp-app .dark\:text-red-400,
+.dark .qmp-app .dark\:text-rose-300,
+.dark .qmp-app .dark\:text-rose-400,
+.dark .qmp-app .dark\:text-\[\#ff7875\] {
+  color: var(--app-danger-text);
+}
+.qmp-app .text-green-600,
+.qmp-app .text-green-700,
+.qmp-app .text-green-800,
+.qmp-app .text-emerald-600,
+.qmp-app .text-emerald-700,
+.qmp-app .text-emerald-800,
+.dark .qmp-app .dark\:text-green-200,
+.dark .qmp-app .dark\:text-green-300,
+.dark .qmp-app .dark\:text-green-400,
+.dark .qmp-app .dark\:text-emerald-300,
+.dark .qmp-app .dark\:text-emerald-400 {
+  color: var(--app-success-text);
+}
+.qmp-app .text-amber-600,
+.qmp-app .text-amber-700,
+.qmp-app .text-amber-800,
+.qmp-app .text-yellow-700,
+.qmp-app .text-yellow-800,
+.qmp-app .text-orange-600,
+.qmp-app .text-orange-700,
+.qmp-app .text-orange-800,
+.qmp-app .text-\[\#8a6d3b\],
+.dark .qmp-app .dark\:text-amber-200,
+.dark .qmp-app .dark\:text-amber-300,
+.dark .qmp-app .dark\:text-yellow-300,
+.dark .qmp-app .dark\:text-orange-300,
+.dark .qmp-app .dark\:text-\[\#faad14\] {
+  color: var(--app-warning-text);
+}
+
+/* Borders */
+.qmp-app .border-\[\#d8dee4\],
+.qmp-app .border-\[\#b6c2cf\],
+.qmp-app .border-qa-border,
+.qmp-app .border-qa-borderInput,
+.qmp-app .border-\[\#d2e3f5\],
+.qmp-app .border-slate-300,
+.qmp-app .border-gray-300,
+.dark .qmp-app .dark\:border-qa-borderDark,
+.dark .qmp-app .dark\:border-\[\#233f5d\] {
+  border-color: var(--app-border-strong);
+}
+.qmp-app .border-\[\#cbd5e1\],
+.qmp-app .border-\[\#e2e8f0\],
+.qmp-app .border-\[\#e9edf1\],
+.qmp-app .border-\[\#eef2f7\],
+.qmp-app .border-\[\#edf2f7\],
+.qmp-app .border-\[\#e5e9ec\],
+.qmp-app .border-slate-200,
+.qmp-app .border-slate-100,
+.qmp-app .border-gray-200,
+.dark .qmp-app .dark\:border-\[\#28374d\],
+.dark .qmp-app .dark\:border-\[\#1e293b\],
+.dark .qmp-app .dark\:border-\[\#1E293B\],
+.dark .qmp-app .dark\:border-\[\#1e293b\]\/60,
+.dark .qmp-app .dark\:border-\[\#222e3e\],
+.dark .qmp-app .dark\:border-slate-700,
+.dark .qmp-app .dark\:border-slate-700\/50,
+.dark .qmp-app .dark\:border-slate-700\/60,
+.dark .qmp-app .dark\:border-slate-600,
+.dark .qmp-app .dark\:border-slate-800 {
+  border-color: var(--app-border);
+}
+.qmp-app .border-transparent {
+  border-color: transparent;
+}
+.qmp-app .border-\[\#667eea\],
+.qmp-app .border-qa-primary {
+  border-color: var(--app-accent);
+}
+.qmp-app .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.qmp-app .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+.qmp-app .divide-\[\#e2e8f0\] > :not([hidden]) ~ :not([hidden]),
+.qmp-app .divide-\[\#edf2f7\] > :not([hidden]) ~ :not([hidden]),
+.dark .qmp-app .dark\:divide-\[\#28374d\] > :not([hidden]) ~ :not([hidden]),
+.dark .qmp-app .dark\:divide-\[\#222e3e\] > :not([hidden]) ~ :not([hidden]),
+.dark .qmp-app .dark\:divide-slate-700\/50 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--app-border);
+}
+
+/* Semantic soft backgrounds (banners, badges) */
+.qmp-app .bg-red-50,
+.qmp-app .bg-red-100,
+.qmp-app .bg-rose-100,
+.qmp-app .bg-\[\#f2dede\],
+.dark .qmp-app .dark\:bg-red-950\/40,
+.dark .qmp-app .dark\:bg-red-950\/30,
+.dark .qmp-app .dark\:bg-red-900\/40,
+.dark .qmp-app .dark\:bg-red-900\/30,
+.dark .qmp-app .dark\:bg-red-900\/20,
+.dark .qmp-app .dark\:bg-\[\#34161a\] {
+  background-color: var(--app-danger-soft);
+}
+.qmp-app .bg-green-50,
+.qmp-app .bg-green-100,
+.qmp-app .bg-emerald-50,
+.qmp-app .bg-emerald-100,
+.qmp-app .bg-\[\#dff0d8\],
+.dark .qmp-app .dark\:bg-green-950\/40,
+.dark .qmp-app .dark\:bg-green-950\/30,
+.dark .qmp-app .dark\:bg-green-900\/40,
+.dark .qmp-app .dark\:bg-green-900\/30,
+.dark .qmp-app .dark\:bg-green-900\/20 {
+  background-color: var(--app-success-soft);
+}
+.qmp-app .bg-amber-50,
+.qmp-app .bg-amber-100,
+.qmp-app .bg-yellow-50,
+.qmp-app .bg-yellow-100,
+.qmp-app .bg-orange-100,
+.qmp-app .bg-\[\#fcf8e3\],
+.dark .qmp-app .dark\:bg-amber-900\/40,
+.dark .qmp-app .dark\:bg-\[\#332711\] {
+  background-color: var(--app-warning-soft);
+}
+.qmp-app .bg-blue-50,
+.qmp-app .bg-blue-100,
+.qmp-app .bg-indigo-100,
+.qmp-app .bg-violet-100,
+.qmp-app .bg-purple-100,
+.qmp-app .bg-teal-100,
+.qmp-app .bg-cyan-100,
+.qmp-app .bg-pink-100,
+.qmp-app .bg-fuchsia-100,
+.qmp-app .bg-\[\#cfe6ff\],
+.qmp-app .bg-\[\#eef5fc\],
+.qmp-app .bg-\[\#eff6ff\],
+.dark .qmp-app .dark\:bg-blue-900\/40,
+.dark .qmp-app .dark\:bg-violet-900\/40,
+.dark .qmp-app .dark\:bg-purple-900\/40,
+.dark .qmp-app .dark\:bg-teal-900\/40,
+.dark .qmp-app .dark\:bg-cyan-900\/40,
+.dark .qmp-app .dark\:bg-pink-900\/40,
+.dark .qmp-app .dark\:bg-indigo-900\/40,
+.dark .qmp-app .dark\:bg-fuchsia-900\/40,
+.dark .qmp-app .dark\:bg-rose-900\/40,
+.dark .qmp-app .dark\:bg-\[\#281639\] {
+  background-color: var(--app-accent-soft);
+}
+.qmp-app .bg-red-200,
+.qmp-app .border-red-200,
+.qmp-app .border-red-300,
+.qmp-app .border-red-600,
+.dark .qmp-app .dark\:border-red-800,
+.dark .qmp-app .dark\:border-red-900,
+.dark .qmp-app .dark\:border-red-600 {
+  border-color: var(--app-danger-border);
+}
+.qmp-app .bg-green-200,
+.qmp-app .border-green-200,
+.qmp-app .border-green-300,
+.dark .qmp-app .dark\:border-green-800,
+.dark .qmp-app .dark\:border-green-900 {
+  border-color: var(--app-success-border);
+}
+.qmp-app .border-amber-200,
+.qmp-app .border-yellow-200,
+.qmp-app .border-orange-200,
+.dark .qmp-app .dark\:border-amber-800 {
+  border-color: var(--app-warning-border);
+}
+
+/* Accent / danger buttons and fills */
+.qmp-app .bg-\[\#667eea\],
+.qmp-app .bg-\[\#5a6fd6\],
+.qmp-app .bg-\[\#3B82F6\],
+.qmp-app .bg-\[\#2563EB\],
+.qmp-app .bg-qa-primary,
+.qmp-app .bg-qa-blue,
+.qmp-app .bg-blue-500,
+.qmp-app .bg-blue-600,
+.qmp-app .bg-blue-700,
+.qmp-app .bg-\[\#48a43f\],
+.qmp-app .bg-\[\#3c8b34\],
+.qmp-app .bg-\[\#276fbf\] {
+  background-color: var(--app-accent);
+  border-color: var(--app-accent);
+}
+.qmp-app .bg-\[\#667eea\]\/40 {
+  background-color: var(--app-accent);
+}
+.qmp-app .hover\:bg-\[\#5a6fd6\]:hover,
+.qmp-app .hover\:bg-\[\#667eea\]:hover,
+.qmp-app .hover\:bg-qa-primaryHover:hover,
+.qmp-app .hover\:bg-blue-500:hover,
+.qmp-app .hover\:bg-blue-600:hover,
+.qmp-app .hover\:bg-blue-700:hover {
+  background-color: var(--app-accent-hover);
+  border-color: var(--app-accent-hover);
+}
+.qmp-app .bg-red-600,
+.qmp-app .bg-\[\#dc2626\],
+.qmp-app .bg-\[\#b91c1c\],
+.qmp-app .bg-\[\#a94442\],
+.dark .qmp-app .dark\:bg-red-600 {
+  background-color: var(--app-danger);
+  border-color: var(--app-danger);
+}
+.qmp-app .hover\:bg-red-700:hover,
+.qmp-app .hover\:bg-\[\#b91c1c\]:hover,
+.qmp-app .active\:bg-red-800:active,
+.dark .qmp-app .dark\:hover\:bg-red-700:hover {
+  background-color: var(--app-danger-hover);
+  border-color: var(--app-danger-hover);
+}
+.qmp-app .bg-qa-primaryActive {
+  background-color: var(--app-accent-hover);
+}
+.qmp-app .bg-green-500,
+.qmp-app .bg-\[\#22c55e\] {
+  background-color: var(--app-success);
+}
+.qmp-app .bg-yellow-400,
+.qmp-app .bg-yellow-500,
+.qmp-app .bg-amber-500,
+.qmp-app .bg-amber-600 {
+  background-color: var(--app-warning);
+}
+
+/* Hover backgrounds */
+.qmp-app .hover\:bg-slate-50:hover,
+.qmp-app .hover\:bg-slate-100:hover,
+.qmp-app .hover\:bg-\[\#e2e8f0\]:hover,
+.qmp-app .hover\:bg-qa-cardBg:hover,
+.qmp-app .hover\:bg-\[\#f5f7f9\]:hover,
+.dark .qmp-app .dark\:hover\:bg-\[\#28374d\]:hover,
+.dark .qmp-app .dark\:hover\:bg-\[\#28374d\]\/70:hover,
+.dark .qmp-app .dark\:hover\:bg-\[\#28374d\]\/50:hover,
+.dark .qmp-app .dark\:hover\:bg-\[\#1E293B\]:hover,
+.dark .qmp-app .dark\:hover\:bg-\[\#1E293B\]\/50:hover,
+.dark .qmp-app .dark\:hover\:bg-\[\#1E293B\]\/60:hover,
+.dark .qmp-app .dark\:hover\:bg-slate-700:hover,
+.dark .qmp-app .dark\:hover\:bg-slate-800:hover,
+.dark .qmp-app .dark\:hover\:bg-white\/5:hover,
+.dark .qmp-app .dark\:hover\:bg-white\/10:hover {
+  background-color: var(--app-hover);
+}
+.qmp-app .hover\:bg-slate-200:hover,
+.qmp-app .hover\:bg-slate-300:hover,
+.dark .qmp-app .dark\:hover\:bg-slate-600:hover {
+  background-color: var(--app-hover-strong);
+}
+.qmp-app .hover\:bg-red-50:hover,
+.qmp-app .hover\:bg-rose-50:hover,
+.dark .qmp-app .dark\:hover\:bg-red-950\/40:hover,
+.dark .qmp-app .dark\:hover\:bg-rose-950\/20:hover {
+  background-color: var(--app-danger-soft);
+}
+.qmp-app .hover\:bg-amber-600:hover {
+  background-color: var(--app-warning);
+}
+.qmp-app .hover\:text-\[\#5a6fd6\]:hover,
+.qmp-app .hover\:text-qa-textTitle:hover,
+.qmp-app .hover\:text-slate-900:hover,
+.dark .qmp-app .dark\:hover\:text-white:hover {
+  color: var(--app-text);
+}
+
+/* Focus rings */
+.qmp-app .focus\:border-\[\#276fbf\]:focus,
+.qmp-app .focus\:border-\[\#667eea\]:focus,
+.qmp-app .focus\:border-blue-500:focus,
+.qmp-app .focus\:border-qa-primary:focus {
+  border-color: var(--app-accent);
+}
+.qmp-app .focus\:ring-\[\#276fbf\]:focus,
+.qmp-app .focus\:ring-\[\#667eea\]:focus,
+.qmp-app .focus\:ring-\[\#667eea\]\/40:focus,
+.qmp-app .focus\:ring-blue-500:focus,
+.qmp-app .focus\:ring-qa-primary:focus {
+  --tw-ring-color: var(--app-accent-ring);
+}
+.qmp-app .focus\:ring-qa-primary:focus {
+  --tw-ring-color: var(--app-accent-ring);
+  --tw-ring-offset-color: var(--app-surface);
+}
+
+/* Placeholders */
+.qmp-app ::placeholder {
+  color: var(--app-muted);
+  opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   Base form controls
+   -------------------------------------------------------------------------- */
+
+.qmp-app :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"])),
+.qmp-app :where(select),
+.qmp-app :where(textarea) {
+  font-family: var(--font-text);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--app-text);
+  background-color: var(--app-input-bg);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--app-input-border);
+  border-radius: 0.625rem;
+  box-shadow: var(--app-inset);
+  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.qmp-app :where(input, select, textarea):hover {
+  border-color: var(--app-input-border-hover);
+}
+.qmp-app .qmp-input-bare,
+.qmp-app .qmp-input-bare:focus {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+.qmp-app :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"])):focus,
+.qmp-app :where(select):focus,
+.qmp-app :where(textarea):focus {
+  outline: none;
+  border-color: var(--app-focus-border);
+  box-shadow: 0 0 0 0.1875rem var(--app-accent-ring);
+}
+.qmp-app .qmp-input-bare:focus {
+  outline: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.qmp-app select option {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+}
+.qmp-app input[type="checkbox"],
+.qmp-app input[type="radio"] {
+  accent-color: var(--app-accent);
+}
+.qmp-app textarea {
+  resize: vertical;
+}
+
+/* --------------------------------------------------------------------------
+   Tables
+   -------------------------------------------------------------------------- */
+
+.qmp-app table {
+  font-size: 0.8125rem;
+}
+.qmp-app thead th {
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  color: var(--app-muted);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Scrollbars
+   -------------------------------------------------------------------------- */
+
+.qmp-app * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border-strong) transparent;
+}
+.qmp-app ::-webkit-scrollbar {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+.qmp-app ::-webkit-scrollbar-thumb {
+  background-color: var(--app-border-strong);
+  border-radius: 999px;
+  border: 0.1875rem solid transparent;
+  background-clip: content-box;
+}
+.qmp-app ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.qmp-app ::selection {
+  background-color: rgba(96, 101, 240, 0.38);
+  color: #ffffff;
+}
+.qmp-app :where(a, button):focus-visible {
+  outline: 0.125rem solid var(--app-accent);
+  outline-offset: 0.125rem;
+}
+.qmp-app tbody tr {
+  transition: background-color 120ms ease;
+}
+.qmp-app ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--app-hover-strong);
+}
+
+/* QMP authenticated legacy overrides */
+.qmp-app {
+  font-family: Inter, ui-sans-system, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.qmp-app ::selection { background: rgba(96, 101, 240, 0.35); }
+.qmp-app :where(a, button, [role="button"]):focus-visible {
+  outline: 0.125rem solid var(--app-accent-ring);
+  outline-offset: 0.125rem;
+}
+
+/* Legacy card, panel, menu and input surfaces */
+.qmp-app .bg-white.dark\:bg-\[\#182232\],
+.qmp-app .bg-white.rounded-md.shadow-sm,
+.qmp-app .bg-secondary {
+  background-color: var(--app-surface);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.012) 42%);
+}
+.qmp-app .bg-white.dark\:bg-\[\#101622\],
+.qmp-app .bg-background {
+  background-color: var(--app-input-bg);
+  background-image: none;
+}
+.dark .qmp-app .dark\:bg-\[\#182232\] { background-color: var(--app-surface); }
+.dark .qmp-app .dark\:bg-\[\#101622\] { background-color: var(--app-input-bg); }
+.qmp-app .bg-slate-50,
+.qmp-app .bg-gray-50,
+.dark .qmp-app .dark\:bg-\[\#1a2639\] {
+  background-color: var(--app-surface-2, var(--app-surface-3));
+}
+.qmp-app .bg-slate-100,
+.qmp-app .bg-gray-100,
+.qmp-app span.bg-white { background-color: var(--app-surface-3); }
+.qmp-app span.bg-white {
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+.qmp-app .bg-slate-200,
+.qmp-app .bg-gray-200 { background-color: var(--app-border-strong); }
+.qmp-app .bg-slate-500 { background-color: #646b8a; }
+.qmp-app .border-slate-500 { border-color: #646b8a; }
+.qmp-app .bg-slate-800 { background-color: #232946; }
+
+/* Legacy borders and dividers */
+.qmp-app .border-\[\#d8dee4\],
+.qmp-app .border-\[\#cbd5e1\],
+.qmp-app .border-\[\#eef2f7\],
+.qmp-app .border-slate-100,
+.qmp-app .border-slate-200,
+.qmp-app .border-gray-100,
+.qmp-app .border-gray-200,
+.qmp-app .border-border { border-color: var(--app-border); }
+.dark .qmp-app .dark\:border-\[\#28374d\],
+.dark .qmp-app .dark\:border-slate-700 { border-color: var(--app-border); }
+.qmp-app .border-slate-300,
+.qmp-app .border-gray-300 { border-color: var(--app-border-strong); }
+.qmp-app .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.qmp-app .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+.qmp-app .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+.qmp-app .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+.qmp-app .dark\:divide-\[\#28374d\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--app-border);
+}
+
+/* Legacy text */
+.qmp-app .text-slate-900,
+.qmp-app .text-slate-800,
+.qmp-app .text-gray-900,
+.qmp-app .text-gray-800,
+.qmp-app .text-foreground,
+.qmp-app .text-slate-900.dark\:text-white,
+.qmp-app .text-slate-800.dark\:text-slate-200 { color: var(--app-text); }
+.qmp-app .text-slate-700,
+.qmp-app .text-slate-600,
+.qmp-app .text-gray-700,
+.qmp-app .text-gray-600,
+.qmp-app .text-slate-700.dark\:text-slate-200,
+.qmp-app .text-slate-700.dark\:text-slate-300 { color: var(--app-text-2); }
+.qmp-app .text-slate-500,
+.qmp-app .text-slate-400,
+.qmp-app .text-gray-500,
+.qmp-app .text-gray-400,
+.qmp-app .text-muted-foreground,
+.qmp-app .text-slate-500.dark\:text-slate-400 { color: var(--app-muted); }
+.dark .qmp-app .dark\:text-slate-200 { color: var(--app-text); }
+.dark .qmp-app .dark\:text-slate-300 { color: var(--app-text-2); }
+.dark .qmp-app .dark\:text-slate-400 { color: var(--app-muted); }
+.qmp-app .placeholder\:text-slate-400::placeholder,
+.qmp-app .placeholder\:text-gray-400::placeholder { color: var(--app-muted); }
+.qmp-app .hover\:text-slate-900:hover,
+.qmp-app .hover\:text-gray-900:hover { color: var(--app-text); }
+.dark .qmp-app .dark\:hover\:text-white:hover { color: var(--app-text); }
+
+/* Legacy hover surfaces */
+.qmp-app .hover\:bg-slate-50:hover,
+.qmp-app .hover\:bg-slate-100:hover,
+.qmp-app .hover\:bg-gray-50:hover,
+.qmp-app .hover\:bg-gray-100:hover,
+.qmp-app .hover\:bg-muted:hover {
+  background-color: var(--app-hover);
+  background-image: none;
+}
+.dark .qmp-app .dark\:hover\:bg-\[\#1e2a3a\]:hover,
+.dark .qmp-app .dark\:hover\:bg-slate-800:hover { background-color: var(--app-hover); }
+
+/* Legacy primary and accent colors */
+.qmp-app .bg-\[\#667eea\],
+.qmp-app .bg-primary,
+.qmp-app .bg-qa-primary,
+.qmp-app .bg-\[\#48a43f\],
+.qmp-app .bg-qa-blue,
+.qmp-app .bg-\[\#3B82F6\] {
+  background-color: #6065f0;
+  background-image: linear-gradient(135deg, #6065f0, #7a5af8);
+}
+.qmp-app .hover\:bg-\[\#5a6fd6\]:hover,
+.qmp-app .hover\:bg-primary\/90:hover,
+.qmp-app .hover\:bg-qa-primaryHover:hover,
+.qmp-app .hover\:bg-\[\#3d8c36\]:hover,
+.qmp-app .hover\:bg-qa-blueHover:hover,
+.qmp-app .hover\:bg-\[\#2563EB\]:hover {
+  background-color: #6a6ff5;
+  background-image: linear-gradient(135deg, #6a6ff5, #8466ff);
+}
+.qmp-app .bg-\[\#667eea\]\/10 {
+  background-color: var(--app-accent-soft);
+  background-image: none;
+}
+.qmp-app .text-\[\#667eea\],
+.qmp-app .text-primary,
+.qmp-app .text-qa-primary,
+.qmp-app .text-\[\#276fbf\] { color: var(--app-accent-text); }
+.dark .qmp-app .dark\:text-\[\#a5b4fc\] { color: var(--app-accent-text); }
+.qmp-app .focus\:border-\[\#276fbf\]:focus { border-color: var(--app-focus-border); }
+.qmp-app .focus\:ring-\[\#276fbf\]:focus,
+.qmp-app .focus\:ring-primary:focus,
+.qmp-app .focus\:ring-qa-primary:focus,
+.qmp-app .focus\:ring-slate-300:focus { --tw-ring-color: var(--app-accent-ring); }
+.qmp-app .shadow-\[\#667eea\]\/20 { --tw-shadow-color: rgba(96, 101, 240, 0.32); }
+
+/* Legacy semantic soft colors */
+.qmp-app .bg-blue-50,
+.qmp-app .bg-indigo-50,
+.qmp-app .bg-violet-50,
+.qmp-app .bg-purple-50,
+.qmp-app .bg-teal-50,
+.qmp-app .bg-cyan-50 { background-color: var(--app-accent-soft); }
+.qmp-app .bg-green-50,
+.qmp-app .bg-emerald-50 { background-color: var(--app-success-soft); }
+.qmp-app .bg-red-50,
+.qmp-app .bg-rose-50 { background-color: var(--app-danger-soft); }
+.qmp-app .bg-amber-50,
+.qmp-app .bg-yellow-50,
+.qmp-app .bg-orange-50 { background-color: var(--app-warning-soft); }
+.dark .qmp-app .dark\:bg-blue-950\/40,
+.dark .qmp-app .dark\:bg-purple-950\/40 { background-color: var(--app-accent-soft); }
+.dark .qmp-app .dark\:bg-green-950\/40 { background-color: var(--app-success-soft); }
+.dark .qmp-app .dark\:bg-red-950\/40 { background-color: var(--app-danger-soft); }
+.dark .qmp-app .dark\:bg-amber-950\/40 { background-color: var(--app-warning-soft); }
+.qmp-app .text-blue-600,
+.qmp-app .text-blue-700,
+.qmp-app .text-indigo-600,
+.qmp-app .text-indigo-700,
+.qmp-app .text-violet-600,
+.qmp-app .text-violet-700,
+.qmp-app .text-purple-600,
+.qmp-app .text-purple-700,
+.qmp-app .text-teal-600,
+.qmp-app .text-teal-700,
+.qmp-app .text-cyan-600,
+.qmp-app .text-cyan-700 { color: var(--app-accent-text); }
+.qmp-app .text-green-500,
+.qmp-app .text-green-600,
+.qmp-app .text-green-700,
+.qmp-app .text-emerald-600,
+.qmp-app .text-emerald-700 { color: var(--app-success-text); }
+.qmp-app .text-red-600,
+.qmp-app .text-red-700,
+.qmp-app .text-rose-600,
+.qmp-app .text-rose-700,
+.qmp-app .text-red-600.dark\:text-red-400 { color: var(--app-danger-text); }
+.qmp-app .text-amber-600,
+.qmp-app .text-amber-700,
+.qmp-app .text-yellow-600,
+.qmp-app .text-yellow-700,
+.qmp-app .text-orange-600,
+.qmp-app .text-orange-700 { color: var(--app-warning-text); }
+.qmp-app .border-blue-200,
+.qmp-app .border-indigo-200,
+.qmp-app .border-violet-200,
+.qmp-app .border-purple-200 {
+  border-color: color-mix(in srgb, var(--app-accent-text) 32%, transparent);
+}
+.qmp-app .border-green-200,
+.qmp-app .border-emerald-200 {
+  border-color: color-mix(in srgb, var(--app-success-text) 32%, transparent);
+}
+.qmp-app .border-red-200,
+.qmp-app .border-rose-200 {
+  border-color: color-mix(in srgb, var(--app-danger-text) 32%, transparent);
+}
+.qmp-app .border-amber-200,
+.qmp-app .border-yellow-200,
+.qmp-app .border-orange-200 {
+  border-color: color-mix(in srgb, var(--app-warning-text) 32%, transparent);
+}
+.qmp-app .bg-red-600 { background-color: var(--app-danger); }
+.qmp-app .hover\:bg-red-700:hover { background-color: var(--app-danger-hover); }
+.qmp-app .hover\:text-red-600:hover { color: var(--app-danger-text); }
+.qmp-app .hover\:bg-red-50:hover { background-color: var(--app-danger-soft); }
+.dark .qmp-app .dark\:hover\:bg-red-950\/40:hover { background-color: var(--app-danger-soft); }
+
+/* Shared overlay, shadow and radius treatment */
+.qmp-app .bg-black\/50,
+.qmp-app .bg-black\/60,
+.qmp-app .bg-slate-950\/45,
+.qmp-app .bg-slate-950\/50 {
+  background-color: rgba(5, 6, 15, 0.68);
+  backdrop-filter: blur(0.375rem) saturate(130%);
+  -webkit-backdrop-filter: blur(0.375rem) saturate(130%);
+}
+.qmp-app .shadow-sm,
+.dark .qmp-app .dark\:shadow-none {
+  box-shadow: var(--app-shadow-sm);
+}
+.qmp-app .shadow-md {
+  box-shadow: 0 0.75rem 1.75rem -1.125rem rgba(2,4,12,0.42), 0 0.125rem 0.5rem rgba(2,4,12,0.14);
+}
+.qmp-app .shadow-lg {
+  box-shadow: 0 1.25rem 2.75rem -1.25rem rgba(2,4,12,0.52), 0 0.25rem 0.875rem rgba(2,4,12,0.18);
+}
+.qmp-app .shadow-xl,
+.qmp-app .shadow-2xl {
+  box-shadow: 0 1.5rem 3.5rem -1.5rem rgba(2,4,12,0.58), 0 0.375rem 1.125rem rgba(2,4,12,0.20);
+}
+.qmp-app .bg-\[\#667eea\].shadow-lg {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0.625rem 1.5rem -0.875rem rgba(91,92,240,0.75);
+}
+.qmp-app .rounded-md { border-radius: 0.875rem; }
+.qmp-app .rounded-lg { border-radius: 0.6875rem; }
+.qmp-app .rounded-lg.shadow-sm,
+.qmp-app .rounded-lg.shadow-xl,
+.qmp-app .bg-secondary.rounded-lg { border-radius: 0.875rem; }
+.qmp-app :where(button, a).rounded { border-radius: 0.625rem; }
+.qmp-app :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: 0.625rem;
+}
+.qmp-app input[type="checkbox"],
+.qmp-app input[type="radio"],
+.qmp-app input[type="range"] { accent-color: #6065f0; }
+
+/* Stronger authenticated visual pass */
+.qmp-app.bg-\[\#f5f7f9\] { background-color: var(--app-bg); }
+.dark .qmp-app.dark\:bg-\[\#101622\] { background-color: transparent; }
+.qmp-app thead { background-color: var(--app-surface-2); }
+.qmp-app tbody tr { transition: background-color 120ms ease; }
+.qmp-app tbody tr:hover { background-color: var(--app-hover); }

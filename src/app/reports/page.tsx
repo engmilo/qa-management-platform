@@ -115,7 +115,7 @@ export default function ReportsPage() {
   const statusColor = (s: string) => { const v = s.toLowerCase(); if (v === 'open') return 'bg-red-500'; if (v.includes('progress')) return 'bg-yellow-400'; if (v === 'fixed' || v === 'closed' || v === 'resolved') return 'bg-green-500'; return 'bg-slate-400'; };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />

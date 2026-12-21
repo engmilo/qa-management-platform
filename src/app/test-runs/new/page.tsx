@@ -186,7 +186,7 @@ export default function NewTestRunPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -230,10 +230,10 @@ export default function NewTestRunPage() {
                     placeholder={plansLoading ? 'Loading test plans...' : plansError ? 'No test plans found' : 'Select a test plan'}
                   />
                   {plansError && !plansLoading && (
-                    <p className="text- text-amber-600 dark:text-amber-400 -mt-2">{plansError}</p>
+                    <p className="text-xs text-amber-600 dark:text-amber-400 -mt-2">{plansError}</p>
                   )}
                   {!plansLoading && plansForProject.length > 0 && (
-                    <p className="text- text-slate-500 dark:text-slate-400 -mt-2">{plansForProject.length} plan(s) loaded</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 -mt-2">{plansForProject.length} plan(s) loaded</p>
                   )}
 
                   <div>
@@ -247,7 +247,7 @@ export default function NewTestRunPage() {
                         </label>
                       ))}
                     </div>
-                    {selectedSuites.length > 0 && <p className="text- text-slate-500 dark:text-slate-400 mt-1">{selectedSuites.length} suite(s) selected</p>}
+                    {selectedSuites.length > 0 && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{selectedSuites.length} suite(s) selected</p>}
                   </div>
 
                   <div>
@@ -261,7 +261,7 @@ export default function NewTestRunPage() {
                         </label>
                       ))}
                     </div>
-                    {selectedCases.length > 0 && <p className="text- text-slate-500 dark:text-slate-400 mt-1">{selectedCases.length} case(s) selected</p>}
+                    {selectedCases.length > 0 && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{selectedCases.length} case(s) selected</p>}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -279,9 +279,9 @@ export default function NewTestRunPage() {
                 </div>
               </div>
 
-              <div className="flex gap-3 mt-6">
-                <button type="submit" disabled={saving} className="flex-1 text-xs font-normal bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2.5 rounded-xl disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Creating...' : 'Create Test Run'}</button>
-                <Link href="/test-runs" className="flex-1 text-center text-xs font-normal border border-qa-borderInput dark:border-qa-borderDark bg-qa-cardBg dark:bg-qa-cardBgDark text-slate-700 dark:text-slate-200 rounded-xl px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center justify-center lg:text-[13px] lg:leading-5 lg:tracking-normal">
+              <div className="flex gap-2 mt-4">
+                <button type="submit" disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? 'Creating...' : 'Create Test Run'}</button>
+                <Link href="/test-runs" className="qmp-btn qmp-btn-secondary flex-1">
   Cancel
 </Link>
               </div>

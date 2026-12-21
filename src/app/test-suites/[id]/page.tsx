@@ -22,7 +22,7 @@ const TrashIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /></svg>
 );
 // Remove EXACT like Test Cases detail: solid red, white text, just Remove, no x
-const removeSolidBtn = "text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[40px] whitespace-nowrap shrink-0 flex items-center justify-center";
+const removeSolidBtn = "text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[2.5rem] whitespace-nowrap shrink-0 flex items-center justify-center";
 // Saved banner EXACT like Project Details: subtle dark green tint, thin green border, green text, inside card
 const savedBannerCls = "w-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-normal rounded px-3 py-2.5";
 const errorBannerCls = "w-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-normal rounded px-3 py-2.5";
@@ -127,10 +127,10 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
   const inputCls = "text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full";
   const labelCls = "text-xs font-semibold text-slate-500 dark:text-slate-400";
 
-  if (loading) return (<div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
+  if (loading) return (<div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -144,7 +144,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">Test Suite Details</h2>
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{cases.length} test case(s)</p>
                 </div>
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[40px] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[13px] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>Move to Trash</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>Move to Trash</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
                 {savedFlash && <div className={savedBannerCls}>Saved.</div>}
@@ -157,7 +157,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               <h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Cases in this Suite</h2>
               <div className="flex gap-2 mt-3">
                 <select value={selected} onChange={(e) => setSelected(e.target.value)} className={inputCls + ' flex-1'}><option value="">Select a test case to add...</option>{allCases.map((c: TestCase) => (<option key={c.id} value={String(c.id)}>{c.case_key ?? c.code} - {c.title}</option>))}</select>
-                <button onClick={addCase} className="font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[40px] whitespace-nowrap shrink-0 flex items-center justify-center text-[13px] leading-5 tracking-normal">Add Case</button>
+                <button onClick={addCase} className="font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[2.5rem] whitespace-nowrap shrink-0 flex items-center justify-center text-[0.8125rem] leading-5 tracking-normal">Add Case</button>
               </div>
               <div className="mt-3 space-y-2">
                 {cases.map((c: TestCase) => (
@@ -170,8 +170,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="mt-6 flex gap-2">
-  <button onClick={save} disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[13px] lg:leading-5 lg:tracking-normal">{saving ? 'Saving...' : 'Save Changes'}</button>
-  <Link href="/test-suites" className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded-xl text-[13px] leading-5 tracking-normal font-normal">Cancel</Link>
+  <button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? 'Saving...' : 'Save Changes'}</button>
+  <Link href="/test-suites" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link>
 </div>
           </div>
         </main>
@@ -189,8 +189,8 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-              <button onClick={doDelete} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl border border-red-600 px-3.5 py-2.5 min-h-[44px] text-[13px] leading-5 tracking-normal order-1 sm:order-1">Move to Trash</button>
-       <button onClick={() => setShowDelete(false)} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700 text-[13px] leading-5 tracking-normal order-2 sm:order-2">Cancel</button>
+              <button onClick={doDelete} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl border border-red-600 px-3.5 py-2.5 min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-1">Move to Trash</button>
+       <button onClick={() => setShowDelete(false)} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[2.75rem] hover:bg-slate-50 dark:hover:bg-slate-700 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-2">Cancel</button>
             </div>
           </div>
         </div>
@@ -203,13 +203,13 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
                 <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-[13px] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">Remove this test case from the suite?</h3>
-                <p className="text-[13px] leading-5 tracking-normal font-normal text-slate-400 dark:text-slate-400 mt-1.5 leading-5">This will remove {caseToRemove.case_key ?? caseToRemove.code} - {caseToRemove.title} from this suite. The test case itself is kept, you can add it back later.</p>
+                <h3 className="text-[0.8125rem] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">Remove this test case from the suite?</h3>
+                <p className="text-[0.8125rem] leading-5 tracking-normal font-normal text-slate-400 dark:text-slate-400 mt-1.5 leading-5">This will remove {caseToRemove.case_key ?? caseToRemove.code} - {caseToRemove.title} from this suite. The test case itself is kept, you can add it back later.</p>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-       <button onClick={doRemove} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[44px] text-[13px] leading-5 tracking-normal order-1 sm:order-1">Remove case</button>
-       <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-slate-700 h-9 text-[13px] leading-5 tracking-normal order-2 sm:order-2">Cancel</button>
+       <button onClick={doRemove} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-1">Remove case</button>
+       <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[2.75rem] hover:bg-slate-50 dark:hover:bg-slate-700 h-9 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-2">Cancel</button>
             </div>
           </div>
         </div>

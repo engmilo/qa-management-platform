@@ -6,30 +6,26 @@
    QA Platform Design Tokens - UI Consistency
    ========================================== */
 :root {
-  --qa-primary: #667eea;
-  --qa-primary-hover: #5a6fd6;
-  --qa-secondary: #eef2ff;
-  --qa-border: #d8dee4;
-  --qa-border-dark: #28374d;
+  --qa-primary: #5b5cf0;
+  --qa-primary-hover: #4c4de0;
+  --qa-secondary: #eef0ff;
+  --qa-border: #e4e7ef;
+  --qa-border-dark: #1e2739;
   --qa-muted: #64748b;
   --qa-muted-foreground: #64748b;
-  --qa-light-bg: #f8f9fa;
-  --qa-card-bg: white;
-  --qa-card-bg-dark: #0f172a;
+  --qa-light-bg: #f6f7fb;
+  --qa-card-bg: #ffffff;
+  --qa-card-bg-dark: #111725;
   color-scheme: light;
 }
 
 html {
-  --qa-primary: #667eea;
-  --qa-primary-hover: #5a6fd6;
-  --qa-secondary: #eef2ff;
-  --qa-border: #d8dee4;
-  --qa-border-dark: #28374d;
+  --qa-primary: #5b5cf0;
+  --qa-primary-hover: #4c4de0;
+  --qa-secondary: #eef0ff;
+  --qa-border: #e4e7ef;
+  --qa-border-dark: #1e2739;
   --qa-muted: #64748b;
-}
-
-.dark {
-  color-scheme: dark;
 }
 
 .dark {
@@ -37,29 +33,15 @@ html {
 }
 
 body {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 14px;
-  line-height: 1.42857143;
+  font-family: var(--font-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .dark select,
 .dark input,
 .dark textarea {
   color-scheme: dark;
-  color: #f1f5f9;
-  background-color: #101622;
-  border-color: #28374d;
-}
-
-.dark input::placeholder,
-.dark textarea::placeholder {
-  color: #94a3b8;
-  opacity: 1;
-}
-
-.dark option {
-  background-color: #ffffff;
-  color: #111827;
 }
 
 /* --- CALENDAR FIX: hide browser's invisible icon, we draw our own in the page --- */
@@ -83,207 +65,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .dark input[type="date"]::-webkit-datetime-edit-month-field,
 .dark input[type="date"]::-webkit-datetime-edit-day-field,
 .dark input[type="date"]::-webkit-datetime-edit-year-field {
-  color: #f1f5f9;
-}
-/* LIGHT-MODE BORDER VISIBILITY FIX — light mode only, dark mode untouched */
-html:not(.dark) {
-  --border-light: #cbd5e1;
-  --border-strong: #b6c2cf;
+  color: inherit;
 }
 
-html:not(.dark) .bg-white {
-  border-color: #cbd5e1 !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
-}
-
-html:not(.dark) .border-slate-100,
-html:not(.dark) .border-slate-200,
-html:not(.dark) .border-gray-100,
-html:not(.dark) .border-gray-200,
-html:not(.dark) .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-html:not(.dark) .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #cbd5e1 !important;
-}
-
-html:not(.dark) table,
-html:not(.dark) thead,
-html:not(.dark) tbody,
-html:not(.dark) tr,
-html:not(.dark) th,
-html:not(.dark) td {
-  border-color: #cbd5e1 !important;
-}
-
-html:not(.dark) tbody tr {
-  border-bottom: 1px solid #e2e8f0;
-}
-
-html:not(.dark) input,
-html:not(.dark) select,
-html:not(.dark) textarea {
-  border-color: #b6c2cf !important;
-}
-
-html:not(.dark) input:focus,
-html:not(.dark) select:focus,
-html:not(.dark) textarea:focus {
-  border-color: #276fbf !important;
-  box-shadow: 0 0 0 2px rgba(39, 111, 191, 0.15);
-}
-
-html:not(.dark) aside,
-html:not(.dark) header {
-  border-color: #cbd5e1 !important;
-}
-
-html:not(.dark) .bg-slate-100 {
-  background-color: #e2e8f0 !important;
-}
-/* GLOBAL DARK-MODE LOADING FIX — paste at END of globals.css */
-/* Fixes white flash on Projects, Milestones, Requirements, Test Plans, */
-/* Test Suites, Test Cases, Defects, Reports. Dashboard / Test Runs / */
-/* Traceability / AI Assistant / Settings already had dark: variants. */
-html.dark .bg-white {
-  background-color: #182232 !important;
-  border-color: #28374d !important;
-  color: #e2e8f0 !important;
-}
-html.dark .bg-\[\#f5f7f9\] {
-  background-color: #101622 !important;
-}
-html.dark .bg-\[\#f8fafc\] {
-  background-color: #141d28 !important;
-  border-color: #28374d !important;
-}
-html.dark .bg-slate-50 {
-  background-color: #1a2639 !important;
-}
-html.dark .bg-slate-100 {
-  background-color: #1e293b !important;
-  color: #e2e8f0 !important;
-}
-/* Loading text that was slate-500 on white — keep readable on dark card */
-html.dark .text-slate-500 {
-  color: #94a3b8 !important;
-}
-html.dark .text-slate-900 {
-  color: #ffffff !important;
-}
-
-/* ILLUMINATE-TEXT-START - brighter text everywhere + button text, light + dark */
-body {
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  color: #0f172a;
-  font-weight: 450;
-}
-.dark body { color: #f1f5f9; }
-
-/* All text: slightly bolder + brighter, no dim grey */
-p, span, label, td, th, li, a, div {
-  -webkit-font-smoothing: antialiased;
-}
-.text-slate-400 { color: #94a3b8 !important; }
-.dark .text-slate-400 { color: #cbd5e1 !important; }
-.text-slate-500 { color: #64748b !important; }
-.dark .text-slate-500 { color: #e2e8f0 !important; }
-
-/* Buttons: text bright white, medium weight, soft glow */
-button, [role="button"], a[class*="bg-blue"], a[class*="bg-slate"] {
-  font-weight: 400;
-  letter-spacing: 0.01em;
-}
-button {
-  text-shadow: none;
-}
-.dark button {
-  text-shadow: none;
-}
-/* Primary blue buttons - brightest */
-button.bg-[#3B82F6], a.bg-[#3B82F6], button[class*="bg-[#3B82F6]"] {
-  color: #ffffff !important;
-  font-weight: 400;
-  text-shadow: none;
-}
-/* Secondary / Cancel buttons - bright in both modes */
-button.bg-slate-100, a.bg-slate-100 {
-  color: #0f172a !important;
-  font-weight: 400;
-}
-.dark button.bg-slate-100, .dark a.bg-slate-100, .dark button.bg-\\[\\#1E293B\\] {
-  color: #ffffff !important;
-}
-/* Inputs / textareas - brighter text */
-input, textarea, select {
-  color: #0f172a !important;
-  font-weight: 450;
-}
-.dark input, .dark textarea, .dark select { color: #ffffff !important; }
-input::placeholder, textarea::placeholder { color: #94a3b8 !important; }
-.dark input::placeholder, .dark textarea::placeholder { color: #cbd5e1 !important; }
-/* ILLUMINATE-TEXT-END */
-
-/* BLUE-BUTTONS-START - all blue buttons -> highlighted blue #3B82F6 */
-:root { --app-blue: #3B82F6; --app-blue-hover: #2563EB; }
-/* Tailwind blue button classes */
-button.bg-[#3B82F6], a.bg-[#3B82F6], button.bg-blue-500, a.bg-blue-500,
-button.bg-[#3B82F6], a.bg-[#3B82F6], button.bg-blue-400, a.bg-blue-400,
-button[class*="bg-blue-"], a[class*="bg-blue-"] {
-  background-color: #3B82F6 !important;
-  border-color: #3B82F6 !important;
-  color: #ffffff !important;
-}
-button.bg-[#3B82F6]:hover, a.bg-[#3B82F6]:hover,
-button.bg-blue-500:hover, a.bg-blue-500:hover,
-button.bg-[#3B82F6]:hover, a.bg-[#3B82F6]:hover,
-button[class*="bg-blue-"]:hover, a[class*="bg-blue-"]:hover {
-  background-color: #3B82F6 !important;
-  border-color: #2563EB !important;
-}
-/* Any button / link with inline blue bg via arbitrary value e.g. bg-[#3B82F6] */
-button[class*="bg-[#"], a[class*="bg-[#"] {
-  /* only if it was blue - handled by bg-blue above; keep this as fallback for arbitrary blue */
-}
-.dark button.bg-[#3B82F6], .dark a.bg-[#3B82F6],
-.dark button[class*="bg-blue-"], .dark a[class*="bg-blue-"] {
-  background-color: #3B82F6 !important;
-  border-color: #3B82F6 !important;
-}
-/* BLUE-BUTTONS-END */
-
-/* MH-AVATAR-BLUE-START - MH circle -> same highlighted blue #3B82F6 as blue buttons */
-/* MH is the w-8 h-8 rounded-full avatar in the header */
-header .rounded-full.bg-[#3B82F6],
-header span[class*="rounded-full"][class*="bg-blue"],
-header div[class*="rounded-full"][class*="bg-blue"],
-.rounded-full.bg-[#3B82F6] {
-  background-color: #3B82F6 !important;
-  border-color: #3B82F6 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 10px rgba(59,130,246,0.35);
-}
-/* Keep the requested hover state above the global avatar and button colors. */
-header button:hover span[class*="rounded-full"][class*="bg-[#3B82F6]"] {
-  background-color: #1D4ED8 !important;
-  border-color: #1D4ED8 !important;
-}
-a[href="/test-cases/new"][class*="bg-[#3B82F6]"]:hover {
-  background-color: #1D4ED8 !important;
-  border-color: #1D4ED8 !important;
-}
-/* MH-AVATAR-BLUE-END */
-
-/* PHASE 1 — globals only. Append to src/app/globals.css (do NOT replace the whole file).
-   Desktop: no visual change. Mobile: stops horizontal scroll, stops iOS zoom, keeps dialogs inside viewport. */
+/* PHASE 1 — mobile: stops horizontal scroll, keeps dialogs inside viewport. */
 html, body { overflow-x: hidden; }
 body { -webkit-text-size-adjust: 100%; }
 @media (max-width: 639px) {
   input, select, textarea { font-size: 16px !important; }
 }
-@media (min-width: 640px) {
-  input, select, textarea { font-size: inherit; }
-}
-input[type="date"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
 
 /* __APPLE_TYPOGRAPHY__ */
 /* Apple Developer Fonts / HIG-inspired typography — system-stack only, no embedded SF Pro.
@@ -299,76 +89,31 @@ input[type="date"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
   html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
   body {
     font-family: var(--font-text);
-    font-size: 17px; font-weight: 400; line-height: 1.47; letter-spacing: -0.022em;
+    font-size: 1.0625rem; font-weight: 400; line-height: 1.47; letter-spacing: -0.022em;
     font-feature-settings: "kern" 1, "liga" 1;
     font-optical-sizing: auto;
   }
   h1, .display {
     font-family: var(--font-display); font-weight: 600;
-    font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -0.025em;
+    font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; letter-spacing: -0.025em;
   }
   h2 {
     font-family: var(--font-display); font-weight: 600;
-    font-size: clamp(24px, 3.5vw, 32px); line-height: 1.125; letter-spacing: -0.015em;
+    font-size: clamp(1.5rem, 3.5vw, 2rem); line-height: 1.125; letter-spacing: -0.015em;
   }
   h3 {
     font-family: var(--font-display); font-weight: 600;
-    font-size: 20px; line-height: 1.2; letter-spacing: -0.01em;
+    font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em;
   }
-  /* Landing hero in your screenshot is a <p>/<h1> at ~32px — keep it Display, not Text */
-  /* Small UI: labels, captions, nav, buttons */
-  small, .caption { font-family: var(--font-text); font-size: 12px; line-height: 1.33; letter-spacing: -0.01em; }
+  small, .caption { font-family: var(--font-text); font-size: 0.75rem; line-height: 1.33; letter-spacing: -0.01em; }
   label { font-family: var(--font-text); letter-spacing: -0.01em; line-height: 1.43; }
   button, [role="button"], a { font-family: var(--font-text); }
-
-/* Keep buttons/nav semibold like Apple (17px/600, tracking -0.01em) without changing size/color */
-  /* DISABLED - was overriding button typography token: button { letter-spacing: -0.01em; line-height: 1.24; } */
   input, textarea, select { font-family: var(--font-text); letter-spacing: -0.01em; }
   code, pre, kbd { font-family: var(--font-mono); }
-  /* Prevent overflow from tighter tracking + larger body: allow wrapping, keep Finnish words intact */
   p, h1, h2, h3, label { overflow-wrap: break-word; }
-  /* Mobile: body stays 17px (Apple body), display scales via clamp above — no layout change */
   @media (max-width: 640px) {
     body { font-size: 17px; line-height: 1.47; }
     h1, .display { font-size: clamp(28px, 8vw, 36px); line-height: 1.1; }
-  }
-}
-
-/* Batch 5: compact form text */
-select, input, textarea { font-size: 13px; }
-option { font-size: 13px; }
-
-/* batch6-placeholder */
-input, textarea, select {
-  font-size: 13px !important;
-  line-height: 1.4 !important;
-}
-input::placeholder, textarea::placeholder {
-  font-size: inherit !important;
-  font-weight: 400 !important;
-  color: #94a3b8 !important;
-  opacity: 1 !important;
-}
-select option {
-  font-size: 13px !important;
-  font-weight: 400 !important;
-}
-
-/* QA BUTTON TYPOGRAPHY TOKEN — DESKTOP ONLY (lg: >=1024px) — matches + New Project — LAST IN FILE, WINS */
-@media (min-width: 1024px) {
-  button,
-  [role="button"],
-  a[class*="rounded-xl"],
-  a[class*="rounded-lg"] {
-    font-family: var(--font-text) !important;
-    font-size: 13px !important;
-    font-weight: 400 !important;
-    line-height: 20px !important;
-    letter-spacing: normal !important;
-    text-transform: none !important;
-    -webkit-font-smoothing: antialiased !important;
-    -moz-osx-font-smoothing: grayscale !important;
-    text-rendering: optimizeLegibility !important;
   }
 }
 
@@ -410,14 +155,13 @@ div:has(> input[type="date"]) {
   max-width: 100% !important;
   overflow: hidden;
 }
-/* 16px on mobile stops iOS auto-zoom which makes the field look wider */
 @media (max-width: 768px) {
   input[type="date"] {
     font-size: 14px;
   }
 }
 
-/* iOS date input fix v3 - iOS shows "Nov 24, 2026" which is wider than Chrome "24/11/2026" */
+/* iOS date input fix v3 */
 @supports (-webkit-touch-callout: none) {
   input[type="date"] {
     font-size: 14px !important;
@@ -447,11 +191,9 @@ div:has(> input[type="date"]) {
     height: 18px !important;
     flex-shrink: 0 !important;
   }
-  /* any ancestor that contains a date input must be allowed to shrink, not just direct parent */
-  
 }
 
-/* iOS date input fix v4 - * not div, so form/section/main cards are clipped too */
+/* iOS date input fix v4 */
 @supports (-webkit-touch-callout: none) {
   input[type="date"] {
     font-size: 13px !important;
@@ -476,13 +218,9 @@ div:has(> input[type="date"]) {
     width: 16px !important;
     height: 16px !important;
   }
-  /* ANY ancestor that contains a date input - form, section, div, main - must clip */
-  
-  /* the card itself must not let the field spill outside its border */
-  
 }
 
-/* date fix v5 - no :has(), works on old Safari. Transform shrinks visual width to fit card */
+/* date fix v5 - transform shrinks visual width to fit card (old Safari) */
 @supports (-webkit-touch-callout: none) {
   input[type="date"] {
     transform: scale(0.92);
@@ -496,16 +234,10 @@ div:has(> input[type="date"]) {
 }
 
 /* date fix v6 - clip the card itself, no :has() */
-/* removed: capped language dropdown at button width */
 form, main {
   overflow-x: clip !important;
 }
-@supports (-webkit-touch-callout: none) {
-  input[type="date"] {
-    transform: scale(0.92);
-    transform-origin: left center;
-  }
-}
+
 html, body {
   overflow-y: auto !important;
   overflow-x: clip !important;

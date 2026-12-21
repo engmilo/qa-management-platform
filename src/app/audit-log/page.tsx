@@ -86,7 +86,7 @@ export default function AuditLogPage() {
   const hasFilter = filterAction !== 'all' || filterType !== 'all' || filterBy !== 'all' || search.trim() !== '';
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -99,7 +99,7 @@ export default function AuditLogPage() {
               </div>
               <div>
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight m-0">Audit Log</h1>
-              <p className="text-[13px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Track activity across your workspace — newest first</p>
+              <p className="text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Track activity across your workspace — newest first</p>
               </div>
             </div>
             </div>
@@ -119,7 +119,7 @@ export default function AuditLogPage() {
                     {error && (<div className="p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{error}</div>)}
                     {loading ? (<p className="text-xs text-slate-500">Loading…</p>) : logs.length === 0 ? (<p className="text-xs text-slate-500">No audit entries yet. Create a project, a test case, a defect, or move a suite to Trash to create the first entry.</p>) : (
                       <div className="overflow-x-auto">
-                        <div className="flex flex-wrap gap-2 items-center mt-4"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter by Item..." className="flex-1 min-w-[180px] bg-white dark:bg-[#101622] text-slate-900 dark:text-white placeholder:text-slate-400 border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-1.5 text-xs font-normal" /><select value={filterAction} onChange={(e) => setFilterAction(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal"><option value="all">All Actions</option><option value="created">Created</option><option value="deleted">Deleted</option><option value="deleted_forever">Deleted forever</option><option value="moved_to_trash">Moved to Trash</option><option value="restored">Restored from Trash</option><option value="updated">Updated</option></select><select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal"><option value="all">All Types</option><option value="project">Project</option><option value="requirement">Requirement</option><option value="test_plan">Test Plan</option><option value="test_suite">Test Suite</option><option value="test_case">Test Case</option><option value="test_run">Test Run</option><option value="defect">Defect</option><option value="milestone">Milestone</option></select>
+                        <div className="flex flex-wrap gap-2 items-center mt-4"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter by Item..." className="flex-1 min-w-[11.25rem] bg-white dark:bg-[#101622] text-slate-900 dark:text-white placeholder:text-slate-400 border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-1.5 text-xs font-normal" /><select value={filterAction} onChange={(e) => setFilterAction(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal"><option value="all">All Actions</option><option value="created">Created</option><option value="deleted">Deleted</option><option value="deleted_forever">Deleted forever</option><option value="moved_to_trash">Moved to Trash</option><option value="restored">Restored from Trash</option><option value="updated">Updated</option></select><select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal"><option value="all">All Types</option><option value="project">Project</option><option value="requirement">Requirement</option><option value="test_plan">Test Plan</option><option value="test_suite">Test Suite</option><option value="test_case">Test Case</option><option value="test_run">Test Run</option><option value="defect">Defect</option><option value="milestone">Milestone</option></select>
         <select value={filterBy} onChange={(e) => setFilterBy(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal">
           <option value="all">All Users</option>
           {distinctUsers.map((u: string) => (<option key={u} value={u}>{u}</option>))}

@@ -43,7 +43,7 @@ export default function TraceabilityPage() {
   );
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -63,7 +63,7 @@ export default function TraceabilityPage() {
               <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{loading ? '—' : `${covered} of ${total} covered · ${pct}%`}</p>
             </div>
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto">
-              <table className="min-w-[640px] w-full table-fixed text-xs font-normal">
+              <table className="min-w-[40rem] w-full table-fixed text-xs font-normal">
                 <colgroup>
                   <col className="w-[40%]" />
                   <col className="w-[18%]" />

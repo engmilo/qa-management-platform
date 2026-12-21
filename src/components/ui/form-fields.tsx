@@ -2,16 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-
 import Link from 'next/link';
 import { Calendar, ChevronDown } from 'lucide-react';
 
-// EXACT same classes as your working forms — copied, not changed
 export const inputCls =
-  'w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded px-3 py-1.5 text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#276fbf]';
+  'w-full h-9 rounded-[0.625rem] border border-[var(--app-input-border)] bg-[var(--app-input-bg)] px-3 text-[0.8125rem] text-[var(--app-text)] shadow-[var(--app-inset)] placeholder:text-[var(--app-muted)] transition-colors hover:border-[var(--app-input-border-hover)] focus:outline-none focus:border-[var(--app-focus-border)] focus:ring-[0.1875rem] focus:ring-[var(--app-accent-ring)]';
 
 export const labelCls =
-  'block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5';
+  'block text-[0.78125rem] font-medium text-[var(--app-text-2)] mb-1.5';
 
 type Option = { value: string; label: string };
 
@@ -54,15 +52,15 @@ export function FormSelect({
       <div ref={ref} className="relative">
         <button type="button" onClick={() => { setDropUp(false); setOpen((v) => !v); }} className={`${inputCls} flex items-center justify-between text-left pr-10 cursor-pointer`}>
           <span className="truncate">{display}</span>
-          <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <ChevronDown className="w-4 h-4 text-[var(--app-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </button>
         {open && (
-          <ul className={dropUp ? "absolute z-50 left-0 right-0 bottom-full mb-1 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-900 dark:text-white rounded shadow-lg py-1" : "absolute z-50 left-0 right-0 top-full mt-1 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#182232] text-slate-900 dark:text-white rounded shadow-lg py-1"} >
+          <ul className={`qmp-menu absolute z-50 left-0 right-0 ${dropUp ? 'bottom-full mb-1' : 'top-full mt-1'} max-h-60 overflow-y-auto p-1`}>
             {placeholder !== undefined && (
-              <li onClick={() => { onChange(''); setOpen(false); }} className="px-3 py-2 text-[13px] cursor-pointer text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#28374d]">{placeholder}</li>
+              <li onClick={() => { onChange(''); setOpen(false); }} className="px-2.5 py-2 text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-muted)] hover:bg-[var(--app-hover)]">{placeholder}</li>
             )}
             {options.map((o) => (
-              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className={o.value === value ? "px-3 py-2 text-[13px] cursor-pointer bg-[#cfe6ff] dark:bg-[#1f2c3f] text-slate-900 dark:text-white" : "px-3 py-2 text-[13px] cursor-pointer text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[#28374d]"}>{o.label}</li>
+              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className={o.value === value ? "px-2.5 py-2 text-[0.8125rem] rounded-lg cursor-pointer bg-[var(--app-accent-soft)] text-[var(--app-accent-text)] font-medium" : "px-2.5 py-2 text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-text)] hover:bg-[var(--app-hover)]"}>{o.label}</li>
             ))}
           </ul>
         )}
@@ -80,13 +78,12 @@ export function DateField({ label, value, onChange }: { label: string; value: st
       <div className="relative min-w-0 w-full max-w-full overflow-hidden">
         <input type="text" readOnly value={display} placeholder="dd/mm/yyyy" onClick={() => dateRef.current?.showPicker?.()} className={`${inputCls} pr-10 relative min-w-0 max-w-full truncate cursor-pointer`} />
         <input ref={dateRef} type="date" value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-        <Calendar className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Calendar className="w-4 h-4 text-[var(--app-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       </div>
     </FormField>
   );
 }
 
-// Same buttons as your working forms: green Add + grey Cancel
 export function FormActions({
   submitLabel,
   saving,
@@ -99,17 +96,17 @@ export function FormActions({
   cancelHref: string;
 }) {
   return (
-    <div className="flex items-center gap-2 pt-2 border-t border-[#e2e8f0] dark:border-[#28374d]">
+    <div className="flex items-center gap-2 pt-4 border-t border-[var(--app-border)]">
       <button
         type="submit"
         disabled={saving}
-        className="bg-[#667eea] hover:bg-[#5a6fd6] text-white text-[13px] font-semibold px-4 py-2 rounded disabled:opacity-50 lg:leading-5 lg:tracking-normal lg:font-normal"
+        className="qmp-btn qmp-btn-primary"
       >
         {saving ? savingLabel : submitLabel}
       </button>
       <Link
         href={cancelHref}
-        className="bg-white dark:bg-[#1e2a3a] border border-[#d8dee4] dark:border-[#28374d] hover:bg-slate-50 dark:hover:bg-[#28374d] text-slate-700 dark:text-slate-200 text-[13px] font-normal px-4 py-2 rounded lg:leading-5 lg:tracking-normal"
+        className="qmp-btn qmp-btn-secondary"
       >
         Cancel
       </Link>

@@ -153,7 +153,7 @@ export default function ImportTestCasesPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -162,7 +162,7 @@ export default function ImportTestCasesPage() {
             <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
               <Link href="/test-cases" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to Test Cases</Link>
             </div>
-            <h1 className="text-base font-bold text-white tracking-tight text-left m-0">Import Test Cases</h1>
+            <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Import Test Cases</h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4 font-normal">Same format as Export. Preview first — duplicates are skipped, nothing is overwritten or deleted.</p>
 
             {error && <div role="alert" className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{error}</div>}
@@ -181,7 +181,7 @@ export default function ImportTestCasesPage() {
                   <option value="">{loadingProjects ? 'Loading projects...' : 'Select a project'}</option>
                   {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
-                <p className="text- text-slate-400 mt-1">Duplicates are checked only inside this project.</p>
+                <p className="text-xs text-slate-400 mt-1">Duplicates are checked only inside this project.</p>
               </div>
               <div>
                 <label className="block text-xs font-normal uppercase mb-1.5">2. CSV File *</label>
@@ -190,7 +190,7 @@ export default function ImportTestCasesPage() {
                   <span>{fileName || 'Choose a CSV file — use Export to get the template'}</span>
                   <input type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
                 </label>
-                <a href="/test-cases" className="text- text-[#276fbf] dark:text-[#4da3ff] hover:underline inline-flex items-center gap-1 mt-2"><Download className="w-3 h-3" /> Get template via Export CSV on Test Cases page</a>
+                <a href="/test-cases" className="text-xs text-[#276fbf] dark:text-[#4da3ff] hover:underline inline-flex items-center gap-1 mt-2"><Download className="w-3 h-3" /> Get template via Export CSV on Test Cases page</a>
               </div>
             </div>
 
@@ -199,15 +199,15 @@ export default function ImportTestCasesPage() {
                 <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-[#e2e8f0] dark:border-[#28374d]">
                   <h3 className="text-sm font-normal">Preview</h3>
                   <span className="text-xs text-slate-500">{counts.total} rows · <span className="text-[#48a43f] font-normal">{counts.nNew} new</span> · <span className="text-amber-600">{counts.dup} duplicate (will skip)</span> · <span className="text-red-600">{counts.invalid} invalid</span></span>
-                  <button onClick={doImport} disabled={importing || !projectId || counts.nNew === 0} className="ml-auto bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal px-3.5 py-2 rounded-xl lg:text-[13px] lg:leading-5 lg:tracking-normal">{importing ? 'Importing...' : `Import ${counts.nNew} new cases`}</button>
+                  <button onClick={doImport} disabled={importing || !projectId || counts.nNew === 0} className="ml-auto bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal px-3.5 py-2 rounded-xl lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{importing ? 'Importing...' : `Import ${counts.nNew} new cases`}</button>
                 </div>
-                <div className="overflow-x-auto max-h- overflow-y-auto">
-                  <table className="w-full min-w- text-left">
+                <div className="overflow-x-auto max-h-[26.25rem] overflow-y-auto">
+                  <table className="w-full min-w-[35rem] text-left">
                     <thead className="bg-[#667eea] dark:bg-[#141d28] border-b"><tr>
-                      <th className="px-4 py-2 text- font-bold text-slate-500 uppercase">Key</th>
-                      <th className="px-4 py-2 text- font-bold text-slate-500 uppercase">Title</th>
-                      <th className="px-4 py-2 text- font-bold text-slate-500 uppercase">Type / Priority</th>
-                      <th className="px-4 py-2 text- font-bold text-slate-500 uppercase">Status</th>
+                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">Key</th>
+                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">Title</th>
+                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">Type / Priority</th>
+                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">Status</th>
                     </tr></thead>
                     <tbody className="divide-y divide-[#edf2f7] dark:divide-[#222e3e]">
                       {rows.map((r, i) => (
@@ -216,9 +216,9 @@ export default function ImportTestCasesPage() {
                           <td className="px-4 py-2 text-xs font-normal">{r.title || '—'}</td>
                           <td className="px-4 py-2 text-xs text-slate-500">{r.test_type} · {r.priority}</td>
                           <td className="px-4 py-2 text-xs">
-                            {r.status === 'new' && <span className="bg-[#dff0d8] text-[#3c763d] px-2 py-0.5 rounded-full text- font-normal">New</span>}
-                            {r.status === 'duplicate' && <span className="bg-[#fcf8e3] text-[#8a6d3b] px-2 py-0.5 rounded-full text- font-normal">Duplicate — will skip</span>}
-                            {r.status === 'invalid' && <span className="bg-[#f2dede] text-[#a94442] px-2 py-0.5 rounded-full text- font-normal">Invalid — missing Key/Title</span>}
+                            {r.status === 'new' && <span className="bg-[#dff0d8] text-[#3c763d] px-2 py-0.5 rounded-full text-xs font-normal">New</span>}
+                            {r.status === 'duplicate' && <span className="bg-[#fcf8e3] text-[#8a6d3b] px-2 py-0.5 rounded-full text-xs font-normal">Duplicate — will skip</span>}
+                            {r.status === 'invalid' && <span className="bg-[#f2dede] text-[#a94442] px-2 py-0.5 rounded-full text-xs font-normal">Invalid — missing Key/Title</span>}
                           </td>
                         </tr>
                       ))}

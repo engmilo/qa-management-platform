@@ -63,14 +63,14 @@ export default function DefectsPage() {
   });
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
             {defectSaved && (
-              <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[13px] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
+              <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[0.8125rem] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
                 Defect saved
               </div>
             )}
@@ -87,8 +87,8 @@ export default function DefectsPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-                <Link href="/defects/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[13px] leading-5 tracking-normal py-2 min-h-[40px] min-w-[44px] sm:min-h-0 sm:py-0"><Plus className="w-4 h-4 shrink-0" /> New Defect</Link>
-              <Link href="/defects/trash" className="w-full sm:w-auto font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[40px] h-9 whitespace-nowrap flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[13px] leading-5 tracking-normal px-3 shrink-0">Trash</Link>
+                <Link href="/defects/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal py-2 min-h-[2.5rem] min-w-[2.75rem] sm:min-h-0 sm:py-0"><Plus className="w-4 h-4 shrink-0" /> New Defect</Link>
+              <Link href="/defects/trash" className="w-full sm:w-auto font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.5rem] h-9 whitespace-nowrap flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal px-3 shrink-0">Trash</Link>
               </div>
             </div>
 
@@ -127,7 +127,7 @@ export default function DefectsPage() {
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
-              <table className="min-w-[640px] w-full text-xs font-normal">
+              <table className="min-w-[40rem] w-full text-xs font-normal">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
                     <th className="px-4 py-2.5">Key</th>
@@ -140,7 +140,7 @@ export default function DefectsPage() {
                   {filtered.map((d) => (
                     <tr key={d.id} className="border-t border-slate-200 dark:border-slate-700/50">
                       <td className="px-4 py-3">
-                        <Link href={`/defects/${d.id}`} className="text-[13px] font-normal text-[#667eea] dark:text-blue-400 hover:underline">
+                        <Link href={`/defects/${d.id}`} className="text-[0.8125rem] font-normal text-[#667eea] dark:text-blue-400 hover:underline">
                           {d.defect_key ?? d.key ?? ''}
                         </Link>
                       </td>

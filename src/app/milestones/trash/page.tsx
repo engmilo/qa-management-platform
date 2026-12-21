@@ -86,7 +86,7 @@ export default function MilestonesTrashPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+    <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
@@ -104,7 +104,7 @@ export default function MilestonesTrashPage() {
                     <th className="px-4 py-2.5">Name</th>
                     <th className="px-4 py-2.5">Description</th>
                     <th className="px-4 py-2.5">Deleted</th>
-                    <th className="w-[230px] whitespace-nowrap text-left px-4 py-2.5">Actions</th>
+                    <th className="w-[14.375rem] whitespace-nowrap text-left px-4 py-2.5">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -116,7 +116,7 @@ export default function MilestonesTrashPage() {
                       <td className="text-left px-4 py-3">
                         <div className="flex gap-2 whitespace-nowrap justify-start">
                           <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
-                          <button onClick={() => { setItemToDelete(x); setShowPermanent(true); }} className="font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0 text-[13px] leading-5 tracking-normal">Delete forever</button>
+                          <button onClick={() => { setItemToDelete(x); setShowPermanent(true); }} className="font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal">Delete forever</button>
                         </div>
                       </td>
                     </tr>
