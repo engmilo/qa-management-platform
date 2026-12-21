@@ -54,7 +54,7 @@ export function FormSelect({
     <FormField label={label}>
       <div ref={ref} className="relative">
         <button type="button" onClick={() => { setDropUp(false); setOpen((v) => !v); }} className={`${inputCls} flex items-center justify-between text-left pr-10 cursor-pointer`}>
-          <span className="truncate">{display}</span>
+          <span className="truncate max-sm:min-w-0" title={display}>{display}</span>
           <ChevronDown className="w-4 h-4 text-[var(--app-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </button>
         {open && (
