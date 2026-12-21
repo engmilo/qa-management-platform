@@ -11,26 +11,23 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'light',
+  theme: 'dark',
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('light');
+  const [theme, setThemeState] = useState<Theme>('dark');
   const [_mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Read from localStorage or system preference
+    // Dark is the authenticated product default, matching landing and login.
+    // Only an explicit stored light preference opts out.
     const stored = localStorage.getItem('qa_theme') as Theme | null;
-    if (stored === 'dark' || stored === 'light') {
-      setThemeState(stored);
-      if (stored === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    if (stored === 'light') {
+      setThemeState('light');
+      document.documentElement.classList.remove('dark');
+    } else {
       setThemeState('dark');
       document.documentElement.classList.add('dark');
     }

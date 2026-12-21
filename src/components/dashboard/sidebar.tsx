@@ -50,7 +50,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                   aria-current={active ? 'page' : undefined}
                   className={`qmp-nav-item ${active ? 'is-active' : ''}`}
                 >
-                  <Icon size={16} strokeWidth={1.8} className="shrink-0" />
+                  <Icon strokeWidth={1.8} className="h-4 w-4 shrink-0" />
                   <span className="truncate">{label}</span>
                 </Link>
               );
@@ -105,17 +105,17 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="qmp-sidebar hidden lg:flex w-60 shrink-0 h-screen flex-col overflow-hidden">
-        <div className="h-[60px] shrink-0 flex items-center px-4 border-b border-[var(--app-border)]">
+      <aside className="qmp-sidebar hidden lg:flex w-64 shrink-0 h-screen flex-col overflow-hidden">
+        <div className="h-[3.75rem] shrink-0 flex items-center px-4 border-b border-[var(--app-border)]">
           <SidebarLogo />
         </div>
         <NavContent />
         <SidebarFooter />
       </aside>
       {/* Mobile drawer */}
-      {open && <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden" />}
-      <aside ref={(el) => { if (el) (el as HTMLElement & { inert: boolean }).inert = !open; }} className={`qmp-sidebar fixed inset-y-0 left-0 z-50 w-[280px] max-w-[calc(100vw-1rem)] flex flex-col transition-transform duration-200 lg:hidden ${open ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="h-[60px] shrink-0 flex items-center px-4 border-b border-[var(--app-border)]">
+      {open && <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[0.125rem] lg:hidden" />}
+      <aside ref={(el) => { if (el) (el as HTMLElement & { inert: boolean }).inert = !open; }} className={`qmp-sidebar fixed inset-y-0 left-0 z-50 w-[17.5rem] max-w-[calc(100vw-1rem)] flex flex-col transition-transform duration-200 lg:hidden ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="h-[3.75rem] shrink-0 flex items-center px-4 border-b border-[var(--app-border)]">
           <SidebarLogo />
           <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="qmp-icon-btn ml-auto w-10">
             <X className="w-5 h-5" />

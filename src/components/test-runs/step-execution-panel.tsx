@@ -125,7 +125,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
         <p className="text-xs font-medium text-[var(--app-text)]">
           Steps — {b.passed} passed • {b.failed} failed • {b.blocked} blocked • {b.retest} retest • {b.notRun} not run — {steps.length} total
         </p>
-        <p className="text-[11.5px] text-[var(--app-muted)]">Priority: Failed &gt; Blocked &gt; Retest &gt; Passed / Not Run</p>
+        <p className="text-[0.71875rem] text-[var(--app-muted)]">Priority: Failed &gt; Blocked &gt; Retest &gt; Passed / Not Run</p>
       </div>
       {firstFailed && <p className="px-4 py-2 text-xs font-medium bg-[var(--app-danger-soft)] text-[var(--app-danger-text)] border-b border-[var(--app-danger-border)]">Overall is Failed because Step {firstFailed.step_number} is Failed.</p>}
       {!firstFailed && firstBlocked && <p className="px-4 py-2 text-xs font-medium bg-[var(--app-warning-soft)] text-[var(--app-warning-text)] border-b border-[var(--app-warning-border)]">Overall is Blocked because Step {firstBlocked.step_number} is Blocked (Blocked outranks Retest).</p>}
@@ -133,7 +133,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="bg-[var(--app-surface-2)] text-left text-[11px] uppercase tracking-wider text-[var(--app-muted)] border-b border-[var(--app-border)]">
+            <tr className="bg-[var(--app-surface-2)] text-left text-[0.6875rem] uppercase tracking-wider text-[var(--app-muted)] border-b border-[var(--app-border)]">
               <th className="px-3.5 py-2.5 font-medium w-10">#</th>
               <th className="px-3.5 py-2.5 font-medium">Action</th>
               <th className="px-3.5 py-2.5 font-medium">Expected Result</th>
@@ -155,7 +155,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
                         type="button"
                         disabled={savingStep === step.step_number}
                         onClick={() => void saveStep(step, btn.value, drafts[step.step_number] ?? '')}
-                        className={`px-2.5 py-1 rounded-md border text-[11.5px] font-medium transition-colors disabled:opacity-50 ${step.status === btn.value ? btn.activeClass : 'bg-[var(--app-surface)] text-[var(--app-text-2)] border-[var(--app-border-strong)] hover:bg-[var(--app-hover)]'}`}
+                        className={`px-2.5 py-1 rounded-md border text-[0.71875rem] font-medium transition-colors disabled:opacity-50 ${step.status === btn.value ? btn.activeClass : 'bg-[var(--app-surface)] text-[var(--app-text-2)] border-[var(--app-border-strong)] hover:bg-[var(--app-hover)]'}`}
                       >
                         {btn.label}
                       </button>

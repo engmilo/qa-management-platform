@@ -63,7 +63,7 @@ export default function TraceabilityPage() {
               <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{loading ? '—' : `${covered} of ${total} covered · ${pct}%`}</p>
             </div>
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto">
-              <table className="min-w-[640px] w-full table-fixed text-xs font-normal">
+              <table className="min-w-[40rem] w-full table-fixed text-xs font-normal">
                 <colgroup>
                   <col className="w-[40%]" />
                   <col className="w-[18%]" />

@@ -11,7 +11,7 @@ export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [initials, setInitials] = useState('MH');
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('Milo Haireche');
@@ -20,7 +20,7 @@ export function Header() {
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const saved = typeof window !== 'undefined' ? localStorage.getItem('qa_theme') : null;
-    const isDark = saved ? saved === 'dark' : document.documentElement.classList.contains('dark');
+    const isDark = saved !== 'light';
     setDark(isDark);
     document.documentElement.classList.toggle('dark', isDark);
   }, []);
@@ -77,7 +77,7 @@ export function Header() {
           <Menu className="w-5 h-5" />
         </button>
         <HeaderSearch />
-        <div className="hidden lg:block flex-1" />
+        <div className="hidden lg:block w-2 shrink-0" />
       </div>
       {/* Right: workspace, language, primary action, theme, account */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -104,7 +104,7 @@ export function Header() {
           </Link>
         )}
         <button type="button" onClick={toggleTheme} aria-label="Toggle theme" className="qmp-icon-btn">
-          {dark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+          {dark ? <Sun className="w-[1.125rem] h-[1.125rem]" /> : <Moon className="w-[1.125rem] h-[1.125rem]" />}
         </button>
         <div ref={menuRef} className="relative">
           <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Account menu" aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-1.5 rounded-lg p-0.5 sm:pr-1.5 hover:bg-[var(--app-hover)] transition-colors">
@@ -114,8 +114,8 @@ export function Header() {
           {open && (
             <div role="menu" className="qmp-menu absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-[16rem] sm:w-60 z-50">
               <div className="px-2.5 py-2 mb-1 border-b border-[var(--app-border)]">
-                <p className="text-[13px] font-medium text-[var(--app-text)] truncate">{fullName}</p>
-                {email && <p className="text-[11.5px] text-[var(--app-muted)] truncate mt-0.5 break-all">{email}</p>}
+                <p className="text-[0.8125rem] font-medium text-[var(--app-text)] truncate">{fullName}</p>
+                {email && <p className="text-[0.71875rem] text-[var(--app-muted)] truncate mt-0.5 break-all">{email}</p>}
               </div>
               <button type="button" role="menuitem" onClick={goToProfile} className="qmp-menu-item">
                 <User className="w-4 h-4 shrink-0" /> My Profile

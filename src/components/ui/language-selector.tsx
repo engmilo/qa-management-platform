@@ -98,7 +98,7 @@ export function LanguageSelectorSimple() {
 
   const isActive = false;
   const wrapCls = isActive ? "relative flex items-center w-full rounded-lg bg-[#667eea] text-white min-h-11 lg:min-h-0 lg:h-9 px-2.5 cursor-pointer" : "relative flex items-center w-full rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white min-h-11 lg:min-h-0 lg:h-9 px-2.5 cursor-pointer";
-  const selectCls = isActive ? "w-full pl-9 pr-8 bg-transparent text-white text-[13px] font-normal focus:outline-none cursor-pointer appearance-none" : "w-full pl-9 pr-8 bg-transparent text-slate-700 dark:text-slate-300 text-[13px] font-normal focus:outline-none cursor-pointer appearance-none";
+  const selectCls = isActive ? "w-full pl-9 pr-8 bg-transparent text-white text-[0.8125rem] font-normal focus:outline-none cursor-pointer appearance-none" : "w-full pl-9 pr-8 bg-transparent text-slate-700 dark:text-slate-300 text-[0.8125rem] font-normal focus:outline-none cursor-pointer appearance-none";
   const iconCls = isActive ? "absolute top-1/2 -translate-y-1/2 w-4 h-4 shrink-0 pointer-events-none text-white" : "absolute top-1/2 -translate-y-1/2 w-4 h-4 shrink-0 pointer-events-none text-slate-700 dark:text-slate-300";
 
   return (

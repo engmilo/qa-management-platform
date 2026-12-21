@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { ListChecks, PlayCircle, Bug, TrendingUp, Plus, ArrowRight, Activity, Building2 } from 'lucide-react';
+import { LayoutDashboard, ListChecks, PlayCircle, Bug, TrendingUp, Plus, ArrowRight, Activity, Building2 } from 'lucide-react';
 
 type Dash = {
   testCases: number;
@@ -66,14 +66,14 @@ export default function DashboardPage() {
   const caseAutoPct = d && d.testCases ? Math.round((d.automated / d.testCases) * 100) : 0;
   const passRateVal = d?.passRate ?? null;
   const passPct = passRateVal ?? 0;
-  const passColor = passRateVal === null ? 'bg-[var(--app-border-strong)]' : passRateVal >= 80 ? 'bg-[var(--app-success)]' : passRateVal >= 50 ? 'bg-[var(--app-warning)]' : 'bg-[var(--app-danger)]';
+  const passColor = passRateVal === null ? '' : passRateVal >= 80 ? 'is-green' : passRateVal >= 50 ? 'is-amber' : 'is-red';
 
   if (orgLoading) {
     return (
       <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+          <main className="flex-1 overflow-y-auto p-4 sm:p-7 flex items-center justify-center">
             <p className="text-sm text-[var(--app-muted)]">Loading your workspace...</p>
           </main>
         </div>
@@ -86,17 +86,24 @@ export default function DashboardPage() {
       <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <main className="flex-1 overflow-y-auto p-4 sm:p-7">
             <div className="w-full max-w-2xl">
-              <h1 className="text-[var(--app-text)]">Dashboard</h1>
-              <p className="text-[13px] text-[var(--app-muted)] mt-1 mb-6">Overview of your testing activity.</p>
+              <div className="flex items-center gap-2.5 mb-6">
+                <div className="w-9 h-9 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border)] flex items-center justify-center shrink-0">
+                  <LayoutDashboard className="w-5 h-5 text-[var(--app-accent-text)]" />
+                </div>
+                <div>
+                  <h1 className="text-[var(--app-text)]">Dashboard</h1>
+              <p className="text-[0.8125rem] text-[var(--app-muted)] mt-1">Overview of your testing activity.</p>
+                </div>
+              </div>
               <div className="qmp-card p-8 text-center">
                 <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]">
                   <Building2 className="h-5 w-5" />
                 </div>
-                <h2 className="text-[15px] font-semibold text-[var(--app-text)]">Create your organization to start</h2>
-                <p className="mx-auto mt-2 max-w-lg text-[13px] leading-relaxed text-[var(--app-muted)]">An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.</p>
-                <p className="mt-4 text-[13px] font-medium text-[var(--app-accent-text)]">Use the Create Organization button in the top right header to create your organization.</p>
+                <h2 className="text-[0.9375rem] font-semibold text-[var(--app-text)]">Create your organization to start</h2>
+                <p className="mx-auto mt-2 max-w-lg text-[0.8125rem] leading-relaxed text-[var(--app-muted)]">An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.</p>
+                <p className="mt-4 text-[0.8125rem] font-medium text-[var(--app-accent-text)]">Use the Create Organization button in the top right header to create your organization.</p>
               </div>
             </div>
           </main>
@@ -112,11 +119,16 @@ export default function DashboardPage() {
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-7">
           <div className="w-full max-w-none">
-            <div className="mb-6">
-              <h1 className="text-[var(--app-text)]">Dashboard</h1>
-              <p className="text-[13px] text-[var(--app-muted)] mt-1">Overview of your testing activity.</p>
+            <div className="flex items-center gap-2.5 mb-6">
+                <div className="w-9 h-9 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border)] flex items-center justify-center shrink-0">
+                  <LayoutDashboard className="w-5 h-5 text-[var(--app-accent-text)]" />
+                </div>
+              <div>
+                <h1 className="text-[var(--app-text)]">Dashboard</h1>
+              <p className="text-[0.8125rem] text-[var(--app-muted)] mt-1">Overview of your testing activity.</p>
+              </div>
             </div>
 
             {/* Stat cards */}
@@ -160,7 +172,7 @@ export default function DashboardPage() {
                   <span className="qmp-stat-label">Pass Rate</span>
                   <span className="qmp-stat-icon is-amber"><TrendingUp className="h-4 w-4" /></span>
                 </div>
-                <p className="qmp-stat-value">{loading ? '—' : d?.passRate === null ? <span className="text-[20px] text-[var(--app-muted)] font-medium tracking-normal">No data yet</span> : `${d?.passRate}%`}</p>
+                <p className="qmp-stat-value">{loading ? '—' : d?.passRate === null ? <span className="text-[1.25rem] text-[var(--app-muted)] font-medium tracking-normal">No data yet</span> : `${d?.passRate}%`}</p>
                 <p className="qmp-stat-meta">{loading ? '\u00a0' : `${d?.passed} passed · ${d?.failed} failed`}</p>
                 <p className="qmp-stat-meta !mt-1">{loading ? '' : `${d?.blocked} blocked · ${d?.notRun} not run`}</p>
                 <div className="qmp-progress"><span className={passColor} style={{ width: `${passPct}%` }} /></div>
@@ -169,7 +181,7 @@ export default function DashboardPage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
               {/* Quick links */}
               <section className="qmp-card p-5 lg:col-span-2">
                 <h2 className="qmp-section-title">Quick Links</h2>
@@ -192,7 +204,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="mt-5 pt-4 border-t border-[var(--app-border)]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[12.5px] font-medium text-[var(--app-text-2)]">Run progress</span>
+                    <span className="text-[0.78125rem] font-medium text-[var(--app-text-2)]">Run progress</span>
                     <span className="text-xs text-[var(--app-muted)]">{d ? `${runPct}%` : ''}</span>
                   </div>
                   <p className="text-xs text-[var(--app-muted)] mt-1">{d ? `${d.completedRuns} of ${d.testRuns} runs completed.` : ''}</p>

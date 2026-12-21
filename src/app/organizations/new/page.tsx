@@ -111,7 +111,7 @@ export default function NewOrganizationPage() {
                   pattern="[a-z0-9]+(-[a-z0-9]+)*"
                   required
                 />
-                <p className="text-[11px] text-[#6e7d8c] mt-1">
+                <p className="text-[0.6875rem] text-[#6e7d8c] mt-1">
                   Used in routing and unique identifiers. Lowercase letters, numbers, and hyphens only.
                 </p>
               </div>

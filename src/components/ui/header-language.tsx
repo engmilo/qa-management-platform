@@ -30,7 +30,7 @@ export function HeaderLanguage() {
   const btn = 'qmp-menu-item';
   return (
     <div ref={ref} className="relative shrink-0">
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label="Language" className="flex h-9 items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 text-[13px] font-medium text-[var(--app-text-2)] transition-colors hover:bg-[var(--app-hover)] hover:text-[var(--app-text)] focus:outline-none">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label="Language" className="flex h-9 items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 text-[0.8125rem] font-medium text-[var(--app-text-2)] transition-colors hover:bg-[var(--app-hover)] hover:text-[var(--app-text)] focus:outline-none">
         <Globe className="h-4 w-4 shrink-0 text-[var(--app-muted)]" />
         <span className="hidden sm:inline">{label}</span>
         <span className="hidden">{short}</span>

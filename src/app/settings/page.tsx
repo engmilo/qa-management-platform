@@ -207,7 +207,7 @@ export default function SettingsPage() {
                 <div className="mx-auto w-12 h-12 rounded-full bg-[#eef2ff] dark:bg-[#1f2c3f] flex items-center justify-center mb-4"><Building2 className="w-6 h-6 text-[#667eea]" /></div>
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Create your organization to start</h2>
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1 mb-4">Organizations isolate your projects, repositories, and test runs. Create one with any name, then return to your first project.</p>
-                <Link href="/organizations/new" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal rounded-xl lg:text-[13px] lg:leading-5 lg:tracking-normal">Create Organization</Link>
+                <Link href="/organizations/new" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal rounded-xl lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">Create Organization</Link>
               </div>
             </div>
           </main>
@@ -283,7 +283,7 @@ export default function SettingsPage() {
                           <option value="viewer" className="text-xs font-normal">Viewer</option>
                         </select>
                       </div>
-                      <button onClick={invite} className="self-end bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal px-4 py-2 rounded-xl whitespace-nowrap lg:text-[13px] lg:leading-5 lg:tracking-normal">Invite</button>
+                      <button onClick={invite} className="self-end bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal px-4 py-2 rounded-xl whitespace-nowrap lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">Invite</button>
                     </div>
                   </>
                 ) : (
@@ -321,7 +321,7 @@ export default function SettingsPage() {
                             </select>
                           )}
                           {isYou ? <span className="text-xs font-normal text-[#667eea] dark:text-[#8ea2ff]">You</span> : (
-                            isOrgAdmin ? <button onClick={() => setPendingDeactivate(m)} disabled={busy} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-normal px-3 py-1.5 rounded-xl text-[13px] leading-5 tracking-normal">{busy ? 'Deactivating...' : 'Deactivate'}</button> : null
+                            isOrgAdmin ? <button onClick={() => setPendingDeactivate(m)} disabled={busy} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-normal px-3 py-1.5 rounded-xl text-[0.8125rem] leading-5 tracking-normal">{busy ? 'Deactivating...' : 'Deactivate'}</button> : null
                           )}
                         </div>
                       </div>
@@ -340,7 +340,7 @@ export default function SettingsPage() {
             <div className="flex items-start justify-between mb-3 flex-nowrap">
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full font-normal bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-red-600" /></span>
-                <h3 className="text-[13px] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">Deactivate member?</h3>
+                <h3 className="text-[0.8125rem] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">Deactivate member?</h3>
               </div>
  <button onClick={() => setPendingDeactivate(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"><X className="w-4 h-4" /></button>
             </div>
@@ -348,8 +348,8 @@ export default function SettingsPage() {
               Deactivate <span className="text-slate-900 dark:text-white">{nameOf(pendingDeactivate)}</span> ({emailOf(pendingDeactivate)})? They will lose access to this organization.
             </p>
             <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
- <button onClick={() => setPendingDeactivate(null)} className="order-2 sm:order-2 px-3 py-2.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 font-normal min-h-[44px] text-[13px] leading-5 tracking-normal">Cancel</button>
-       <button onClick={confirmDeactivate} className="order-1 sm:order-1 px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal min-h-[44px]  text-[13px] leading-5 tracking-normal">Deactivate</button>
+ <button onClick={() => setPendingDeactivate(null)} className="order-2 sm:order-2 px-3 py-2.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 font-normal min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal">Cancel</button>
+       <button onClick={confirmDeactivate} className="order-1 sm:order-1 px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal min-h-[2.75rem]  text-[0.8125rem] leading-5 tracking-normal">Deactivate</button>
             </div>
           </div>
         </div>

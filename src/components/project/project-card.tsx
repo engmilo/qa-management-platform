@@ -16,7 +16,7 @@ export function ProjectCard({ key, name, description, status, requirements, test
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-mono text-[var(--app-muted)]">{key}</span>
-            <span className={`text-[11.5px] font-medium px-2 py-0.5 rounded-md ${
+            <span className={`text-[0.71875rem] font-medium px-2 py-0.5 rounded-md ${
               status === 'active'
                 ? 'bg-[var(--app-success-soft)] text-[var(--app-success-text)]'
                 : 'bg-[var(--app-surface-3)] text-[var(--app-text-2)]'
@@ -28,9 +28,9 @@ export function ProjectCard({ key, name, description, status, requirements, test
         </div>
       </div>
 
-      <p className="text-[13px] text-[var(--app-muted)] mb-4">{description}</p>
+      <p className="text-[0.8125rem] text-[var(--app-muted)] mb-4">{description}</p>
 
-      <div className="space-y-2 text-[13px]">
+      <div className="space-y-2 text-[0.8125rem]">
         <div className="flex justify-between">
           <span className="text-[var(--app-muted)]">Requirements</span>
           <span className="text-[var(--app-text)] font-medium">{requirements}</span>
