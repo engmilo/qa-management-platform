@@ -109,7 +109,7 @@ export function HeaderSearch() {
   const inputCls = "qmp-input-bare h-9 w-full pl-9 pr-8 text-[13px] text-[var(--app-text)] placeholder:text-[var(--app-muted)]";
   return (
     <>
-      <div ref={boxRef} className="relative hidden w-full max-w-md flex-1 rounded- border border-[var(--app-input-border)] bg-[var(--app-input-bg)] shadow-[var(--app-inset)] transition md:block lg:max-w-lg xl:max-w-xl focus-within:border-[var(--app-focus-border)] focus-within:ring- focus-within:ring-[var(--app-accent-ring)]">
+      <div ref={boxRef} className="relative hidden w-full min-w-0 max-w-2xl flex-1 rounded-xl border border-[var(--app-input-border)] bg-[var(--app-input-bg)] shadow-[var(--app-inset)] transition md:block focus-within:border-[var(--app-focus-border)] focus-within:ring-2 focus-within:ring-[var(--app-accent-ring)]">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-muted)]" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (query.trim().length >= 2) setOpen(true); }} onKeyDown={onKey} placeholder={placeholder} aria-label={placeholder} className={inputCls} />
         {query && (<button type="button" aria-label="Clear search" onClick={() => { setQuery(''); setResults([]); setOpen(false); }} className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-[var(--app-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)]"><X className="h-4 w-4" /></button>)}

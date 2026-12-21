@@ -77,7 +77,7 @@ export function Header() {
           <Menu className="w-5 h-5" />
         </button>
         <HeaderSearch />
-        <div className="hidden lg:block flex-1" />
+        <div className="hidden lg:block w-2 shrink-0" />
       </div>
       {/* Right: workspace, language, primary action, theme, account */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
