@@ -34,6 +34,7 @@ export function HeaderSearch() {
   const boxRef = useRef<HTMLDivElement>(null);
   const isFi = locale === 'fi';
   const placeholder = isFi ? 'Hae organisaatioita, projekteja, testitapauksia, suunnitelmia, vikoja...' : 'Search organizations, projects, test cases, plans, defects...';
+  const mobilePlaceholder = isFi ? 'Hae projekteja, tapauksia, vikoja...' : 'Search projects, cases, defects...';
   const noMatchText = isFi ? 'Ei tuloksia haulle' : 'No matches for';
   const searchingText = isFi ? 'Haetaan...' : 'Searching...';
   const hintText = isFi ? 'Kirjoita vähintään 2 merkkiä' : 'Type at least 2 characters';
@@ -125,11 +126,12 @@ export function HeaderSearch() {
         <div className="fixed inset-x-0 top-0 z-50 md:hidden">
           <div className="flex items-center gap-2 border-b border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2.5">
             <Search className="h-4 w-4 shrink-0 text-[var(--app-muted)]" />
-            <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey} placeholder={placeholder} aria-label={placeholder} className="h-9 flex-1 px-3 text-[13px] text-[var(--app-text)] placeholder:text-[var(--app-muted)]" />
+            <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey} placeholder={mobilePlaceholder} aria-label={placeholder} className="h-9 min-w-0 flex-1 px-3 text-[13px] text-[var(--app-text)] placeholder:text-[var(--app-muted)]" />
             <button type="button" aria-label="Close search" onClick={() => { setMobileOpen(false); setQuery(''); setOpen(false); }} className="qmp-icon-btn shrink-0">
               <X className="h-4 w-4" />
             </button>
           </div>
+          {query.trim().length === 0 && (<div className="border-b border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 py-2 text-xs text-[var(--app-muted)]">{placeholder}</div>)}
           {query.trim().length >= 2 && (<div className="max-h-[70vh] overflow-y-auto border-b border-[var(--app-border)] bg-[var(--app-surface)] shadow-lg">{list}</div>)}
           {query.trim().length === 1 && (<div className="border-b border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 py-2.5 text-[13px] text-[var(--app-muted)] shadow-lg">{hintText}</div>)}
         </div>
