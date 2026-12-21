@@ -1482,3 +1482,22 @@ html.dark .qmp-app {
   .qmp-stat-value { font-size: 1.75rem; }
   .qmp-activity-type, .qmp-nav-label { font-size: 0.6875rem; }
 }
+
+/* MOBILE HEADER AND DROPDOWN CONSISTENCY — max-width 639px only */
+@media (max-width: 639px) {
+  .qmp-app main { padding: 1rem !important; }
+  .qmp-app h1 { font-size: 1.25rem !important; line-height: 1.2; }
+  .qmp-app main h1 + p { font-size: 0.8125rem !important; margin-top: 0.125rem; }
+  .qmp-app main div:has(> div > h1) { margin-bottom: 1rem; }
+  .qmp-app main div:has(> div > h1) > div:first-child,
+  .qmp-app main h1 > div:first-child {
+    width: 2.25rem; height: 2.25rem; border-radius: 0.75rem; flex-shrink: 0;
+  }
+  .qmp-app select {
+    width: 100%; max-width: 100%; min-width: 0;
+    text-overflow: ellipsis; flex: 1 1 100%;
+  }
+  .qmp-app td select { flex: none; }
+  .qmp-app select option { font-size: 13px; }
+  .qmp-app .qmp-menu { max-width: calc(100vw - 2rem); }
+}
