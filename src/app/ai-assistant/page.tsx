@@ -273,7 +273,7 @@ const generate = async () => {
               />
               <button disabled={sending || !input.trim()} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 shrink-0 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal"><Send className="w-3.5 h-3.5" /> Send</button>
             </form>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Enter to send Â· Shift + Enter for new line</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Enter to send · Shift + Enter for new line</p>
           </div>
         </main>
       </div>
