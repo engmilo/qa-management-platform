@@ -1,3 +1,7 @@
+'use client';
+import { useTranslation } from '@/lib/i18n';
+import { formatBadgeLabel } from '@/components/ui/status-badge';
+
 interface ProjectCardProps {
   id: string;
   key: string;
@@ -10,6 +14,7 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ key, name, description, status, requirements, testCases, passRate }: ProjectCardProps) {
+  const { tx } = useTranslation();
   return (
     <div className="qmp-card p-5 hover:border-[var(--app-border-strong)] transition-colors">
       <div className="flex items-start justify-between mb-3">
@@ -21,7 +26,7 @@ export function ProjectCard({ key, name, description, status, requirements, test
                 ? 'bg-[var(--app-success-soft)] text-[var(--app-success-text)]'
                 : 'bg-[var(--app-surface-3)] text-[var(--app-text-2)]'
             }`}>
-              {status}
+              {tx(formatBadgeLabel(status))}
             </span>
           </div>
           <h3 className="text-base font-semibold text-[var(--app-text)] mt-2">{name}</h3>
@@ -32,15 +37,15 @@ export function ProjectCard({ key, name, description, status, requirements, test
 
       <div className="space-y-2 text-[0.8125rem]">
         <div className="flex justify-between">
-          <span className="text-[var(--app-muted)]">Requirements</span>
+          <span className="text-[var(--app-muted)]">{tx('Requirements')}</span>
           <span className="text-[var(--app-text)] font-medium">{requirements}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-[var(--app-muted)]">Test Cases</span>
+          <span className="text-[var(--app-muted)]">{tx('Test Cases')}</span>
           <span className="text-[var(--app-text)] font-medium">{testCases}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-[var(--app-muted)]">Pass Rate</span>
+          <span className="text-[var(--app-muted)]">{tx('Pass Rate')}</span>
           <span className="text-[var(--app-text)] font-medium">{passRate}%</span>
         </div>
       </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -33,6 +34,7 @@ function parseCsv(text: string): string[][] {
 }
 
 export default function ImportTestCasesPage() {
+  const { tx } = useTranslation();
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectId, setProjectId] = useState('');
   const [existingKeys, setExistingKeys] = useState<Set<string>>(new Set());
@@ -95,7 +97,7 @@ export default function ImportTestCasesPage() {
           title,
           test_type: get(row, 'type', 'test_type').trim() || 'functional',
           priority: get(row, 'priority').trim() || 'medium',
-          category: get(row, 'category').trim() || 'General',
+          category: get(row, 'category').trim() || tx('General'),
           automation_status: get(row, 'automation', 'automation_status').trim() || 'manual',
           description: get(row, 'description'),
           preconditions: get(row, 'preconditions'),
@@ -160,65 +162,65 @@ export default function ImportTestCasesPage() {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
             <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
-              <Link href="/test-cases" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to Test Cases</Link>
+              <Link href="/test-cases" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> {tx('Back to Test Cases')}</Link>
             </div>
-            <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Import Test Cases</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4 font-normal">Same format as Export. Preview first — duplicates are skipped, nothing is overwritten or deleted.</p>
+            <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Import Test Cases')}</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4 font-normal">{tx('Same format as Export. Preview first — duplicates are skipped, nothing is overwritten or deleted.')}</p>
 
-            {error && <div role="alert" className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{error}</div>}
+            {error && <div role="alert" className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{tx(error)}</div>}
             {result && (
               <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs">
-                Import done — <b>{result.added} added</b>, {result.skipped.length} skipped (duplicate).
+                {tx('Import done —')} <b>{result.added} {tx('added')}</b>, {result.skipped.length} skipped (duplicate).
                 {result.errors.length > 0 && <div className="mt-1">{result.errors.map((e, i) => <div key={i}>{e.key}: {e.error}</div>)}</div>}
-                <Link href="/test-cases" className="underline font-normal ml-1">Go to Test Cases →</Link>
+                <Link href="/test-cases" className="underline font-normal ml-1">{tx('Go to Test Cases →')}</Link>
               </div>
             )}
 
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-5 space-y-4 mb-5">
               <div>
-                <label className="block text-xs font-normal uppercase mb-1.5">1. Target Project *</label>
+                <label className="block text-xs font-normal uppercase mb-1.5">{tx('1. Target Project *')}</label>
                 <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded font-normal px-3 py-2 text-sm text-slate-900 dark:text-white">
-                  <option value="">{loadingProjects ? 'Loading projects...' : 'Select a project'}</option>
+                  <option value="">{loadingProjects ? tx('Loading projects...') : tx('Select a project')}</option>
                   {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
-                <p className="text-xs text-slate-400 mt-1">Duplicates are checked only inside this project.</p>
+                <p className="text-xs text-slate-400 mt-1">{tx('Duplicates are checked only inside this project.')}</p>
               </div>
               <div>
-                <label className="block text-xs font-normal uppercase mb-1.5">2. CSV File *</label>
+                <label className="block text-xs font-normal uppercase mb-1.5">{tx('2. CSV File *')}</label>
                 <label className="flex items-center gap-2 border border-dashed border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-3 text-xs cursor-pointer hover:bg-slate-50 dark:hover:bg-[#1f2c3f]">
                   <Upload className="w-4 h-4 text-slate-400" />
-                  <span>{fileName || 'Choose a CSV file — use Export to get the template'}</span>
+                  <span>{fileName || tx('Choose a CSV file — use Export to get the template')}</span>
                   <input type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
                 </label>
-                <a href="/test-cases" className="text-xs text-[#276fbf] dark:text-[#4da3ff] hover:underline inline-flex items-center gap-1 mt-2"><Download className="w-3 h-3" /> Get template via Export CSV on Test Cases page</a>
+                <a href="/test-cases" className="text-xs text-[#276fbf] dark:text-[#4da3ff] hover:underline inline-flex items-center gap-1 mt-2"><Download className="w-3 h-3" /> {tx('Get template via Export CSV on Test Cases page')}</a>
               </div>
             </div>
 
             {rows.length > 0 && (
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md overflow-hidden">
                 <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-[#e2e8f0] dark:border-[#28374d]">
-                  <h3 className="text-sm font-normal">Preview</h3>
-                  <span className="text-xs text-slate-500">{counts.total} rows · <span className="text-[#48a43f] font-normal">{counts.nNew} new</span> · <span className="text-amber-600">{counts.dup} duplicate (will skip)</span> · <span className="text-red-600">{counts.invalid} invalid</span></span>
-                  <button onClick={doImport} disabled={importing || !projectId || counts.nNew === 0} className="ml-auto bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal px-3.5 py-2 rounded-xl lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{importing ? 'Importing...' : `Import ${counts.nNew} new cases`}</button>
+                  <h3 className="text-sm font-normal">{tx('Preview')}</h3>
+                  <span className="text-xs text-slate-500">{counts.total} {tx('rows ·')} <span className="text-[#48a43f] font-normal">{counts.nNew} {tx('new')}</span> · <span className="text-amber-600">{counts.dup} {tx('duplicate (will skip)')}</span> · <span className="text-red-600">{counts.invalid} {tx('invalid')}</span></span>
+                  <button onClick={doImport} disabled={importing || !projectId || counts.nNew === 0} className="ml-auto bg-[#48a43f] hover:bg-[#3c8b34] disabled:opacity-50 text-white text-xs font-normal px-3.5 py-2 rounded-xl lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{importing ? tx('Importing...') : `${tx('Import')} ${counts.nNew} ${tx('new cases')}`}</button>
                 </div>
                 <div className="overflow-x-auto max-h-[26.25rem] overflow-y-auto">
                   <table className="w-full min-w-[35rem] text-left">
                     <thead className="bg-[#667eea] dark:bg-[#141d28] border-b"><tr>
-                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">Key</th>
-                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">Title</th>
-                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">Type / Priority</th>
-                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">Status</th>
+                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">{tx('Key')}</th>
+                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">{tx('Title')}</th>
+                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">{tx('Type / Priority')}</th>
+                      <th className="px-4 py-2 text-xs font-bold text-slate-500 uppercase">{tx('Status')}</th>
                     </tr></thead>
                     <tbody className="divide-y divide-[#edf2f7] dark:divide-[#222e3e]">
                       {rows.map((r, i) => (
                         <tr key={i}>
                           <td className="px-4 py-2 text-xs font-mono font-normal text-[#276fbf]">{r.case_key || '—'}</td>
                           <td className="px-4 py-2 text-xs font-normal">{r.title || '—'}</td>
-                          <td className="px-4 py-2 text-xs text-slate-500">{r.test_type} · {r.priority}</td>
+                          <td className="px-4 py-2 text-xs text-slate-500">{tx(r.test_type)} · {tx(r.priority)}</td>
                           <td className="px-4 py-2 text-xs">
-                            {r.status === 'new' && <span className="bg-[#dff0d8] text-[#3c763d] px-2 py-0.5 rounded-full text-xs font-normal">New</span>}
-                            {r.status === 'duplicate' && <span className="bg-[#fcf8e3] text-[#8a6d3b] px-2 py-0.5 rounded-full text-xs font-normal">Duplicate — will skip</span>}
-                            {r.status === 'invalid' && <span className="bg-[#f2dede] text-[#a94442] px-2 py-0.5 rounded-full text-xs font-normal">Invalid — missing Key/Title</span>}
+                            {r.status === 'new' && <span className="bg-[#dff0d8] text-[#3c763d] px-2 py-0.5 rounded-full text-xs font-normal">{tx('New')}</span>}
+                            {r.status === 'duplicate' && <span className="bg-[#fcf8e3] text-[#8a6d3b] px-2 py-0.5 rounded-full text-xs font-normal">{tx('Duplicate — will skip')}</span>}
+                            {r.status === 'invalid' && <span className="bg-[#f2dede] text-[#a94442] px-2 py-0.5 rounded-full text-xs font-normal">{tx('Invalid — missing Key/Title')}</span>}
                           </td>
                         </tr>
                       ))}

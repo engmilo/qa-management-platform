@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -71,6 +72,7 @@ function normalizeCases(data: unknown): TestCase[] {
 }
 
 export default function NewTestRunPage() {
+  const { tx } = useTranslation();
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [allPlans, setAllPlans] = useState<Plan[]>([]);
@@ -97,11 +99,11 @@ export default function NewTestRunPage() {
     setPlansLoading(true);
     fetch('/api/test-plans', { cache: 'no-store' }).then(async (r) => {
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d?.error || `Test Plans API failed: ${r.status}`);
+      if (!r.ok) throw new Error(d?.error || `${tx('Test Plans API failed:')} ${r.status}`);
       const list = normalizePlans(d);
       setAllPlans(list);
       if (list.length === 0) setPlansError('No test plans found. Create a Test Plan first.');
-    }).catch((e) => setPlansError(e instanceof Error ? e.message : 'Could not load test plans.')).finally(() => setPlansLoading(false));
+    }).catch((e) => setPlansError(e instanceof Error ? e.message : tx('Could not load test plans.'))).finally(() => setPlansLoading(false));
 
     fetch('/api/test-suites', { cache: 'no-store' }).then((r) => r.json()).then((d) => setAllSuites(normalizeSuites(d))).catch(() => {});
     fetch('/api/test-cases', { cache: 'no-store' }).then((r) => r.json()).then((d) => setAllCases(normalizeCases(d))).catch(() => {});
@@ -193,7 +195,7 @@ export default function NewTestRunPage() {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none px-2">
             <div className="flex items-center gap-2 text-xs mb-4">
-              <Link href="/test-runs" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Back to Test Runs</Link>
+              <Link href="/test-runs" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline">{tx('← Back to Test Runs')}</Link>
               
               
             </div>
@@ -201,45 +203,45 @@ export default function NewTestRunPage() {
             <form onSubmit={handleSubmit}>
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md overflow-hidden">
                 <div className="px-6 py-4 dark:border-[#28374d] border-b border-[#e2e8f0] dark:border-[#28374d]">
-                  <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Add Test Run</h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Execute a test plan — per-step results included</p>
+                  <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Add Test Run')}</h1>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">{tx('Execute a test plan — per-step results included')}</p>
                 </div>
 
                 <div className="p-6 space-y-4">
                   {error && (
-                    <div className="p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{error}</div>
+                    <div className="p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{tx(error)}</div>
                   )}
 
                   <FormSelect
-                    label="PROJECT *"
+                    label={tx('PROJECT *')}
                     value={projectId}
                     onChange={handleProjectChange}
                     options={projects.map((p) => ({ value: p.id, label: p.name }))}
-                    placeholder="Select a project"
+                    placeholder={tx('Select a project')}
                   />
 
-                  <FormField label="TEST RUN NAME *">
-                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Smoke Test — Build 1.0.4 - Run 2" className={inputCls} />
+                  <FormField label={tx('TEST RUN NAME *')}>
+                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder={tx('e.g. Smoke Test — Build 1.0.4 - Run 2')} className={inputCls} />
                   </FormField>
 
                   <FormSelect
-                    label="TEST PLAN *"
+                    label={tx('TEST PLAN *')}
                     value={planId}
                     onChange={handlePlanChange}
                     options={plansForProject.map((p) => ({ value: p.id, label: p.name }))}
-                    placeholder={plansLoading ? 'Loading test plans...' : plansError ? 'No test plans found' : 'Select a test plan'}
+                    placeholder={plansLoading ? tx('Loading test plans...') : plansError ? tx('No test plans found') : tx('Select a test plan')}
                   />
                   {plansError && !plansLoading && (
                     <p className="text-xs text-amber-600 dark:text-amber-400 -mt-2">{plansError}</p>
                   )}
                   {!plansLoading && plansForProject.length > 0 && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 -mt-2">{plansForProject.length} plan(s) loaded</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 -mt-2">{plansForProject.length} {tx('plan(s) loaded')}</p>
                   )}
 
                   <div>
                     <span className={labelCls}>SUITES (OPTIONAL — EMPTY = NONE)</span>
                     <div className="border border-[#d8dee4] dark:border-[#28374d] rounded bg-white dark:bg-[#101622] max-h-40 overflow-y-auto p-2 space-y-1">
-                      {suitesForPlan.length === 0 && <p className="text-xs text-slate-500 dark:text-slate-400 px-1 py-1">No suites for this plan.</p>}
+                      {suitesForPlan.length === 0 && <p className="text-xs text-slate-500 dark:text-slate-400 px-1 py-1">{tx('No suites for this plan.')}</p>}
                       {suitesForPlan.map((s) => (
                         <label key={s.id} className="flex items-start gap-2 px-1 py-1 rounded hover:bg-slate-50 dark:hover:bg-[#1e2a3a] cursor-pointer">
                           <input type="checkbox" checked={selectedSuites.includes(s.id)} onChange={() => toggleSuite(s.id)} className="mt-0.5 accent-[#48a43f]" />
@@ -247,13 +249,13 @@ export default function NewTestRunPage() {
                         </label>
                       ))}
                     </div>
-                    {selectedSuites.length > 0 && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{selectedSuites.length} suite(s) selected</p>}
+                    {selectedSuites.length > 0 && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{selectedSuites.length} {tx('suite(s) selected')}</p>}
                   </div>
 
                   <div>
                     <span className={labelCls}>TEST CASES (OPTIONAL — EMPTY = NONE)</span>
                     <div className="border border-[#d8dee4] dark:border-[#28374d] rounded bg-white dark:bg-[#101622] max-h-40 overflow-y-auto p-2 space-y-1">
-                      {casesForPlan.length === 0 && <p className="text-xs text-slate-500 dark:text-slate-400 px-1 py-1">No test cases for this plan.</p>}
+                      {casesForPlan.length === 0 && <p className="text-xs text-slate-500 dark:text-slate-400 px-1 py-1">{tx('No test cases for this plan.')}</p>}
                       {casesForPlan.map((c) => (
                         <label key={c.id} className="flex items-start gap-2 px-1 py-1 rounded hover:bg-slate-50 dark:hover:bg-[#1e2a3a] cursor-pointer">
                           <input type="checkbox" checked={selectedCases.includes(c.id)} onChange={() => toggleCase(c.id)} className="mt-0.5 accent-[#48a43f]" />
@@ -261,28 +263,28 @@ export default function NewTestRunPage() {
                         </label>
                       ))}
                     </div>
-                    {selectedCases.length > 0 && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{selectedCases.length} case(s) selected</p>}
+                    {selectedCases.length > 0 && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{selectedCases.length} {tx('case(s) selected')}</p>}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <FormField label="ASSIGNED TO">
-                      <input value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} placeholder="e.g. Milo Haireche" className={inputCls} />
+                    <FormField label={tx('ASSIGNED TO')}>
+                      <input value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} placeholder={tx('e.g. Milo Haireche')} className={inputCls} />
                     </FormField>
-                    <FormField label="CONFIGURATION">
-                      <input value={configuration} onChange={(e) => setConfiguration(e.target.value)} placeholder="e.g. Chrome, Windows, Build 1.0.4" className={inputCls} />
+                    <FormField label={tx('CONFIGURATION')}>
+                      <input value={configuration} onChange={(e) => setConfiguration(e.target.value)} placeholder={tx('e.g. Chrome, Windows, Build 1.0.4')} className={inputCls} />
                     </FormField>
                   </div>
 
-                  <FormField label="DESCRIPTION">
-                    <AutoGrowTextarea value={description} onChange={(e) => setDescription(e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={3} placeholder="What is this run for?" className={`${inputCls} resize-none overflow-hidden`} />
+                  <FormField label={tx('DESCRIPTION')}>
+                    <AutoGrowTextarea value={description} onChange={(e) => setDescription(e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={3} placeholder={tx('What is this run for?')} className={`${inputCls} resize-none overflow-hidden`} />
                   </FormField>
                 </div>
               </div>
 
               <div className="flex gap-2 mt-4">
-                <button type="submit" disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? 'Creating...' : 'Create Test Run'}</button>
+                <button type="submit" disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? tx('Creating...') : tx('Create Test Run')}</button>
                 <Link href="/test-runs" className="qmp-btn qmp-btn-secondary flex-1">
-  Cancel
+  {tx('Cancel')}
 </Link>
               </div>
             </form>

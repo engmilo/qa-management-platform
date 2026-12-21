@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslation } from '@/lib/i18n';
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Sidebar } from "@/components/dashboard/sidebar";
@@ -60,6 +61,7 @@ interface TestCaseRow {
 
 
 export default function TestCaseDetailPage() {
+  const { tx } = useTranslation();
   const params = useParams<{ id: string }>();
   const id = params.id;
   const router = useRouter();
@@ -180,7 +182,7 @@ export default function TestCaseDetailPage() {
   if (loading)
     return (
       <div className="qmp-app flex h-dvh sm:h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
-        <Sidebar /><div className="flex-1 flex flex-col overflow-hidden min-w-0 min-h-0"><Header /><main className="flex-1 p-6 text-xs">Loading...</main></div>
+        <Sidebar /><div className="flex-1 flex flex-col overflow-hidden min-w-0 min-h-0"><Header /><main className="flex-1 p-6 text-xs">{tx('Loading...')}</main></div>
       </div>
     );
 
@@ -192,11 +194,11 @@ export default function TestCaseDetailPage() {
         <main className="flex-1 overflow-y-auto min-h-0 px-6 pt-6 pb-24 sm:p-6">
           <div className="w-full max-w-none">
             <div className="flex items-center text-xs text-slate-500 dark:text-slate-400 mb-5">
-              <Link href="/test-cases" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline inline-flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Test Cases</Link>
+              <Link href="/test-cases" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline inline-flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> {tx('Test Cases')}</Link>
             </div>
-            <h1 className="text-base font-bold text-slate-900 dark:text-white mb-5">{form.title || "Test Case"}</h1>
-            {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{error}</div>}
-            {saved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs">Saved.</div>}
+            <h1 className="text-base font-bold text-slate-900 dark:text-white mb-5">{form.title || tx('Test Case')}</h1>
+            {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{tx(error)}</div>}
+            {saved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs">{tx('Saved.')}</div>}
 
             {testCase && (
               <form onSubmit={save}>
@@ -204,45 +206,45 @@ export default function TestCaseDetailPage() {
                   <div className="dark:bg-[#141d28] px-6 py-4 flex justify-between items-start">
                     <div>
                       <span className="inline-flex bg-[#1e2a3d] text-blue-300 text-xs px-2 py-0.5 rounded font-normal">{caseId}</span>
-                      <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 mt-2">Test Case Details</h2>
-                      <p className="text-xs text-slate-500 mt-1 font-normal">Change any field and click Save Changes. There is no separate Edit button.</p>
+                      <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 mt-2">{tx('Test Case Details')}</h2>
+                      <p className="text-xs text-slate-500 mt-1 font-normal">{tx('Change any field and click Save Changes. There is no separate Edit button.')}</p>
                     </div>
-                    <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><Trash2 className="w-3.5 h-3.5" />Move to Trash</button>
+                    <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><Trash2 className="w-3.5 h-3.5" />{tx('Move to Trash')}</button>
                   </div>
 
                   <div className="p-6 space-y-5">
-                    <div><label className="block text-xs font-normal mb-1.5">Title *</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]" /></div>
-                    <div><label className="block text-xs font-normal mb-1.5">Project</label><select value={form.project} onChange={(e) => setForm({ ...form, project: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200">{projects.map((p: ProjectRow) => (<option key={String(p.id)} value={String(p.id)}>{p.key ? `${p.key} — ${p.name}` : p.name}</option>))}</select></div>
+                    <div><label className="block text-xs font-normal mb-1.5">{tx('Title *')}</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]" /></div>
+                    <div><label className="block text-xs font-normal mb-1.5">{tx('Project')}</label><select value={form.project} onChange={(e) => setForm({ ...form, project: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200">{projects.map((p: ProjectRow) => (<option key={String(p.id)} value={String(p.id)}>{p.key ? `${p.key} — ${p.name}` : p.name}</option>))}</select></div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div><label className="block text-xs font-normal mb-1.5">Priority</label><select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option><option value="critical">Critical</option></select></div>
-                      <div><label className="block text-xs font-normal mb-1.5">Status</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200">
-  <option value="draft">Draft</option>
-  <option value="in_review">In Review</option>
-  <option value="ready">Ready</option>
-  <option value="approved">Approved</option>
-  <option value="archived">Archived</option>
+                      <div><label className="block text-xs font-normal mb-1.5">{tx('Priority')}</label><select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200"><option value="low">{tx('Low')}</option><option value="medium">{tx('Medium')}</option><option value="high">{tx('High')}</option><option value="urgent">{tx('Urgent')}</option><option value="critical">{tx('Critical')}</option></select></div>
+                      <div><label className="block text-xs font-normal mb-1.5">{tx('Status')}</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200">
+  <option value="draft">{tx('Draft')}</option>
+  <option value="in_review">{tx('In Review')}</option>
+  <option value="ready">{tx('Ready')}</option>
+  <option value="approved">{tx('Approved')}</option>
+  <option value="archived">{tx('Archived')}</option>
   </select></div>
-                      <div><label className="block text-xs font-normal mb-1.5">Type</label><select value={form.type} onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'center' })} onChange={(e) => setForm({ ...form, type: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200"><option value="functional">Functional</option><option value="regression">Regression</option><option value="smoke">Smoke</option><option value="usability">Usability</option><option value="security">Security</option><option value="performance">Performance</option><option value="integration">Integration</option><option value="ui">UI</option><option value="api">API</option><option value="automation">Automation</option><option value="e2e">E2E</option><option value="uat">UAT</option><option value="system">System</option><option value="exploratory">Exploratory</option></select></div>
+                      <div><label className="block text-xs font-normal mb-1.5">{tx('Type')}</label><select value={form.type} onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'center' })} onChange={(e) => setForm({ ...form, type: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200"><option value="functional">{tx('Functional')}</option><option value="regression">{tx('Regression')}</option><option value="smoke">{tx('Smoke')}</option><option value="usability">{tx('Usability')}</option><option value="security">{tx('Security')}</option><option value="performance">{tx('Performance')}</option><option value="integration">{tx('Integration')}</option><option value="ui">UI</option><option value="api">API</option><option value="automation">{tx('Automation')}</option><option value="e2e">E2E</option><option value="uat">UAT</option><option value="system">{tx('System')}</option><option value="exploratory">{tx('Exploratory')}</option></select></div>
                     </div>
-                    <div><label className="block text-xs font-normal mb-1.5">Category</label><input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]" /></div>
-                    <div><label className="block text-xs font-normal mb-1.5">Preconditions</label><AutoGrowTextarea value={form.preconditions} onChange={(e) => setForm({ ...form, preconditions: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} rows={2} placeholder="e.g. User account exists, app is on login page" className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden" /></div>
-                    <div><label className="block text-xs font-normal mb-1.5">Description</label><AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={3} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden" /></div>
+                    <div><label className="block text-xs font-normal mb-1.5">{tx('Category')}</label><input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf]" /></div>
+                    <div><label className="block text-xs font-normal mb-1.5">{tx('Preconditions')}</label><AutoGrowTextarea value={form.preconditions} onChange={(e) => setForm({ ...form, preconditions: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} rows={2} placeholder={tx('e.g. User account exists, app is on login page')} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden" /></div>
+                    <div><label className="block text-xs font-normal mb-1.5">{tx('Description')}</label><AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={3} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden" /></div>
 
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-2 text-[0.8125rem] leading-5 tracking-normal font-normal"><span className="font-semibold text-slate-900 dark:text-white text-[0.8125rem] leading-5 tracking-normal font-normal">Steps & Expected Result</span><button type="button" onClick={addStep} className="inline-flex items-center justify-center shrink-0 bg-[#667eea] hover:bg-[#667eea] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal">+ Add Step</button></div>
+                      <div className="flex items-center justify-between gap-2 mb-2 text-[0.8125rem] leading-5 tracking-normal font-normal"><span className="font-semibold text-slate-900 dark:text-white text-[0.8125rem] leading-5 tracking-normal font-normal">{tx('Steps & Expected Result')}</span><button type="button" onClick={addStep} className="inline-flex items-center justify-center shrink-0 bg-[#667eea] hover:bg-[#667eea] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal">{tx('+ Add Step')}</button></div>
                       <div className="space-y-2">
                         {steps.map((step, index) => (
                           <div key={index} className="grid grid-cols-[auto_1fr] gap-2 items-start">
                             <span className="text-xs text-slate-500 pt-2 w-4 shrink-0">{index + 1}.</span>
-                            <AutoGrowTextarea value={step.action} onChange={(e) => updateStep(index, "action", e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} placeholder="Action" rows={1} className="flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden min-h-[2.25rem]" />
-                            <AutoGrowTextarea value={step.expected} onChange={(e) => updateStep(index, "expected", e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} placeholder="Expected result" rows={1} className="col-start-2 flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden min-h-[2.25rem]" />
-                            <button type="button" onClick={() => { setStepToRemove(index); setShowRemoveStepConfirm(true); }} style={{ fontWeight: 400 }} className="col-start-2 justify-self-end inline-flex items-center justify-center bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.25rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal">Remove</button>
+                            <AutoGrowTextarea value={step.action} onChange={(e) => updateStep(index, "action", e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} placeholder={tx('Action')} rows={1} className="flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden min-h-[2.25rem]" />
+                            <AutoGrowTextarea value={step.expected} onChange={(e) => updateStep(index, "expected", e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} placeholder={tx('Expected result')} rows={1} className="col-start-2 flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden min-h-[2.25rem]" />
+                            <button type="button" onClick={() => { setStepToRemove(index); setShowRemoveStepConfirm(true); }} style={{ fontWeight: 400 }} className="col-start-2 justify-self-end inline-flex items-center justify-center bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.25rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal">{tx('Remove')}</button>
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <div><label className="block text-xs font-normal mb-1.5">Linked Requirements</label><div className="border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] space-y-1">{allRequirements.length === 0 ? (<p className="text-xs text-slate-500">No requirements in this project.</p>) : (allRequirements.map((req: RequirementRow) => (<label key={String(req.id)} className="flex items-center gap-2 text-xs font-normal"><input type="checkbox" checked={linkedIds.includes(String(req.id))} onChange={(e) => { const rid = String(req.id); setLinkedIds((prev) => e.target.checked ? [...prev, rid] : prev.filter((x) => x !== rid)); }} className="accent-[#276fbf]" /> {req.req_key} — {req.title}</label>)))}</div></div>
+                    <div><label className="block text-xs font-normal mb-1.5">{tx('Linked Requirements')}</label><div className="border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] space-y-1">{allRequirements.length === 0 ? (<p className="text-xs text-slate-500">{tx('No requirements in this project.')}</p>) : (allRequirements.map((req: RequirementRow) => (<label key={String(req.id)} className="flex items-center gap-2 text-xs font-normal"><input type="checkbox" checked={linkedIds.includes(String(req.id))} onChange={(e) => { const rid = String(req.id); setLinkedIds((prev) => e.target.checked ? [...prev, rid] : prev.filter((x) => x !== rid)); }} className="accent-[#276fbf]" /> {req.req_key} — {req.title}</label>)))}</div></div>
 
                   </div>
                 </div>
@@ -250,16 +252,16 @@ export default function TestCaseDetailPage() {
                 
             {testCase && <CommentsSection entityType="test_case" entityId={id} />}
   <div className="mt-6 flex gap-2">
-  <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{saving ? "Saving..." : "Save Changes"}</button>
-  <Link href="/test-cases" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link>
+  <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{saving ? tx('Saving...') : tx('Save Changes')}</button>
+  <Link href="/test-cases" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link>
 </div>
 
               </form>
             )}
           </div>
 
-          <ConfirmDialog open={showRemoveStepConfirm} title="Remove this step?" message="This will remove this step." confirmLabel="Remove step" deleting={removingStep} onConfirm={confirmRemoveStep} onCancel={() => { setShowRemoveStepConfirm(false); setStepToRemove(null); }} />
-          <ConfirmDialog open={showDeleteConfirm} title="Move this test case to Trash?" message="This will move this test case to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={deleting} onConfirm={removeTestCase} onCancel={() => setShowDeleteConfirm(false)} />
+          <ConfirmDialog open={showRemoveStepConfirm} title={tx('Remove this step?')} message={tx('This will remove this step.')} confirmLabel={tx('Remove step')} deleting={removingStep} onConfirm={confirmRemoveStep} onCancel={() => { setShowRemoveStepConfirm(false); setStepToRemove(null); }} />
+          <ConfirmDialog open={showDeleteConfirm} title={tx('Move this test case to Trash?')} message={tx('This will move this test case to Trash. You can restore it from Trash.')} confirmLabel={tx('Move to Trash')} deleting={deleting} onConfirm={removeTestCase} onCancel={() => setShowDeleteConfirm(false)} />
         </main>
       </div>
     </div>

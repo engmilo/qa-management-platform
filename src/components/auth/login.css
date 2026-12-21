@@ -1060,3 +1060,14 @@
     transform: none;
   }
 }
+
+/* EN | FI direct language codes inside the auth pill. */
+.qauth .qmp-lang button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 2px;
+}
+.qauth .qmp-lang button:hover { color: #ffffff; }

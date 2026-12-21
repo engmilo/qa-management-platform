@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -26,6 +27,7 @@ type Run = { id: string; name?: string; status?: string; test_plan_id?: string; 
 type Suite = { id: string; name?: string; description?: string; test_plan_id?: string; plan_id?: string; };
 
 export default function TestPlanDetailPage({ params }: { params: { id: string } }) {
+  const { tx } = useTranslation();
   const id = params.id;
   const [, setPlan] = useState<Plan | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -99,7 +101,7 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
   const inputCls = "text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full";
   const labelCls = "text-xs font-normal text-slate-500 dark:text-slate-400 uppercase tracking-wide";
 
-  if (loading) return (<div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
+  if (loading) return (<div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">{tx('Loading...')}</main></div></div>);
 
   return (
     <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -108,48 +110,48 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none pb-48">
-            <div className="mb-5"><Link href="/test-plans" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">← Test Plans</Link></div>
+            <div className="mb-5"><Link href="/test-plans" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">{tx('← Test Plans')}</Link></div>
             <h1 className="text-base font-bold text-slate-900 dark:text-white mb-5">{form.title}</h1>
-            {saved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 rounded text-xs">Saved.</div>}
-            {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 rounded text-xs">{error}</div>}
+            {saved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 rounded text-xs">{tx('Saved.')}</div>}
+            {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 rounded text-xs">{tx(error)}</div>}
             
             
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-visible mt-3">
               <div className="flex items-start justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700/50">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">Test Plan Details</h2>
-                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{projectName(form.project_id)}{form.milestone_id ? ` · Milestone: ${releaseName(form.milestone_id)}` : ''}</p>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">{tx('Test Plan Details')}</h2>
+                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{projectName(form.project_id)}{form.milestone_id ? ` · ${tx('Milestone:')} ${releaseName(form.milestone_id)}` : ''}</p>
                 </div>
                 {/* FIX: Delete = solid red like Projects / Milestones / Requirements. Remove below stays plain red text. */}
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>Move to Trash</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>{tx('Move to Trash')}</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
-                <div><label className={labelCls}>Title *</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls + ' mt-1'} /></div>
+                <div><label className={labelCls}>{tx('Title *')}</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls + ' mt-1'} /></div>
                 <div>
-                  <label className={labelCls}>Scope</label>
+                  <label className={labelCls}>{tx('Scope')}</label>
                   {/* FIX 1: Textarea auto-grow, overflow hidden, resize none — no scrollbar */}
-                  <AutoGrowTextarea ref={scopeRef} value={form.scope} onChange={(e) => { setForm({ ...form, scope: e.target.value }); autoGrow(e.target); }} onFocus={(e) => autoGrow(e.target)} rows={3} style={{ overflow: 'hidden', resize: 'none' }} className={inputCls + ' mt-1 leading-relaxed'} placeholder="Scope: ..." />
+                  <AutoGrowTextarea ref={scopeRef} value={form.scope} onChange={(e) => { setForm({ ...form, scope: e.target.value }); autoGrow(e.target); }} onFocus={(e) => autoGrow(e.target)} rows={3} style={{ overflow: 'hidden', resize: 'none' }} className={inputCls + ' mt-1 leading-relaxed'} placeholder={tx('Scope: ...')} />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div><label className={labelCls}>Status</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls + ' mt-1'}>
-  <option value="active">Active</option>
-  <option value="draft">Draft</option>
-  <option value="planning">Planning</option>
-  <option value="in_progress">In Progress</option>
-  <option value="completed">Completed</option>
-  <option value="archived">Archived</option>
-  <option value="cancelled">Cancelled</option>
+                  <div><label className={labelCls}>{tx('Status')}</label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls + ' mt-1'}>
+  <option value="active">{tx('Active')}</option>
+  <option value="draft">{tx('Draft')}</option>
+  <option value="planning">{tx('Planning')}</option>
+  <option value="in_progress">{tx('In Progress')}</option>
+  <option value="completed">{tx('Completed')}</option>
+  <option value="archived">{tx('Archived')}</option>
+  <option value="cancelled">{tx('Cancelled')}</option>
 </select></div>
-                  <DateField label="Start" value={form.start_date} onChange={(v) => setForm({ ...form, start_date: v })} />
-                  <DateField label="End" value={form.end_date} onChange={(v) => setForm({ ...form, end_date: v })} />
+                  <DateField label={tx('Start')} value={form.start_date} onChange={(v) => setForm({ ...form, start_date: v })} />
+                  <DateField label={tx('End')} value={form.end_date} onChange={(v) => setForm({ ...form, end_date: v })} />
                 </div>
-                <div><label className={labelCls}>Milestone (Release)</label><select value={form.milestone_id} onChange={(e) => setForm({ ...form, milestone_id: e.target.value })} className={inputCls + ' mt-1'}><option value="">—</option>{releases.map((r: Release) => (<option key={r.id} value={String(r.id)}>{r.version_name ?? r.name} — {formatStatus(r.status)}</option>))}</select></div>
+                <div><label className={labelCls}>{tx('Milestone (Release)')}</label><select value={form.milestone_id} onChange={(e) => setForm({ ...form, milestone_id: e.target.value })} className={inputCls + ' mt-1'}><option value="">—</option>{releases.map((r: Release) => (<option key={r.id} value={String(r.id)}>{r.version_name ?? r.name} — {formatStatus(r.status)}</option>))}</select></div>
                 
               </div>
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
-              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Runs in this Plan</h2><Link href={`/test-runs/new?plan=${id}`} className="qmp-btn qmp-btn-primary whitespace-nowrap">Create Run from Plan</Link></div>
+              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">{tx('Test Runs in this Plan')}</h2><Link href={`/test-runs/new?plan=${id}`} className="qmp-btn qmp-btn-primary whitespace-nowrap">{tx('Create Run from Plan')}</Link></div>
               <div className="mt-3 space-y-2">
                 {runs.map((r: Run) => (
                   <div key={r.id} className="flex items-center justify-between border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
@@ -158,31 +160,31 @@ export default function TestPlanDetailPage({ params }: { params: { id: string } 
                     <span className={`inline-block whitespace-nowrap shrink-0 px-2 py-0.5 rounded text-xs font-normal ${String(r.status) === "completed" || String(r.status) === "active" ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" : String(r.status) === "in_progress" || String(r.status) === "planning" ? "bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300" : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"}`}>{formatStatus(r.status)}</span>
                   </div>
                 ))}
-                {runs.length === 0 && <p className="text-xs font-normal text-slate-500">No runs in this plan yet.</p>}
+                {runs.length === 0 && <p className="text-xs font-normal text-slate-500">{tx('No runs in this plan yet.')}</p>}
               </div>
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
-              <h2 className="text-xs font-normal text-slate-900 dark:text-white">Suites in this Plan</h2>
+              <h2 className="text-xs font-normal text-slate-900 dark:text-white">{tx('Suites in this Plan')}</h2>
               <div className="mt-3 space-y-2">
                 {suites.map((s: Suite) => (
                   <div key={s.id} className="border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex-1 min-w-0 text-xs font-normal">{s.name} — <span className="text-slate-500">{s.description}</span></span>
                       {/* FIX 2: Remove stays plain red text, X left of Remove, no box — UNCHANGED */}
-                      <button onClick={() => { setSuiteToRemove(s); setShowRemove(true); }} className="inline-flex items-center gap-1 shrink-0 whitespace-nowrap bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.5rem] rounded-xl justify-center text-[0.8125rem] leading-5 tracking-normal"><span>Remove</span></button>
+                      <button onClick={() => { setSuiteToRemove(s); setShowRemove(true); }} className="inline-flex items-center gap-1 shrink-0 whitespace-nowrap bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.5rem] rounded-xl justify-center text-[0.8125rem] leading-5 tracking-normal"><span>{tx('Remove')}</span></button>
                     </div>
                   </div>
                 ))}
-                {suites.length === 0 && <p className="text-xs font-normal text-slate-500">No suites linked to this plan.</p>}
+                {suites.length === 0 && <p className="text-xs font-normal text-slate-500">{tx('No suites linked to this plan.')}</p>}
               </div>
             </div>
-      <div className="mt-6 flex gap-2  text-[0.8125rem] leading-5 tracking-normal font-normal"><button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? 'Saving...' : 'Save Changes'}</button><Link href="/test-plans" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link></div>
+      <div className="mt-6 flex gap-2  text-[0.8125rem] leading-5 tracking-normal font-normal"><button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? tx('Saving...') : tx('Save Changes')}</button><Link href="/test-plans" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link></div>
           </div>
         </main>
       </div>
-      <ConfirmDialog open={showDelete} title="Move this test plan to Trash?" message="This will move this test plan to Trash. You can restore it from Trash." confirmLabel="Move to Trash" deleting={false} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
-      <ConfirmDialog open={showRemove && !!suiteToRemove} title="Remove suite from plan?" message={suiteToRemove ? `Remove ${suiteToRemove.name} from this plan? The suite itself will not be deleted.` : ''} confirmLabel="Remove" deleting={false} onConfirm={async () => { const sid = suiteToRemove?.id; if (!sid) return; setShowRemove(false); try { const res = await fetch(`/api/test-suites/${sid}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ testPlanId: null }) }); if (!res.ok) throw new Error(); setSuites(suites.filter((x: Suite) => x.id !== sid)); setSaved(true); setTimeout(() => setSaved(false), 3000); } catch { setError('Remove failed'); } setSuiteToRemove(null); }} onCancel={() => { setShowRemove(false); setSuiteToRemove(null); }} />
+      <ConfirmDialog open={showDelete} title={tx('Move this test plan to Trash?')} message={tx('This will move this test plan to Trash. You can restore it from Trash.')} confirmLabel={tx('Move to Trash')} deleting={false} onConfirm={doDelete} onCancel={() => setShowDelete(false)} />
+      <ConfirmDialog open={showRemove && !!suiteToRemove} title={tx('Remove suite from plan?')} message={suiteToRemove ? `${tx('Remove')} ${suiteToRemove.name} ${tx('from this plan? The suite itself will not be deleted.')}` : ''} confirmLabel={tx('Remove')} deleting={false} onConfirm={async () => { const sid = suiteToRemove?.id; if (!sid) return; setShowRemove(false); try { const res = await fetch(`/api/test-suites/${sid}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ testPlanId: null }) }); if (!res.ok) throw new Error(); setSuites(suites.filter((x: Suite) => x.id !== sid)); setSaved(true); setTimeout(() => setSaved(false), 3000); } catch { setError('Remove failed'); } setSuiteToRemove(null); }} onCancel={() => { setShowRemove(false); setSuiteToRemove(null); }} />
     </div>
   );
 }

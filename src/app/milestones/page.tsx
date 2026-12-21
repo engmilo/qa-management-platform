@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { Flag } from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -15,6 +16,7 @@ type Milestone = {
 };
 
 export default function MilestonesPage() {
+  const { tx, locale } = useTranslation();
   const [items, setItems] = useState<Milestone[]>([]);
   const [loading, setLoading] = useState(true);
   const [milestoneSaved, setMilestoneSaved] = useState(false);
@@ -58,7 +60,7 @@ export default function MilestonesPage() {
           <div className="w-full max-w-none">
             {milestoneSaved && (
               <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[0.8125rem] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
-                Milestone saved
+                {tx('Milestone saved')}
               </div>
             )}
             <div className="flex flex-wrap gap-2 items-start justify-between">
@@ -68,14 +70,14 @@ export default function MilestonesPage() {
                 <Flag className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Milestones</h1>
-                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Releases / milestones to group test plans.</p>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Milestones')}</h1>
+                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Releases / milestones to group test plans.')}</p>
               </div>
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-        <Link href="/milestones/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-2 lg:order-1">+ New Milestone</Link>
-        <Link href="/milestones/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-1 lg:order-2">Trash</Link>
+        <Link href="/milestones/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-2 lg:order-1">{tx('+ New Milestone')}</Link>
+        <Link href="/milestones/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-1 lg:order-2">{tx('Trash')}</Link>
               </div>
             </div>
 
@@ -83,7 +85,7 @@ export default function MilestonesPage() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search version..."
+                placeholder={tx('Search version...')}
                 className="text-sm font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full min-h-[2.75rem]"
               />
             </div>
@@ -92,9 +94,9 @@ export default function MilestonesPage() {
               <table className="min-w-[40rem] w-full text-xs font-normal">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
-                    <th className="px-4 py-2.5">Version</th>
-                    <th className="px-4 py-2.5">Status</th>
-                    <th className="px-4 py-2.5">Release Date</th>
+                    <th className="px-4 py-2.5">{tx('Version')}</th>
+                    <th className="px-4 py-2.5">{tx('Status')}</th>
+                    <th className="px-4 py-2.5">{tx('Release Date')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -108,17 +110,17 @@ export default function MilestonesPage() {
                       <td className="px-4 py-3">
                         <StatusBadge tone={getMilestoneTone(x.status)}>{formatBadgeLabel(x.status)}</StatusBadge>
                       </td>
-                      <td className="px-4 py-3">{x.release_date ? new Date(x.release_date).toLocaleDateString() : ''}</td>
+                      <td className="px-4 py-3">{x.release_date ? new Date(x.release_date).toLocaleDateString(locale === 'fi' ? 'fi-FI' : 'en-US') : ''}</td>
                     </tr>
                   ))}
                   {filtered.length === 0 && !loading && (
                     <tr>
-                      <td colSpan={3} className="px-4 py-6 text-center text-slate-500">No milestones found.</td>
+                      <td colSpan={3} className="px-4 py-6 text-center text-slate-500">{tx('No milestones found.')}</td>
                     </tr>
                   )}
                   {loading && (
                     <tr>
-                      <td colSpan={3} className="px-4 py-6 text-center text-slate-500">Loading...</td>
+                      <td colSpan={3} className="px-4 py-6 text-center text-slate-500">{tx('Loading...')}</td>
                     </tr>
                   )}
                 </tbody>

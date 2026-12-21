@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import {
   LayoutDashboard, FolderKanban, Flag, FileText, ClipboardList, Layers,
   ListChecks, PlayCircle, Bug, GitBranch, BarChart3, Sparkles, ScrollText, Settings, X,
@@ -34,11 +35,12 @@ const groups = [
 
 function NavContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { tx } = useTranslation();
   return (
     <nav className="qmp-nav flex-1 overflow-y-auto flex flex-col">
       {groups.map((g) => (
         <div key={g.label} className="shrink-0">
-          <p className="qmp-nav-label">{g.label}</p>
+          <p className="qmp-nav-label">{tx(g.label)}</p>
           <div className="flex flex-col gap-0.5">
             {g.items.map(({ href, label, Icon }) => {
               const active = pathname === href || pathname?.startsWith(href + '/');
@@ -51,7 +53,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                   className={`qmp-nav-item ${active ? 'is-active' : ''}`}
                 >
                   <Icon strokeWidth={1.8} className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{label}</span>
+                  <span className="truncate">{tx(label)}</span>
                 </Link>
               );
             })}
@@ -63,12 +65,13 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function SidebarLogo() {
+  const { tx } = useTranslation();
   return (
-    <Link href="/dashboard" aria-label="QMP home" className="qmp-brand">
+    <Link href="/dashboard" aria-label={tx('QMP home')} className="qmp-brand">
       <span className="qmp-brand-mark" aria-hidden="true">Q</span>
       <span className="min-w-0">
         <span className="qmp-brand-name">QMP</span>
-        <span className="qmp-brand-sub">QA Management</span>
+        <span className="qmp-brand-sub">{tx('QA Management')}</span>
       </span>
     </Link>
   );
@@ -85,6 +88,7 @@ function SidebarFooter() {
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { tx } = useTranslation();
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const toggle = () => setOpen((v) => !v);
@@ -117,7 +121,7 @@ export function Sidebar() {
       <aside ref={(el) => { if (el) (el as HTMLElement & { inert: boolean }).inert = !open; }} className={`qmp-sidebar fixed inset-y-0 left-0 z-50 w-[17.5rem] max-w-[calc(100vw-1rem)] flex flex-col transition-transform duration-200 lg:hidden ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="h-[3.75rem] shrink-0 flex items-center px-4 border-b border-[var(--app-border)]">
           <SidebarLogo />
-          <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="qmp-icon-btn ml-auto w-10">
+          <button type="button" aria-label={tx('Close menu')} onClick={() => setOpen(false)} className="qmp-icon-btn ml-auto w-10">
             <X className="w-5 h-5" />
           </button>
         </div>

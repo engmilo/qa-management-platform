@@ -945,3 +945,18 @@ html:has(.qmp) body {
     scroll-behavior: auto;
   }
 }
+
+/* EN | FI direct language codes inside the landing pill. */
+.qmp .qmp-lang button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0.125rem;
+}
+.qmp .qmp-lang button:hover { color: var(--ink); }
+@media (max-width: 768px) {
+  .qmp .qmp-lang { width: auto; padding: 0 0.625rem; }
+  .qmp .qmp-lang span { display: inline-flex; }
+}

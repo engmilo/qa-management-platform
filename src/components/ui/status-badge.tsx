@@ -1,4 +1,6 @@
+'use client';
 import type { ReactNode } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type BadgeTone = 'slate' | 'green' | 'red' | 'blue' | 'orange' | 'yellow' | 'amber' | 'teal' | 'violet' | 'purple' | 'cyan' | 'pink' | 'indigo' | 'emerald' | 'fuchsia' | 'rose';
@@ -33,7 +35,9 @@ export function getToneClass(tone: BadgeTone): string {
 }
 
 export function StatusBadge({ tone, children, className }: { tone: BadgeTone; children: ReactNode; className?: string }) {
-  return <span className={cn('inline-flex items-center whitespace-nowrap shrink-0 px-2 py-0.5 rounded-md text-[0.71875rem] font-medium leading-[1.55] capitalize', toneClasses[tone], className)}>{children}</span>;
+  const { tx } = useTranslation();
+  const label = typeof children === 'string' ? tx(formatBadgeLabel(children)) : children;
+  return <span className={cn('inline-flex items-center whitespace-nowrap shrink-0 px-2 py-0.5 rounded-md text-[0.71875rem] font-medium leading-[1.55] capitalize', toneClasses[tone], className)}>{label}</span>;
 }
 
 export function formatBadgeLabel(value?: string | null): string {

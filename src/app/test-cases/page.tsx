@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { ListChecks, Plus} from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -17,6 +18,7 @@ interface ProjectRow {
 type TC = { id: string; case_key?: string; code?: string; title: string; priority: string; test_type?: string; type?: string; category: string; status?: string; automation_status?: string; automationStatus?: string; project_id?: string };
 
 export default function TestCasesPage() {
+  const { tx } = useTranslation();
   const [cases, setCases] = useState<TC[]>([]);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -110,7 +112,7 @@ export default function TestCasesPage() {
           <div className="w-full max-w-none">
             {testCaseSaved && (
               <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[0.8125rem] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
-                Test Case saved
+                {tx('Test Case saved')}
               </div>
             )}
             <div className="flex flex-wrap gap-2 items-start justify-between">
@@ -120,35 +122,35 @@ export default function TestCasesPage() {
                 <ListChecks className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Test Cases</h1>
-                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage test cases and their automation status.</p>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Test Cases')}</h1>
+                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Manage test cases and their automation status.')}</p>
               </div>
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center w-full sm:w-auto sm:justify-end">
-                <Link href="/test-cases/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal py-2 min-h-[2.5rem] min-w-[2.75rem] sm:min-h-0 sm:py-0"><Plus className="w-4 h-4 shrink-0" /> New Test Case</Link>
-                <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded-xl py-2 min-h-[2.5rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">Export CSV</a>
-                <Link href="/test-cases/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.5rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">Trash</Link>
+                <Link href="/test-cases/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal py-2 min-h-[2.5rem] min-w-[2.75rem] sm:min-h-0 sm:py-0"><Plus className="w-4 h-4 shrink-0" /> {tx('New Test Case')}</Link>
+                <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded-xl py-2 min-h-[2.5rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">{tx('Export CSV')}</a>
+                <Link href="/test-cases/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.5rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">{tx('Trash')}</Link>
               </div>
             </div>
 
-            {saveError && <div className="mt-4 p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{saveError}</div>}
+            {saveError && <div className="mt-4 p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{tx(saveError)}</div>}
 
             <div className="flex flex-wrap gap-2 items-center bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search key or title..." className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-56 min-w-0" />
-              <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">All Projects</option>{projects.map((p: ProjectRow) => (<option key={p.id} value={String(p.id)}>{p.name}</option>))}</select>
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search key or title...')} className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-56 min-w-0" />
+              <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">{tx('All Projects')}</option>{projects.map((p: ProjectRow) => (<option key={p.id} value={String(p.id)}>{p.name}</option>))}</select>
               <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto">
-                <option value="">All Status</option><option value="draft">Draft</option><option value="in_review">In Review</option><option value="ready">Ready</option><option value="approved">Approved</option><option value="archived">Archived</option>
+                <option value="">{tx('All Status')}</option><option value="draft">{tx('Draft')}</option><option value="in_review">{tx('In Review')}</option><option value="ready">{tx('Ready')}</option><option value="approved">{tx('Approved')}</option><option value="archived">{tx('Archived')}</option>
               </select>
-              <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">All Priority</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select>
-              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">All Types</option><option value="functional">Functional</option><option value="regression">Regression</option><option value="smoke">Smoke</option><option value="usability">Usability</option><option value="security">Security</option><option value="performance">Performance</option><option value="integration">Integration</option><option value="system">System</option><option value="exploratory">Exploratory</option><option value="ui">UI</option><option value="api">API</option><option value="automation">Automation</option><option value="e2e">E2E</option><option value="uat">UAT</option></select>
+              <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">{tx('All Priority')}</option><option value="low">{tx('Low')}</option><option value="medium">{tx('Medium')}</option><option value="high">{tx('High')}</option><option value="critical">{tx('Critical')}</option></select>
+              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"><option value="">{tx('All Types')}</option><option value="functional">{tx('Functional')}</option><option value="regression">{tx('Regression')}</option><option value="smoke">{tx('Smoke')}</option><option value="usability">{tx('Usability')}</option><option value="security">{tx('Security')}</option><option value="performance">{tx('Performance')}</option><option value="integration">{tx('Integration')}</option><option value="system">{tx('System')}</option><option value="exploratory">{tx('Exploratory')}</option><option value="ui">UI</option><option value="api">API</option><option value="automation">{tx('Automation')}</option><option value="e2e">E2E</option><option value="uat">UAT</option></select>
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto mt-4">
               <table className="min-w-[40rem] w-full text-xs font-normal">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
-                    <th className="px-4 py-2.5">Key</th><th className="px-4 py-2.5">Title</th><th className="px-4 py-2.5">Priority</th><th className="px-4 py-2.5">Type</th><th className="px-4 py-2.5">Category</th><th className="px-4 py-2.5">Status</th><th className="px-4 py-2.5">Automation</th>
+                    <th className="px-4 py-2.5">{tx('Key')}</th><th className="px-4 py-2.5">{tx('Title')}</th><th className="px-4 py-2.5">{tx('Priority')}</th><th className="px-4 py-2.5">{tx('Type')}</th><th className="px-4 py-2.5">{tx('Category')}</th><th className="px-4 py-2.5">{tx('Status')}</th><th className="px-4 py-2.5">{tx('Automation')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -169,11 +171,11 @@ export default function TestCasesPage() {
                           onClick={(e) => e.stopPropagation()}
                           className={`text-xs font-normal rounded px-2 py-1 border border-transparent cursor-pointer ${statusBadge(c.status)} disabled:opacity-50`}
                         >
-                          <option value="draft">Draft</option>
-                          <option value="in_review">In Review</option>
-                          <option value="ready">Ready</option>
-                          <option value="approved">Approved</option>
-                          <option value="archived">Archived</option>
+                          <option value="draft">{tx('Draft')}</option>
+                          <option value="in_review">{tx('In Review')}</option>
+                          <option value="ready">{tx('Ready')}</option>
+                          <option value="approved">{tx('Approved')}</option>
+                          <option value="archived">{tx('Archived')}</option>
                         </select>
                       </td>
                       <td className="px-4 py-3">
@@ -184,25 +186,25 @@ export default function TestCasesPage() {
                           onClick={(e) => e.stopPropagation()}
                           className={`text-xs font-normal rounded px-2 py-1 border border-transparent cursor-pointer ${automationBadge(autoVal)} disabled:opacity-50`}
                         >
-                          <option value="manual">Manual</option>
-                          <option value="automated">Automated</option>
-                          <option value="to_automate">To Automate</option>
-                          <option value="not_automatable">Not Automatable</option>
+                          <option value="manual">{tx('Manual')}</option>
+                          <option value="automated">{tx('Automated')}</option>
+                          <option value="to_automate">{tx('To Automate')}</option>
+                          <option value="not_automatable">{tx('Not Automatable')}</option>
                         </select>
                       </td>
                     </tr>
                     );
                   })}
-                  {filtered.length === 0 && !loading && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">No test cases found.</td></tr>}
-                  {loading && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">Loading...</td></tr>}
+                  {filtered.length === 0 && !loading && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">{tx('No test cases found.')}</td></tr>}
+                  {loading && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">{tx('Loading...')}</td></tr>}
                 </tbody>
               </table>
             </div>
             <div className="flex items-center justify-between gap-2 mt-4">
-              <span className="text-xs font-normal text-slate-500">Showing {cases.length} of {total} — Page {page} of {Math.max(1, Math.ceil(total / LIMIT))}</span>
+              <span className="text-xs font-normal text-slate-500">{tx('Showing')} {cases.length} of {total} — Page {page} of {Math.max(1, Math.ceil(total / LIMIT))}</span>
               <div className="flex gap-2">
-                <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 disabled:opacity-50">Prev</button>
-                <button disabled={page >= Math.ceil(total / LIMIT) || total === 0} onClick={() => setPage(page + 1)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 disabled:opacity-50">Next</button>
+                <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 disabled:opacity-50">{tx('Prev')}</button>
+                <button disabled={page >= Math.ceil(total / LIMIT) || total === 0} onClick={() => setPage(page + 1)} className="text-xs font-normal border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 disabled:opacity-50">{tx('Next')}</button>
               </div>
             </div>
           </div>

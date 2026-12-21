@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Trash2 } from 'lucide-react';
@@ -15,6 +16,7 @@ type CommentRow = {
 };
 
 export default function CommentsSection({ entityType, entityId }: { entityType: 'test_case' | 'defect'; entityId: string }) {
+  const { tx, locale } = useTranslation();
   const [comments, setComments] = useState<CommentRow[]>([]);
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(true);
@@ -64,21 +66,21 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
 
   return (
     <div className="mt-6 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-4">
-      <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Comments ({comments.length})</h3>
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">{tx('Comments (')}{comments.length})</h3>
 
       {loading ? (
-        <p className="text-xs text-slate-500">Loading comments...</p>
+        <p className="text-xs text-slate-500">{tx('Loading comments...')}</p>
       ) : comments.length === 0 ? (
-        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">No comments yet. Be the first to comment.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{tx('No comments yet. Be the first to comment.')}</p>
       ) : (
         <div className="space-y-3 mb-4">
           {comments.map((c) => (
             <div key={c.id} className="border-b border-[#eef2f7] dark:border-[#28374d] pb-3 last:border-0">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{c.author_name}</span>
-                <span className="text-xs text-slate-400">{new Date(c.created_at).toLocaleString()}</span>
+                <span className="text-xs text-slate-400">{new Date(c.created_at).toLocaleString(locale === 'fi' ? 'fi-FI' : 'en-US')}</span>
                 {c.author_id && c.author_id === currentUserId && (
-                  <button type="button" aria-label="Delete comment" title="Delete comment" onClick={() => setCommentToDelete(c)} className="ml-auto inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
+                  <button type="button" aria-label={tx('Delete comment')} title={tx('Delete comment')} onClick={() => setCommentToDelete(c)} className="ml-auto inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
@@ -89,11 +91,11 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
         </div>
       )}
 
-      {error && <p className="text-xs text-red-600 mb-2">{error}</p>}
+      {error && <p className="text-xs text-red-600 mb-2">{tx(error)}</p>}
       <AutoGrowTextarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Add a comment..."
+        placeholder={tx('Add a comment...')}
         rows={3}
         className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded font-normal px-3 py-2 text-sm bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-[#276fbf] resize-none"
       />
@@ -103,9 +105,9 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
         disabled={!text.trim() || saving}
         className="mt-2 bg-[#667eea] hover:bg-[#5a6fd6] disabled:opacity-50 text-white text-xs font-semibold px-3 py-2 rounded lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal lg:font-normal"
       >
-        {saving ? 'Posting...' : 'Add Comment'}
+        {saving ? tx('Posting...') : tx('Add Comment')}
       </button>
-      <ConfirmDialog open={!!commentToDelete} title="Delete this comment?" message="This will permanently delete your comment. This cannot be undone." confirmLabel="Delete comment" deleting={deletingComment} onConfirm={deleteComment} onCancel={() => setCommentToDelete(null)} />
+      <ConfirmDialog open={!!commentToDelete} title={tx('Delete this comment?')} message={tx('This will permanently delete your comment. This cannot be undone.')} confirmLabel={tx('Delete comment')} deleting={deletingComment} onConfirm={deleteComment} onCancel={() => setCommentToDelete(null)} />
     </div>
   );
 }

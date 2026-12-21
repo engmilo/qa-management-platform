@@ -24,7 +24,7 @@ function mapItems(items: any[], kind: string, hrefBase: string): Result[] {
 
 export function HeaderSearch() {
   const router = useRouter();
-  const { locale } = useTranslation();
+  const { locale, tx } = useTranslation();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Result[]>([]);
   const [loading, setLoading] = useState(false);
@@ -33,11 +33,11 @@ export function HeaderSearch() {
   const [active, setActive] = useState(-1);
   const boxRef = useRef<HTMLDivElement>(null);
   const isFi = locale === 'fi';
-  const placeholder = isFi ? 'Hae organisaatioita, projekteja, testitapauksia, suunnitelmia, vikoja...' : 'Search organizations, projects, test cases, plans, defects...';
-  const mobilePlaceholder = isFi ? 'Hae projekteja, tapauksia, vikoja...' : 'Search projects, cases, defects...';
-  const noMatchText = isFi ? 'Ei tuloksia haulle' : 'No matches for';
-  const searchingText = isFi ? 'Haetaan...' : 'Searching...';
-  const hintText = isFi ? 'Kirjoita vähintään 2 merkkiä' : 'Type at least 2 characters';
+  const placeholder = tx('Search organizations, projects, test cases, plans, defects...');
+  const mobilePlaceholder = tx('Search projects, cases, defects...');
+  const noMatchText = tx('No matches for');
+  const searchingText = tx('Searching...');
+  const hintText = tx('Type at least 2 characters');
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => { if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false); };
@@ -60,12 +60,12 @@ export function HeaderSearch() {
           fetch('/api/requirements', { cache: 'no-store' }).then((r) => r.json()).catch(() => []),
         ]);
         const all: Result[] = [
-          ...mapOrganizationResults(org.status === 'fulfilled' ? org.value : [], isFi ? 'Organisaatio' : 'Organization'),
-          ...mapItems(pr.status === 'fulfilled' ? asArray(pr.value) : [], isFi ? 'Projekti' : 'Project', '/projects'),
-          ...mapItems(tc.status === 'fulfilled' ? asArray(tc.value) : [], isFi ? 'Testitapaus' : 'Test Case', '/test-cases'),
-          ...mapItems(tp.status === 'fulfilled' ? asArray(tp.value) : [], isFi ? 'Testisuunnitelma' : 'Test Plan', '/test-plans'),
-          ...mapItems(df.status === 'fulfilled' ? asArray(df.value) : [], isFi ? 'Vika' : 'Defect', '/defects'),
-          ...mapItems(rq.status === 'fulfilled' ? asArray(rq.value) : [], isFi ? 'Vaatimus' : 'Requirement', '/requirements'),
+          ...mapOrganizationResults(org.status === 'fulfilled' ? org.value : [], tx('Organization')),
+          ...mapItems(pr.status === 'fulfilled' ? asArray(pr.value) : [], tx('Project'), '/projects'),
+          ...mapItems(tc.status === 'fulfilled' ? asArray(tc.value) : [], tx('Test Case'), '/test-cases'),
+          ...mapItems(tp.status === 'fulfilled' ? asArray(tp.value) : [], tx('Test Plan'), '/test-plans'),
+          ...mapItems(df.status === 'fulfilled' ? asArray(df.value) : [], tx('Defect'), '/defects'),
+          ...mapItems(rq.status === 'fulfilled' ? asArray(rq.value) : [], tx('Requirement'), '/requirements'),
         ];
         const filtered = filterHeaderSearchResults(all, q, 10);
         setResults(filtered); setOpen(true); setActive(-1);
@@ -84,7 +84,7 @@ export function HeaderSearch() {
   const iconFor = (kind: string) => {
     if (kind.toLowerCase().includes('organization') || kind.toLowerCase().includes('organisaatio')) return <Building2 className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />;
     if (kind.toLowerCase().includes('project') || kind.toLowerCase().includes('projekti')) return <Briefcase className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />;
-    if (kind.toLowerCase().includes('plan')) return <ClipboardList className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />;
+    if (kind.toLowerCase().includes('plan') || kind.toLowerCase().includes('suunnitelma')) return <ClipboardList className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />;
     if (kind.toLowerCase().includes('defect') || kind.toLowerCase().includes('vika')) return <Bug className="h-4 w-4 shrink-0 text-[var(--app-danger-text)]" />;
     if (kind.toLowerCase().includes('requirement') || kind.toLowerCase().includes('vaatimus')) return <FolderOpen className="h-4 w-4 shrink-0 text-[var(--app-success-text)]" />;
     return <FileText className="h-4 w-4 shrink-0 text-[var(--app-muted)]" />;
@@ -92,7 +92,7 @@ export function HeaderSearch() {
   const list = (
     <div className="overflow-hidden">
       {loading ? (<div className="px-3.5 py-3 text-[0.8125rem] text-[var(--app-muted)]">{searchingText}</div>) : results.length === 0 ? (
-        <div className="px-3.5 py-3"><p className="text-[0.8125rem] text-[var(--app-text-2)]">{noMatchText} &ldquo;{query.trim()}&rdquo;</p><p className="mt-0.5 text-xs text-[var(--app-muted)]">{isFi ? 'Kokeile toista hakusanaa.' : 'Try a different search term.'}</p></div>
+        <div className="px-3.5 py-3"><p className="text-[0.8125rem] text-[var(--app-text-2)]">{noMatchText} &ldquo;{query.trim()}&rdquo;</p><p className="mt-0.5 text-xs text-[var(--app-muted)]">{tx('Try a different search term.')}</p></div>
       ) : (
         <ul className="max-h-80 overflow-y-auto py-1">
           {results.map((r, i) => (
@@ -113,7 +113,7 @@ export function HeaderSearch() {
       <div ref={boxRef} className="relative hidden w-full min-w-0 max-w-2xl flex-1 rounded-xl border border-[var(--app-input-border)] bg-[var(--app-input-bg)] shadow-[var(--app-inset)] transition md:block focus-within:border-[var(--app-focus-border)] focus-within:ring-2 focus-within:ring-[var(--app-accent-ring)]">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-muted)]" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (query.trim().length >= 2) setOpen(true); }} onKeyDown={onKey} placeholder={placeholder} aria-label={placeholder} className={inputCls} />
-        {query && (<button type="button" aria-label="Clear search" onClick={() => { setQuery(''); setResults([]); setOpen(false); }} className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-[var(--app-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)]"><X className="h-4 w-4" /></button>)}
+        {query && (<button type="button" aria-label={tx('Clear search')} onClick={() => { setQuery(''); setResults([]); setOpen(false); }} className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-[var(--app-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)]"><X className="h-4 w-4" /></button>)}
         {open && query.trim().length >= 2 && (<div className="qmp-menu absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden p-0">{list}</div>)}
         {query.trim().length === 1 && open && (<div className="qmp-menu absolute left-0 right-0 top-full z-50 mt-2 px-3.5 py-2.5 text-[0.8125rem] text-[var(--app-muted)]">{hintText}</div>)}
       </div>
@@ -127,7 +127,7 @@ export function HeaderSearch() {
           <div className="flex items-center gap-2 border-b border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2.5">
             <Search className="h-4 w-4 shrink-0 text-[var(--app-muted)]" />
             <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey} placeholder={mobilePlaceholder} aria-label={placeholder} className="h-9 min-w-0 flex-1 px-3 text-[0.8125rem] text-[var(--app-text)] placeholder:text-[var(--app-muted)]" />
-            <button type="button" aria-label="Close search" onClick={() => { setMobileOpen(false); setQuery(''); setOpen(false); }} className="qmp-icon-btn shrink-0">
+            <button type="button" aria-label={tx('Close search')} onClick={() => { setMobileOpen(false); setQuery(''); setOpen(false); }} className="qmp-icon-btn shrink-0">
               <X className="h-4 w-4" />
             </button>
           </div>

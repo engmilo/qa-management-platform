@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { Send, Sparkles, Trash2 } from 'lucide-react';
@@ -53,8 +54,9 @@ function normReqs(data: unknown): Requirement[] {
 }
 
 export default function AIAssistantPage() {
+  const { tx } = useTranslation();
   const [messages, setMessages] = useState<Msg[]>([
-    { role: 'assistant', text: 'Hi! I can help you write test cases, summarize a test run, or draft defect descriptions. What do you want to do?' },
+    { role: 'assistant', text: tx('Hi! I can help you write test cases, summarize a test run, or draft defect descriptions. What do you want to do?') },
   ]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -114,18 +116,18 @@ const send = async (e?: React.FormEvent) => {
       let data: AiResponse = {};
       try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
       if (!res.ok) throw new Error(data.error || 'Could not get a reply.');
-      const reply = data.reply || data.message || data.answer || 'No reply.';
+      const reply = data.reply || data.message || data.answer || tx('No reply.');
       setMessages((m) => [...m, { role: 'assistant', text: reply }]);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Could not get a reply.';
-      setMessages((m) => [...m, { role: 'assistant', text: `Sorry, I could not reply: ${msg}` }]);
+      const msg = err instanceof Error ? err.message : tx('Could not get a reply.');
+      setMessages((m) => [...m, { role: 'assistant', text: `${tx('Sorry, I could not reply:')} ${msg}` }]);
     } finally {
       setSending(false);
     }
   };
 
   const clear = () => {
-    setMessages([{ role: 'assistant', text: 'Cleared. What do you want to do next?' }]);
+    setMessages([{ role: 'assistant', text: tx('Cleared. What do you want to do next?') }]);
   };
 
   interface GenerateResponse {
@@ -145,9 +147,9 @@ const generate = async () => {
       const cases = data.cases || [];
       setGenCases(cases);
       setGenSelected(cases.map((c) => c.suggestedCaseKey));
-      setGenMsg(`${cases.length} cases generated. Tick the ones you want, then Create Selected.`);
+      setGenMsg(`${cases.length} ${tx('cases generated. Tick the ones you want, then Create Selected.')}`);
     } catch (err) {
-      setGenError(err instanceof Error ? err.message : 'Could not generate test cases.');
+      setGenError(err instanceof Error ? err.message : tx('Could not generate test cases.'));
     } finally { setGenLoading(false); }
   };
 
@@ -175,20 +177,20 @@ const generate = async () => {
           }),
         });
         const d = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(d.error || `Could not create ${c.suggestedCaseKey}`);
+        if (!res.ok) throw new Error(d.error || `${tx('Could not create')} ${c.suggestedCaseKey}`);
         created++;
       }
-      setGenMsg(`${created} test case(s) created — open Test Cases to see them, already linked to the requirement.`);
+      setGenMsg(`${created} ${tx('test case(s) created — open Test Cases to see them, already linked to the requirement.')}`);
       setGenCases([]); setGenSelected([]);
     } catch (err) {
-      setGenError(err instanceof Error ? err.message : 'Could not create test cases.');
+      setGenError(err instanceof Error ? err.message : tx('Could not create test cases.'));
     } finally { setGenCreating(false); }
   };
 
   const prompts = [
-    'Write test cases for login with 2FA',
-    'Summarize open defects for this week',
-    'Draft a test plan for checkout',
+    tx('Write test cases for login with 2FA'),
+    tx('Summarize open defects for this week'),
+    tx('Draft a test plan for checkout'),
   ];
 
   return (
@@ -201,31 +203,31 @@ const generate = async () => {
               <div>
                 <h1 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0"><div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
                 <Sparkles className="w-5 h-5 text-[#667eea]" />
-              </div> AI Assistant</h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Generate test cases, summaries, and defect drafts.</p>
+              </div> {tx('AI Assistant')}</h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">{tx('Generate test cases, summaries, and defect drafts.')}</p>
               </div>
-              <button onClick={clear} className="bg-white hover:bg-slate-50 dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] font-normal px-3 py-1.5 rounded-xl inline-flex items-center gap-1 h-9 px-4 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal"><Trash2 className="w-3.5 h-3.5" /> Clear Chat</button>
+              <button onClick={clear} className="bg-white hover:bg-slate-50 dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] font-normal px-3 py-1.5 rounded-xl inline-flex items-center gap-1 h-9 px-4 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal"><Trash2 className="w-3.5 h-3.5" /> {tx('Clear Chat')}</button>
             </div>
 
             {/* Phase B — Generate + Save */}
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 mb-4">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white m-0">Generate Test Cases from a Requirement</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-3">Pick Project + Requirement, Generate full coverage, tick the ones you want, Create Selected — they appear in Test Cases, already linked.</p>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white m-0">{tx('Generate Test Cases from a Requirement')}</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-3">{tx('Pick Project + Requirement, Generate full coverage, tick the ones you want, Create Selected — they appear in Test Cases, already linked.')}</p>
               <div className="flex flex-wrap gap-2 items-end">
                 <div className="min-w-0 flex-1 sm:flex-none">
-                  <label className="block text-xs font-normal mb-1">Project</label>
+                  <label className="block text-xs font-normal mb-1">{tx('Project')}</label>
                   <select value={genProjectId} onChange={(e) => setGenProjectId(e.target.value)} className="min-w-0 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[11.25rem] max-w-full truncate">
                     {projects.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
                   </select>
                 </div>
                 <div className="min-w-0 flex-1 sm:flex-none">
-                  <label className="block text-xs font-normal mb-1">Requirement</label>
+                  <label className="block text-xs font-normal mb-1">{tx('Requirement')}</label>
                   <select value={genReqId} onChange={(e) => setGenReqId(e.target.value)} className="min-w-0 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[16.25rem] max-w-full truncate">
-                    {filteredReqs.length === 0 && (<option value="">No requirements for this project</option>)}
+                    {filteredReqs.length === 0 && (<option value="">{tx('No requirements for this project')}</option>)}
                     {filteredReqs.map((r) => (<option key={r.id} value={r.id}>{r.label}</option>))}
                   </select>
                 </div>
-                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? 'Generating...' : 'Generate'}</button>
+                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? tx('Generating...') : tx('Generate')}</button>
               </div>
               {genError && (<p className="text-xs text-red-600 dark:text-red-400 mt-2">{genError}</p>)}
               {genMsg && (<p className="text-xs text-green-700 dark:text-green-400 mt-2">{genMsg}</p>)}
@@ -234,10 +236,10 @@ const generate = async () => {
                   {genCases.map((c) => (
                     <label key={c.suggestedCaseKey} className="flex items-start gap-2 text-xs font-normal cursor-pointer">
                       <input type="checkbox" checked={genSelected.includes(c.suggestedCaseKey)} onChange={() => toggleGen(c.suggestedCaseKey)} className="accent-[#276fbf] mt-0.5" />
-                      <span><b>{c.suggestedCaseKey}</b> — {c.title} <span className="text-slate-500">[{c.priority} / {c.test_type}] — {c.steps.length} steps</span><br /><span className="text-slate-500">{c.description}</span></span>
+                      <span><b>{c.suggestedCaseKey}</b> — {c.title} <span className="text-slate-500">[{tx(c.priority)} / {tx(c.test_type)}] — {c.steps.length} {tx('steps')}</span><br /><span className="text-slate-500">{c.description}</span></span>
                     </label>
                   ))}
-                  <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl mt-2 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{genCreating ? 'Creating...' : `Create Selected (${genSelected.length})`}</button>
+                  <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl mt-2 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{genCreating ? tx('Creating...') : `${tx('Create Selected')} (${genSelected.length})`}</button>
                 </div>
               )}
             </div>
@@ -256,7 +258,7 @@ const generate = async () => {
                   </div>
                 </div>
               ))}
-              {sending && <div className="text-xs text-slate-500 dark:text-slate-400">Thinking...</div>}
+              {sending && <div className="text-xs text-slate-500 dark:text-slate-400">{tx('Thinking...')}</div>}
               <div ref={bottomRef} />
             </div>
 
@@ -266,14 +268,14 @@ const generate = async () => {
                 value={input}
                 onChange={(e) => { setInput(e.target.value); autoGrow(); }}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
-                placeholder="Ask AI to write test cases, summarize runs, draft defects..."
+                placeholder={tx('Ask AI to write test cases, summarize runs, draft defects...')}
                 rows={1}
                 className="flex-1 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-[0.8125rem] overflow-hidden resize-none"
                 style={{ scrollbarWidth: 'none' }}
               />
-              <button disabled={sending || !input.trim()} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 shrink-0 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal"><Send className="w-3.5 h-3.5" /> Send</button>
+              <button disabled={sending || !input.trim()} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 shrink-0 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal"><Send className="w-3.5 h-3.5" /> {tx('Send')}</button>
             </form>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Enter to send · Shift + Enter for new line</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">{tx('Enter to send · Shift + Enter for new line')}</p>
           </div>
         </main>
       </div>

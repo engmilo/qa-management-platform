@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -32,6 +33,7 @@ function normalize(value: unknown): string {
 }
 
 export default function ProjectsPage() {
+  const { tx, locale } = useTranslation();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -82,7 +84,7 @@ export default function ProjectsPage() {
           <div className="w-full max-w-none">
             {saved && (
               <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[0.8125rem] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
-                Project saved
+                {tx('Project saved')}
               </div>
             )}
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-start justify-between">
@@ -92,14 +94,14 @@ export default function ProjectsPage() {
                     <FolderKanban className="w-5 h-5 text-[var(--app-accent-text)]" />
                   </div>
                   <div>
-                    <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Projects</h1>
-                <p className="text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your QA projects and track testing progress.</p>
+                    <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">{tx('Projects')}</h1>
+                <p className="text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Manage your QA projects and track testing progress.')}</p>
                   </div>
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-2 shrink-0 sm:ml-auto">
-                <Link href="/projects/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal flex items-center text-[0.8125rem] leading-5 tracking-normal">+ New Project</Link>
-                <Link href="/projects/trash" className="w-full sm:w-auto h-11 sm:h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal flex items-center justify-center shrink-0 text-[0.8125rem] leading-5 tracking-normal">Trash</Link>
+                <Link href="/projects/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal flex items-center text-[0.8125rem] leading-5 tracking-normal">{tx('+ New Project')}</Link>
+                <Link href="/projects/trash" className="w-full sm:w-auto h-11 sm:h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal flex items-center justify-center shrink-0 text-[0.8125rem] leading-5 tracking-normal">{tx('Trash')}</Link>
               </div>
             </div>
             {error && (
@@ -110,13 +112,13 @@ export default function ProjectsPage() {
             <div className="qmp-card p-3 flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center mt-4">
               <div className="relative flex-1 min-w-0 w-full sm:min-w-[13.75rem] sm:max-w-md">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--app-muted)] pointer-events-none" />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search projects..." aria-label="Search projects" className="w-full h-11 sm:h-9 pl-9 pr-3 text-base sm:text-[0.8125rem] text-[var(--app-text)] placeholder:text-[var(--app-muted)]" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search projects...')} aria-label={tx('Search projects')} className="w-full h-11 sm:h-9 pl-9 pr-3 text-base sm:text-[0.8125rem] text-[var(--app-text)] placeholder:text-[var(--app-muted)]" />
               </div>
               <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-auto h-11 sm:h-9 px-3 text-base sm:text-[0.8125rem] sm:ml-auto">
-                <option value="">All Status</option>
-                <option value="Active">Active</option>
-                <option value="Archived">Archived</option>
-                <option value="Completed">Completed</option>
+                <option value="">{tx('All Status')}</option>
+                <option value="Active">{tx('Active')}</option>
+                <option value="Archived">{tx('Archived')}</option>
+                <option value="Completed">{tx('Completed')}</option>
               </select>
             </div>
 
@@ -124,18 +126,18 @@ export default function ProjectsPage() {
               <table className="min-w-[40rem] w-full text-left lg:text-xs lg:font-normal">
                 <thead>
                   <tr className="border-b border-[#e2e8f0] dark:border-[#1E293B]">
-                    <th className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">Name</th>
-                    <th className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">Status</th>
-                    <th className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">Progress</th>
-                    <th className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">Team</th>
-                    <th className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">Created</th>
+                    <th className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">{tx('Name')}</th>
+                    <th className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">{tx('Status')}</th>
+                    <th className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">{tx('Progress')}</th>
+                    <th className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">{tx('Team')}</th>
+                    <th className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">{tx('Created')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
-                    <tr><td colSpan={5} className="px-4 py-8 text-center text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">Loading...</td></tr>
+                    <tr><td colSpan={5} className="px-4 py-8 text-center text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">{tx('Loading...')}</td></tr>
                   ) : filtered.length === 0 ? (
-                    <tr><td colSpan={5} className="px-4 py-8 text-center text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">No projects found.</td></tr>
+                    <tr><td colSpan={5} className="px-4 py-8 text-center text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">{tx('No projects found.')}</td></tr>
                   ) : (
                     filtered.map((p) => {
                       const progress = typeof p.progress === 'number' ? p.progress : 0;
@@ -151,7 +153,7 @@ export default function ProjectsPage() {
                           <td className="px-4 py-3"><span className="inline-flex items-center px-2 py-0.5 rounded-full text-[0.75rem] font-normal bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 lg:capitalize capitalize">{p.status ?? 'Active'}</span></td>
                           <td className="px-4 py-3"><div className="flex items-center gap-2"><div className="w-24 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div className="h-full bg-blue-600" style={{ width: `${progress}%` }} /></div><span className="text-[0.75rem] font-normal text-slate-500 dark:text-slate-400">{progress}%</span></div></td>
                           <td className="px-4 py-3"><div className="flex -space-x-1.5">{team.slice(0, 3).map((m: any, i: number) => (<span key={i} className="w-7 h-7 rounded-full bg-blue-600 text-white text-[0.6875rem] font-normal flex items-center justify-center border-2 border-white dark:border-[#0F172A]">{String(m?.name ?? m ?? 'M').slice(0, 1).toUpperCase()}</span>))}{team.length === 0 && <span className="text-[0.75rem] font-normal text-slate-400">—</span>}</div></td>
-                          <td className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">{p.created_at ? new Date(p.created_at).toLocaleDateString() : '—'}</td>
+                          <td className="px-4 py-3 text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400">{p.created_at ? new Date(p.created_at).toLocaleDateString(locale === 'fi' ? 'fi-FI' : 'en-US') : '—'}</td>
                         </tr>
                       );
                     })
@@ -159,7 +161,7 @@ export default function ProjectsPage() {
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-slate-400 mt-2 sm:hidden">← Swipe table sideways to see all columns</p>
+            <p className="text-xs text-slate-400 mt-2 sm:hidden">{tx('← Swipe table sideways to see all columns')}</p>
           </div>
         </main>
       </div>
