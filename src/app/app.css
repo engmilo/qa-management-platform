@@ -1468,3 +1468,17 @@ html.dark .qmp-app {
 .qmp-app thead { background-color: var(--app-surface-2); }
 .qmp-app tbody tr { transition: background-color 120ms ease; }
 .qmp-app tbody tr:hover { background-color: var(--app-hover); }
+
+/* MOBILE TYPOGRAPHY — max-width 639px only; desktop/tablet unchanged */
+@media (max-width: 639px) {
+  .qmp-app h1 { font-size: 1.25rem; line-height: 1.2; }
+  .qmp-app h1[class*="text-[0.8125rem]"] { font-size: 0.8125rem; }
+  .qmp-app h2 { font-size: 1rem; line-height: 1.25; }
+  .qmp-app h3 { font-size: 0.9375rem; line-height: 1.3; }
+  .qmp-app .text-2xl { font-size: 1.375rem; }
+  .qmp-app .text-lg { font-size: 1rem; }
+  .qmp-app .text-base { font-size: 0.875rem; }
+  .qmp-app .text-sm { font-size: 0.8125rem; }
+  .qmp-stat-value { font-size: 1.75rem; }
+  .qmp-activity-type, .qmp-nav-label { font-size: 0.6875rem; }
+}

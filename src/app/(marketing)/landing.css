@@ -960,3 +960,11 @@ html:has(.qmp) body {
   .qmp .qmp-lang { width: auto; padding: 0 0.625rem; }
   .qmp .qmp-lang span { display: inline-flex; }
 }
+
+/* MOBILE TYPOGRAPHY — max-width 639px only; desktop/tablet unchanged */
+@media (max-width: 639px) {
+  .qmp-hero-title { font-size: 2rem; }
+  .qmp-hero-desc { font-size: 0.9375rem; }
+  .qmp-section-title { font-size: 1.375rem; }
+  .qmp-section-desc { font-size: 0.9375rem; }
+}
