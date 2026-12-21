@@ -175,7 +175,7 @@ export default function ProjectDetailsPage() {
                           <span>{tx('Created on')} {project ? new Date(project.created_at).toLocaleDateString(locale === 'fi' ? 'fi-FI' : 'en-US') : ''}</span>
                           <span>·</span>
                           <span>{tx('Status:')}</span>
-                          <span className="inline-block whitespace-nowrap shrink-0 px-2 py-0.5 rounded bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 capitalize font-normal text-xs">{String(project?.status ?? 'Active').replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</span>
+                          <span className="inline-block whitespace-nowrap shrink-0 px-2 py-0.5 rounded bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 capitalize font-normal text-xs">{tx(String(project?.status ?? 'Active').replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase()))}</span>
                         </div>
                     </div>
                   </div>
