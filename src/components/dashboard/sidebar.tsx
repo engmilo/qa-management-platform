@@ -7,6 +7,7 @@ import {
   LayoutDashboard, FolderKanban, Flag, FileText, ClipboardList, Layers,
   ListChecks, PlayCircle, Bug, GitBranch, BarChart3, Sparkles, ScrollText, Settings, X,
 } from 'lucide-react';
+import { BrandMark } from '@/components/landing/BrandMark';
 
 const groups = [
   { label: 'OVERVIEW', items: [{ href: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard }] },
@@ -68,7 +69,7 @@ function SidebarLogo() {
   const { tx } = useTranslation();
   return (
     <Link href="/dashboard" aria-label={tx('QMP home')} className="qmp-brand">
-      <span className="qmp-brand-mark" aria-hidden="true">Q</span>
+      <BrandMark size={34} />
       <span className="min-w-0">
         <span className="qmp-brand-name">QMP</span>
         <span className="qmp-brand-sub">{tx('QA Management')}</span>
