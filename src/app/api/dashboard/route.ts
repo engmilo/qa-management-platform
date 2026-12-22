@@ -79,7 +79,7 @@ interface DashboardResponse {
     testCaseTitle: string;
     runName: string;
   } | null;
-  recent: { type: string; title: string; date: string }[];
+  recent: { type: string; title: string; date: string; status?: string }[];
 }
 
 export async function GET() {
@@ -178,7 +178,7 @@ export async function GET() {
   const defectDate = (d: DefectRow) => d.updated_at || d.created_at || '';
   const execDate = (e: TestExecutionRow) => e.executed_at || e.updated_at || e.created_at || '';
 
-  const recent: Array<{ type: string; title: string; date: string }> = [];
+  const recent: Array<{ type: string; title: string; date: string; status?: string }> = [];
 
   [...allRuns]
     .sort((a, b) => new Date(runDate(b)).getTime() - new Date(runDate(a)).getTime())
@@ -213,7 +213,8 @@ export async function GET() {
       const title = tc ? `${tc.title ?? tc.name ?? 'Test Case'}` : 'Test Case';
       recent.push({
         type: 'Test Execution',
-        title: `${String(e.status ?? '').toUpperCase()}: ${title}`,
+        title,
+        status: String(e.status ?? '').toLowerCase(),
         date: execDate(e),
       });
     });
