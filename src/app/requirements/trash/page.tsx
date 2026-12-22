@@ -4,7 +4,7 @@ import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 
 interface TrashedItem {
   id: string;
@@ -101,8 +101,15 @@ export default function RequirementsTrashPage() {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
             <Link href="/requirements" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">{tx('← Requirements')}</Link>
-            <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight mt-2">{tx('Trash')}</h1>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Deleted requirements. Restore them, or permanently delete them.')}</p>
+            <div className="flex items-center gap-2.5 mt-2">
+              <div className="w-9 h-9 rounded-md bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#e2e8f0] dark:border-[#28374d] flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5 text-[#667eea]" />
+              </div>
+              <div>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Trash')}</h1>
+                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Deleted requirements. Restore them, or permanently delete them.')}</p>
+              </div>
+            </div>
             {flash && <div className="mt-4 w-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-normal rounded px-3 py-2.5">{flash}</div>}
             {error && <div className="mt-4 w-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-normal rounded px-3 py-2.5">{tx(error)}</div>}
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden mt-4">
