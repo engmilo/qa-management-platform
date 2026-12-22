@@ -8,7 +8,7 @@ import { Header } from '@/components/dashboard/header';
 import { ProjectSelector, type ProjectOption } from '@/components/forms/project-selector';
 import { TestCaseSelector } from '@/components/forms/test-case-selector';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { ArrowLeft, Bug } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
 export default function NewDefectPage() {
@@ -83,9 +83,9 @@ export default function NewDefectPage() {
             </div>
             <form onSubmit={submit}>
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
-                <div className="bg-white dark:bg-[#182232] px-6 py-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex items-center gap-2.5">
-                  <div className="w-7 h-7 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center"><Bug className="w-4 h-4" /></div>
-                  <div><h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Report Defect')}</h1><p className="text-xs text-slate-500 dark:text-slate-400 font-normal">{tx('Record an issue, steps to reproduce, and impact details')}</p></div>
+                <div className="bg-white dark:bg-[#182232] px-6 py-4 border-b border-[#e2e8f0] dark:border-[#28374d]">
+                  <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Report Defect')}</h1>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">{tx('Record an issue, steps to reproduce, and impact details')}</p>
                 </div>
                 <div className="p-6">
                   {error && <div role="alert" className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{tx(error)}</div>}
