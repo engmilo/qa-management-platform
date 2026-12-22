@@ -1600,3 +1600,15 @@ html.dark .qmp-app {
     transform: none;
   }
 }
+
+/* DASHBOARD POLISH 2 - desktop only; mobile and tablet unchanged */
+@media (min-width: 1024px) {
+  .qmp-stat-card .qmp-stat-note {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.45;
+  }
+}
