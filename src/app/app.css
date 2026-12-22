@@ -1530,8 +1530,8 @@ html.dark .qmp-app {
     .qmp-app select.qmp-ai-select selectedcontent { max-width: 100%; }
     .qmp-app select.qmp-ai-select::picker-icon {
       flex: 0 0 auto;
-      margin-inline-start: 0.25rem;
-      padding-inline-start: 0;
+      margin-inline-start: auto;
+      padding-inline-start: 0.25rem;
     }
     .qmp-app table select { gap: 0.25rem; white-space: nowrap; }
     .qmp-app table select selectedcontent {
@@ -1575,5 +1575,13 @@ html.dark .qmp-app {
       font-weight: 600;
     }
     .qmp-app select::picker-icon { flex: 0 0 auto; margin-inline-start: auto; padding-inline-start: 0.5rem; color: var(--app-muted); }
+  }
+}
+
+/* AI select explicit trigger: mobile base-select only */
+.qmp-app select.qmp-ai-select > button { display: none; }
+@media (max-width: 639px) {
+  @supports (appearance: base-select) {
+    .qmp-app select.qmp-ai-select > button { display: block; }
   }
 }
