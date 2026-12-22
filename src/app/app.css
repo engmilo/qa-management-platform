@@ -566,9 +566,9 @@ html.dark .qmp-app {
   box-shadow: 0 0 0.875rem rgba(96,101,240,0.45);
 
 }
-.qmp-progress > span.is-green { background-color: var(--app-success); }
-.qmp-progress > span.is-amber { background-color: var(--app-warning); }
-.qmp-progress > span.is-red { background-color: var(--app-danger); }
+.qmp-progress > span.is-green { background-color: var(--app-success); background-image: none; box-shadow: none; }
+.qmp-progress > span.is-amber { background-color: var(--app-warning); background-image: none; box-shadow: none; }
+.qmp-progress > span.is-red { background-color: var(--app-danger); background-image: none; box-shadow: none; }
 
 .qmp-section-title {
   font-family: var(--font-display);
@@ -1583,5 +1583,20 @@ html.dark .qmp-app {
 @media (max-width: 639px) {
   @supports (appearance: base-select) {
     .qmp-app select.qmp-ai-select > button { display: block; }
+  }
+}
+
+/* DASHBOARD POLISH - desktop only; mobile and tablet unchanged */
+@media (min-width: 1024px) {
+  .qmp-stat-label { font-weight: 550; }
+  .qmp-section-title { font-weight: 550; }
+  .qmp-activity-title { font-weight: 450; color: var(--app-text-2); }
+  .qmp-stat-card:hover {
+    box-shadow: var(--app-shadow-md);
+    transform: translateY(-0.0625rem);
+  }
+  .qmp-quick-link:hover {
+    box-shadow: none;
+    transform: none;
   }
 }
