@@ -4,7 +4,7 @@ import { useTranslation } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { Building2, Plus, ArrowLeft } from 'lucide-react';
+import { Plus, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
 export default function NewOrganizationPage() {
@@ -61,10 +61,7 @@ export default function NewOrganizationPage() {
 
             <div className="mb-5 flex items-center">
               <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-[#667eea]" />
-                  {tx('Create Organization')}
-                </h1>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Create Organization')}</h1>
                 <p className="text-xs text-[#6e7d8c] mt-0.5 font-normal">
                   {tx('Organizations isolate your projects, repositories, and test runs')}
                 </p>
