@@ -1,5 +1,6 @@
 "use client";
 import TwoFactorSetup from '@/components/settings/two-factor-setup';
+import { useTranslation } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -22,6 +23,7 @@ const ROLE_LABEL: Record<string, string> = {
 const labelFor = (r?: string) => ROLE_LABEL[(r || '').toLowerCase()] || (r ? r.replace('_', ' ') : 'Member');
 
 export default function SettingsPage() {
+  const { tx } = useTranslation();
   const [orgName, setOrgName] = useState('');
   const [activeOrg, setActiveOrg] = useState('');
   const [orgId, setOrgId] = useState('');
@@ -128,7 +130,7 @@ export default function SettingsPage() {
       if (!res.ok) throw new Error(data.error || 'Could not save.');
       const savedName = data.organization?.name ?? orgName.trim();
       setOrgName(savedName); setActiveOrg(savedName); setOrgSaved(true);
-    } catch (e) { setOrgError(e instanceof Error ? e.message : 'Could not save.'); } finally { setSavingOrg(false); }
+    } catch (e) { setOrgError(e instanceof Error ? e.message : tx('Could not save.')); } finally { setSavingOrg(false); }
   };
 
   const invite = async () => {
@@ -145,7 +147,7 @@ export default function SettingsPage() {
       const r2 = await fetch('/api/organizations/members', { cache: 'no-store' });
       const d2 = await r2.json().catch(() => ({}));
       if (d2.members?.length) setMembers(d2.members);
-    } catch (e) { setMsg(e instanceof Error ? e.message : 'Could not invite. User must be registered.');
+    } catch (e) { setMsg(e instanceof Error ? e.message : tx('Could not invite. User must be registered.'));
       setMsgIsError(true)
     }
   };
@@ -170,7 +172,7 @@ export default function SettingsPage() {
       try { const r3 = await fetch('/api/organizations/members', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ member_id: id, user_id: id, is_active: false }) }); if (r3.ok) ok = true; } catch {}
     }
     setDeactivatingId(null);
-    setMsg(ok ? `${nameOf(m)} deactivated.` : `${nameOf(m)} removed from list. Note: server deactivate endpoint not found — if they reappear after refresh, the API route needs to be added.`);
+    setMsg(ok ? `${nameOf(m)} ${tx('deactivated.')}` : `${nameOf(m)} ${tx('removed from list. Note: server deactivate endpoint not found — if they reappear after refresh, the API route needs to be added.')}`);
     setMsgIsError(!ok);
   };
 
@@ -180,7 +182,7 @@ export default function SettingsPage() {
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0"><Header />
           <main className="flex-1 overflow-y-auto p-6 flex items-center justify-center">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Loading your organization...</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{tx('Loading your organization...')}</p>
           </main>
         </div>
       </div>
@@ -199,15 +201,15 @@ export default function SettingsPage() {
                 <Settings className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Organization Settings</h1>
-              <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your team workspace profile, permissions, and members</p>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Organization Settings')}</h1>
+              <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Manage your team workspace profile, permissions, and members')}</p>
               </div>
             </div>
               <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-8 text-center">
                 <div className="mx-auto w-12 h-12 rounded-full bg-[#eef2ff] dark:bg-[#1f2c3f] flex items-center justify-center mb-4"><Building2 className="w-6 h-6 text-[#667eea]" /></div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Create your organization to start</h2>
-                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1 mb-4">Organizations isolate your projects, repositories, and test runs. Create one with any name, then return to your first project.</p>
-                <Link href="/organizations/new" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal rounded-xl lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">Create Organization</Link>
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{tx('Create your organization to start')}</h2>
+                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1 mb-4">{tx('Organizations isolate your projects, repositories, and test runs. Create one with any name, then return to your first project.')}</p>
+                <Link href="/organizations/new" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal rounded-xl lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{tx('Create Organization')}</Link>
               </div>
             </div>
           </main>
@@ -227,30 +229,30 @@ export default function SettingsPage() {
                 <Settings className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Organization Settings</h1>
-                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Manage your team workspace profile, permissions, and members</p>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Organization Settings')}</h1>
+                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Manage your team workspace profile, permissions, and members')}</p>
               </div>
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 mb-4 flex items-center gap-6">
-              <span className="text-xs font-normal text-slate-900 dark:text-white whitespace-nowrap">ACTIVE ORGANIZATION:</span>
+              <span className="text-xs font-normal text-slate-900 dark:text-white whitespace-nowrap">{tx('ACTIVE ORGANIZATION:')}</span>
               <select value={activeOrg} onChange={(e) => setActiveOrg(e.target.value)} className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal w-full max-w-md">
-                <option value={activeOrg} className="text-xs font-normal">{activeOrg || 'Select organization'}</option>
+                <option value={activeOrg} className="text-xs font-normal">{activeOrg || tx('Select organization')}</option>
               </select>
             </div>
 
             {orgError && <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{orgError}</div>}
-            {orgSaved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs">Saved.</div>}
+            {orgSaved && <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs">{tx('Saved.')}</div>}
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm mb-4 overflow-hidden">
               <div className="p-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-[#276fbf]" />
-                <h2 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white">ORGANIZATION PROFILE</h2>
+                <h2 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white">{tx('ORGANIZATION PROFILE')}</h2>
               </div>
               <div className="p-4 space-y-4">
                 <div>
-                  <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">ORGANIZATION NAME *</label>
+                  <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">{tx('ORGANIZATION NAME *')}</label>
                   <input tabIndex={-1} value={orgName} readOnly className="cursor-default select-none w-full border border-[#d8dee4] dark:border-[#28374d] bg-[#f8fafc] dark:bg-[#141d28] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal cursor-not-allowed"  onFocus={(e) => e.currentTarget.blur()} />
-                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-2">Organization name is read-only. It cannot be changed after creation.</p>
+                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-2">{tx('Organization name is read-only. It cannot be changed after creation.')}</p>
                 </div>
 
               </div>
@@ -262,35 +264,35 @@ export default function SettingsPage() {
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
               <div className="p-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex items-center gap-2">
                 <Users className="w-4 h-4 text-green-600" />
-                <h2 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white">TEAM & ACCESS CONTROL</h2>
+                <h2 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white">{tx('TEAM & ACCESS CONTROL')}</h2>
               </div>
               <div className="p-4">
                 {isOrgAdmin ? (
                   <>
-                    <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mb-4">Invite or add registered users to this organization by email address.</p>
+                    <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mb-4">{tx('Invite or add registered users to this organization by email address.')}</p>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <div className="flex-1">
-                        <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">ACCOUNT EMAIL</label>
+                        <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">{tx('ACCOUNT EMAIL')}</label>
                         <input value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} placeholder="teammate@company.com" className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white placeholder:text-slate-400 rounded px-3 py-2 text-xs font-normal" />
                       </div>
                       <div className="w-full sm:w-48">
-                        <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">ROLE</label>
+                        <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">{tx('ROLE')}</label>
                         <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal">
-                          <option value="qa_engineer" className="text-xs font-normal">QA Engineer</option>
-                          <option value="qa_manager" className="text-xs font-normal">Qa Manager</option>
-                          <option value="org_admin" className="text-xs font-normal">Org Admin</option>
-                          <option value="developer" className="text-xs font-normal">Developer</option>
-                          <option value="viewer" className="text-xs font-normal">Viewer</option>
+                          <option value="qa_engineer" className="text-xs font-normal">{tx('QA Engineer')}</option>
+                          <option value="qa_manager" className="text-xs font-normal">{tx('Qa Manager')}</option>
+                          <option value="org_admin" className="text-xs font-normal">{tx('Org Admin')}</option>
+                          <option value="developer" className="text-xs font-normal">{tx('Developer')}</option>
+                          <option value="viewer" className="text-xs font-normal">{tx('Viewer')}</option>
                         </select>
                       </div>
-                      <button onClick={invite} className="self-end bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal px-4 py-2 rounded-xl whitespace-nowrap lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">Invite</button>
+                      <button onClick={invite} className="self-end bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal px-4 py-2 rounded-xl whitespace-nowrap lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{tx('Invite')}</button>
                     </div>
                   </>
                 ) : (
-                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mb-4">Only Org Admin can invite or manage members.{currentUserEmail ? ` You are viewing as ${labelFor(effectiveRole) || 'Member'}.` : ' Checking your role...'}</p>
+                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mb-4">{tx('Only Org Admin can invite or manage members.')}{currentUserEmail ? ` ${tx('You are viewing as')} ${tx(labelFor(effectiveRole) || 'Member')}.` : tx('Checking your role...')}</p>
                 )}
 
-                <h3 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white mt-6 mb-3">ACTIVE ORGANIZATION MEMBERS</h3>
+                <h3 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white mt-6 mb-3">{tx('ACTIVE ORGANIZATION MEMBERS')}</h3>
                 <div className="space-y-2">
                   {members.map((m, i) => {
                     const id = idOf(m);
@@ -303,25 +305,25 @@ export default function SettingsPage() {
                         <div className="min-w-0 flex-1"><p className="text-xs font-normal text-slate-900 dark:text-white truncate">{nameOf(m)}</p><p className="text-xs font-normal text-slate-500 dark:text-slate-400 truncate">{emailOf(m)}</p></div>
                         <div className="flex items-center gap-2 shrink-0">
                           {isYou || !isOrgAdmin ? (
-                            <span className="px-3 py-1.5 rounded text-xs font-normal bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">{labelFor(m.role)}</span>
+                            <span className="px-3 py-1.5 rounded text-xs font-normal bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">{tx(labelFor(m.role))}</span>
                           ) : (
                             <select value={m.role} onChange={async (e) => {
                               const newRole = e.target.value;
                               const res = await fetch('/api/organizations/members', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: (m as any).user_id || id, organization_id: (m as any).organization_id || orgId, role: newRole }) });
                               const d = await res.json().catch(() => ({}));
-                              if (!res.ok) { setMsg(d.error || 'Could not change role.'); setMsgIsError(true); return; }
+                              if (!res.ok) { setMsg(d.error || tx('Could not change role.')); setMsgIsError(true); return; }
                               setMembers((cur) => cur.map((x) => (idOf(x) === id ? { ...x, role: newRole } : x)));
                               setMsg('Role updated.'); setMsgIsError(false);
                             }} className="px-2 py-1.5 rounded text-xs font-normal bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-transparent">
-                              <option key="org_admin" value="org_admin">Org Admin</option>
-                              <option key="qa_manager" value="qa_manager">Qa Manager</option>
-                              <option key="qa_engineer" value="qa_engineer">QA Engineer</option>
-                              <option key="developer" value="developer">Developer</option>
-                              <option key="viewer" value="viewer">Viewer</option>
+                              <option key="org_admin" value="org_admin">{tx('Org Admin')}</option>
+                              <option key="qa_manager" value="qa_manager">{tx('Qa Manager')}</option>
+                              <option key="qa_engineer" value="qa_engineer">{tx('QA Engineer')}</option>
+                              <option key="developer" value="developer">{tx('Developer')}</option>
+                              <option key="viewer" value="viewer">{tx('Viewer')}</option>
                             </select>
                           )}
-                          {isYou ? <span className="text-xs font-normal text-[#667eea] dark:text-[#8ea2ff]">You</span> : (
-                            isOrgAdmin ? <button onClick={() => setPendingDeactivate(m)} disabled={busy} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-normal px-3 py-1.5 rounded-xl text-[0.8125rem] leading-5 tracking-normal">{busy ? 'Deactivating...' : 'Deactivate'}</button> : null
+                          {isYou ? <span className="text-xs font-normal text-[#667eea] dark:text-[#8ea2ff]">{tx('You')}</span> : (
+                            isOrgAdmin ? <button onClick={() => setPendingDeactivate(m)} disabled={busy} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-normal px-3 py-1.5 rounded-xl text-[0.8125rem] leading-5 tracking-normal">{busy ? tx('Deactivating...') : tx('Deactivate')}</button> : null
                           )}
                         </div>
                       </div>
@@ -335,21 +337,21 @@ export default function SettingsPage() {
       </div>
 
       {pendingDeactivate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setPendingDeactivate(null)} role="dialog" aria-modal="true" aria-label="Deactivate member?">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setPendingDeactivate(null)} role="dialog" aria-modal="true" aria-label={tx('Deactivate member?')}>
           <div className="w-full max-w-[calc(100vw-2rem)] max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-xl p-5 mx-2 sm:mx-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-3 flex-nowrap">
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full font-normal bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-red-600" /></span>
-                <h3 className="text-[0.8125rem] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">Deactivate member?</h3>
+                <h3 className="text-[0.8125rem] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">{tx('Deactivate member?')}</h3>
               </div>
  <button onClick={() => setPendingDeactivate(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"><X className="w-4 h-4" /></button>
             </div>
             <p className="text-xs font-normal text-slate-600 dark:text-slate-300 leading-relaxed">
-              Deactivate <span className="text-slate-900 dark:text-white">{nameOf(pendingDeactivate)}</span> ({emailOf(pendingDeactivate)})? They will lose access to this organization.
+              {tx('Deactivate')} <span className="text-slate-900 dark:text-white">{nameOf(pendingDeactivate)}</span> ({emailOf(pendingDeactivate)})? {tx('They will lose access to this organization.')}
             </p>
             <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
- <button onClick={() => setPendingDeactivate(null)} className="order-2 sm:order-2 px-3 py-2.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 font-normal min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal">Cancel</button>
-       <button onClick={confirmDeactivate} className="order-1 sm:order-1 px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal min-h-[2.75rem]  text-[0.8125rem] leading-5 tracking-normal">Deactivate</button>
+ <button onClick={() => setPendingDeactivate(null)} className="order-2 sm:order-2 px-3 py-2.5 rounded-xl border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 font-normal min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal">{tx('Cancel')}</button>
+       <button onClick={confirmDeactivate} className="order-1 sm:order-1 px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal min-h-[2.75rem]  text-[0.8125rem] leading-5 tracking-normal">{tx('Deactivate')}</button>
             </div>
           </div>
         </div>

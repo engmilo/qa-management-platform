@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
@@ -8,6 +9,7 @@ import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 
 export default function ProfilePage() {
+  const { tx, locale } = useTranslation();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -40,7 +42,7 @@ export default function ProfilePage() {
       const name = String(user.user_metadata?.full_name || user.user_metadata?.name || '');
       setFullName(name);
       setInitialFullName(name);
-      setCreatedAt(user.created_at ? new Date(user.created_at).toLocaleDateString() : '');
+      setCreatedAt(user.created_at ? new Date(user.created_at).toLocaleDateString(locale === 'fi' ? 'fi-FI' : 'en-US') : '');
       setLoading(false);
     });
   }, []);
@@ -83,17 +85,17 @@ export default function ProfilePage() {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
             <Link href="/dashboard" className="text-xs text-[#276fbf] dark:text-[#4da3ff] hover:underline">
-              ← Back to Dashboard
+              {tx('← Back to Dashboard')}
             </Link>
             <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 mt-1">
-              My Profile
+              {tx('My Profile')}
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-6 font-normal">
-              Your logged-in account details.
+              {tx('Your logged-in account details.')}
             </p>
 
             {loading ? (
-              <p className="text-xs text-slate-500">Loading profile...</p>
+              <p className="text-xs text-slate-500">{tx('Loading profile...')}</p>
             ) : (
               <form onSubmit={handleSave}>
                 <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-6">
@@ -102,10 +104,10 @@ export default function ProfilePage() {
                       {initials}
                     </span>
                     <div>
-                      <p className="text-sm font-normal text-slate-900 dark:text-white">{fullName || 'No name set'}</p>
+                      <p className="text-sm font-normal text-slate-900 dark:text-white">{fullName || tx('No name set')}</p>
                       <p className="text-xs text-slate-500 dark:text-slate-400">{email}</p>
                       {createdAt && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Member since {createdAt}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{tx('Member since')} {createdAt}</p>
                       )}
                     </div>
                   </div>
@@ -124,7 +126,7 @@ export default function ProfilePage() {
                   <div className="space-y-4">
                     <div>
                       <label className="block text-xs font-normal text-slate-700 dark:text-slate-300 mb-1.5">
-                        FULL NAME
+                        {tx('FULL NAME')}
                       </label>
                       <input
                         value={fullName}
@@ -134,14 +136,14 @@ export default function ProfilePage() {
                     </div>
                     <div>
                       <label className="block text-xs font-normal text-slate-700 dark:text-slate-300 mb-1.5">
-                        EMAIL ADDRESS
+                        {tx('EMAIL ADDRESS')}
                       </label>
                       <input
                         value={email}
                         disabled
                         className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-slate-50 dark:bg-slate-800/50 rounded font-normal px-3 py-2 text-sm text-slate-500 dark:text-slate-400 cursor-not-allowed"
                       />
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Email cannot be changed here.</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{tx('Email cannot be changed here.')}</p>
                     </div>
                   </div>
                 </div>
@@ -153,14 +155,14 @@ export default function ProfilePage() {
                     disabled={saving}
                     className="qmp-btn qmp-btn-primary flex-1"
                   >
-                    {saving ? 'Saving...' : 'Save Changes'}
+                    {saving ? tx('Saving...') : tx('Save Changes')}
                   </button>
                   <button
                     type="button"
                     onClick={handleCancel}
                     className="qmp-btn qmp-btn-secondary flex-1"
                   >
-                    Cancel
+                    {tx('Cancel')}
                   </button>
                 </div>
               </form>

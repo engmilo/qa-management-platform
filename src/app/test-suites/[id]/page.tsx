@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -28,6 +29,7 @@ const savedBannerCls = "w-full bg-green-500/10 border border-green-500/30 text-g
 const errorBannerCls = "w-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-normal rounded px-3 py-2.5";
 
 export default function TestSuiteDetailPage({ params }: { params: { id: string } }) {
+  const { tx } = useTranslation();
   const id = params.id;
   const [, setSuite] = useState<SuiteData | null>(null);
   const [cases, setCases] = useState<TestCase[]>([]);
@@ -74,7 +76,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 3000);
     } catch (e: unknown) {
-      setInlineError(e instanceof Error ? e.message : 'Save failed');
+      setInlineError(e instanceof Error ? e.message : tx('Save failed'));
     } finally { setSaving(false); }
   };
   const doDelete = async () => {
@@ -84,7 +86,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
       if (!res.ok) throw new Error(j.error || 'Delete failed');
       window.location.href = '/test-suites';
     } catch (e: unknown) {
-      setInlineError(e instanceof Error ? e.message : 'Delete failed');
+      setInlineError(e instanceof Error ? e.message : tx('Delete failed'));
     }
   };
   const addCase = async () => {
@@ -104,7 +106,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
       setCases([...cases, found].sort((a, b) => String(a.case_key ?? a.code ?? '').localeCompare(String(b.case_key ?? b.code ?? ''), undefined, { numeric: true })));
       setSelected('');
     } catch (e: unknown) {
-      setInlineError(e instanceof Error ? e.message : 'Could not add case.');
+      setInlineError(e instanceof Error ? e.message : tx('Could not add case.'));
     }
   };
   const doRemove = async () => {
@@ -120,14 +122,14 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
       if (!res.ok) throw new Error(j.error || 'Could not remove case.');
     } catch (e: unknown) {
       setCases(keep);
-      setInlineError(e instanceof Error ? e.message : 'Could not remove case.');
+      setInlineError(e instanceof Error ? e.message : tx('Could not remove case.'));
     }
   };
 
   const inputCls = "text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-2 w-full";
   const labelCls = "text-xs font-semibold text-slate-500 dark:text-slate-400";
 
-  if (loading) return (<div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">Loading...</main></div></div>);
+  if (loading) return (<div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622]"><Sidebar /><div className="flex-1 flex flex-col overflow-hidden"><Header /><main className="flex-1 p-6 text-xs font-normal">{tx('Loading...')}</main></div></div>);
 
   return (
     <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -136,80 +138,80 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full mx-auto">
-            <Link href="/test-suites" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">← Test Suites</Link>
+            <Link href="/test-suites" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">{tx('← Test Suites')}</Link>
             <h1 className="text-lg font-bold text-slate-900 dark:text-white mt-2">{form.name}</h1>
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden mt-3">
               <div className="flex items-start justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700/50">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">Test Suite Details</h2>
-                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{cases.length} test case(s)</p>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">{tx('Test Suite Details')}</h2>
+                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{cases.length} {tx('test case(s)')}</p>
                 </div>
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>Move to Trash</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>{tx('Move to Trash')}</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
-                {savedFlash && <div className={savedBannerCls}>Saved.</div>}
+                {savedFlash && <div className={savedBannerCls}>{tx('Saved.')}</div>}
                 {inlineError && <div className={errorBannerCls}>{inlineError}</div>}
-                <div><label className={labelCls}>Suite Name *</label><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls + ' mt-1'} /></div>
-                <div><label className={labelCls}>Description</label><AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} style={{ overflow: 'hidden', resize: 'none' }} className={inputCls + ' mt-1 leading-relaxed'} /></div>
+                <div><label className={labelCls}>{tx('Suite Name *')}</label><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls + ' mt-1'} /></div>
+                <div><label className={labelCls}>{tx('Description')}</label><AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} style={{ overflow: 'hidden', resize: 'none' }} className={inputCls + ' mt-1 leading-relaxed'} /></div>
               </div>
             </div>
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
-              <h2 className="text-xs font-normal text-slate-900 dark:text-white">Test Cases in this Suite</h2>
+              <h2 className="text-xs font-normal text-slate-900 dark:text-white">{tx('Test Cases in this Suite')}</h2>
               <div className="flex gap-2 mt-3">
-                <select value={selected} onChange={(e) => setSelected(e.target.value)} className={inputCls + ' flex-1'}><option value="">Select a test case to add...</option>{allCases.map((c: TestCase) => (<option key={c.id} value={String(c.id)}>{c.case_key ?? c.code} - {c.title}</option>))}</select>
-                <button onClick={addCase} className="font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[2.5rem] whitespace-nowrap shrink-0 flex items-center justify-center text-[0.8125rem] leading-5 tracking-normal">Add Case</button>
+                <select value={selected} onChange={(e) => setSelected(e.target.value)} className={inputCls + ' flex-1'}><option value="">{tx('Select a test case to add...')}</option>{allCases.map((c: TestCase) => (<option key={c.id} value={String(c.id)}>{c.case_key ?? c.code} - {c.title}</option>))}</select>
+                <button onClick={addCase} className="font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[2.5rem] whitespace-nowrap shrink-0 flex items-center justify-center text-[0.8125rem] leading-5 tracking-normal">{tx('Add Case')}</button>
               </div>
               <div className="mt-3 space-y-2">
                 {cases.map((c: TestCase) => (
                   <div key={c.id} className="flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
                     <Link href={`/test-cases/${c.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline flex-1 min-w-0 truncate">{c.case_key ?? c.code} - {c.title}</Link>
-                    <button onClick={() => { setCaseToRemove(c); setShowRemove(true); }} className={removeSolidBtn}>Remove</button>
+                    <button onClick={() => { setCaseToRemove(c); setShowRemove(true); }} className={removeSolidBtn}>{tx('Remove')}</button>
                   </div>
                 ))}
-                {cases.length === 0 && <p className="text-xs font-normal text-slate-500">No test cases in this suite yet.</p>}
+                {cases.length === 0 && <p className="text-xs font-normal text-slate-500">{tx('No test cases in this suite yet.')}</p>}
               </div>
             </div>
             <div className="mt-6 flex gap-2">
-  <button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? 'Saving...' : 'Save Changes'}</button>
-  <Link href="/test-suites" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link>
+  <button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? tx('Saving...') : tx('Save Changes')}</button>
+  <Link href="/test-suites" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link>
 </div>
           </div>
         </main>
       </div>
       {showDelete && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowDelete(false)} role="dialog" aria-modal="true" aria-label="Move this test suite to Trash?">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowDelete(false)} role="dialog" aria-modal="true" aria-label={tx('Move this test suite to Trash?')}>
           <div className="w-full max-w-[calc(100vw-2rem)] max-w-md bg-white dark:bg-[#182232] rounded-lg p-5 shadow-xl mx-2 sm:mx-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-3">
               <div className="shrink-0 w-10 h-10 rounded-full bg-red-500/15 flex items-center justify-center" aria-hidden="true">
                 <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Move this test suite to Trash?</h3>
-                <p className="text-xs font-normal text-slate-400 dark:text-slate-400 mt-1.5 leading-relaxed">This will move this suite to Trash and hide it from the list. Its test cases are kept and will be restored with it. You can restore it from Trash.</p>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{tx('Move this test suite to Trash?')}</h3>
+                <p className="text-xs font-normal text-slate-400 dark:text-slate-400 mt-1.5 leading-relaxed">{tx('This will move this suite to Trash and hide it from the list. Its test cases are kept and will be restored with it. You can restore it from Trash.')}</p>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-              <button onClick={doDelete} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl border border-red-600 px-3.5 py-2.5 min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-1">Move to Trash</button>
-       <button onClick={() => setShowDelete(false)} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[2.75rem] hover:bg-slate-50 dark:hover:bg-slate-700 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-2">Cancel</button>
+              <button onClick={doDelete} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl border border-red-600 px-3.5 py-2.5 min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-1">{tx('Move to Trash')}</button>
+       <button onClick={() => setShowDelete(false)} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[2.75rem] hover:bg-slate-50 dark:hover:bg-slate-700 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-2">{tx('Cancel')}</button>
             </div>
           </div>
         </div>
       )}
       {showRemove && caseToRemove && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => { setShowRemove(false); setCaseToRemove(null); }} role="dialog" aria-modal="true" aria-label="Remove this test case from the suite?">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => { setShowRemove(false); setCaseToRemove(null); }} role="dialog" aria-modal="true" aria-label={tx('Remove this test case from the suite?')}>
           <div className="w-full max-w-[calc(100vw-2rem)] max-w-md bg-white dark:bg-[#182232] rounded-lg p-5 shadow-xl mx-2 sm:mx-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-3">
               <div className="shrink-0 w-10 h-10 rounded-full bg-red-500/15 flex items-center justify-center" aria-hidden="true">
                 <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-[0.8125rem] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">Remove this test case from the suite?</h3>
-                <p className="text-[0.8125rem] leading-5 tracking-normal font-normal text-slate-400 dark:text-slate-400 mt-1.5 leading-5">This will remove {caseToRemove.case_key ?? caseToRemove.code} - {caseToRemove.title} from this suite. The test case itself is kept, you can add it back later.</p>
+                <h3 className="text-[0.8125rem] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">{tx('Remove this test case from the suite?')}</h3>
+                <p className="text-[0.8125rem] leading-5 tracking-normal font-normal text-slate-400 dark:text-slate-400 mt-1.5 leading-5">{tx('This will remove')} {caseToRemove.case_key ?? caseToRemove.code} - {caseToRemove.title} {tx('from this suite. The test case itself is kept, you can add it back later.')}</p>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-       <button onClick={doRemove} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-1">Remove case</button>
-       <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[2.75rem] hover:bg-slate-50 dark:hover:bg-slate-700 h-9 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-2">Cancel</button>
+       <button onClick={doRemove} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-1">{tx('Remove case')}</button>
+       <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[2.75rem] hover:bg-slate-50 dark:hover:bg-slate-700 h-9 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-2">{tx('Cancel')}</button>
             </div>
           </div>
         </div>

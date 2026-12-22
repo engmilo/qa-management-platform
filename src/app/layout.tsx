@@ -3,6 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { LocaleProvider } from "@/lib/i18n";
 import { Toaster } from "sonner";
 import "./globals.css";
 import "./app.css";
@@ -49,7 +50,9 @@ export default function RootLayout({
       </head>
       <body className={`${appSans.variable} ${appDisplay.variable} font-sans antialiased bg-background text-foreground transition-colors duration-150`}>
         <ThemeProvider>
-          <ErrorBoundary><AuthProvider>{children}</AuthProvider></ErrorBoundary>
+          <LocaleProvider>
+            <ErrorBoundary><AuthProvider>{children}</AuthProvider></ErrorBoundary>
+          </LocaleProvider>
         </ThemeProvider>
         <Toaster position="top-right" theme="system" toastOptions={{ className: "!bg-[#0a0d1c]/95 !border !border-white/10 !text-[#f5f6fc] !rounded-xl !shadow-2xl backdrop-blur-xl", style: { marginTop: '4.5rem' } }} />
       </body>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { BarChart3 } from 'lucide-react';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -19,6 +20,7 @@ function formatStatus(s: unknown): string {
 }
 
 export default function ReportsPage() {
+  const { tx } = useTranslation();
   const [reqs, setReqs] = useState<Row[]>([]);
   const [cases, setCases] = useState<Row[]>([]);
   const [defects, setDefects] = useState<Row[]>([]);
@@ -107,10 +109,10 @@ export default function ReportsPage() {
   const sortedRuns = [...fRuns].sort((a: Row, b: Row) => new Date(String(b.created_at ?? b.date ?? 0)).getTime() - new Date(String(a.created_at ?? a.date ?? 0)).getTime());
   const recentRuns = sortedRuns.slice(0, 5);
   const cards = [
-    { label: 'TOTAL REQUIREMENTS', value: loading ? '—' : String(totalRequirements) },
-    { label: 'COVERAGE', value: loading ? '—' : `${coverage}%` },
-    { label: 'FIXED DEFECTS', value: loading ? '—' : String(fixedDefects) },
-    { label: 'OPEN DEFECTS', value: loading ? '—' : String(openDefects) },
+    { label: tx('TOTAL REQUIREMENTS'), value: loading ? '—' : String(totalRequirements) },
+    { label: tx('COVERAGE'), value: loading ? '—' : `${coverage}%` },
+    { label: tx('FIXED DEFECTS'), value: loading ? '—' : String(fixedDefects) },
+    { label: tx('OPEN DEFECTS'), value: loading ? '—' : String(openDefects) },
   ];
   const statusColor = (s: string) => { const v = s.toLowerCase(); if (v === 'open') return 'bg-red-500'; if (v.includes('progress')) return 'bg-yellow-400'; if (v === 'fixed' || v === 'closed' || v === 'resolved') return 'bg-green-500'; return 'bg-slate-400'; };
 
@@ -128,44 +130,44 @@ export default function ReportsPage() {
                 <BarChart3 className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Reports</h1>
-                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Summary of testing coverage and quality.</p>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Reports')}</h1>
+                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Summary of testing coverage and quality.')}</p>
               </div>
             </div>
               </div>
               <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#182232] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5">
-                <option value="">All Projects</option>
+                <option value="">{tx('All Projects')}</option>
                 {projects.map((p: Row) => (<option key={String(p.id)} value={String(p.id)}>{String(p.name ?? p.title ?? "")}</option>))}
               </select>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
               {cards.map((c) => (
                 <div key={c.label} className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 text-center">
-                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{c.label}</p>
+                  <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{tx(c.label)}</p>
                   <p className="text-2xl font-normal text-slate-900 dark:text-white mt-2">{c.value}</p>
                 </div>
               ))}
             </div>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-3">{!loading ? `${totalRequirements} requirements · ${completedRuns} of ${totalRuns} runs completed.` : ''}</p>
+            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-3">{!loading ? `${totalRequirements} ${tx('requirements ·')} ${completedRuns} ${tx('of')} ${totalRuns} ${tx('runs completed.')}` : ''}</p>
             <div className="grid lg:grid-cols-2 gap-4 mt-4">
               <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5">
-                <h2 className="text-xs font-normal text-slate-900 dark:text-white">Defects by Status</h2>
-                {defectsByStatus.length === 0 ? <p className="text-xs font-normal text-slate-500 mt-3">No defects yet.</p> : (
+                <h2 className="text-xs font-normal text-slate-900 dark:text-white">{tx('Defects by Status')}</h2>
+                {defectsByStatus.length === 0 ? <p className="text-xs font-normal text-slate-500 mt-3">{tx('No defects yet.')}</p> : (
                   <div className="space-y-2 mt-3">{defectsByStatus.map((d) => (
-                    <div key={d.status} className="flex items-center gap-2"><span className={`w-2 h-2 rounded-full ${statusColor(d.status)}`} /><span className={`text-xs font-normal text-slate-900 dark:text-white flex-1`}>{d.status}</span><span className="text-xs font-normal">{d.count}</span><div className="w-24 bg-slate-100 dark:bg-slate-700 rounded h-1.5 overflow-hidden"><div className={`h-full ${statusColor(d.status)}`} style={{ width: `${(d.count / maxDefect) * 100}%` }} /></div></div>
+                    <div key={d.status} className="flex items-center gap-2"><span className={`w-2 h-2 rounded-full ${statusColor(d.status)}`} /><span className={`text-xs font-normal text-slate-900 dark:text-white flex-1`}>{tx(d.status)}</span><span className="text-xs font-normal">{d.count}</span><div className="w-24 bg-slate-100 dark:bg-slate-700 rounded h-1.5 overflow-hidden"><div className={`h-full ${statusColor(d.status)}`} style={{ width: `${(d.count / maxDefect) * 100}%` }} /></div></div>
                   ))}</div>
                 )}
               </div>
               <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5">
-                <h2 className="text-xs font-normal text-slate-900 dark:text-white">Recent Test Runs</h2>
-                {recentRuns.length === 0 ? <p className="text-xs font-normal text-slate-500 mt-3">No test runs yet.</p> : (
+                <h2 className="text-xs font-normal text-slate-900 dark:text-white">{tx('Recent Test Runs')}</h2>
+                {recentRuns.length === 0 ? <p className="text-xs font-normal text-slate-500 mt-3">{tx('No test runs yet.')}</p> : (
                   <div className="divide-y divide-slate-100 dark:divide-slate-700/50 mt-2">{recentRuns.map((r: Row) => (
-                    <div key={String(r.id)} className="flex items-center justify-between gap-2 py-2.5"><span className="text-xs font-normal truncate">{String(r.name ?? r.title ?? 'Run')}</span><span className={`text-xs font-normal shrink-0 px-2 py-0.5 rounded ${runStatus(r) === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{formatStatus(r.status ?? 'In Progress')}</span></div>
+                    <div key={String(r.id)} className="flex items-center justify-between gap-2 py-2.5"><span className="text-xs font-normal truncate">{String(r.name ?? r.title ?? 'Run')}</span><span className={`text-xs font-normal shrink-0 px-2 py-0.5 rounded ${runStatus(r) === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{tx(formatStatus(r.status ?? 'In Progress'))}</span></div>
                   ))}</div>
                 )}
               </div>
             </div>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-3">Coverage = Covered if at least 1 test case is linked via test_case_requirements — same definition as Traceability.</p>
+            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-3">{tx('Coverage = Covered if at least 1 test case is linked via test_case_requirements — same definition as Traceability.')}</p>
           </div>
         </main>
       </div>

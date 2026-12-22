@@ -1,8 +1,10 @@
 "use client";
 
 import { toast } from "sonner";
+import { createTranslateTextFn, getLocaleFromCookie } from "@/lib/i18n";
 
 export function showQMPToast(title: string, subtitle?: string) {
+  const tx = createTranslateTextFn(getLocaleFromCookie());
   toast.custom((t) => (
     <div
       onClick={() => toast.dismiss(t)}
@@ -12,9 +14,9 @@ export function showQMPToast(title: string, subtitle?: string) {
         Q
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[0.8125rem] font-semibold leading-tight">{title}</div>
+        <div className="truncate text-[0.8125rem] font-semibold leading-tight">{tx(title)}</div>
         {subtitle && (
-          <div className="truncate text-xs leading-tight text-[#959cbe]">{subtitle}</div>
+          <div className="truncate text-xs leading-tight text-[#959cbe]">{tx(subtitle)}</div>
         )}
       </div>
       <span className="shrink-0 text-lg leading-none text-[#959cbe]">×</span>

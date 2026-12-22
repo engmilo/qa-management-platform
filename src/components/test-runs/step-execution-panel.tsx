@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 
 type StepStatus = 'passed' | 'failed' | 'blocked' | 'retest' | 'not_run' | 'untested';
@@ -46,6 +47,7 @@ function breakdown(list: Step[]) {
 }
 
 export function StepExecutionPanel({ executionId, onChanged }: { executionId: string; onChanged?: (u: StepChangedUpdate) => void }) {
+  const { tx } = useTranslation();
   const [steps, setSteps] = useState<Step[]>([]);
   const [testCaseId, setTestCaseId] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -66,7 +68,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
       const res = await fetch(`/api/test-executions/${executionId}/steps`, { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not load steps.');
-      if (data.syncError) throw new Error(`Step loaded but case status could not sync: ${data.syncError}`);
+      if (data.syncError) throw new Error(`${tx('Step loaded but case status could not sync:')} ${data.syncError}`);
       const list: Step[] = data.steps ?? [];
       setSteps(list);
       setTestCaseId(data.execution?.test_case_id ?? '');
@@ -103,13 +105,13 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
     }
   };
 
-  if (loading) return <p className="text-xs text-[var(--app-muted)] px-4 py-3">Loading steps…</p>;
-  if (error) return <p role="alert" className="text-xs text-[var(--app-danger-text)] px-4 py-3">{error}</p>;
+  if (loading) return <p className="text-xs text-[var(--app-muted)] px-4 py-3">{tx('Loading steps…')}</p>;
+  if (error) return <p role="alert" className="text-xs text-[var(--app-danger-text)] px-4 py-3">{error.startsWith('Step loaded but case status could not sync: ') ? `${tx('Step loaded but case status could not sync:')} ${error.slice('Step loaded but case status could not sync: '.length)}` : tx(error)}</p>;
   if (!steps.length) {
     return (
       <div className="px-4 py-3 border-t border-[var(--app-border)] flex flex-wrap items-center gap-2">
-        <p className="text-xs text-[var(--app-muted)]">No steps defined for this test case — steps are stored in the test case, not in the description text.</p>
-        {testCaseId && (<Link href={`/test-cases/${testCaseId}`} className="text-xs font-medium text-[var(--app-accent-text)] hover:underline">Add steps in test case →</Link>)}
+        <p className="text-xs text-[var(--app-muted)]">{tx('No steps defined for this test case — steps are stored in the test case, not in the description text.')}</p>
+        {testCaseId && (<Link href={`/test-cases/${testCaseId}`} className="text-xs font-medium text-[var(--app-accent-text)] hover:underline">{tx('Add steps in test case →')}</Link>)}
       </div>
     );
   }
@@ -123,22 +125,22 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
     <div className="border-t border-[var(--app-border)] bg-[var(--app-surface)]">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[var(--app-surface-2)] border-b border-[var(--app-border)]">
         <p className="text-xs font-medium text-[var(--app-text)]">
-          Steps — {b.passed} passed • {b.failed} failed • {b.blocked} blocked • {b.retest} retest • {b.notRun} not run — {steps.length} total
+          {tx('Steps')} — {b.passed} {tx('passed')} • {b.failed} {tx('failed')} • {b.blocked} {tx('blocked')} • {b.retest} {tx('retest')} • {b.notRun} {tx('not run')} — {steps.length} {tx('total')}
         </p>
-        <p className="text-[0.71875rem] text-[var(--app-muted)]">Priority: Failed &gt; Blocked &gt; Retest &gt; Passed / Not Run</p>
+        <p className="text-[0.71875rem] text-[var(--app-muted)]">{tx('Priority: Failed > Blocked > Retest > Passed / Not Run')}</p>
       </div>
-      {firstFailed && <p className="px-4 py-2 text-xs font-medium bg-[var(--app-danger-soft)] text-[var(--app-danger-text)] border-b border-[var(--app-danger-border)]">Overall is Failed because Step {firstFailed.step_number} is Failed.</p>}
-      {!firstFailed && firstBlocked && <p className="px-4 py-2 text-xs font-medium bg-[var(--app-warning-soft)] text-[var(--app-warning-text)] border-b border-[var(--app-warning-border)]">Overall is Blocked because Step {firstBlocked.step_number} is Blocked (Blocked outranks Retest).</p>}
-      {!firstFailed && !firstBlocked && firstRetest && <p className="px-4 py-2 text-xs font-medium bg-[var(--app-accent-soft)] text-[var(--app-accent-text)] border-b border-[var(--app-border)]">Overall is Retest because Step {firstRetest.step_number} is Retest and no step is Failed / Blocked.</p>}
+      {firstFailed && <p className="px-4 py-2 text-xs font-medium bg-[var(--app-danger-soft)] text-[var(--app-danger-text)] border-b border-[var(--app-danger-border)]">{tx('Overall is Failed because Step')} {firstFailed.step_number} {tx('is Failed.')}</p>}
+      {!firstFailed && firstBlocked && <p className="px-4 py-2 text-xs font-medium bg-[var(--app-warning-soft)] text-[var(--app-warning-text)] border-b border-[var(--app-warning-border)]">{tx('Overall is Blocked because Step')} {firstBlocked.step_number} {tx('is Blocked (Blocked outranks Retest).')}</p>}
+      {!firstFailed && !firstBlocked && firstRetest && <p className="px-4 py-2 text-xs font-medium bg-[var(--app-accent-soft)] text-[var(--app-accent-text)] border-b border-[var(--app-border)]">{tx('Overall is Retest because Step')} {firstRetest.step_number} {tx('is Retest and no step is Failed / Blocked.')}</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="bg-[var(--app-surface-2)] text-left text-[0.6875rem] uppercase tracking-wider text-[var(--app-muted)] border-b border-[var(--app-border)]">
               <th className="px-3.5 py-2.5 font-medium w-10">#</th>
-              <th className="px-3.5 py-2.5 font-medium">Action</th>
-              <th className="px-3.5 py-2.5 font-medium">Expected Result</th>
-              <th className="px-3.5 py-2.5 font-medium w-56">Status — click to set</th>
-              <th className="px-3.5 py-2.5 font-medium w-56">Actual Result — this step only</th>
+              <th className="px-3.5 py-2.5 font-medium">{tx('Action')}</th>
+              <th className="px-3.5 py-2.5 font-medium">{tx('Expected Result')}</th>
+              <th className="px-3.5 py-2.5 font-medium w-56">{tx('Status — click to set')}</th>
+              <th className="px-3.5 py-2.5 font-medium w-56">{tx('Actual Result — this step only')}</th>
             </tr>
           </thead>
           <tbody>
@@ -157,7 +159,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
                         onClick={() => void saveStep(step, btn.value, drafts[step.step_number] ?? '')}
                         className={`px-2.5 py-1 rounded-md border text-[0.71875rem] font-medium transition-colors disabled:opacity-50 ${step.status === btn.value ? btn.activeClass : 'bg-[var(--app-surface)] text-[var(--app-text-2)] border-[var(--app-border-strong)] hover:bg-[var(--app-hover)]'}`}
                       >
-                        {btn.label}
+                        {tx(btn.label)}
                       </button>
                     ))}
                   </div>
@@ -167,7 +169,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
                     value={drafts[step.step_number] ?? ''}
                     onChange={(e) => setDrafts((d) => ({ ...d, [step.step_number]: e.target.value }))}
                     rows={2}
-                    placeholder="What happened on this step…"
+                    placeholder={tx('What happened on this step…')}
                     className="w-full px-2.5 py-1.5 text-xs"
                   />
                   <button
@@ -176,7 +178,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
                     onClick={() => void saveStep(step, step.status, drafts[step.step_number] ?? '')}
                     className="mt-1.5 text-xs font-medium text-[var(--app-accent-text)] hover:underline disabled:opacity-40 disabled:no-underline"
                   >
-                    {savingStep === step.step_number ? 'Saving…' : 'Save actual result'}
+                    {savingStep === step.step_number ? tx('Saving…') : tx('Save actual result')}
                   </button>
                 </td>
               </tr>

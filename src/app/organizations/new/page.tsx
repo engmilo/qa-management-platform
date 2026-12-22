@@ -1,5 +1,6 @@
 "use client";
 import { useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -7,6 +8,7 @@ import { Building2, Plus, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
 export default function NewOrganizationPage() {
+  const { tx } = useTranslation();
   const router = useRouter();
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
@@ -54,17 +56,17 @@ export default function NewOrganizationPage() {
           <div className="w-full max-w-none">
             {/* FIX: Was /settings, so Cancel sent JR to Settings where Zamir Oy leaked. Now /dashboard. */}
             <div className="flex items-center gap-2 text-xs text-[#6e7d8c] mb-1">
-              <Link href="/dashboard" className="text-[#667eea] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard</Link>
+              <Link href="/dashboard" className="text-[#667eea] hover:underline flex items-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> {tx('Back to Dashboard')}</Link>
             </div>
 
             <div className="mb-5 flex items-center">
               <div>
                 <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 flex items-center gap-2">
                   <Building2 className="w-5 h-5 text-[#667eea]" />
-                  Create Organization
+                  {tx('Create Organization')}
                 </h1>
                 <p className="text-xs text-[#6e7d8c] mt-0.5 font-normal">
-                  Organizations isolate your projects, repositories, and test runs
+                  {tx('Organizations isolate your projects, repositories, and test runs')}
                 </p>
               </div>
               {/* No top Cancel here - bottom Cancel is the only Cancel, to avoid duplicate. Back to Dashboard above is the navigation. */}
@@ -79,7 +81,7 @@ export default function NewOrganizationPage() {
             <form onSubmit={handleSubmit} className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-lg shadow-sm p-6 space-y-5">
               <div>
                 <label htmlFor="organization-name" className="block text-xs font-normal text-[#4f6174] uppercase tracking-wide mb-1.5">
-                  Organization Name
+                  {tx('Organization Name')}
                 </label>
                 <input
                   id="organization-name"
@@ -87,7 +89,7 @@ export default function NewOrganizationPage() {
                   value={name}
                   onChange={(event) => handleNameChange(event.target.value)}
                   className="w-full px-3 py-2 bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded font-normal text-sm text-[#1d2d3e] focus:outline-none focus:border-[#667eea] focus:ring-1 focus:ring-[#667eea] transition placeholder-[#95a5a6]"
-                  placeholder="e.g. Acme QA Labs"
+                  placeholder={tx('e.g. Acme QA Labs')}
                   maxLength={255}
                   required
                 />
@@ -95,7 +97,7 @@ export default function NewOrganizationPage() {
 
               <div>
                 <label htmlFor="organization-slug" className="block text-xs font-normal text-[#4f6174] uppercase tracking-wide mb-1.5">
-                  Organization Slug (Identifier)
+                  {tx('Organization Slug (Identifier)')}
                 </label>
                 <input
                   id="organization-slug"
@@ -112,7 +114,7 @@ export default function NewOrganizationPage() {
                   required
                 />
                 <p className="text-[0.6875rem] text-[#6e7d8c] mt-1">
-                  Used in routing and unique identifiers. Lowercase letters, numbers, and hyphens only.
+                  {tx('Used in routing and unique identifiers. Lowercase letters, numbers, and hyphens only.')}
                 </p>
               </div>
 
@@ -121,7 +123,7 @@ export default function NewOrganizationPage() {
                   href="/dashboard"
                   className="qmp-btn qmp-btn-secondary"
                 >
-                  Cancel
+                  {tx('Cancel')}
                 </Link>
                 <button
                   type="submit"
@@ -129,7 +131,7 @@ export default function NewOrganizationPage() {
                   className="qmp-btn qmp-btn-primary"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  {loading ? 'Creating...' : 'Create Organization'}
+                  {loading ? tx('Creating...') : tx('Create Organization')}
                 </button>
               </div>
             </form>

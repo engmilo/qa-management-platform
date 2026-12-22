@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -43,6 +44,7 @@ function normalizeReqs(data: unknown): Requirement[] {
 }
 
 export default function NewTestCasePage() {
+  const { tx } = useTranslation();
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -91,7 +93,7 @@ export default function NewTestCasePage() {
     e.preventDefault();
     setError('');
     if (!projectId) { setError('Select a project.'); return; }
-    if (!caseKey.trim()) { setError('Test case key is required (e.g. TC-001).'); return; }
+    if (!caseKey.trim()) { setError(tx('Test case key is required (e.g. TC-001).')); return; }
     if (!title.trim()) { setError('Title is required.'); return; }
     setSaving(true);
     try {
@@ -108,7 +110,7 @@ export default function NewTestCasePage() {
           description: description.trim(),
           preconditions: preconditions.trim(),
           steps: stepsPayload,
-          category: category.trim() || 'General',
+          category: category.trim() || tx('General'),
           testType: type,
           priority,
           status,
@@ -138,148 +140,148 @@ export default function NewTestCasePage() {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
             <div className="flex items-center gap-2 text-xs mb-4">
-              <Link href="/test-cases" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline">← Back to Test Cases</Link>
+              <Link href="/test-cases" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline">{tx('← Back to Test Cases')}</Link>
             </div>
 
             <form onSubmit={handleSubmit}>
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md overflow-visible">
               <div className="px-6 py-4 dark:border-[#28374d] border-b border-[#e2e8f0] dark:border-[#28374d]">
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Add Test Case</h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">Define steps to verify a requirement</p>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Add Test Case')}</h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">{tx('Define steps to verify a requirement')}</p>
               </div>
 
               <div className="p-6 space-y-6">
                 {error && (
-                  <div className="p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{error}</div>
+                  <div className="p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{tx(error)}</div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <FormSelect
-                    label="PROJECT *"
+                    label={tx('PROJECT *')}
                     value={projectId}
                     onChange={setProjectId}
                     options={projects.map((p) => ({ value: p.id, label: p.name }))}
-                    placeholder="Select a project"
+                    placeholder={tx('Select a project')}
                   />
                   <FormSelect
-                    label="TEST PLAN (OPTIONAL)"
+                    label={tx('TEST PLAN (OPTIONAL)')}
                     value={planId}
                     onChange={setPlanId}
                     options={plans.map((p) => ({ value: p.id, label: p.name }))}
-                    placeholder="No test plan"
+                    placeholder={tx('No test plan')}
                   />
                 </div>
 
-                <FormField label="CASE KEY *">
-                  <input value={caseKey} onChange={(e) => setCaseKey(e.target.value.toUpperCase())} placeholder="e.g. TC-001" className={inputCls} />
+                <FormField label={tx('CASE KEY *')}>
+                  <input value={caseKey} onChange={(e) => setCaseKey(e.target.value.toUpperCase())} placeholder={tx('e.g. TC-001')} className={inputCls} />
                 </FormField>
 
-                <FormField label="TITLE *">
-                  <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Verify login with valid credentials" className={inputCls} />
+                <FormField label={tx('TITLE *')}>
+                  <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tx('e.g. Verify login with valid credentials')} className={inputCls} />
                 </FormField>
 
-                <FormField label="DESCRIPTION">
-                  <AutoGrowTextarea value={description} onChange={(e) => setDescription(e.target.value)} onInput={autoGrow} rows={3} placeholder="What does this test verify?" className={`${inputCls} resize-none overflow-hidden block`} />
+                <FormField label={tx('DESCRIPTION')}>
+                  <AutoGrowTextarea value={description} onChange={(e) => setDescription(e.target.value)} onInput={autoGrow} rows={3} placeholder={tx('What does this test verify?')} className={`${inputCls} resize-none overflow-hidden block`} />
                 </FormField>
 
-                <FormField label="PRECONDITIONS">
-                  <AutoGrowTextarea value={preconditions} onChange={(e) => setPreconditions(e.target.value)} onInput={autoGrow} rows={2} placeholder="e.g. User account exists, app is on login page" className={`${inputCls} resize-none overflow-hidden block`} />
+                <FormField label={tx('PRECONDITIONS')}>
+                  <AutoGrowTextarea value={preconditions} onChange={(e) => setPreconditions(e.target.value)} onInput={autoGrow} rows={2} placeholder={tx('e.g. User account exists, app is on login page')} className={`${inputCls} resize-none overflow-hidden block`} />
                 </FormField>
 
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-2"><span className="text-sm font-semibold text-slate-900 dark:text-white">Steps & Expected Result</span>
-                    <button type="button" onClick={addStep} className="inline-flex items-center justify-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl ml-auto shrink-0 text-[0.8125rem] leading-5 tracking-normal">+ Add Step</button>
+                  <div className="flex items-center justify-between gap-2 mb-2"><span className="text-sm font-semibold text-slate-900 dark:text-white">{tx('Steps & Expected Result')}</span>
+                    <button type="button" onClick={addStep} className="inline-flex items-center justify-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl ml-auto shrink-0 text-[0.8125rem] leading-5 tracking-normal">{tx('+ Add Step')}</button>
                   </div>
                   {steps.length === 0 && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 py-1">No steps yet. Click + Add Step to add one.</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 py-1">{tx('No steps yet. Click + Add Step to add one.')}</p>
                   )}
                   <div className="space-y-2">
                     {steps.map((s, idx) => (
                       <div key={idx} className="flex flex-col sm:flex-row items-start gap-2">
                         <span className="text-xs font-normal text-slate-500 dark:text-slate-400 pt-2.5 w-5 shrink-0 sm:hidden">{idx + 1}.</span>
-                        <AutoGrowTextarea value={s.action} onChange={(e) => updateStep(idx, 'action', e.target.value)} onInput={autoGrow} rows={1} placeholder="Step - e.g. Navigate to login page" className={`${inputCls} resize-none overflow-hidden min-h-[2.25rem]`} />
-                        <AutoGrowTextarea value={s.expected_result} onChange={(e) => updateStep(idx, 'expected_result', e.target.value)} onInput={autoGrow} rows={1} placeholder="e.g. Login page is shown" className={`${inputCls} resize-none overflow-hidden min-h-[2.25rem]`} />
-                        <button type="button" onClick={() => setConfirmRemoveIdx(idx)} className="self-end inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 py-1.5 rounded-xl mt-0.5 h-8 min-h-[2.25rem] min-w-[2.75rem] text-[0.8125rem] leading-5 tracking-normal">Remove</button>
+                        <AutoGrowTextarea value={s.action} onChange={(e) => updateStep(idx, 'action', e.target.value)} onInput={autoGrow} rows={1} placeholder={tx('Step - e.g. Navigate to login page')} className={`${inputCls} resize-none overflow-hidden min-h-[2.25rem]`} />
+                        <AutoGrowTextarea value={s.expected_result} onChange={(e) => updateStep(idx, 'expected_result', e.target.value)} onInput={autoGrow} rows={1} placeholder={tx('e.g. Login page is shown')} className={`${inputCls} resize-none overflow-hidden min-h-[2.25rem]`} />
+                        <button type="button" onClick={() => setConfirmRemoveIdx(idx)} className="self-end inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 py-1.5 rounded-xl mt-0.5 h-8 min-h-[2.25rem] min-w-[2.75rem] text-[0.8125rem] leading-5 tracking-normal">{tx('Remove')}</button>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 <FormSelect
-                    label="CATEGORY"
+                    label={tx('CATEGORY')}
                     value={category}
                     onChange={setCategory}
                     options={[
-                      { value: 'General', label: 'General' },
-                      { value: 'Authentication', label: 'Authentication' },
-                      { value: 'Authorization', label: 'Authorization' },
-                      { value: 'Product', label: 'Product' },
-                      { value: 'Cart', label: 'Cart' },
-                      { value: 'Checkout', label: 'Checkout' },
-                      { value: 'Payment', label: 'Payment' },
-                      { value: 'Order', label: 'Order' },
-                      { value: 'Profile', label: 'Profile' },
-                      { value: 'User Management', label: 'User Management' },
-                      { value: 'Navigation', label: 'Navigation' },
-                      { value: 'Search', label: 'Search' },
+                      { value: 'General', label: tx('General') },
+                      { value: 'Authentication', label: tx('Authentication') },
+                      { value: 'Authorization', label: tx('Authorization') },
+                      { value: 'Product', label: tx('Product') },
+                      { value: 'Cart', label: tx('Cart') },
+                      { value: 'Checkout', label: tx('Checkout') },
+                      { value: 'Payment', label: tx('Payment') },
+                      { value: 'Order', label: tx('Order') },
+                      { value: 'Profile', label: tx('Profile') },
+                      { value: 'User Management', label: tx('User Management') },
+                      { value: 'Navigation', label: tx('Navigation') },
+                      { value: 'Search', label: tx('Search') },
                       { value: 'UI', label: 'UI' },
                       { value: 'API', label: 'API' },
-                      { value: 'Performance', label: 'Performance' },
-                      { value: 'Security', label: 'Security' },
+                      { value: 'Performance', label: tx('Performance') },
+                      { value: 'Security', label: tx('Security') },
                     ]}
                   />
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <FormSelect
-                    label="TYPE"
+                    label={tx('TYPE')}
                     value={type}
                     onChange={setType}
                     options={[
-                      { value: 'functional', label: 'Functional' },
-                      { value: 'regression', label: 'Regression' },
-                      { value: 'smoke', label: 'Smoke' },
-                      { value: 'security', label: 'Security' },
-                      { value: 'performance', label: 'Performance' },
-                      { value: 'integration', label: 'Integration' },
+                      { value: 'functional', label: tx('Functional') },
+                      { value: 'regression', label: tx('Regression') },
+                      { value: 'smoke', label: tx('Smoke') },
+                      { value: 'security', label: tx('Security') },
+                      { value: 'performance', label: tx('Performance') },
+                      { value: 'integration', label: tx('Integration') },
                       { value: 'ui', label: 'UI' },
                       { value: 'api', label: 'API' },
-                      { value: 'automation', label: 'Automation' },
+                      { value: 'automation', label: tx('Automation') },
                       { value: 'e2e', label: 'E2E' },
                       { value: 'uat', label: 'UAT' },
-                      { value: 'system', label: 'System' },
-                      { value: 'exploratory', label: 'Exploratory' },
+                      { value: 'system', label: tx('System') },
+                      { value: 'exploratory', label: tx('Exploratory') },
                     ]}
                   />
                   <FormSelect
-                    label="PRIORITY"
+                    label={tx('PRIORITY')}
                     value={priority}
                     onChange={setPriority}
                     options={[
-                      { value: 'low', label: 'Low' },
-                      { value: 'medium', label: 'Medium' },
-                      { value: 'high', label: 'High' },
-                      { value: 'critical', label: 'Critical' },
+                      { value: 'low', label: tx('Low') },
+                      { value: 'medium', label: tx('Medium') },
+                      { value: 'high', label: tx('High') },
+                      { value: 'critical', label: tx('Critical') },
                     ]}
                   />
                   <FormSelect
-                    label="STATUS"
+                    label={tx('STATUS')}
                     value={status}
                     onChange={setStatus}
                     options={[
-                      { value: 'draft', label: 'Draft' },
-                      { value: 'ready', label: 'Ready' },
-                      { value: 'in_review', label: 'In Review' },
-                      { value: 'approved', label: 'Approved' },
-                      { value: 'archived', label: 'Archived' },
+                      { value: 'draft', label: tx('Draft') },
+                      { value: 'ready', label: tx('Ready') },
+                      { value: 'in_review', label: tx('In Review') },
+                      { value: 'approved', label: tx('Approved') },
+                      { value: 'archived', label: tx('Archived') },
                     ]}
                   />
                 </div>
 
                 <div>
-                  <span className={labelCls}>LINKED REQUIREMENTS</span>
+                  <span className={labelCls}>{tx('LINKED REQUIREMENTS')}</span>
                   <div className="border border-[#d8dee4] dark:border-[#28374d] rounded bg-white dark:bg-[#101622] max-h-40 overflow-y-auto p-2 space-y-1">
                     {requirements.length === 0 && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400 px-1 py-1">No requirements found for this project.</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 px-1 py-1">{tx('No requirements found for this project.')}</p>
                     )}
                     {requirements.map((r) => (
                       <label key={r.id} className="flex items-start gap-2 px-1 py-1 rounded hover:bg-slate-50 dark:hover:bg-[#1e2a3a] cursor-pointer">
@@ -289,24 +291,24 @@ export default function NewTestCasePage() {
                     ))}
                   </div>
                   {selectedReqs.length > 0 && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{selectedReqs.length} requirement(s) selected</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{selectedReqs.length} {tx('requirement(s) selected')}</p>
                   )}
                 </div>
 
                 {confirmRemoveIdx !== null && (
-                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setConfirmRemoveIdx(null)} role="dialog" aria-modal="true" aria-label="Remove this step?">
+                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setConfirmRemoveIdx(null)} role="dialog" aria-modal="true" aria-label={tx('Remove this step?')}>
                     <div className="w-full max-w-[calc(100vw-2rem)] max-w-sm bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-xl p-5 mx-2 sm:mx-auto" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-2">
                           <span className="w-8 h-8 rounded-full font-normal bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-red-600" /></span>
-                          <h3 className="text-[0.8125rem] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">Remove this step?</h3>
+                          <h3 className="text-[0.8125rem] leading-5 tracking-normal font-semibold text-slate-900 dark:text-white">{tx('Remove this step?')}</h3>
                         </div>
                         <button onClick={() => setConfirmRemoveIdx(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"><X className="w-4 h-4" /></button>
                       </div>
-                      <p className="text-[0.8125rem] leading-5 tracking-normal font-normal text-slate-600 dark:text-slate-300 leading-5">This will remove this step. This cannot be undone.</p>
+                      <p className="text-[0.8125rem] leading-5 tracking-normal font-normal text-slate-600 dark:text-slate-300 leading-5">{tx('This will remove this step. This cannot be undone.')}</p>
                       <div className="flex flex-col sm:flex-row justify-end gap-2 mt-5">
-            <button type="button" onClick={() => { removeStep(confirmRemoveIdx); setConfirmRemoveIdx(null); }} className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal min-h-[2.25rem] text-[0.8125rem] leading-5 tracking-normal">Remove step</button>
-            <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="qmp-btn qmp-btn-secondary">Cancel</button>
+            <button type="button" onClick={() => { removeStep(confirmRemoveIdx); setConfirmRemoveIdx(null); }} className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal min-h-[2.25rem] text-[0.8125rem] leading-5 tracking-normal">{tx('Remove step')}</button>
+            <button type="button" onClick={() => setConfirmRemoveIdx(null)} className="qmp-btn qmp-btn-secondary">{tx('Cancel')}</button>
                       </div>
                     </div>
                   </div>
@@ -315,8 +317,8 @@ export default function NewTestCasePage() {
               </div>
             </div>
             <div className="flex gap-2 mt-4">
-              <button type="submit" disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? 'Adding...' : 'Add Test Case'}</button>
-              <Link href="/test-cases" className="qmp-btn qmp-btn-secondary flex-1">Cancel</Link>
+              <button type="submit" disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? tx('Adding...') : tx('Add Test Case')}</button>
+              <Link href="/test-cases" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link>
             </div>
             </form>
           </div>
