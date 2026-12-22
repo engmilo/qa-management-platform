@@ -999,10 +999,10 @@ html:has(.qmp) body {
 /* MOBILE SIGN IN — max-width 639px only; desktop/tablet unchanged */
 @media (max-width: 639px) {
   .qmp-nav-inner { gap: 0.5rem; }
-  .qmp-brand-text { display: none; }
+  .qmp-brand-text { display: flex; }
   .qmp-nav-actions { gap: 0.375rem; min-width: 0; }
   .qmp .qmp-lang { width: auto; padding: 0 0.5rem; }
-  .qmp .qmp-lang svg { display: none; }
+  .qmp .qmp-lang svg { display: block; }
   .qmp .qmp-nav-signin {
     display: inline-flex; align-items: center; white-space: nowrap;
     padding: 0.5rem 0.375rem; font-size: 0.8125rem !important;
