@@ -1061,8 +1061,8 @@ html:has(.qmp) body {
 
 /* iPhone: Luo tili full width */
 @media (max-width: 640px) {
-  main *:has(> a[href*="register"]) { display:flex !important; flex-direction:column !important; align-items:stretch !important; width:100% !important; max-width:100% !important; }
-  main a[href*="register"] { display:flex !important; width:100% !important; max-width:100% !important; align-self:stretch !important; justify-content:center !important; box-sizing:border-box !important; }
+  main *:has(> a[href="/auth/signup"]) { display:flex !important; flex-direction:column !important; align-items:stretch !important; width:100% !important; max-width:100% !important; }
+  main a[href="/auth/signup"] { display:flex !important; width:100% !important; max-width:100% !important; align-self:stretch !important; justify-content:center !important; box-sizing:border-box !important; }
 }
 
 /* iPhone: stop Safari auto-zoom */
