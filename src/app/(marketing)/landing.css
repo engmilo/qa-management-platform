@@ -1017,3 +1017,18 @@ html:has(.qmp) body {
   .qmp .qmp-nav-signin { padding: 0.5rem 0.25rem; font-size: 0.75rem !important; }
   .qmp-nav-actions .qmp-btn-sm { padding: 0 0.5rem; font-size: 0.75rem !important; }
 }
+
+/* LANDING HEADER FIT — max-width 359px only; 375px and up unchanged */
+@media (max-width: 359px) {
+  .qmp-nav-inner { gap: 0.25rem; }
+  .qmp-nav-actions { gap: 0.25rem; }
+  .qmp .qmp-lang { padding: 0 0.375rem; }
+  .qmp .qmp-nav-signin {
+    padding: 0.5rem 0.25rem;
+    font-size: 0.75rem !important;
+  }
+  .qmp-nav-actions .qmp-btn-sm {
+    padding: 0 0.5rem;
+    font-size: 0.75rem !important;
+  }
+}
