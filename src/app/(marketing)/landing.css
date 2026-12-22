@@ -1058,3 +1058,16 @@ html:has(.qmp) body {
   .qmp .qmp-nav-signin { padding: 0.5rem 0.125rem; }
   .qmp .qmp-nav-actions .qmp-btn-sm { padding: 0 0.375rem; }
 }
+
+/* iPhone: Luo tili full width */
+@media (max-width: 640px) {
+  main *:has(> a[href*="register"]) { display:flex !important; flex-direction:column !important; align-items:stretch !important; width:100% !important; max-width:100% !important; }
+  main a[href*="register"] { display:flex !important; width:100% !important; max-width:100% !important; align-self:stretch !important; justify-content:center !important; box-sizing:border-box !important; }
+}
+
+/* iPhone: stop Safari auto-zoom */
+@media (max-width: 767px) {
+  input, select, textarea { font-size:16px !important; }
+  html { -webkit-text-size-adjust:100%; }
+  html, body { overflow-x:clip; max-width:100%; }
+}
