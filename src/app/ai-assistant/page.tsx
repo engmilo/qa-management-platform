@@ -216,13 +216,13 @@ const generate = async () => {
               <div className="flex flex-wrap gap-2 items-end">
                 <div className="min-w-0 flex-[0.9] sm:flex-none">
                   <label className="block text-xs font-normal mb-1">{tx('Project')}</label>
-                  <select value={genProjectId} onChange={(e) => setGenProjectId(e.target.value)} className="min-w-0 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[11.25rem] max-w-full truncate">
+                  <select value={genProjectId} onChange={(e) => setGenProjectId(e.target.value)} className="min-w-0 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[11.25rem] max-w-full truncate qmp-ai-select">
                     {projects.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
                   </select>
                 </div>
                 <div className="min-w-0 flex-[1.25] sm:flex-none">
                   <label className="block text-xs font-normal mb-1">{tx('Requirement')}</label>
-                  <select value={genReqId} onChange={(e) => setGenReqId(e.target.value)} className="min-w-0 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[16.25rem] max-w-full truncate">
+                  <select value={genReqId} onChange={(e) => setGenReqId(e.target.value)} className="min-w-0 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[16.25rem] max-w-full truncate qmp-ai-select">
                     {filteredReqs.length === 0 && (<option value="">{tx('No requirements for this project')}</option>)}
                     {filteredReqs.map((r) => (<option key={r.id} value={r.id}>{r.label}</option>))}
                   </select>

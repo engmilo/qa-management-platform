@@ -1519,6 +1519,20 @@ html.dark .qmp-app {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .qmp-app select.qmp-ai-select { font-size: 0.75rem !important; gap: 0.25rem; }
+    .qmp-app select.qmp-ai-select > button {
+      min-width: 0;
+      max-width: calc(100% - 1.25rem);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .qmp-app select.qmp-ai-select selectedcontent { max-width: 100%; }
+    .qmp-app select.qmp-ai-select::picker-icon {
+      flex: 0 0 auto;
+      margin-inline-start: 0.25rem;
+      padding-inline-start: 0;
+    }
     .qmp-app table select { gap: 0.25rem; white-space: nowrap; }
     .qmp-app table select selectedcontent {
       white-space: nowrap;
