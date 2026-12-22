@@ -101,7 +101,7 @@ html:has(.qmp) body {
 
 .qmp-container {
   width: 100%;
-  max-width: 67.5rem;
+  max-width: 82rem;
   margin: 0 auto;
   padding: 0 1.5rem;
 }
@@ -383,7 +383,7 @@ html:has(.qmp) body {
 
 .qmp-hero {
   position: relative;
-  padding: clamp(4.5rem, 10vw, 7.5rem) 0 clamp(3.5rem, 7vw, 5.25rem);
+  padding: clamp(5rem, 11vw, 8.5rem) 0 clamp(3.5rem, 7vw, 5.25rem);
   overflow: hidden;
 }
 
@@ -394,8 +394,8 @@ html:has(.qmp) body {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(42rem 28rem at 78% 12%, rgba(165, 180, 252, 0.22), rgba(165, 180, 252, 0) 70%),
-    radial-gradient(58rem 40rem at 62% -10%, rgba(96, 101, 240, 0.34), rgba(96, 101, 240, 0) 72%);
+    radial-gradient(42rem 28rem at 78% 12%, rgba(165, 180, 252, 0.34), rgba(165, 180, 252, 0) 70%),
+    radial-gradient(58rem 40rem at 62% -10%, rgba(96, 101, 240, 0.52), rgba(96, 101, 240, 0) 72%);
   pointer-events: none;
 }
 
@@ -408,7 +408,7 @@ html:has(.qmp) body {
   width: 60rem;
   height: 34rem;
   transform: rotate(-18deg);
-  background: linear-gradient(90deg, transparent, rgba(129, 140, 248, 0.14), rgba(165, 180, 252, 0.05), transparent);
+  background: linear-gradient(90deg, transparent, rgba(129, 140, 248, 0.24), rgba(165, 180, 252, 0.08), transparent);
   filter: blur(2.5rem);
   pointer-events: none;
 }
@@ -423,17 +423,17 @@ html:has(.qmp) body {
 .qmp-hero-eyebrow {
   margin: 0 0 1.25rem;
   color: var(--accent-soft);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
 .qmp-hero-title {
-  max-width: 54rem;
+  max-width: 62rem;
   margin: 0;
   font-family: var(--qmp-display);
-  font-size: clamp(2.75rem, 6.4vw, 5.25rem);
+  font-size: clamp(3.25rem, 7.2vw, 6.75rem);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.04em;
@@ -446,10 +446,10 @@ html:has(.qmp) body {
 }
 
 .qmp-hero-desc {
-  max-width: 42rem;
+  max-width: 46rem;
   margin: 1.75rem 0 0;
   color: var(--ink-2);
-  font-size: clamp(1.0625rem, 0.5vw + 0.95rem, 1.25rem);
+  font-size: clamp(1.125rem, 0.6vw + 1rem, 1.375rem);
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -466,7 +466,7 @@ html:has(.qmp) body {
 /* Static product preview */
 
 .qmp-preview {
-  max-width: 47.5rem;
+  max-width: 60rem;
   margin: clamp(3rem, 6vw, 4.5rem) 0 0;
   padding: 1.25rem 1.375rem 0.375rem;
   border: 1px solid var(--line);
@@ -630,7 +630,7 @@ html:has(.qmp) body {
 .qmp-section-title {
   margin: 0;
   font-family: var(--qmp-display);
-  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.025em;
