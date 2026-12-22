@@ -1048,3 +1048,13 @@ html:has(.qmp) body {
   .qmp .qmp-hero-actions .qmp-btn-lg { width: 100%; justify-content: center; }
   .qmp .qmp-hero-actions .qmp-link-arrow { align-self: center; }
 }
+
+/* SMALL PHONE HEADER: max-width 389px only, logo without QMP text */
+@media (max-width: 389px) {
+  .qmp .qmp-container { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .qmp .qmp-brand-text { display: none; }
+  .qmp .qmp-nav-inner { gap: 0.25rem; }
+  .qmp .qmp-nav-actions { gap: 0.125rem; }
+  .qmp .qmp-nav-signin { padding: 0.5rem 0.125rem; }
+  .qmp .qmp-nav-actions .qmp-btn-sm { padding: 0 0.375rem; }
+}
