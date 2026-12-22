@@ -29,7 +29,7 @@ type Dash = {
 };
 
 export default function DashboardPage() {
-  const { tx, locale } = useTranslation();
+  const { tx } = useTranslation();
   const [d, setD] = useState<Dash | null>(null);
   const [loading, setLoading] = useState(true);
   const [orgLoading, setOrgLoading] = useState(true);
@@ -142,6 +142,7 @@ export default function DashboardPage() {
                 </div>
                 <p className="qmp-stat-value">{loading ? '—' : d?.testCases}</p>
                 <p className="qmp-stat-meta">{loading ? '\u00a0' : tx('{manual} manual · {automated} automated', { manual: d?.manual ?? 0, automated: d?.automated ?? 0 })}</p>
+                  <p className="qmp-stat-meta !mt-1">{loading ? '\u00a0' : tx('{pct}% automated', { pct: caseAutoPct })}</p>
                 <div className="qmp-progress"><span style={{ width: `${caseAutoPct}%` }} /></div>
                 <span className="qmp-stat-foot">{tx('View test cases')} <ArrowRight className="h-3.5 w-3.5" /></span>
               </Link>
@@ -153,6 +154,7 @@ export default function DashboardPage() {
                 </div>
                 <p className="qmp-stat-value">{loading ? '—' : d?.testRuns}</p>
                 <p className="qmp-stat-meta">{loading ? '\u00a0' : tx('{completed} completed · {inProgress} in progress', { completed: d?.completedRuns ?? 0, inProgress: d?.inProgressRuns ?? 0 })}</p>
+                  <p className="qmp-stat-meta !mt-1">{loading ? '\u00a0' : tx('{pct}% completed', { pct: runPct })}</p>
                 <div className="qmp-progress"><span className="is-green" style={{ width: `${runPct}%` }} /></div>
                 <span className="qmp-stat-foot">{tx('View test runs')} <ArrowRight className="h-3.5 w-3.5" /></span>
               </Link>
@@ -165,7 +167,7 @@ export default function DashboardPage() {
                 <p className="qmp-stat-value">{loading ? '—' : d?.openDefects}</p>
                 <p className="qmp-stat-meta">{loading ? '\u00a0' : tx('{open} open of {total} total · {fixed} fixed', { open: d?.openDefects ?? 0, total: d?.totalDefects ?? 0, fixed: d?.fixedDefects ?? 0 })}</p>
                 <p className="qmp-stat-meta !mt-1">{loading ? '' : tx('{critical} Critical · {major} Major (total)', { critical: d?.criticalDefects ?? 0, major: d?.majorDefects ?? 0 })}</p>
-                <p className="text-xs text-[var(--app-muted)] mt-2 truncate">{d?.latestDefect ? tx('Latest: {key}{title}', { key: d.latestDefect.key ? `${d.latestDefect.key} — ` : '', title: d.latestDefect.title }) : tx('No open defects')}</p>
+                <p className="qmp-stat-note text-xs text-[var(--app-muted)] mt-2 truncate">{d?.latestDefect ? tx('Latest: {key}{title}', { key: d.latestDefect.key ? `${d.latestDefect.key} — ` : '', title: d.latestDefect.title }) : tx('No open defects')}</p>
                 <span className="qmp-stat-foot">{tx('View defects')} <ArrowRight className="h-3.5 w-3.5" /></span>
               </Link>
 
@@ -175,10 +177,10 @@ export default function DashboardPage() {
                   <span className="qmp-stat-icon is-amber"><TrendingUp className="h-4 w-4" /></span>
                 </div>
                 <p className="qmp-stat-value">{loading ? '—' : d?.passRate === null ? <span className="text-[1.25rem] text-[var(--app-muted)] font-medium tracking-normal">{tx('No data yet')}</span> : `${d?.passRate}%`}</p>
-                <p className="qmp-stat-meta">{loading ? '\u00a0' : tx('{passed} passed · {failed} failed', { passed: d?.passed ?? 0, failed: d?.failed ?? 0 })}</p>
+                <p className="qmp-stat-meta">{loading ? '\u00a0' : tx('{passed} passed · {failed} failed (executed)', { passed: d?.passed ?? 0, failed: d?.failed ?? 0 })}</p>
                 <p className="qmp-stat-meta !mt-1">{loading ? '' : tx('{blocked} blocked · {notRun} not run', { blocked: d?.blocked ?? 0, notRun: d?.notRun ?? 0 })}</p>
                 <div className="qmp-progress"><span className={passColor} style={{ width: `${passPct}%` }} /></div>
-                <p className="text-xs text-[var(--app-muted)] mt-2 truncate">{d?.lastPassed ? tx('Passed: {code} — {title}', { code: d.lastPassed.testCaseCode, title: d.lastPassed.testCaseTitle }) : tx('No passed cases yet')}</p>
+                <p className="qmp-stat-note text-xs text-[var(--app-muted)] mt-2 truncate">{d?.lastPassed ? (d.lastPassed.testCaseCode ? tx('Passed: {code} — {title}', { code: d.lastPassed.testCaseCode, title: d.lastPassed.testCaseTitle }) : tx('Passed: {title}', { title: d.lastPassed.testCaseTitle })) : tx('No passed cases yet')}</p>
                 <span className="qmp-stat-foot">{tx('View test runs')} <ArrowRight className="h-3.5 w-3.5" /></span>
               </Link>
             </div>
@@ -188,6 +190,11 @@ export default function DashboardPage() {
               <section className="qmp-card p-5 lg:col-span-2">
                 <h2 className="qmp-section-title">{tx('Quick Links')}</h2>
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
+                  <Link href="/requirements/new" className="qmp-quick-link">
+                    <span className="qmp-quick-link-icon"><Plus className="h-4 w-4" /></span>
+                    <span className="flex-1">{tx('New Requirement')}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
+                  </Link>
                   <Link href="/test-cases/new" className="qmp-quick-link">
                     <span className="qmp-quick-link-icon"><Plus className="h-4 w-4" /></span>
                     <span className="flex-1">{tx('New Test Case')}</span>
@@ -203,14 +210,6 @@ export default function DashboardPage() {
                     <span className="flex-1">{tx('New Defect')}</span>
                     <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
                   </Link>
-                </div>
-                <div className="mt-5 pt-4 border-t border-[var(--app-border)]">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[0.78125rem] font-medium text-[var(--app-text-2)]">{tx('Run progress')}</span>
-                    <span className="text-xs text-[var(--app-muted)]">{d ? `${runPct}%` : ''}</span>
-                  </div>
-                  <p className="text-xs text-[var(--app-muted)] mt-1">{d ? tx('{completed} of {total} runs completed.', { completed: d.completedRuns, total: d.testRuns }) : ''}</p>
-                  <div className="qmp-progress"><span className="is-green" style={{ width: `${runPct}%` }} /></div>
                 </div>
               </section>
 
@@ -228,7 +227,7 @@ export default function DashboardPage() {
                           <span className="qmp-activity-type">{tx(a.type)}</span>
                           <p className="qmp-activity-title truncate">{a.title}</p>
                         </div>
-                        <span className="qmp-activity-date">{a.date ? new Date(a.date).toLocaleDateString(locale === 'fi' ? 'fi-FI' : 'en-US') : ''}</span>
+                        <span className="qmp-activity-date">{a.date ? new Date(a.date).toLocaleDateString('fi-FI') : ''}</span>
                       </div>
                     ))
                   ) : (
