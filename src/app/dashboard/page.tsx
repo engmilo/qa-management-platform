@@ -25,7 +25,7 @@ type Dash = {
   notRun: number;
   passRate: number | null;
   lastPassed: { runId: string | null; testCaseCode: string; testCaseTitle: string; runName: string; } | null;
-  recent: { type: string; title: string; date: string }[];
+  recent: { type: string; title: string; date: string; status?: string }[];
 };
 
 export default function DashboardPage() {
@@ -115,6 +115,8 @@ export default function DashboardPage() {
   }
 
   const recent = d?.recent ?? [];
+  const statusLabel = (status: string) =>
+    ({ passed: 'Passed', failed: 'Failed', blocked: 'Blocked' } as Record<string, string>)[status] ?? status;
 
   return (
     <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -225,7 +227,7 @@ export default function DashboardPage() {
                       <div key={i} className="qmp-activity-row">
                         <div className="min-w-0">
                           <span className="qmp-activity-type">{tx(a.type)}</span>
-                          <p className="qmp-activity-title truncate">{a.title}</p>
+                          <p className="qmp-activity-title truncate">{a.status ? `${tx(statusLabel(a.status)).toUpperCase()}: ${a.title}` : a.title}</p>
                         </div>
                         <span className="qmp-activity-date">{a.date ? new Date(a.date).toLocaleDateString('fi-FI') : ''}</span>
                       </div>
