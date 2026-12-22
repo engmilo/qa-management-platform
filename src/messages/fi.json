@@ -400,7 +400,8 @@
       "menuLabel": "Päävalikko"
     },
     "hero": {
-      "title": "Yksinkertainen QA-hallinta pienille tiimeille",
+      "title": "Yksinkertainen QA-hallinta",
+      "titleAccent": "pienille tiimeille",
       "description": "Luo projekteja, kirjoita testitapauksia, suorita testejä ja kirjaa virheitä. QMP pitää tiimisi QA-työn yhdessä selkeässä paikassa.",
       "ctaPrimary": "Luo tili",
       "ctaSecondary": "Katso, miten se toimii",

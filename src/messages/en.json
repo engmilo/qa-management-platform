@@ -400,7 +400,8 @@
       "menuLabel": "Main navigation"
     },
     "hero": {
-      "title": "Simple QA management for small teams",
+      "title": "Simple QA management for",
+      "titleAccent": "small teams",
       "description": "Create projects, write test cases, run tests, and track defects. QMP keeps your team's QA work in one straightforward place.",
       "ctaPrimary": "Create an account",
       "ctaSecondary": "See how it works",
