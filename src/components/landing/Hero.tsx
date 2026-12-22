@@ -13,8 +13,10 @@ export function Hero({ t }: { t: TranslateFn }) {
   return (
     <section className="qmp-hero" aria-labelledby="qmp-hero-title">
       <div className="qmp-container qmp-hero-inner">
+        <p className="qmp-hero-eyebrow">{t('landing.nav.brandTag')}</p>
         <h1 id="qmp-hero-title" className="qmp-hero-title">
-          {t('landing.hero.title')}
+          {t('landing.hero.title')}{' '}
+          <span className="qmp-hero-title-accent">{t('landing.hero.titleAccent')}</span>
         </h1>
         <p className="qmp-hero-desc">{t('landing.hero.description')}</p>
 

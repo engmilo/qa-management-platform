@@ -101,7 +101,7 @@ html:has(.qmp) body {
 
 .qmp-container {
   width: 100%;
-  max-width: 67.5rem;
+  max-width: 82rem;
   margin: 0 auto;
   padding: 0 1.5rem;
 }
@@ -383,48 +383,73 @@ html:has(.qmp) body {
 
 .qmp-hero {
   position: relative;
-  padding: clamp(4rem, 9vw, 6.5rem) 0 clamp(3.5rem, 7vw, 5.25rem);
+  padding: clamp(5rem, 11vw, 8.5rem) 0 clamp(3.5rem, 7vw, 5.25rem);
   overflow: hidden;
 }
 
-/* One soft glow behind the headline. */
+/* Purple aurora glow, top right, behind the headline. */
 .qmp-hero::before {
   content: '';
   position: absolute;
-  top: -17.5rem;
-  left: 50%;
+  inset: 0;
   z-index: -1;
-  width: min(57.5rem, 130vw);
-  height: 40rem;
-  transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(96, 101, 240, 0.2), rgba(96, 101, 240, 0) 72%);
+  background:
+    radial-gradient(42rem 28rem at 78% 12%, rgba(165, 180, 252, 0.34), rgba(165, 180, 252, 0) 70%),
+    radial-gradient(58rem 40rem at 62% -10%, rgba(96, 101, 240, 0.52), rgba(96, 101, 240, 0) 72%);
+  pointer-events: none;
+}
+
+.qmp-hero::after {
+  content: '';
+  position: absolute;
+  top: -18rem;
+  right: -12rem;
+  z-index: -1;
+  width: 60rem;
+  height: 34rem;
+  transform: rotate(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(129, 140, 248, 0.24), rgba(165, 180, 252, 0.08), transparent);
+  filter: blur(2.5rem);
   pointer-events: none;
 }
 
 .qmp-hero-inner {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.qmp-hero-eyebrow {
+  margin: 0 0 1.25rem;
+  color: var(--accent-soft);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 
 .qmp-hero-title {
-  max-width: 51.25rem;
+  max-width: 62rem;
   margin: 0;
   font-family: var(--qmp-display);
-  font-size: clamp(2.3rem, 5.2vw, 3.9rem);
+  font-size: clamp(3.25rem, 7.2vw, 6.75rem);
   font-weight: 700;
-  line-height: 1.07;
-  letter-spacing: -0.035em;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   color: var(--ink);
   text-wrap: balance;
 }
 
+.qmp-hero-title-accent {
+  color: var(--accent-soft);
+}
+
 .qmp-hero-desc {
-  max-width: 58ch;
-  margin: 1.375rem 0 0;
+  max-width: 46rem;
+  margin: 1.75rem 0 0;
   color: var(--ink-2);
-  font-size: clamp(1rem, 0.45vw + 0.88rem, 1.15rem);
+  font-size: clamp(1.125rem, 0.6vw + 1rem, 1.375rem);
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -433,16 +458,16 @@ html:has(.qmp) body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.75rem 1.375rem;
-  margin-top: 1.875rem;
+  margin-top: 2.25rem;
 }
 
 /* Static product preview */
 
 .qmp-preview {
-  max-width: 47.5rem;
-  margin: clamp(2.75rem, 6vw, 4rem) auto 0;
+  max-width: 60rem;
+  margin: clamp(3rem, 6vw, 4.5rem) 0 0;
   padding: 1.25rem 1.375rem 0.375rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
@@ -605,7 +630,7 @@ html:has(.qmp) body {
 .qmp-section-title {
   margin: 0;
   font-family: var(--qmp-display);
-  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.025em;
@@ -839,6 +864,7 @@ html:has(.qmp) body {
 
   .qmp-hero-actions {
     flex-direction: column;
+    align-items: flex-start;
     gap: 0.625rem;
     width: 100%;
   }
@@ -963,7 +989,8 @@ html:has(.qmp) body {
 
 /* MOBILE TYPOGRAPHY — max-width 639px only; desktop/tablet unchanged */
 @media (max-width: 639px) {
-  .qmp-hero-title { font-size: 2rem; }
+  .qmp-hero-eyebrow { font-size: 0.75rem; letter-spacing: 0.16em; }
+  .qmp-hero-title { font-size: 2.375rem; line-height: 1.05; }
   .qmp-hero-desc { font-size: 0.9375rem; }
   .qmp-section-title { font-size: 1.375rem; }
   .qmp-section-desc { font-size: 0.9375rem; }
@@ -989,4 +1016,19 @@ html:has(.qmp) body {
   .qmp .qmp-lang { padding: 0 0.375rem; }
   .qmp .qmp-nav-signin { padding: 0.5rem 0.25rem; font-size: 0.75rem !important; }
   .qmp-nav-actions .qmp-btn-sm { padding: 0 0.5rem; font-size: 0.75rem !important; }
+}
+
+/* LANDING HEADER FIT — max-width 359px only; 375px and up unchanged */
+@media (max-width: 359px) {
+  .qmp-nav-inner { gap: 0.25rem; }
+  .qmp-nav-actions { gap: 0.25rem; }
+  .qmp .qmp-lang { padding: 0 0.375rem; }
+  .qmp .qmp-nav-signin {
+    padding: 0.5rem 0.25rem;
+    font-size: 0.75rem !important;
+  }
+  .qmp-nav-actions .qmp-btn-sm {
+    padding: 0 0.5rem;
+    font-size: 0.75rem !important;
+  }
 }
