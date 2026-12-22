@@ -77,9 +77,9 @@ const config: Config = {
           untestedBorder: "#dfe1e6",
         },
       },
-      fontFamily: {
-        sans: ['"Helvetica Neue"', "Helvetica", "Arial", "sans-serif"],
-        mono: ["Menlo", "Monaco", "Consolas", '"Courier New"', "monospace"],
+       fontFamily: {
+        sans: ["-apple-system", "BlinkMacSystemFont", '"SF Pro Text"', '"Segoe UI Variable Text"', '"Segoe UI"', "system-ui", "sans-serif"],
+        mono: ["ui-monospace", '"SF Mono"', "Menlo", '"Cascadia Mono"', "Consolas", "monospace"],
       },
     },
   },

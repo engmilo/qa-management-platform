@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -7,18 +6,6 @@ import { LocaleProvider } from "@/lib/i18n";
 import { Toaster } from "sonner";
 import "./globals.css";
 import "./app.css";
-
-const appSans = Inter({
-  subsets: ["latin"],
-  variable: "--font-app-sans",
-  display: "swap",
-});
-
-const appDisplay = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-app-display",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "QA Management Platform",
@@ -48,7 +35,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${appSans.variable} ${appDisplay.variable} font-sans antialiased bg-background text-foreground transition-colors duration-150`}>
+      <body className="font-sans antialiased bg-background text-foreground transition-colors duration-150">
         <ThemeProvider>
           <LocaleProvider>
             <ErrorBoundary><AuthProvider>{children}</AuthProvider></ErrorBoundary>

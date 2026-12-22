@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { authDisplay, authSans } from '@/lib/auth-fonts';
+
 import '@/components/auth/login.css';
 
 export const metadata: Metadata = {
@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function AuthLoginLayout({ children }: { children: ReactNode }) {
-  return <div className={`${authSans.variable} ${authDisplay.variable}`}>{children}</div>;
+   return <div>{children}</div>;
 }

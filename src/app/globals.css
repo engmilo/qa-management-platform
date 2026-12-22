@@ -81,9 +81,9 @@ body { -webkit-text-size-adjust: 100%; }
    Display >=20pt -> SF Pro Display, Text <=19pt -> SF Pro Text (HIG optical-size rule).
    Finnish diacritics (ä, ö) are fully supported by SF Pro + Inter fallbacks. */
 :root {
-  --font-display: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", "Segoe UI", Roboto, "Helvetica", Arial, sans-serif;
-  --font-text: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", "Segoe UI", Roboto, "Helvetica", Arial, sans-serif;
-  --font-mono: "SF Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   --font-sans: var(--font-text);
 }
 @layer base {

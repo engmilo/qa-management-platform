@@ -17,8 +17,8 @@
 
 .qmp {
   /* Type */
-  --qmp-sans: var(--font-landing-sans), 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --qmp-display: var(--font-landing-display), var(--font-landing-sans), 'Plus Jakarta Sans', system-ui, sans-serif;
+ --qmp-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+ --qmp-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --qmp-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Palette */
