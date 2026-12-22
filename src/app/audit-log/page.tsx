@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { Building2, History} from 'lucide-react';
@@ -39,6 +40,7 @@ function typeLabel(entityType: string): string {
 }
 
 export default function AuditLogPage() {
+  const { tx, locale } = useTranslation();
   const [logs, setLogs] = useState<AuditRow[]>([]);
 
   const [filterAction, setFilterAction] = useState('all');
@@ -98,8 +100,8 @@ export default function AuditLogPage() {
                 <History className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight m-0">Audit Log</h1>
-              <p className="text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400 mt-0.5">Track activity across your workspace — newest first</p>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight m-0">{tx('Audit Log')}</h1>
+              <p className="text-[0.8125rem] font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Track activity across your workspace — newest first')}</p>
               </div>
             </div>
             </div>
@@ -110,23 +112,23 @@ export default function AuditLogPage() {
                     <div className="mx-auto w-11 h-11 rounded-full bg-[#eef2ff] dark:bg-[#667eea]/20 flex items-center justify-center mb-3">
                       <Building2 className="w-5 h-5 text-[#667eea] dark:text-[#8ea2ff]" />
                     </div>
-                    <p className="text-sm font-bold text-slate-900 dark:text-white">Create your organization to start</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.</p>
-                    <p className="text-xs font-medium text-[#667eea] dark:text-[#a5b4fc] mt-3">Use the Create Organization button in the top right header to create your organization.</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{tx('Create your organization to start')}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">{tx('An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.')}</p>
+                    <p className="text-xs font-medium text-[#667eea] dark:text-[#a5b4fc] mt-3">{tx('Use the Create Organization button in the top right header to create your organization.')}</p>
                   </div>
                 ) : (
                   <>
-                    {error && (<div className="p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{error}</div>)}
-                    {loading ? (<p className="text-xs text-slate-500">Loading…</p>) : logs.length === 0 ? (<p className="text-xs text-slate-500">No audit entries yet. Create a project, a test case, a defect, or move a suite to Trash to create the first entry.</p>) : (
+                    {error && (<div className="p-2.5 text-xs bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded">{tx(error)}</div>)}
+                    {loading ? (<p className="text-xs text-slate-500">{tx('Loading…')}</p>) : logs.length === 0 ? (<p className="text-xs text-slate-500">{tx('No audit entries yet. Create a project, a test case, a defect, or move a suite to Trash to create the first entry.')}</p>) : (
                       <div className="overflow-x-auto">
-                        <div className="flex flex-wrap gap-2 items-center mt-4"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter by Item..." className="flex-1 min-w-[11.25rem] bg-white dark:bg-[#101622] text-slate-900 dark:text-white placeholder:text-slate-400 border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-1.5 text-xs font-normal" /><select value={filterAction} onChange={(e) => setFilterAction(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal"><option value="all">All Actions</option><option value="created">Created</option><option value="deleted">Deleted</option><option value="deleted_forever">Deleted forever</option><option value="moved_to_trash">Moved to Trash</option><option value="restored">Restored from Trash</option><option value="updated">Updated</option></select><select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal"><option value="all">All Types</option><option value="project">Project</option><option value="requirement">Requirement</option><option value="test_plan">Test Plan</option><option value="test_suite">Test Suite</option><option value="test_case">Test Case</option><option value="test_run">Test Run</option><option value="defect">Defect</option><option value="milestone">Milestone</option></select>
+                        <div className="flex flex-wrap gap-2 items-center mt-4"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Filter by Item...')} className="flex-1 min-w-[11.25rem] bg-white dark:bg-[#101622] text-slate-900 dark:text-white placeholder:text-slate-400 border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-1.5 text-xs font-normal" /><select value={filterAction} onChange={(e) => setFilterAction(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal"><option value="all">{tx('All Actions')}</option><option value="created">{tx('Created')}</option><option value="deleted">{tx('Deleted')}</option><option value="deleted_forever">{tx('Deleted forever')}</option><option value="moved_to_trash">{tx('Moved to Trash')}</option><option value="restored">{tx('Restored from Trash')}</option><option value="updated">{tx('Updated')}</option></select><select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal"><option value="all">{tx('All Types')}</option><option value="project">{tx('Project')}</option><option value="requirement">{tx('Requirement')}</option><option value="test_plan">{tx('Test Plan')}</option><option value="test_suite">{tx('Test Suite')}</option><option value="test_case">{tx('Test Case')}</option><option value="test_run">{tx('Test Run')}</option><option value="defect">{tx('Defect')}</option><option value="milestone">{tx('Milestone')}</option></select>
         <select value={filterBy} onChange={(e) => setFilterBy(e.target.value)} className="bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal">
-          <option value="all">All Users</option>
+          <option value="all">{tx('All Users')}</option>
           {distinctUsers.map((u: string) => (<option key={u} value={u}>{u}</option>))}
-        </select>{hasFilter && <button onClick={() => { setFilterAction('all'); setFilterType('all'); setSearch(''); setFilterBy('all'); }} className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded-xl px-3 py-1.5">Clear</button>}</div>
+        </select>{hasFilter && <button onClick={() => { setFilterAction('all'); setFilterType('all'); setSearch(''); setFilterBy('all'); }} className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded-xl px-3 py-1.5">{tx('Clear')}</button>}</div>
       <table className="w-full text-xs">
-                          <thead><tr className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-700"><th className="py-2 pr-4 font-medium">Date</th><th className="py-2 pr-4 font-medium">Action</th><th className="py-2 pr-4 font-medium">Type</th><th className="py-2 pr-4 font-medium">Item</th><th className="py-2 pr-4 font-medium">By</th></tr></thead>
-                          <tbody>{filtered.map((row) => (<tr key={row.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleString()}</td><td className="py-2 pr-4">{labelFor(row.action)}</td><td className="py-2 pr-4">{typeLabel(row.entity_type)}</td><td className="py-2 pr-4">{row.entity_name ?? '—'}</td><td className="py-2 pr-4">{row.user_email ?? '—'}</td></tr>))}</tbody>
+                          <thead><tr className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-700"><th className="py-2 pr-4 font-medium">{tx('Date')}</th><th className="py-2 pr-4 font-medium">{tx('Action')}</th><th className="py-2 pr-4 font-medium">{tx('Type')}</th><th className="py-2 pr-4 font-medium">{tx('Item')}</th><th className="py-2 pr-4 font-medium">{tx('By')}</th></tr></thead>
+                          <tbody>{filtered.map((row) => (<tr key={row.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleString(locale === 'fi' ? 'fi-FI' : 'en-US')}</td><td className="py-2 pr-4">{tx(labelFor(row.action))}</td><td className="py-2 pr-4">{tx(typeLabel(row.entity_type))}</td><td className="py-2 pr-4">{row.entity_name ?? '—'}</td><td className="py-2 pr-4">{row.user_email ?? '—'}</td></tr>))}</tbody>
                         </table>
                       </div>
                     )}

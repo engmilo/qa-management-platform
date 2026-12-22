@@ -1,6 +1,7 @@
 'use client';
 import { HeaderSearch } from '@/components/ui/header-search';
 import { HeaderLanguage } from '@/components/ui/header-language';
+import { useTranslation } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -9,6 +10,7 @@ import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun, Menu } from 'luc
 
 export function Header() {
   const pathname = usePathname();
+  const { tx } = useTranslation();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [dark, setDark] = useState(true);
@@ -73,7 +75,7 @@ export function Header() {
     <header className="qmp-header flex min-w-0 items-center justify-between px-3 sm:px-6 gap-2 shrink-0 sticky top-0 z-30">
       {/* Left: mobile menu + global search */}
       <div className="flex items-center gap-2 min-w-0 flex-1">
-        <button type="button" aria-label="Open menu" onClick={() => window.dispatchEvent(new CustomEvent('qa:toggle-sidebar'))} className="qmp-icon-btn lg:hidden -ml-1 shrink-0 w-10">
+        <button type="button" aria-label={tx('Open menu')} onClick={() => window.dispatchEvent(new CustomEvent('qa:toggle-sidebar'))} className="qmp-icon-btn lg:hidden -ml-1 shrink-0 w-10">
           <Menu className="w-5 h-5" />
         </button>
         <HeaderSearch />
@@ -84,7 +86,7 @@ export function Header() {
         {orgLoading ? (
           <span className="qmp-pill hidden sm:inline-flex animate-pulse" aria-busy="true">
             <Building2 className="w-4 h-4 shrink-0" />
-            <span className="truncate">Loading...</span>
+            <span className="truncate">{tx('Loading...')}</span>
           </span>
         ) : orgName ? (
           <Link href="/settings" className="qmp-pill hidden sm:inline-flex" title={orgName}>
@@ -94,20 +96,20 @@ export function Header() {
         ) : (
           <Link href="/organizations/new" className="qmp-btn qmp-btn-primary hidden sm:inline-flex">
             <Building2 className="w-4 h-4 shrink-0" />
-            <span>Create Organization</span>
+            <span>{tx('Create Organization')}</span>
           </Link>
         )}
         <HeaderLanguage />
         {pathname !== '/projects' && (
-          <Link href="/projects/new" className="qmp-btn qmp-btn-primary px-3 sm:px-3.5">
-            <Plus className="w-4 h-4 shrink-0" /> New Project
+          <Link href="/projects/new" aria-label={tx('New Project')} className="qmp-btn qmp-btn-primary px-2.5 sm:px-3.5">
+            <Plus className="w-4 h-4 shrink-0" /><span className="hidden sm:inline">{tx('New Project')}</span>
           </Link>
         )}
-        <button type="button" onClick={toggleTheme} aria-label="Toggle theme" className="qmp-icon-btn">
+        <button type="button" onClick={toggleTheme} aria-label={tx('Toggle theme')} className="qmp-icon-btn">
           {dark ? <Sun className="w-[1.125rem] h-[1.125rem]" /> : <Moon className="w-[1.125rem] h-[1.125rem]" />}
         </button>
         <div ref={menuRef} className="relative">
-          <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Account menu" aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-1.5 rounded-lg p-0.5 sm:pr-1.5 hover:bg-[var(--app-hover)] transition-colors">
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-label={tx('Account menu')} aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-1.5 rounded-lg p-0.5 sm:pr-1.5 hover:bg-[var(--app-hover)] transition-colors">
             <span className="qmp-avatar">{initials}</span>
             <ChevronDown className={`w-4 h-4 text-[var(--app-muted)] transition-transform hidden sm:block ${open ? 'rotate-180' : ''}`} />
           </button>
@@ -118,10 +120,10 @@ export function Header() {
                 {email && <p className="text-[0.71875rem] text-[var(--app-muted)] truncate mt-0.5 break-all">{email}</p>}
               </div>
               <button type="button" role="menuitem" onClick={goToProfile} className="qmp-menu-item">
-                <User className="w-4 h-4 shrink-0" /> My Profile
+                <User className="w-4 h-4 shrink-0" /> {tx('My Profile')}
               </button>
               <button type="button" role="menuitem" onClick={() => void handleSignOut()} disabled={signingOut} className="qmp-menu-item is-danger">
-                <LogOut className="w-4 h-4 shrink-0" /> {signingOut ? 'Signing out...' : 'Sign Out'}
+                <LogOut className="w-4 h-4 shrink-0" /> {signingOut ? tx('Signing out...') : tx('Sign Out')}
               </button>
             </div>
           )}

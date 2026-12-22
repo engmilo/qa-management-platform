@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 
 interface Organization {
@@ -11,6 +12,7 @@ interface Organization {
 }
 
 export function OrganizationSwitcher() {
+  const { tx } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   
   const organizations: Organization[] = [
@@ -48,7 +50,7 @@ export function OrganizationSwitcher() {
               className="block px-4 py-2 rounded font-normal hover:bg-muted text-sm text-primary lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal"
               onClick={() => setIsOpen(false)}
             >
-              + Create New Organization
+              {tx('+ Create New Organization')}
             </Link>
           </div>
         </div>

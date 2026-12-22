@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -16,6 +17,7 @@ interface TrashedItem {
 }
 
 export default function ProjectsTrashPage() {
+  const { tx, locale } = useTranslation();
   const [items, setItems] = useState<TrashedItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -25,7 +27,7 @@ export default function ProjectsTrashPage() {
   const [itemToDelete, setItemToDelete] = useState<TrashedItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const displayName = (x: TrashedItem) => x.name || x.title || 'Untitled';
+  const displayName = (x: TrashedItem) => x.name || x.title || tx('Untitled');
   const secondValue = (x: TrashedItem) => x.description || '-';
 
   const load = async () => {
@@ -55,7 +57,7 @@ export default function ProjectsTrashPage() {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'Could not restore.');
       setItems(items.filter((x) => x.id !== item.id));
-      setFlash(`Restored ${displayName(item)}.`);
+      setFlash(`${tx('Restored')} ${displayName(item)}.`);
       setTimeout(() => setFlash(''), 3000);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Could not restore.');
@@ -74,7 +76,7 @@ export default function ProjectsTrashPage() {
       setItems(items.filter((x) => x.id !== itemToDelete.id));
       setShowPermanent(false);
       setItemToDelete(null);
-      setFlash(`Permanently deleted ${displayName(itemToDelete)}.`);
+      setFlash(`${tx('Permanently deleted')} ${displayName(itemToDelete)}.`);
       setTimeout(() => setFlash(''), 3000);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Could not delete.');
@@ -92,19 +94,19 @@ export default function ProjectsTrashPage() {
         <Header />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="w-full max-w-none">
-            <Link href="/projects" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">← Projects</Link>
-            <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight mt-2">Trash</h1>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Deleted projects. Restore them, or permanently delete them.</p>
+            <Link href="/projects" className="text-xs font-normal text-[#667eea] dark:text-blue-400 hover:underline">{tx('← Projects')}</Link>
+            <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight mt-2">{tx('Trash')}</h1>
+            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Deleted projects. Restore them, or permanently delete them.')}</p>
             {flash && <div className="mt-4 w-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-normal rounded px-3 py-2.5">{flash}</div>}
-            {error && <div className="mt-4 w-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-normal rounded px-3 py-2.5">{error}</div>}
+            {error && <div className="mt-4 w-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-normal rounded px-3 py-2.5">{tx(error)}</div>}
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-hidden mt-4">
               <div className="overflow-x-auto"><table className="w-full text-xs font-normal" style={{ minWidth: 720 }}>
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
-                    <th className="px-4 py-2.5">Name</th>
-                    <th className="px-4 py-2.5">Description</th>
-                    <th className="px-4 py-2.5">Deleted</th>
-                    <th className="w-[14.375rem] whitespace-nowrap text-left px-4 py-2.5">Actions</th>
+                    <th className="px-4 py-2.5">{tx('Name')}</th>
+                    <th className="px-4 py-2.5">{tx('Description')}</th>
+                    <th className="px-4 py-2.5">{tx('Deleted')}</th>
+                    <th className="w-[14.375rem] whitespace-nowrap text-left px-4 py-2.5">{tx('Actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -112,20 +114,20 @@ export default function ProjectsTrashPage() {
                     <tr key={x.id} className="border-t border-slate-200 dark:border-slate-700/50">
                       <td className="px-4 py-3 text-sm font-normal text-slate-900 dark:text-white">{displayName(x)}</td>
                       <td className="px-4 py-3">{secondValue(x)}</td>
-                      <td className="px-4 py-3">{x.deleted_at ? new Date(x.deleted_at).toLocaleString() : '-'}</td>
+                      <td className="px-4 py-3">{x.deleted_at ? new Date(x.deleted_at).toLocaleString(locale === 'fi' ? 'fi-FI' : 'en-US') : '-'}</td>
                       <td className="text-left px-4 py-3">
                         <div className="flex gap-2 whitespace-nowrap justify-start">
-                          <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0">{restoringId === x.id ? 'Restoring...' : 'Restore'}</button>
-                          <button onClick={() => { setItemToDelete(x); setShowPermanent(true); }} className="font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal">Delete forever</button>
+                          <button onClick={() => restore(x)} disabled={restoringId === x.id} className="text-xs font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0">{restoringId === x.id ? tx('Restoring...') : tx('Restore')}</button>
+                          <button onClick={() => { setItemToDelete(x); setShowPermanent(true); }} className="font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal">{tx('Delete forever')}</button>
                         </div>
                       </td>
                     </tr>
                   ))}
                   {items.length === 0 && !loading && (
-                    <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">Trash is empty.</td></tr>
+                    <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">{tx('Trash is empty.')}</td></tr>
                   )}
                   {loading && (
-                    <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">Loading...</td></tr>
+                    <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">{tx('Loading...')}</td></tr>
                   )}
                 </tbody>
               </table></div>
@@ -134,7 +136,7 @@ export default function ProjectsTrashPage() {
         </main>
       </div>
       {showPermanent && itemToDelete && (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-[0.125rem] p-4" onClick={() => { setShowPermanent(false); setItemToDelete(null); }} role="dialog" aria-modal="true" aria-label="Permanently delete this project?"><div className="qmp-dialog w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}><div className="flex gap-3 text-[0.8125rem] leading-5 tracking-normal font-normal"><div className="qmp-dialog-icon" aria-hidden="true"><AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" /></div><div className="flex-1 min-w-0 text-[0.8125rem] leading-5 tracking-normal font-normal"><h3 className="qmp-dialog-title">Permanently delete this project?</h3><p className="qmp-dialog-message">This will permanently delete {displayName(itemToDelete)}. This cannot be undone, even from Trash.</p></div></div><div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end text-[0.8125rem] leading-5 tracking-normal font-normal"><button onClick={doPermanentDelete} disabled={deleting} className="qmp-btn qmp-btn-danger">{deleting ? 'Deleting...' : 'Delete forever'}</button><button onClick={() => { setShowPermanent(false); setItemToDelete(null); }} className="qmp-btn qmp-btn-secondary">Cancel</button></div></div></div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-[0.125rem] p-4" onClick={() => { setShowPermanent(false); setItemToDelete(null); }} role="dialog" aria-modal="true" aria-label={tx('Permanently delete this project?')}><div className="qmp-dialog w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}><div className="flex gap-3 text-[0.8125rem] leading-5 tracking-normal font-normal"><div className="qmp-dialog-icon" aria-hidden="true"><AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" /></div><div className="flex-1 min-w-0 text-[0.8125rem] leading-5 tracking-normal font-normal"><h3 className="qmp-dialog-title">{tx('Permanently delete this project?')}</h3><p className="qmp-dialog-message">{tx('This will permanently delete')} {displayName(itemToDelete)}{tx('. This cannot be undone, even from Trash.')}</p></div></div><div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end text-[0.8125rem] leading-5 tracking-normal font-normal"><button onClick={doPermanentDelete} disabled={deleting} className="qmp-btn qmp-btn-danger">{deleting ? 'Deleting...' : tx('Delete forever')}</button><button onClick={() => { setShowPermanent(false); setItemToDelete(null); }} className="qmp-btn qmp-btn-secondary">{tx('Cancel')}</button></div></div></div>
       )}
     </div>
   );

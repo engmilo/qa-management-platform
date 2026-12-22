@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { PlayCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -17,6 +18,7 @@ type TestRun = {
 };
 
 export default function TestRunsPage() {
+  const { tx, locale } = useTranslation();
   const [items, setItems] = useState<TestRun[]>([]);
   const [loading, setLoading] = useState(true);
   const [testRunSaved, setTestRunSaved] = useState(false);
@@ -62,7 +64,7 @@ export default function TestRunsPage() {
           <div className="w-full max-w-none">
             {testRunSaved && (
               <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[0.8125rem] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
-                Test Run saved
+                {tx('Test Run saved')}
               </div>
             )}
             <div className="flex flex-wrap gap-2 items-start justify-between">
@@ -72,14 +74,14 @@ export default function TestRunsPage() {
                 <PlayCircle className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Test Runs &amp; Results</h1>
-                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Execute test cases and track results.</p>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Test Runs & Results')}</h1>
+                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Execute test cases and track results.')}</p>
               </div>
             </div>
               </div>
              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-             <Link href="/test-runs/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">+ New Test Run</Link>
-               <Link href="/test-runs/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 min-h-[2.5rem] px-3 whitespace-nowrap shrink-0">Trash</Link>
+             <Link href="/test-runs/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">{tx('+ New Test Run')}</Link>
+               <Link href="/test-runs/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 min-h-[2.5rem] px-3 whitespace-nowrap shrink-0">{tx('Trash')}</Link>
              </div>
             </div>
 
@@ -88,20 +90,20 @@ export default function TestRunsPage() {
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search run..."
-                  aria-label="Search runs"
+                  placeholder={tx('Search run...')}
+                  aria-label={tx('Search runs')}
                   className="w-full h-11 sm:h-9 px-3 text-base sm:text-[0.8125rem]"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                aria-label="Filter by status"
+                aria-label={tx('Filter by status')}
                 className="w-full sm:w-auto h-11 sm:h-9 px-3 text-base sm:text-[0.8125rem] sm:ml-auto"
               >
-                <option value="">All Status</option>
-                <option value="completed">Completed</option>
-                <option value="in_progress">In Progress</option>
+                <option value="">{tx('All Status')}</option>
+                <option value="completed">{tx('Completed')}</option>
+                <option value="in_progress">{tx('In Progress')}</option>
               </select>
             </div>
 
@@ -109,9 +111,9 @@ export default function TestRunsPage() {
               <table className="min-w-[40rem] w-full text-sm font-normal lg:text-xs">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
-                    <th className="px-4 py-2.5">Run</th>
-                    <th className="px-4 py-2.5">Status</th>
-                    <th className="px-4 py-2.5">Date</th>
+                    <th className="px-4 py-2.5">{tx('Run')}</th>
+                    <th className="px-4 py-2.5">{tx('Status')}</th>
+                    <th className="px-4 py-2.5">{tx('Date')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -125,17 +127,17 @@ export default function TestRunsPage() {
                       <td className="px-4 py-3">
                         <StatusBadge tone={getTestRunStatusTone(r.status)}>{formatBadgeLabel(r.status)}</StatusBadge>
                       </td>
-                      <td className="px-4 py-3">{(() => { const dateStr = r.started_at || r.created_at || r.completed_at; return dateStr ? new Date(dateStr).toLocaleDateString() : ''; })()}</td>
+                      <td className="px-4 py-3">{(() => { const dateStr = r.started_at || r.created_at || r.completed_at; return dateStr ? new Date(dateStr).toLocaleDateString(locale === 'fi' ? 'fi-FI' : 'en-US') : ''; })()}</td>
                     </tr>
                   ))}
                   {filtered.length === 0 && !loading && (
                     <tr>
-                      <td colSpan={3} className="px-4 py-6 text-center text-slate-500">No runs found.</td>
+                      <td colSpan={3} className="px-4 py-6 text-center text-slate-500">{tx('No runs found.')}</td>
                     </tr>
                   )}
                   {loading && (
                     <tr>
-                      <td colSpan={3} className="px-4 py-6 text-center text-slate-500">Loading...</td>
+                      <td colSpan={3} className="px-4 py-6 text-center text-slate-500">{tx('Loading...')}</td>
                     </tr>
                   )}
                 </tbody>

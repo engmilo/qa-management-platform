@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { GitBranch } from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -18,6 +19,7 @@ type Row = {
 };
 
 export default function TraceabilityPage() {
+  const { tx } = useTranslation();
   const [rows, setRows] = useState<Row[]>([]);
   const [covered, setCovered] = useState(0);
   const [total, setTotal] = useState(0);
@@ -54,13 +56,13 @@ export default function TraceabilityPage() {
                 <GitBranch className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Traceability</h1>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Requirements to Test Cases to Defects coverage. Link is read from test_case_requirements join table.</p>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Traceability')}</h1>
+            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Requirements to Test Cases to Defects coverage. Link is read from test_case_requirements join table.')}</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-3 items-center justify-between bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mb-4">
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search requirements..." className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-56 min-w-0" />
-              <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{loading ? '—' : `${covered} of ${total} covered · ${pct}%`}</p>
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search requirements...')} className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-56 min-w-0" />
+              <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{loading ? '—' : `${covered} ${tx('of')} ${total} ${tx('covered ·')} ${pct}%`}</p>
             </div>
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md overflow-x-auto">
               <table className="min-w-[40rem] w-full table-fixed text-xs font-normal">
@@ -73,11 +75,11 @@ export default function TraceabilityPage() {
                 </colgroup>
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
-                    <th className="px-4 py-2.5">Requirement</th>
-                    <th className="px-4 py-2.5">Project</th>
-                    <th className="px-4 py-2.5 text-center">Test Cases</th>
-                    <th className="px-4 py-2.5 text-center">Defects</th>
-                    <th className="px-4 py-2.5 text-center">Coverage</th>
+                    <th className="px-4 py-2.5">{tx('Requirement')}</th>
+                    <th className="px-4 py-2.5">{tx('Project')}</th>
+                    <th className="px-4 py-2.5 text-center">{tx('Test Cases')}</th>
+                    <th className="px-4 py-2.5 text-center">{tx('Defects')}</th>
+                    <th className="px-4 py-2.5 text-center">{tx('Coverage')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -93,7 +95,7 @@ export default function TraceabilityPage() {
                           </div>
                         )}
                         {r.testCaseList.length === 0 && (
-                          <div className="mt-1 truncate text-slate-500 dark:text-slate-400" title={`No test case linked yet. Edit a test case and tick Requirement = ${r.code}.`}>No test case linked yet. Edit a test case and tick Requirement = {r.code}.</div>
+                          <div className="mt-1 truncate text-slate-500 dark:text-slate-400" title={`${tx('No test case linked yet. Edit a test case and tick Requirement =')} ${r.code}.`}>{tx('No test case linked yet. Edit a test case and tick Requirement =')} {r.code}.</div>
                         )}
                       </td>
                       <td className="px-4 py-3"><span className="block truncate whitespace-nowrap" title={r.project}>{r.project}</span></td>
@@ -107,17 +109,17 @@ export default function TraceabilityPage() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-normal ${r.coverage === 'Covered' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`}>{r.coverage}</span>
+                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-normal ${r.coverage === 'Covered' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`}>{tx(r.coverage)}</span>
                       </td>
                     </tr>
                   ))}
                   {filtered.length === 0 && !loading && (
-                    <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-500">No requirements found.</td></tr>
+                    <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-500">{tx('No requirements found.')}</td></tr>
                   )}
                 </tbody>
               </table>
             </div>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-3">Coverage = Covered if at least 1 test case is linked via test_case_requirements. Defects = defects linked to that requirement, or to any of its linked test cases.</p>
+            <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-3">{tx('Coverage = Covered if at least 1 test case is linked via test_case_requirements. Defects = defects linked to that requirement, or to any of its linked test cases.')}</p>
           </div>
         </main>
       </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import { Bug, Plus} from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -18,6 +19,7 @@ type Defect = {
 };
 
 export default function DefectsPage() {
+  const { tx } = useTranslation();
   const [items, setItems] = useState<Defect[]>([]);
   const [loading, setLoading] = useState(true);
   const [defectSaved, setDefectSaved] = useState(false);
@@ -71,7 +73,7 @@ export default function DefectsPage() {
           <div className="w-full max-w-none">
             {defectSaved && (
               <div role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-[0.8125rem] text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
-                Defect saved
+                {tx('Defect saved')}
               </div>
             )}
             <div className="flex flex-wrap gap-2 items-start justify-between">
@@ -81,14 +83,14 @@ export default function DefectsPage() {
                 <Bug className="w-5 h-5 text-[#667eea]" />
               </div>
               <div>
-                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">Defects</h1>
-                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">Track bugs found in testing.</p>
+                <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0">{tx('Defects')}</h1>
+                <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{tx('Track bugs found in testing.')}</p>
               </div>
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-                <Link href="/defects/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal py-2 min-h-[2.5rem] min-w-[2.75rem] sm:min-h-0 sm:py-0"><Plus className="w-4 h-4 shrink-0" /> New Defect</Link>
-              <Link href="/defects/trash" className="w-full sm:w-auto font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.5rem] h-9 whitespace-nowrap flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal px-3 shrink-0">Trash</Link>
+                <Link href="/defects/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal py-2 min-h-[2.5rem] min-w-[2.75rem] sm:min-h-0 sm:py-0"><Plus className="w-4 h-4 shrink-0" /> {tx('New Defect')}</Link>
+              <Link href="/defects/trash" className="w-full sm:w-auto font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.5rem] h-9 whitespace-nowrap flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal px-3 shrink-0">{tx('Trash')}</Link>
               </div>
             </div>
 
@@ -96,7 +98,7 @@ export default function DefectsPage() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search key or summary..."
+                placeholder={tx('Search key or summary...')}
                 className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-56 min-w-0"
               />
               <select
@@ -104,25 +106,25 @@ export default function DefectsPage() {
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"
               >
-                <option value="">All Status</option>
-                <option value="new">New</option>
-                <option value="open">Open</option>
-                <option value="in_progress">In Progress</option>
-                <option value="fixed">Fixed</option>
-                <option value="closed">Closed</option>
-                <option value="rejected">Rejected</option>
+                <option value="">{tx('All Status')}</option>
+                <option value="new">{tx('New')}</option>
+                <option value="open">{tx('Open')}</option>
+                <option value="in_progress">{tx('In Progress')}</option>
+                <option value="fixed">{tx('Fixed')}</option>
+                <option value="closed">{tx('Closed')}</option>
+                <option value="rejected">{tx('Rejected')}</option>
               </select>
               <select
                 value={severityFilter}
                 onChange={(e) => setSeverityFilter(e.target.value)}
                 className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 w-full sm:w-auto"
               >
-                <option value="">All Severity</option>
-                <option value="trivial">Trivial</option>
-                <option value="minor">Minor</option>
-                <option value="major">Major</option>
-                <option value="critical">Critical</option>
-                <option value="blocker">Blocker</option>
+                <option value="">{tx('All Severity')}</option>
+                <option value="trivial">{tx('Trivial')}</option>
+                <option value="minor">{tx('Minor')}</option>
+                <option value="major">{tx('Major')}</option>
+                <option value="critical">{tx('Critical')}</option>
+                <option value="blocker">{tx('Blocker')}</option>
               </select>
             </div>
 
@@ -130,10 +132,10 @@ export default function DefectsPage() {
               <table className="min-w-[40rem] w-full text-xs font-normal">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#1a2639] text-left text-slate-500 dark:text-slate-400">
-                    <th className="px-4 py-2.5">Key</th>
-                    <th className="px-4 py-2.5">Summary</th>
-                    <th className="px-4 py-2.5">Severity</th>
-                    <th className="px-4 py-2.5">Status</th>
+                    <th className="px-4 py-2.5">{tx('Key')}</th>
+                    <th className="px-4 py-2.5">{tx('Summary')}</th>
+                    <th className="px-4 py-2.5">{tx('Severity')}</th>
+                    <th className="px-4 py-2.5">{tx('Status')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -155,12 +157,12 @@ export default function DefectsPage() {
                   ))}
                   {filtered.length === 0 && !loading && (
                     <tr>
-                      <td colSpan={4} className="px-4 py-6 text-center text-slate-500">No defects found.</td>
+                      <td colSpan={4} className="px-4 py-6 text-center text-slate-500">{tx('No defects found.')}</td>
                     </tr>
                   )}
                   {loading && (
                     <tr>
-                      <td colSpan={4} className="px-4 py-6 text-center text-slate-500">Loading...</td>
+                      <td colSpan={4} className="px-4 py-6 text-center text-slate-500">{tx('Loading...')}</td>
                     </tr>
                   )}
                 </tbody>
