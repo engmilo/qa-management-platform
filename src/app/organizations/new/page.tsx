@@ -116,12 +116,6 @@ export default function NewOrganizationPage() {
               </div>
 
               <div className="pt-3 border-t border-[#e5e9ec] flex items-center justify-end gap-3">
-                <Link
-                  href="/dashboard"
-                  className="qmp-btn qmp-btn-secondary"
-                >
-                  {tx('Cancel')}
-                </Link>
                 <button
                   type="submit"
                   disabled={loading}
@@ -130,6 +124,12 @@ export default function NewOrganizationPage() {
                   <Plus className="w-3.5 h-3.5" />
                   {loading ? tx('Creating...') : tx('Create Organization')}
                 </button>
+                <Link
+                  href="/dashboard"
+                  className="qmp-btn qmp-btn-secondary"
+                >
+                  {tx('Cancel')}
+                </Link>
               </div>
             </form>
           </div>
