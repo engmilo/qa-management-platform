@@ -72,7 +72,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 html, body { overflow-x: hidden; }
 body { -webkit-text-size-adjust: 100%; }
 @media (max-width: 639px) {
-  input, select, textarea { font-size: 14px !important; }
+  input, select, textarea { font-size: 16px !important; }
   select option { font-size: 14px; }
 }
 
