@@ -1077,7 +1077,7 @@
   .qauth .qauth-card-title { font-size: 1.375rem; }
   .qauth .qauth-card-center .qauth-card-title { font-size: 1.25rem; }
   .qauth .qauth-card-desc { font-size: 0.875rem; }
-  .qauth .qauth-form input, .qauth .qauth-form select, .qauth .qauth-form textarea { font-size: 14px !important; }
+  .qauth .qauth-form input, .qauth .qauth-form select, .qauth .qauth-form textarea { font-size: 16px !important; } /* 16px minimum stops iOS Safari focus zoom */
   .qauth .qauth-form button { font-size: 14px !important; }
 }
 
