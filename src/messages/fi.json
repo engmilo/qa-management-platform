@@ -107,7 +107,7 @@
     }
   },
   "navigation": {
-    "dashboard": "Kotisivu",
+    "dashboard": "Kojelauta",
     "projects": "Projektit",
     "testCases": "Testitapaukset",
     "testRuns": "Testiajot",
@@ -139,7 +139,7 @@
     "finnish": "Suomi"
   },
   "dashboard": {
-    "title": "Kotisivu",
+    "title": "Kojelauta",
     "welcome": "Tervetuloa takaisin",
     "overview": "Yleiskatsaus",
     "recentActivity": "Viimeaikainen toiminta",
@@ -455,7 +455,7 @@
     "TEST DESIGN": "TESTIEN SUUNNITTELU",
     "EXECUTION": "SUORITUS",
     "INSIGHTS": "NÄKYMÄT",
-    "Dashboard": "Kotisivu",
+    "Dashboard": "Kojelauta",
     "Projects": "Projektit",
     "Milestones": "Välivaiheet",
     "Requirements": "Vaatimukset",
@@ -632,7 +632,7 @@
     "All Users": "Kaikki käyttäjät",
     "Ask AI to write test cases, summarize runs, draft defects...": "Pyydä AI:ta kirjoittamaan testitapauksia, tiivistämään ajoja, luonnostelemaan virheitä...",
     "Assignee:": "Vastuuhenkilö:",
-    "Back to Dashboard": "Takaisin kotisivulle",
+    "Back to Dashboard": "Takaisin kojelaudalle",
     "Back to Defects": "Takaisin virheisiin",
     "Back to Milestones": "Takaisin välivaiheisiin",
     "Back to Test Cases": "Takaisin testitapauksiin",
@@ -1203,7 +1203,7 @@
     "• Created": "• Luotu",
     "• Expires": "• Vanhenee",
     "• Scopes:": "• Käyttöoikeudet:",
-    "← Back to Dashboard": "← Takaisin kotisivulle",
+    "← Back to Dashboard": "← Takaisin kojelaudalle",
     "← Back to Projects": "← Takaisin projekteihin",
     "← Back to Reports": "← Takaisin raportteihin",
     "← Back to Requirements": "← Takaisin vaatimuksiin",
