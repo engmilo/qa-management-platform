@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { BrandMark } from '@/components/landing/BrandMark';
 
+let cachedCollapsed: boolean | null = null;
+
 const groups = [
   { label: 'OVERVIEW', items: [{ href: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard }] },
   { label: 'WORKSPACE', items: [
@@ -30,18 +32,17 @@ const groups = [
     { href: '/reports', label: 'Reports', Icon: BarChart3 },
     { href: '/ai-assistant', label: 'AI Assistant', Icon: Sparkles },
     { href: '/audit-log', label: 'Audit Log', Icon: ScrollText },
-    { href: '/settings', label: 'Settings', Icon: Settings },
   ]},
 ];
 
-function NavContent({ onNavigate }: { onNavigate?: () => void }) {
+function NavContent({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
   const { tx } = useTranslation();
   return (
     <nav className="qmp-nav flex-1 overflow-y-auto flex flex-col">
       {groups.map((g) => (
         <div key={g.label} className="shrink-0">
-          <p className="qmp-nav-label">{tx(g.label)}</p>
+          <p className={`qmp-nav-label ${collapsed ? 'sr-only' : ''}`}>{tx(g.label)}</p>
           <div className="flex flex-col gap-0.5">
             {g.items.map(({ href, label, Icon }) => {
               const active = pathname === href || pathname?.startsWith(href + '/');
@@ -51,10 +52,12 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                   href={href}
                   onClick={onNavigate}
                   aria-current={active ? 'page' : undefined}
-                  className={`qmp-nav-item ${active ? 'is-active' : ''}`}
+                  aria-label={collapsed ? tx(label) : undefined}
+                  title={collapsed ? tx(label) : undefined}
+                  className={`qmp-nav-item ${active ? 'is-active' : ''} ${collapsed ? 'is-collapsed' : ''}`}
                 >
-                  <Icon strokeWidth={1.8} className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{tx(label)}</span>
+                  <Icon strokeWidth={1.8} className="h-5 w-5 shrink-0" />
+                  <span className={collapsed ? 'sr-only' : 'truncate'}>{tx(label)}</span>
                 </Link>
               );
             })}
@@ -65,12 +68,12 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function SidebarLogo() {
+function SidebarLogo({ collapsed = false }: { collapsed?: boolean }) {
   const { tx } = useTranslation();
   return (
-    <Link href="/dashboard" aria-label={tx('QMP home')} className="qmp-brand">
+    <Link href="/dashboard" aria-label={tx('QMP home')} className={`qmp-brand ${collapsed ? 'justify-center' : ''}`}>
       <BrandMark size={34} />
-      <span className="min-w-0">
+      <span className={collapsed ? 'sr-only' : 'min-w-0'}>
         <span className="qmp-brand-name">QMP</span>
         <span className="qmp-brand-sub">{tx('QA Management')}</span>
       </span>
@@ -78,11 +81,29 @@ function SidebarLogo() {
   );
 }
 
-function SidebarFooter() {
+function SidebarFooter({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
+  const pathname = usePathname();
+  const { tx } = useTranslation();
+  const active = pathname === '/settings' || pathname?.startsWith('/settings/');
   return (
     <div className="qmp-nav-footer shrink-0">
-      <span>QMP</span>
-      <span className="qmp-nav-version">v1.0</span>
+      <Link
+        href="/settings"
+        onClick={onNavigate}
+        aria-current={active ? 'page' : undefined}
+        aria-label={collapsed ? tx('Settings') : undefined}
+        title={collapsed ? tx('Settings') : undefined}
+        className={`qmp-nav-item ${active ? 'is-active' : ''} ${collapsed ? 'is-collapsed' : ''}`}
+      >
+        <Settings strokeWidth={1.8} className="h-5 w-5 shrink-0" />
+        <span className={collapsed ? 'sr-only' : 'truncate'}>{tx('Settings')}</span>
+      </Link>
+      {!collapsed && (
+        <div className="qmp-nav-footer-meta">
+          <span>QMP</span>
+          <span className="qmp-nav-version">v1.0</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -91,8 +112,25 @@ export function Sidebar() {
   const pathname = usePathname();
   const { tx } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => cachedCollapsed ?? false);
   useEffect(() => {
-    const toggle = () => setOpen((v) => !v);
+    const saved = localStorage.getItem('qa_sidebar_collapsed') === '1';
+    cachedCollapsed = saved;
+    setCollapsed(saved);
+  }, []);
+  useEffect(() => {
+    const toggle = () => {
+      if (window.matchMedia('(min-width: 1024px)').matches) {
+        setCollapsed((v) => {
+          const next = !v;
+          cachedCollapsed = next;
+          localStorage.setItem('qa_sidebar_collapsed', next ? '1' : '0');
+          return next;
+        });
+      } else {
+        setOpen((v) => !v);
+      }
+    };
     const close = () => setOpen(false);
     window.addEventListener('qa:toggle-sidebar', toggle);
     window.addEventListener('qa:close-sidebar', close);
@@ -110,12 +148,12 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="qmp-sidebar hidden lg:flex w-64 shrink-0 h-screen flex-col overflow-hidden">
-        <div className="h-[3.75rem] shrink-0 flex items-center px-4 border-b border-[var(--app-border)]">
-          <SidebarLogo />
+      <aside className={`qmp-sidebar hidden lg:flex ${collapsed ? 'w-16' : 'w-64'} shrink-0 h-screen flex-col overflow-hidden transition-[width] duration-200`}>
+        <div className={`h-[3.75rem] shrink-0 flex items-center border-b border-[var(--app-border)] ${collapsed ? 'px-2 justify-center' : 'px-4'}`}>
+          <SidebarLogo collapsed={collapsed} />
         </div>
-        <NavContent />
-        <SidebarFooter />
+        <NavContent collapsed={collapsed} />
+        <SidebarFooter collapsed={collapsed} />
       </aside>
       {/* Mobile drawer */}
       {open && <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[0.125rem] lg:hidden" />}
@@ -127,7 +165,7 @@ export function Sidebar() {
           </button>
         </div>
         <NavContent onNavigate={() => setOpen(false)} />
-        <SidebarFooter />
+        <SidebarFooter onNavigate={() => setOpen(false)} />
       </aside>
     </>
   );
