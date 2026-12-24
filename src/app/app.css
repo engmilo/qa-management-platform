@@ -10,6 +10,14 @@
   }
 }
 
+/* Large low-density desktop (e.g. 24" 1080p at 100%): 80% density is too
+   small there, use 85% (~6% larger). High-density laptop/phone unchanged. */
+@media (min-width: 1700px) and (max-resolution: 1.5dppx) {
+  html:has(.qmp-app) {
+    font-size: 85%;
+  }
+}
+
 /* ==========================================================================
    QMP App — authenticated workspace design system
    Scoped under .qmp-app so the public landing (.qmp) and auth (.qauth) pages
