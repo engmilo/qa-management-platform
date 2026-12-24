@@ -252,3 +252,9 @@ html, body {
   html { -webkit-text-size-adjust:100%; }
   html, body { overflow-x:clip; max-width:100%; }
 }
+
+/* Large low-density desktop (e.g. 24" 1080p at 100%): scale rem UI up ~6%.
+   High-density laptop/phone screens do not match, so they stay unchanged. */
+@media (min-width: 1700px) and (max-resolution: 1.5dppx) {
+  html { font-size: 17px; }
+}
