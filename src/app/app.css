@@ -1636,3 +1636,39 @@ html.dark .qmp-app {
   html { -webkit-text-size-adjust:100%; }
   html, body { overflow-x:clip; max-width:100%; }
 }
+
+/* Collapsed sidebar before hydration, matches html class set in root layout. */
+@media (min-width: 1024px) {
+  html.qa-sidebar-collapsed .qmp-sidebar-desktop {
+    width: 4rem !important;
+  }
+  html.qa-sidebar-collapsed .qmp-sidebar-desktop .qmp-sidebar-head {
+    justify-content: center;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  html.qa-sidebar-collapsed .qmp-sidebar-desktop .qmp-brand {
+    justify-content: center;
+  }
+  html.qa-sidebar-collapsed .qmp-sidebar-desktop .qmp-nav-label,
+  html.qa-sidebar-collapsed .qmp-sidebar-desktop .qmp-nav-item > span,
+  html.qa-sidebar-collapsed .qmp-sidebar-desktop .qmp-brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  html.qa-sidebar-collapsed .qmp-sidebar-desktop .qmp-nav-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  html.qa-sidebar-collapsed .qmp-sidebar-desktop .qmp-nav-footer-meta {
+    display: none;
+  }
+}

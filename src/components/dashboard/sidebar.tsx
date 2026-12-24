@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import {
   LayoutDashboard, FolderKanban, Flag, FileText, ClipboardList, Layers,
@@ -73,7 +73,7 @@ function SidebarLogo({ collapsed = false }: { collapsed?: boolean }) {
   return (
     <Link href="/dashboard" aria-label={tx('QMP home')} className={`qmp-brand ${collapsed ? 'justify-center' : ''}`}>
       <BrandMark size={34} />
-      <span className={collapsed ? 'sr-only' : 'min-w-0'}>
+      <span className={`qmp-brand-text ${collapsed ? 'sr-only' : 'min-w-0'}`}>
         <span className="qmp-brand-name">QMP</span>
         <span className="qmp-brand-sub">{tx('QA Management')}</span>
       </span>
@@ -113,20 +113,23 @@ export function Sidebar() {
   const { tx } = useTranslation();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => cachedCollapsed ?? false);
+  const collapsedRef = useRef(collapsed);
   useEffect(() => {
     const saved = localStorage.getItem('qa_sidebar_collapsed') === '1';
     cachedCollapsed = saved;
+    collapsedRef.current = saved;
+    document.documentElement.classList.toggle('qa-sidebar-collapsed', saved);
     setCollapsed(saved);
   }, []);
   useEffect(() => {
     const toggle = () => {
       if (window.matchMedia('(min-width: 1024px)').matches) {
-        setCollapsed((v) => {
-          const next = !v;
-          cachedCollapsed = next;
-          localStorage.setItem('qa_sidebar_collapsed', next ? '1' : '0');
-          return next;
-        });
+        const next = !collapsedRef.current;
+        collapsedRef.current = next;
+        cachedCollapsed = next;
+        localStorage.setItem('qa_sidebar_collapsed', next ? '1' : '0');
+        document.documentElement.classList.toggle('qa-sidebar-collapsed', next);
+        setCollapsed(next);
       } else {
         setOpen((v) => !v);
       }
@@ -148,8 +151,8 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className={`qmp-sidebar hidden lg:flex ${collapsed ? 'w-16' : 'w-64'} shrink-0 h-screen flex-col overflow-hidden transition-[width] duration-200`}>
-        <div className={`h-[3.75rem] shrink-0 flex items-center border-b border-[var(--app-border)] ${collapsed ? 'px-2 justify-center' : 'px-4'}`}>
+      <aside className={`qmp-sidebar qmp-sidebar-desktop hidden lg:flex ${collapsed ? 'w-16' : 'w-64'} shrink-0 h-screen flex-col overflow-hidden transition-[width] duration-200`}>
+        <div className={`qmp-sidebar-head h-[3.75rem] shrink-0 flex items-center border-b border-[var(--app-border)] ${collapsed ? 'px-2 justify-center' : 'px-4'}`}>
           <SidebarLogo collapsed={collapsed} />
         </div>
         <NavContent collapsed={collapsed} />
