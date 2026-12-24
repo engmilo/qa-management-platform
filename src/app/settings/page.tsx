@@ -21,11 +21,11 @@ const ROLE_LABEL: Record<string, string> = {
   developer: 'Developer', viewer: 'Viewer',
 };
 const labelFor = (r?: string) => ROLE_LABEL[(r || '').toLowerCase()] || (r ? r.replace('_', ' ') : 'Member');
-function RoleDropdown({ value, options, onChange, buttonClassName = '', dropUp = false }: {
+function RoleDropdown({ value, options, onChange, buttonClassName = '' }: {
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
-  buttonClassName?: string; dropUp?: boolean;
+  buttonClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [flipUp, setFlipUp] = useState(false);
@@ -46,13 +46,13 @@ function RoleDropdown({ value, options, onChange, buttonClassName = '', dropUp =
   const selected = options.find((o) => o.value === value);
   return (
     <div ref={ref} className="relative min-w-0">
-      <button type="button" onClick={() => { setFlipUp(dropUp && (ref.current?.getBoundingClientRect().top ?? 0) > 190); setOpen((v) => !v); }} aria-haspopup="listbox" aria-expanded={open}
+      <button type="button" onClick={() => { const r = ref.current?.getBoundingClientRect(); const h = options.length * 33 + 10; setFlipUp(!!r && window.innerHeight - r.bottom < h && r.top > h); setOpen((v) => !v); }} aria-haspopup="listbox" aria-expanded={open}
         className={'flex min-w-0 items-center gap-1 text-xs font-normal ' + buttonClassName}>
         <span className="truncate">{selected?.label || value}</span>
         <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" />
       </button>
       {open && (
-        <div role="listbox" className={'absolute left-0 z-30 min-w-full w-max max-w-[calc(100vw-2rem)] overflow-hidden rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] shadow-lg py-1 ' + (flipUp ? 'bottom-full mb-1 sm:bottom-auto sm:top-full sm:mt-1 sm:mb-0' : 'top-full mt-1')}>
+        <div role="listbox" className={'absolute left-0 z-30 min-w-full w-max max-w-[calc(100vw-2rem)] overflow-hidden rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] shadow-lg py-1 ' + (flipUp ? 'bottom-full mb-1' : 'top-full mt-1')}>
           {options.map((o) => (
             <button key={o.value} type="button" role="option" aria-selected={o.value === value}
               onClick={() => { setOpen(false); if (o.value !== value) onChange(o.value); }}
@@ -325,9 +325,9 @@ export default function SettingsPage() {
                         <RoleDropdown value={inviteRole} onChange={setInviteRole}
   buttonClassName="w-full justify-between border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2"
   options={[
-    { value: 'qa_engineer', label: tx('QA Engineer') },
-    { value: 'qa_manager', label: tx('Qa Manager') },
     { value: 'org_admin', label: tx('Org Admin') },
+    { value: 'qa_manager', label: tx('Qa Manager') },
+    { value: 'qa_engineer', label: tx('QA Engineer') },
     { value: 'developer', label: tx('Developer') },
     { value: 'viewer', label: tx('Viewer') },
   ]} />
@@ -354,7 +354,7 @@ export default function SettingsPage() {
                           {isYou || !isOrgAdmin ? (
                             <span className="inline-flex items-center px-3 py-1.5 rounded text-xs font-normal bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">{tx(labelFor(m.role))}</span>
                           ) : (
-                            <RoleDropdown dropUp={i >= 1} value={m.role || ''} onChange={async (newRole) => {
+                            <RoleDropdown value={m.role || ''} onChange={async (newRole) => {
                               const res = await fetch('/api/organizations/members', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: (m as any).user_id || id, organization_id: (m as any).organization_id || orgId, role: newRole }) });
                               const d = await res.json().catch(() => ({}));
                               if (!res.ok) { setMsg(d.error || tx('Could not change role.')); setMsgIsError(true); return; }
