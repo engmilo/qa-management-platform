@@ -35,6 +35,15 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
   const [cases, setCases] = useState<TestCase[]>([]);
   const [allCases, setAllCases] = useState<TestCase[]>([]);
   const [selected, setSelected] = useState('');
+  const [isNarrow, setIsNarrow] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const update = () => setIsNarrow(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
@@ -158,7 +167,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
               <h2 className="text-xs font-normal text-slate-900 dark:text-white">{tx('Test Cases in this Suite')}</h2>
               <div className="flex gap-2 mt-3">
-                <select value={selected} onChange={(e) => setSelected(e.target.value)} className={inputCls + ' flex-1'}><option value="">{tx('Select a test case to add...')}</option>{allCases.map((c: TestCase) => (<option key={c.id} value={String(c.id)}>{c.case_key ?? c.code} - {c.title}</option>))}</select>
+                <select value={selected} onChange={(e) => setSelected(e.target.value)} className={inputCls + ' flex-1'}><option value="">{tx('Select a test case to add...')}</option>{allCases.map((c: TestCase) => { const full = `${c.case_key ?? c.code} - ${c.title}`; const label = isNarrow && full.length > 34 ? `${full.slice(0, 33).trimEnd()}…` : full; return (<option key={c.id} value={String(c.id)}>{label}</option>); })}</select>
                 <button onClick={addCase} className="font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[2.5rem] whitespace-nowrap shrink-0 flex items-center justify-center text-[0.8125rem] leading-5 tracking-normal">{tx('Add Case')}</button>
               </div>
               <div className="mt-3 space-y-2">

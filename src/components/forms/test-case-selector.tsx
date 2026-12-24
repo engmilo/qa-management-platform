@@ -9,6 +9,15 @@ export function TestCaseSelector({ projectId, value, onChange, disabled = false 
   const { tx } = useTranslation();
   const [cases, setCases] = useState<TestCaseOption[]>([]);
   const [loading, setLoading] = useState(false);
+  const [isNarrow, setIsNarrow] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const update = () => setIsNarrow(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     if (!projectId) { setCases([]); setLoading(false); return; }
@@ -26,6 +35,14 @@ export function TestCaseSelector({ projectId, value, onChange, disabled = false 
 
   const hasValue = !value || cases.some((c) => c.id === value);
 
+  // iOS Safari anchors the native select popover to the selected option text.
+  // A long selected label drags the popover off the right edge of the screen,
+  // so shorten option labels on narrow screens only.
+  const optionLabel = (c: TestCaseOption) => {
+    const full = c.case_key ? `${c.case_key}, ${c.title ?? ''}` : (c.title ?? c.id);
+    return isNarrow && full.length > 44 ? `${full.slice(0, 43).trimEnd()}…` : full;
+  };
+
   return (
     <select
       value={value}
@@ -36,7 +53,7 @@ export function TestCaseSelector({ projectId, value, onChange, disabled = false 
       <option value="">{!projectId ? tx('Select a project first') : loading ? tx('Loading test cases...') : tx('No linked test case')}</option>
       {!hasValue && <option value={value}>{tx('Linked test case (not in project list)')}</option>}
       {cases.map((c) => (
-        <option key={c.id} value={c.id}>{c.case_key ? `${c.case_key}, ${c.title ?? ''}` : (c.title ?? c.id)}</option>
+        <option key={c.id} value={c.id}>{optionLabel(c)}</option>
       ))}
     </select>
   );
