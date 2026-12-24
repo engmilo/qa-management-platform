@@ -21,11 +21,12 @@ const ROLE_LABEL: Record<string, string> = {
   developer: 'Developer', viewer: 'Viewer',
 };
 const labelFor = (r?: string) => ROLE_LABEL[(r || '').toLowerCase()] || (r ? r.replace('_', ' ') : 'Member');
-function RoleDropdown({ value, options, onChange, buttonClassName = '' }: {
+function RoleDropdown({ value, options, onChange, buttonClassName = '', preferUp = false }: {
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
   buttonClassName?: string;
+  preferUp?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [flipUp, setFlipUp] = useState(false);
@@ -46,7 +47,7 @@ function RoleDropdown({ value, options, onChange, buttonClassName = '' }: {
   const selected = options.find((o) => o.value === value);
   return (
     <div ref={ref} className="relative min-w-0">
-      <button type="button" onClick={() => { const r = ref.current?.getBoundingClientRect(); const h = options.length * 33 + 10; setFlipUp(!!r && window.innerHeight - r.bottom < h && r.top > h); setOpen((v) => !v); }} aria-haspopup="listbox" aria-expanded={open}
+      <button type="button" onClick={() => { const r = ref.current?.getBoundingClientRect(); const h = options.length * 33 + 10; setFlipUp(preferUp || (!!r && window.innerHeight - r.bottom < h && r.top > h)); setOpen((v) => !v); }} aria-haspopup="listbox" aria-expanded={open}
         className={'flex min-w-0 items-center gap-1 text-xs font-normal ' + buttonClassName}>
         <span className="truncate">{selected?.label || value}</span>
         <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" />
@@ -361,7 +362,7 @@ export default function SettingsPage() {
                               setMembers((cur) => cur.map((x) => (idOf(x) === id ? { ...x, role: newRole } : x)));
                               setMsg('Role updated.'); setMsgIsError(false);
                             }}
-  buttonClassName="px-3 py-1.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-transparent"
+  preferUp={i >= 1} buttonClassName="px-3 py-1.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-transparent"
   options={[
     { value: 'org_admin', label: tx('Org Admin') },
     { value: 'qa_manager', label: tx('Qa Manager') },
