@@ -1,87 +1,137 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createHash, randomBytes } from "crypto";
-import { createRouteSupabaseClient } from "@/lib/supabase/route-client";
-import { permissionError } from "@/lib/auth/require-org-permission";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { NextRequest, NextResponse } from 'next/server';
+import { createHash, randomBytes } from 'crypto';
+import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
+import { resolveApiKeyAdminOrganization } from '@/lib/api-key-admin';
+import { normalizeApiKeyScopes } from '@/lib/api-key-policy';
 
-function hashKey(v: string): string {
-  return createHash("sha256").update(v).digest("hex");
+function hashKey(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
 }
 
-async function getOrgAndCheck(supabase: SupabaseClient, userId: string): Promise<string> {
-  const { data: membership } = await supabase
-    .from("organization_members")
-    .select("organization_id, role")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (!membership) throw new Error("No organization");
-  const role = String(membership.role || "").toLowerCase();
-  if (role !== "org admin" && role !== "org_admin" && role !== "admin") {
-    throw new Error("Forbidden: Org Admin only");
-  }
-  return membership.organization_id as string;
-}
-
-export async function GET() {
+export async function GET(req: NextRequest) {
   const supabase = createRouteSupabaseClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  let organization_id: string;
-  try {
-    organization_id = await getOrgAndCheck(supabase, user.id);
-  } catch (e) {
-    const pe = permissionError(e);
-    return NextResponse.json({ error: pe.message }, { status: pe.status });
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  const { data, error } = await supabase
-    .from("api_keys")
-    .select("id, name, key_prefix, key_last4, scopes, created_at, expires_at, revoked_at, created_by")
-    .eq("organization_id", organization_id)
-    .order("created_at", { ascending: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  // Never return full key or hash. Only prefix / last4 + expiry.
-  return NextResponse.json({ apiKeys: data ?? [] });
-}
 
-interface CreateApiKeyBody {
-  name: string;
-  scopes: string[];
-  expires_at?: string;
+  const resolved = await resolveApiKeyAdminOrganization(
+    supabase,
+    user.id,
+    req.nextUrl.searchParams.get('organization_id'),
+  );
+  if ('error' in resolved) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
+  }
+
+  const { data, error } = await supabase
+    .from('api_keys')
+    .select(
+      'id, organization_id, name, key_prefix, key_last4, scopes, created_at, expires_at, revoked_at, created_by, created_by_email, status, is_active',
+    )
+    .eq('organization_id', resolved.organizationId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Failed to list API keys', error);
+    return NextResponse.json({ error: 'Could not list API keys.' }, { status: 500 });
+  }
+
+  return NextResponse.json({ apiKeys: data ?? [] });
 }
 
 export async function POST(req: NextRequest) {
   const supabase = createRouteSupabaseClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  let organization_id: string;
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  let body: Record<string, unknown>;
   try {
-    organization_id = await getOrgAndCheck(supabase, user.id);
-  } catch (e) {
-    const pe = permissionError(e);
-    return NextResponse.json({ error: pe.message }, { status: pe.status });
+    const parsed: unknown = await req.json();
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return NextResponse.json({ error: 'Request body must be a JSON object.' }, { status: 400 });
+    }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 });
   }
-  let body: CreateApiKeyBody = { name: "", scopes: [] };
-  try { body = await req.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  if (!name) return NextResponse.json({ error: "Key name is required." }, { status: 400 });
-  const scopes = Array.isArray(body.scopes) ? body.scopes.filter((s): s is string => typeof s === "string") : [];
-  if (!scopes.length) return NextResponse.json({ error: "Pick at least one scope." }, { status: 400 });
-  let expires_at: string | null = null;
-  if (body.expires_at) {
-    const d = new Date(body.expires_at);
-    if (Number.isNaN(d.getTime())) return NextResponse.json({ error: "Invalid expiry date." }, { status: 400 });
-    expires_at = d.toISOString();
+
+  const requestedOrganizationId =
+    typeof body.organization_id === 'string' ? body.organization_id : null;
+  const resolved = await resolveApiKeyAdminOrganization(
+    supabase,
+    user.id,
+    requestedOrganizationId,
+  );
+  if ('error' in resolved) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }
-  const value = "qa_" + randomBytes(24).toString("base64url");
-  const key_hash = hashKey(value);
-  const key_prefix = value.slice(0, 12);
-  const key_last4 = value.slice(-4);
+
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  if (!name || name.length > 100) {
+    return NextResponse.json(
+      { error: 'Key name is required and must be 100 characters or fewer.' },
+      { status: 400 },
+    );
+  }
+
+  const scopes = normalizeApiKeyScopes(body.scopes);
+  if (!scopes) {
+    return NextResponse.json({ error: 'Pick at least one supported scope.' }, { status: 400 });
+  }
+
+  let expiresAt: string | null = null;
+  if (body.expires_at !== undefined && body.expires_at !== null) {
+    if (typeof body.expires_at !== 'string') {
+      return NextResponse.json({ error: 'Invalid expiry date.' }, { status: 400 });
+    }
+    const expiry = new Date(body.expires_at);
+    if (Number.isNaN(expiry.getTime()) || expiry.getTime() <= Date.now()) {
+      return NextResponse.json({ error: 'Expiry date must be in the future.' }, { status: 400 });
+    }
+    expiresAt = expiry.toISOString();
+  }
+
+  const value = 'qa_' + randomBytes(24).toString('base64url');
+  const keyPrefix = value.slice(0, 12);
+  const keyLast4 = value.slice(-4);
+
   const { data, error } = await supabase
-    .from("api_keys")
-    .insert({ organization_id, name, key_hash, key_prefix, key_last4, scopes, expires_at, created_by: user.id })
-    .select("id, name, key_prefix, key_last4, scopes, created_at, expires_at")
+    .from('api_keys')
+    .insert({
+      organization_id: resolved.organizationId,
+      user_id: user.id,
+      created_by: user.id,
+      created_by_email: user.email ?? null,
+      name,
+      key_hash: hashKey(value),
+      key_prefix: keyPrefix,
+      prefix: keyPrefix,
+      key_last4: keyLast4,
+      last_4: keyLast4,
+      scopes,
+      expires_at: expiresAt,
+      status: 'active',
+      is_active: true,
+      revoked_at: null,
+    })
+    .select(
+      'id, organization_id, name, key_prefix, key_last4, scopes, created_at, expires_at, status',
+    )
     .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  // Full value shown ONLY here, once. Never stored in plain text.
-  return NextResponse.json({ apiKey: { ...data, value }, value });
+
+  if (error) {
+    console.error('Failed to create API key', error);
+    return NextResponse.json({ error: 'Could not create API key.' }, { status: 500 });
+  }
+
+  return NextResponse.json({ apiKey: { ...data, value }, value }, { status: 201 });
 }

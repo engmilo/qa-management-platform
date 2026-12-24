@@ -25,7 +25,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const auth = await validateApiKey(req);
     if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
     const scopes = auth.scopes || [];
-    if (!scopes.includes('suites:write') && !scopes.includes('*')) {
+    if (!scopes.includes('suites:write')) {
       return NextResponse.json({ error: `Forbidden: scope required: suites:write, key has only: ${scopes.join(', ') || 'none'}` }, { status: 403 });
     }
     const { data, error } = await supabase.from('test_suites').update({ deleted_at: null, updated_at: new Date().toISOString() }).eq('id', id).eq('organization_id', auth.organization_id).not('deleted_at', 'is', null).select('*').single();
