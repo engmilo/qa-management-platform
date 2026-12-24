@@ -47,7 +47,7 @@ function RoleDropdown({ value, options, onChange, buttonClassName = '', preferUp
   const selected = options.find((o) => o.value === value);
   return (
     <div ref={ref} className="relative min-w-0">
-      <button type="button" onClick={() => { const r = ref.current?.getBoundingClientRect(); const h = options.length * 33 + 10; setFlipUp(preferUp || (!!r && window.innerHeight - r.bottom < h && r.top > h)); setOpen((v) => !v); }} aria-haspopup="listbox" aria-expanded={open}
+      <button type="button" onClick={() => { const r = ref.current?.getBoundingClientRect(); const h = options.length * 33 + 10; setFlipUp((preferUp && window.innerWidth < 640) || (!!r && window.innerHeight - r.bottom < h && r.top > h)); setOpen((v) => !v); }} aria-haspopup="listbox" aria-expanded={open}
         className={'flex min-w-0 items-center gap-1 text-xs font-normal ' + buttonClassName}>
         <span className="truncate">{selected?.label || value}</span>
         <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" />
