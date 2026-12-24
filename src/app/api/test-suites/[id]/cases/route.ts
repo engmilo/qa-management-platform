@@ -41,7 +41,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const auth = await validateApiKey(req);
     if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
     const scopes = auth.scopes || [];
-    if (!scopes.includes('suites:read') && !scopes.includes('suites:write') && !scopes.includes('*')) {
+    if (!scopes.includes('suites:read') && !scopes.includes('suites:write')) {
       return NextResponse.json({ error: 'Forbidden: scope required: suites:read' }, { status: 403 });
     }
     const { data: suite, error: suiteError } = await supabase.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).single();
@@ -68,7 +68,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const auth = await validateApiKey(req);
     if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
     const scopes = auth.scopes || [];
-    if (!scopes.includes('suites:write') && !scopes.includes('*')) {
+    if (!scopes.includes('suites:write')) {
       return NextResponse.json({ error: 'Forbidden: scope required: suites:write, key has only: ' + (scopes.join(', ') || 'none') }, { status: 403 });
     }
     const { data: suite } = await supabase.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).single();
@@ -99,7 +99,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     const auth = await validateApiKey(req);
     if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
     const scopes = auth.scopes || [];
-    const canWrite = scopes.includes('suites:write') || scopes.includes('suites:delete') || scopes.includes('*');
+    const canWrite = scopes.includes('suites:write');
     if (!canWrite) return NextResponse.json({ error: 'Forbidden: scope required: suites:write, key has only: ' + (scopes.join(', ') || 'none') }, { status: 403 });
   } else {
     const { data: { user } } = await supabase.auth.getUser();

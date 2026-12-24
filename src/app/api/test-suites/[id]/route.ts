@@ -28,7 +28,7 @@ async function updateSuite(req: Request, id: string) {
     const auth = await validateApiKey(req);
     if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
     const scopes = auth.scopes || [];
-    if (!scopes.includes('suites:write') && !scopes.includes('*')) {
+    if (!scopes.includes('suites:write')) {
       return NextResponse.json({ error: `Forbidden: scope required: suites:write, key has only: ${scopes.join(', ') || 'none'}` }, { status: 403 });
     }
     const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -59,7 +59,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const auth = await validateApiKey(req);
     if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
     const scopes = auth.scopes || [];
-    if (!scopes.includes('suites:read') && !scopes.includes('suites:write') && !scopes.includes('*')) {
+    if (!scopes.includes('suites:read') && !scopes.includes('suites:write')) {
       return NextResponse.json({ error: 'Forbidden: scope required: suites:read' }, { status: 403 });
     }
     const { data, error } = await supabase.from('test_suites').select('*').eq('id', id).eq('organization_id', auth.organization_id).single();
@@ -98,7 +98,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     const auth = await validateApiKey(req);
     if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
     const scopes = auth.scopes || [];
-    const canDeleteSuite = scopes.includes('suites:write') || scopes.includes('suites:delete') || scopes.includes('*');
+    const canDeleteSuite = scopes.includes('suites:write');
     if (!canDeleteSuite) {
       return NextResponse.json({ error: `Forbidden: scope required: suites:write, key has only: ${scopes.join(', ') || 'none'}` }, { status: 403 });
     }
