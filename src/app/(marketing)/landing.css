@@ -792,7 +792,10 @@ html:has(.qmp) body {
 .qmp-footer-rights {
   margin: 0;
   color: var(--ink-3);
-  font-size: 0.78125rem;
+  font-family: var(--qmp-sans) !important;
+  font-size: 0.84375rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -1146,7 +1149,7 @@ html:has(.qmp) body {
     height: 1.75rem;
   }
   .qmp .qmp-footer-links a { font-size: 1.09375rem !important; }
-  .qmp .qmp-footer-rights { font-size: 1.015625rem; }
+  .qmp .qmp-footer-rights { font-size: 1.09375rem; }
 }
 
 /* Mobile footer: logo and links on one centered line, rights below. */
@@ -1196,12 +1199,14 @@ html:has(.qmp) body {
 @media (max-width: 374px) {
   .qmp .qmp-footer-inner { gap: 0.75rem 0.4375rem; }
   .qmp .qmp-footer-links { gap: 0.5rem; }
-  .qmp .qmp-footer-links a { font-size: 0.71875rem !important; }
+  .qmp .qmp-footer-links a,
+  .qmp .qmp-footer-rights { font-size: 0.71875rem !important; }
 }
 
 @media (max-width: 359px) {
   .qmp .qmp-footer-brand { gap: 0; }
   .qmp .qmp-footer-brand > span { display: none; }
   .qmp .qmp-footer-links { gap: 0.4375rem; }
-  .qmp .qmp-footer-links a { font-size: 0.6875rem !important; }
+  .qmp .qmp-footer-links a,
+  .qmp .qmp-footer-rights { font-size: 0.6875rem !important; }
 }
