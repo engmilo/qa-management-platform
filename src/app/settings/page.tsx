@@ -1,11 +1,11 @@
 "use client";
 import TwoFactorSetup from '@/components/settings/two-factor-setup';
 import { useTranslation } from '@/lib/i18n';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { Building2, Users, X, AlertTriangle, Settings} from 'lucide-react';
+import { Building2, Users, X, AlertTriangle, Settings, ChevronDown } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
 
 type Member = {
@@ -21,6 +21,50 @@ const ROLE_LABEL: Record<string, string> = {
   developer: 'Developer', viewer: 'Viewer',
 };
 const labelFor = (r?: string) => ROLE_LABEL[(r || '').toLowerCase()] || (r ? r.replace('_', ' ') : 'Member');
+function RoleDropdown({ value, options, onChange, buttonClassName = '' }: {
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+  buttonClassName?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  const selected = options.find((o) => o.value === value);
+  return (
+    <div ref={ref} className="relative min-w-0">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open}
+        className={'flex min-w-0 items-center gap-1 text-xs font-normal ' + buttonClassName}>
+        <span className="truncate">{selected?.label || value}</span>
+        <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" />
+      </button>
+      {open && (
+        <div role="listbox" className="absolute right-0 z-30 mt-1 min-w-full w-max max-w-[calc(100vw-2rem)] overflow-hidden rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] shadow-lg py-1">
+          {options.map((o) => (
+            <button key={o.value} type="button" role="option" aria-selected={o.value === value}
+              onClick={() => { setOpen(false); if (o.value !== value) onChange(o.value); }}
+              className={'flex w-full items-center px-3 py-2 text-left text-xs font-normal whitespace-nowrap hover:bg-slate-100 dark:hover:bg-slate-700 ' + (o.value === value ? 'text-[#276fbf] dark:text-[#8ea2ff]' : 'text-slate-900 dark:text-white')}>
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 export default function SettingsPage() {
   const { tx } = useTranslation();
@@ -261,7 +305,7 @@ export default function SettingsPage() {
             <TwoFactorSetup />
             </div>
             {msg && <div className={msgIsError ? "mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs" : "mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs"}>{msg}</div>}
-            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm">
               <div className="p-4 border-b border-[#e2e8f0] dark:border-[#28374d] flex items-center gap-2">
                 <Users className="w-4 h-4 text-green-600" />
                 <h2 className="text-xs font-normal tracking-wide text-slate-900 dark:text-white">{tx('TEAM & ACCESS CONTROL')}</h2>
@@ -277,13 +321,15 @@ export default function SettingsPage() {
                       </div>
                       <div className="w-full sm:w-48">
                         <label className="block text-xs font-normal mb-1.5 text-slate-900 dark:text-white">{tx('ROLE')}</label>
-                        <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal">
-                          <option value="qa_engineer" className="text-xs font-normal">{tx('QA Engineer')}</option>
-                          <option value="qa_manager" className="text-xs font-normal">{tx('Qa Manager')}</option>
-                          <option value="org_admin" className="text-xs font-normal">{tx('Org Admin')}</option>
-                          <option value="developer" className="text-xs font-normal">{tx('Developer')}</option>
-                          <option value="viewer" className="text-xs font-normal">{tx('Viewer')}</option>
-                        </select>
+                        <RoleDropdown value={inviteRole} onChange={setInviteRole}
+  buttonClassName="w-full justify-between border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2"
+  options={[
+    { value: 'qa_engineer', label: tx('QA Engineer') },
+    { value: 'qa_manager', label: tx('Qa Manager') },
+    { value: 'org_admin', label: tx('Org Admin') },
+    { value: 'developer', label: tx('Developer') },
+    { value: 'viewer', label: tx('Viewer') },
+  ]} />
                       </div>
                       <button onClick={invite} className="self-end bg-[#667eea] hover:bg-[#5a6fd6] text-white text-xs font-normal px-4 py-2 rounded-xl whitespace-nowrap lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{tx('Invite')}</button>
                     </div>
@@ -301,26 +347,27 @@ export default function SettingsPage() {
                       : (currentUserId ? idOf(m) === currentUserId : false);
                     const busy = deactivatingId === id;
                     return (
-                      <div key={id || i} className="flex items-center justify-between border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 gap-2">
+                      <div key={id || i} className="flex flex-col gap-2 border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0 flex-1"><p className="text-xs font-normal text-slate-900 dark:text-white truncate">{nameOf(m)}</p><p className="text-xs font-normal text-slate-500 dark:text-slate-400 truncate">{emailOf(m)}</p></div>
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex items-center gap-2 flex-wrap sm:shrink-0">
                           {isYou || !isOrgAdmin ? (
-                            <span className="px-3 py-1.5 rounded text-xs font-normal bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">{tx(labelFor(m.role))}</span>
+                            <span className="inline-flex items-center px-3 py-1.5 rounded text-xs font-normal bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">{tx(labelFor(m.role))}</span>
                           ) : (
-                            <select value={m.role} onChange={async (e) => {
-                              const newRole = e.target.value;
+                            <RoleDropdown value={m.role || ''} onChange={async (newRole) => {
                               const res = await fetch('/api/organizations/members', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: (m as any).user_id || id, organization_id: (m as any).organization_id || orgId, role: newRole }) });
                               const d = await res.json().catch(() => ({}));
                               if (!res.ok) { setMsg(d.error || tx('Could not change role.')); setMsgIsError(true); return; }
                               setMembers((cur) => cur.map((x) => (idOf(x) === id ? { ...x, role: newRole } : x)));
                               setMsg('Role updated.'); setMsgIsError(false);
-                            }} className="px-2 py-1.5 rounded text-xs font-normal bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-transparent">
-                              <option key="org_admin" value="org_admin">{tx('Org Admin')}</option>
-                              <option key="qa_manager" value="qa_manager">{tx('Qa Manager')}</option>
-                              <option key="qa_engineer" value="qa_engineer">{tx('QA Engineer')}</option>
-                              <option key="developer" value="developer">{tx('Developer')}</option>
-                              <option key="viewer" value="viewer">{tx('Viewer')}</option>
-                            </select>
+                            }}
+  buttonClassName="px-3 py-1.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-transparent"
+  options={[
+    { value: 'org_admin', label: tx('Org Admin') },
+    { value: 'qa_manager', label: tx('Qa Manager') },
+    { value: 'qa_engineer', label: tx('QA Engineer') },
+    { value: 'developer', label: tx('Developer') },
+    { value: 'viewer', label: tx('Viewer') },
+  ]} />
                           )}
                           {isYou ? <span className="text-xs font-normal text-[#667eea] dark:text-[#8ea2ff]">{tx('You')}</span> : (
                             isOrgAdmin ? <button onClick={() => setPendingDeactivate(m)} disabled={busy} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-normal px-3 py-1.5 rounded-xl text-[0.8125rem] leading-5 tracking-normal">{busy ? tx('Deactivating...') : tx('Deactivate')}</button> : null
