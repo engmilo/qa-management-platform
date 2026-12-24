@@ -11,10 +11,10 @@
 }
 
 /* Large low-density desktop (e.g. 24" 1080p at 100%): 80% density is too
-   small there, use 90% (~12% larger). High-density laptop/phone unchanged. */
+   small there, use 100% (no shrink). High-density laptop/phone unchanged. */
 @media (min-width: 1700px) and (max-resolution: 1.5dppx) {
   html:has(.qmp-app) {
-    font-size: 90%;
+    font-size: 100%;
   }
 }
 
