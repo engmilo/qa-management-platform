@@ -51,7 +51,7 @@ function RoleDropdown({ value, options, onChange, buttonClassName = '' }: {
         <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" />
       </button>
       {open && (
-        <div role="listbox" className="absolute right-0 z-30 mt-1 min-w-full w-max max-w-[calc(100vw-2rem)] overflow-hidden rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] shadow-lg py-1">
+        <div role="listbox" className="absolute left-0 z-30 mt-1 min-w-full w-max max-w-[calc(100vw-2rem)] overflow-hidden rounded border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] shadow-lg py-1">
           {options.map((o) => (
             <button key={o.value} type="button" role="option" aria-selected={o.value === value}
               onClick={() => { setOpen(false); if (o.value !== value) onChange(o.value); }}
@@ -369,8 +369,8 @@ export default function SettingsPage() {
     { value: 'viewer', label: tx('Viewer') },
   ]} />
                           )}
-                          {isYou ? <span className="text-xs font-normal text-[#667eea] dark:text-[#8ea2ff]">{tx('You')}</span> : (
-                            isOrgAdmin ? <button onClick={() => setPendingDeactivate(m)} disabled={busy} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-normal px-3 py-1.5 rounded-xl text-[0.8125rem] leading-5 tracking-normal">{busy ? tx('Deactivating...') : tx('Deactivate')}</button> : null
+                          {isYou ? <span className="ml-auto text-xs font-normal text-[#667eea] dark:text-[#8ea2ff]">{tx('You')}</span> : (
+                            isOrgAdmin ? <button onClick={() => setPendingDeactivate(m)} disabled={busy} className="ml-auto inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-normal px-3 py-1.5 rounded-xl text-[0.8125rem] leading-5 tracking-normal">{busy ? tx('Deactivating...') : tx('Deactivate')}</button> : null
                           )}
                         </div>
                       </div>
