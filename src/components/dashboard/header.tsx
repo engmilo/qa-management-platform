@@ -75,7 +75,7 @@ export function Header() {
     <header className="qmp-header flex min-w-0 items-center justify-between px-3 sm:px-6 gap-2 shrink-0 sticky top-0 z-30">
       {/* Left: mobile menu + global search */}
       <div className="flex items-center gap-2 min-w-0 flex-1">
-        <button type="button" aria-label={tx('Open menu')} onClick={() => window.dispatchEvent(new CustomEvent('qa:toggle-sidebar'))} className="qmp-icon-btn lg:hidden -ml-1 shrink-0 w-10">
+        <button type="button" aria-label={tx('Toggle sidebar')} onClick={() => window.dispatchEvent(new CustomEvent('qa:toggle-sidebar'))} className="qmp-icon-btn -ml-1 shrink-0 w-10">
           <Menu className="w-5 h-5" />
         </button>
         <HeaderSearch />
