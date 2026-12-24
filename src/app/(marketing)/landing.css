@@ -1071,3 +1071,137 @@ html:has(.qmp) body {
   html { -webkit-text-size-adjust:100%; }
   html, body { overflow-x:clip; max-width:100%; }
 }
+
+
+/* LANDING READABILITY: desktop text and mobile footer only.
+   Desktop root is 80 percent, so rem values below target readable px sizes
+   at 100 percent zoom without changing layout density or spacing scale. */
+@media (min-width: 1024px) {
+  .qmp .qmp-brand-name { font-size: 1.25rem; }
+  .qmp .qmp-brand-sub { font-size: 0.8203125rem; }
+  .qmp .qmp-nav-link,
+  .qmp .qmp-nav-signin,
+  .qmp .qmp-btn-sm { font-size: 1.09375rem !important; }
+  .qmp .qmp-lang {
+    height: 2.5rem;
+    padding: 0 0.875rem;
+    font-size: 1.015625rem !important;
+  }
+  .qmp .qmp-btn-sm {
+    height: 2.5rem;
+    padding: 0 1.125rem;
+  }
+  .qmp .qmp-btn-lg,
+  .qmp .qmp-link-arrow { font-size: 1.171875rem !important; }
+  .qmp .qmp-btn-lg {
+    height: 3.25rem;
+    padding: 0 1.5rem;
+  }
+  .qmp .qmp-link-arrow svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .qmp .qmp-preview-project,
+  .qmp .qmp-preview-slash { font-size: 1.0546875rem; }
+  .qmp .qmp-preview-run { font-size: 1.2109375rem; }
+  .qmp .qmp-preview-count { font-size: 1.015625rem; }
+  .qmp .qmp-preview-progress-label { font-size: 0.9765625rem; }
+  .qmp .qmp-preview-row {
+    grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+    padding: 0.75rem 0;
+  }
+  .qmp .qmp-preview-id { font-size: 0.9375rem; }
+  .qmp .qmp-preview-name {
+    font-size: 1.1328125rem;
+    line-height: 1.45;
+  }
+  .qmp .qmp-pill {
+    height: 1.625rem;
+    padding: 0 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .qmp .qmp-section-desc {
+    font-size: 1.25rem;
+    line-height: 1.65;
+  }
+  .qmp .qmp-feature-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .qmp .qmp-feature-title,
+  .qmp .qmp-step-title { font-size: 1.2890625rem; }
+  .qmp .qmp-feature-desc,
+  .qmp .qmp-step-desc {
+    font-size: 1.171875rem;
+    line-height: 1.65;
+  }
+  .qmp .qmp-step-num { font-size: 0.9375rem; }
+  .qmp .qmp-how-signin { font-size: 1.1328125rem; }
+
+  .qmp .qmp-footer-brand { font-size: 1.171875rem; }
+  .qmp .qmp-footer-brand svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .qmp .qmp-footer-links a { font-size: 1.09375rem !important; }
+  .qmp .qmp-footer-rights { font-size: 1.015625rem; }
+}
+
+/* Mobile footer: logo and links on one centered line, rights below. */
+@media (max-width: 559px) {
+  .qmp .qmp-footer { padding: 1.5rem 0 1.75rem; }
+  .qmp .qmp-footer-inner {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 0.5rem;
+    text-align: center;
+  }
+  .qmp .qmp-footer-brand {
+    flex: 0 0 auto;
+    gap: 0.3125rem;
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+  .qmp .qmp-footer-brand svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    flex-shrink: 0;
+  }
+  .qmp .qmp-footer-links {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.5625rem;
+    min-width: 0;
+  }
+  .qmp .qmp-footer-links a {
+    padding: 0.5rem 0;
+    font-size: 0.75rem !important;
+    line-height: 1.2 !important;
+    white-space: nowrap;
+  }
+  .qmp .qmp-footer-rights {
+    flex: 1 0 100%;
+    margin: 0;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 374px) {
+  .qmp .qmp-footer-inner { gap: 0.75rem 0.4375rem; }
+  .qmp .qmp-footer-links { gap: 0.5rem; }
+  .qmp .qmp-footer-links a { font-size: 0.71875rem !important; }
+}
+
+@media (max-width: 359px) {
+  .qmp .qmp-footer-brand { gap: 0; }
+  .qmp .qmp-footer-brand > span { display: none; }
+  .qmp .qmp-footer-links { gap: 0.4375rem; }
+  .qmp .qmp-footer-links a { font-size: 0.6875rem !important; }
+}
