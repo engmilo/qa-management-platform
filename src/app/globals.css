@@ -253,3 +253,8 @@ html, body {
   html, body { overflow-x:clip; max-width:100%; }
 }
 
+/* Compact badge selects in tables: match StatusBadge size on mobile,
+   exempt from the 16px form-control rule above */
+@media (max-width: 767px) {
+  select.badge-select { font-size: 0.71875rem !important; }
+}
