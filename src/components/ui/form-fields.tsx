@@ -56,11 +56,11 @@ export function FormSelect({
       const rect = ref.current.getBoundingClientRect();
       const viewportH = window.visualViewport?.height ?? window.innerHeight;
       const itemCount = options.length + (placeholder !== undefined ? 1 : 0);
-      const menuH = Math.min(420, itemCount * 48 + 12);
+      const menuH = itemCount * 29 + 8;
       const spaceBelow = viewportH - rect.bottom;
-      const up = (itemCount > 6 && rect.top > 320) || (spaceBelow < menuH + 8 && rect.top > spaceBelow);
+      const up = spaceBelow < menuH + 8 && rect.top > spaceBelow;
       setDropUp(up);
-      setMenuMaxH(Math.max(120, Math.min(420, (up ? rect.top : spaceBelow) - 8)));
+      setMenuMaxH(Math.max(120, Math.min(menuH, (up ? rect.top : spaceBelow) - 8)));
     }
     setOpen((v) => !v);
   };
@@ -74,10 +74,10 @@ export function FormSelect({
         {open && (
           <ul style={{ maxHeight: menuMaxH }} className={`qmp-menu absolute z-50 left-0 right-0 ${dropUp ? 'bottom-full mb-1' : 'top-full mt-1'} overflow-y-auto p-1`}>
             {placeholder !== undefined && (
-              <li onClick={() => { onChange(''); setOpen(false); }} className="px-2.5 py-2 text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-muted)] hover:bg-[var(--app-hover)]">{tx(placeholder)}</li>
+              <li onClick={() => { onChange(''); setOpen(false); }} className="px-2.5 py-1.5 leading-[1.25] text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-muted)] hover:bg-[var(--app-hover)]">{tx(placeholder)}</li>
             )}
             {options.map((o) => (
-              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className={o.value === value ? "px-2.5 py-2 text-[0.8125rem] rounded-lg cursor-pointer bg-[var(--app-accent-soft)] text-[var(--app-accent-text)] font-medium" : "px-2.5 py-2 text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-text)] hover:bg-[var(--app-hover)]"}>{tx(o.label)}</li>
+              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className={o.value === value ? "px-2.5 py-1.5 leading-[1.25] text-[0.8125rem] rounded-lg cursor-pointer bg-[var(--app-accent-soft)] text-[var(--app-accent-text)] font-medium" : "px-2.5 py-1.5 leading-[1.25] text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-text)] hover:bg-[var(--app-hover)]"}>{tx(o.label)}</li>
             ))}
           </ul>
         )}
