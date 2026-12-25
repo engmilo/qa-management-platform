@@ -29,15 +29,17 @@ interface ValidateApiKeyResult {
   apiKey: (Omit<ApiKeyRow, 'scopes'> & { scopes: ApiKeyScope[] }) | null;
   scopes: ApiKeyScope[];
   error: string | null;
+  status: number;
+  retryAfter: number;
 }
 
-function invalid(error: string): ValidateApiKeyResult {
-  return { valid: false, organization_id: null, apiKey: null, scopes: [], error };
+function invalid(error: string, status = 401, retryAfter = 0): ValidateApiKeyResult {
+  return { valid: false, organization_id: null, apiKey: null, scopes: [], error, status, retryAfter };
 }
 
 export async function validateApiKey(req: Request): Promise<ValidateApiKeyResult> {
   const envValidation = validateEnvVarsSafe();
-  if (!envValidation.valid) return invalid(envValidation.error);
+  if (!envValidation.valid) return invalid(envValidation.error, 503);
 
   const header = req.headers.get('x-api-key') || req.headers.get('X-API-Key') || '';
   const authHeader = req.headers.get('authorization') || req.headers.get('Authorization') || '';
@@ -47,8 +49,8 @@ export async function validateApiKey(req: Request): Promise<ValidateApiKeyResult
 
   const keyHash = createHash('sha256').update(key).digest('hex');
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return invalid('Server missing Supabase config');
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  if (!url || !serviceKey) return invalid('Server missing Supabase config', 503);
 
   const select =
     'id,organization_id,name,key_prefix,scopes,is_active,created_by_email,expires_at,revoked_at,status,grace_ends_at';
@@ -71,6 +73,22 @@ export async function validateApiKey(req: Request): Promise<ValidateApiKeyResult
   const scopes = filterApiKeyScopes(data.scopes);
   if (scopes.length === 0) return invalid('Invalid or revoked API key');
 
+  const operation = `${req.method} ${new URL(req.url).pathname.replace(
+    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
+    ':id',
+  )}`;
+
+  try {
+    const rateLimit = await redisCheckApiKeyRateLimit(data.id, data.organization_id, operation);
+    if (!rateLimit.allowed) {
+      return invalid('Rate limit exceeded. Please retry later.', 429, rateLimit.retryAfter);
+    }
+  } catch {
+    if (process.env.NODE_ENV === 'production') {
+      return invalid('Rate limiting unavailable', 503);
+    }
+  }
+
   fetch(`${url}/rest/v1/api_keys?id=eq.${data.id}`, {
     method: 'PATCH',
     headers: {
@@ -88,6 +106,8 @@ export async function validateApiKey(req: Request): Promise<ValidateApiKeyResult
     apiKey: { ...data, scopes },
     scopes,
     error: null,
+    status: 200,
+    retryAfter: 0,
   };
 }
 

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { validateApiKey } from '@/lib/api-key-auth';
+import { createServiceSupabaseClient } from '@/lib/supabase/service-client';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 interface TestCaseRow {
   id: string;
@@ -35,22 +37,35 @@ function getApiKeyHeader(req: Request) {
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await getSupabase();
+  let db: SupabaseClient;
   const apiKeyHeader = getApiKeyHeader(req);
   if (apiKeyHeader) {
     const auth = await validateApiKey(req);
-    if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
+    if (!auth.valid) {
+      return NextResponse.json(
+        { error: auth.error || 'Invalid or revoked API key' },
+        {
+          status: auth.status,
+          headers: auth.retryAfter > 0 ? { 'Retry-After': String(auth.retryAfter) } : undefined,
+        },
+      );
+    }
     const scopes = auth.scopes || [];
     if (!scopes.includes('suites:read') && !scopes.includes('suites:write')) {
       return NextResponse.json({ error: 'Forbidden: scope required: suites:read' }, { status: 403 });
     }
-    const { data: suite, error: suiteError } = await supabase.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).single();
+    const serviceSupabase = createServiceSupabaseClient();
+    if (!serviceSupabase) return NextResponse.json({ error: 'Server missing Supabase config' }, { status: 503 });
+    db = serviceSupabase;
+    const { data: suite, error: suiteError } = await db.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).single();
     if (suiteError || !suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
   } else {
+    const supabase = await getSupabase();
+    db = supabase;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
   }
-  const { data: linksData, error } = await supabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
+  const { data: linksData, error } = await db.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const links = (linksData ?? []) as TestSuiteCaseLink[];
   const cases = links.flatMap((l) => (Array.isArray(l.test_cases) ? l.test_cases : l.test_cases ? [l.test_cases] : [])).sort((a, b) => String(a.case_key ?? '').localeCompare(String(b.case_key ?? ''), undefined, { numeric: true }));
@@ -59,53 +74,85 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await getSupabase();
+  let db: SupabaseClient;
+  let organizationId: string | null = null;
   const body = await req.json().catch(() => ({}));
   const testCaseId = String(body.testCaseId ?? '').trim();
   if (!testCaseId) return NextResponse.json({ error: 'testCaseId is required' }, { status: 400 });
   const apiKeyHeader = getApiKeyHeader(req);
   if (apiKeyHeader) {
     const auth = await validateApiKey(req);
-    if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
+    if (!auth.valid) {
+      return NextResponse.json(
+        { error: auth.error || 'Invalid or revoked API key' },
+        {
+          status: auth.status,
+          headers: auth.retryAfter > 0 ? { 'Retry-After': String(auth.retryAfter) } : undefined,
+        },
+      );
+    }
     const scopes = auth.scopes || [];
     if (!scopes.includes('suites:write')) {
       return NextResponse.json({ error: 'Forbidden: scope required: suites:write, key has only: ' + (scopes.join(', ') || 'none') }, { status: 403 });
     }
-    const { data: suite } = await supabase.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).single();
+    const serviceSupabase = createServiceSupabaseClient();
+    if (!serviceSupabase) return NextResponse.json({ error: 'Server missing Supabase config' }, { status: 503 });
+    db = serviceSupabase;
+    organizationId = auth.organization_id;
+    const { data: suite } = await db.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).single();
     if (!suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
   } else {
+    const supabase = await getSupabase();
+    db = supabase;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
-    const { data: suite } = await supabase.from('test_suites').select('id').eq('id', id).single();
+    const { data: suite } = await db.from('test_suites').select('id').eq('id', id).single();
     if (!suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
   }
-  const { data: testCase } = await supabase.from('test_cases').select('id').eq('id', testCaseId).single();
+  let testCaseQuery = db.from('test_cases').select('id').eq('id', testCaseId);
+  if (organizationId) testCaseQuery = testCaseQuery.eq('organization_id', organizationId);
+  const { data: testCase } = await testCaseQuery.single();
   if (!testCase) return NextResponse.json({ error: 'Test case not found' }, { status: 404 });
-  const { data: existing } = await supabase.from('test_suite_cases').select('test_suite_id').eq('test_suite_id', id).eq('test_case_id', testCaseId).maybeSingle();
+  const { data: existing } = await db.from('test_suite_cases').select('test_suite_id').eq('test_suite_id', id).eq('test_case_id', testCaseId).maybeSingle();
   if (existing) return NextResponse.json({ added: false, already: true });
-  const { error } = await supabase.from('test_suite_cases').insert({ test_suite_id: id, test_case_id: testCaseId });
+  const { error } = await db.from('test_suite_cases').insert({ test_suite_id: id, test_case_id: testCaseId });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ added: true }, { status: 201 });
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await getSupabase();
+  let db: SupabaseClient;
   const url = new URL(req.url);
   const testCaseId = String(url.searchParams.get('testCaseId') ?? '').trim();
   if (!testCaseId) return NextResponse.json({ error: 'testCaseId is required' }, { status: 400 });
   const apiKeyHeader = getApiKeyHeader(req);
   if (apiKeyHeader) {
     const auth = await validateApiKey(req);
-    if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
+    if (!auth.valid) {
+      return NextResponse.json(
+        { error: auth.error || 'Invalid or revoked API key' },
+        {
+          status: auth.status,
+          headers: auth.retryAfter > 0 ? { 'Retry-After': String(auth.retryAfter) } : undefined,
+        },
+      );
+    }
     const scopes = auth.scopes || [];
     const canWrite = scopes.includes('suites:write');
     if (!canWrite) return NextResponse.json({ error: 'Forbidden: scope required: suites:write, key has only: ' + (scopes.join(', ') || 'none') }, { status: 403 });
+    const serviceSupabase = createServiceSupabaseClient();
+    if (!serviceSupabase) return NextResponse.json({ error: 'Server missing Supabase config' }, { status: 503 });
+    db = serviceSupabase;
+    const { data: suite } = await db.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).single();
+    if (!suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
   } else {
+    const supabase = await getSupabase();
+    db = supabase;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
   }
-  const { error } = await supabase.from('test_suite_cases').delete().eq('test_suite_id', id).eq('test_case_id', testCaseId);
+  const { error } = await db.from('test_suite_cases').delete().eq('test_suite_id', id).eq('test_case_id', testCaseId);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ deleted: true });
 }

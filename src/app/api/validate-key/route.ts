@@ -10,7 +10,13 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const auth = await validateApiKey(req);
   if (!auth.valid) {
-    return NextResponse.json({ valid: false, error: auth.error }, { status: 401 });
+    return NextResponse.json(
+      { valid: false, error: auth.error },
+      {
+        status: auth.status,
+        headers: auth.retryAfter > 0 ? { 'Retry-After': String(auth.retryAfter) } : undefined,
+      },
+    );
   }
   return NextResponse.json({
     valid: true,

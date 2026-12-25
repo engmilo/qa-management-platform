@@ -7,6 +7,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { validateApiKey } from '@/lib/api-key-auth';
 import { logAudit } from '@/lib/audit-log';
+import { createServiceSupabaseClient } from '@/lib/supabase/service-client';
 
 async function getSupabase() {
   const cookieStore = await cookies();
@@ -22,11 +23,18 @@ async function getSupabase() {
 
 async function updateSuite(req: Request, id: string) {
   const body = await req.json().catch(() => ({}));
-  const supabase = await getSupabase();
   const apiKeyHeader = req.headers.get('x-api-key') || req.headers.get('X-API-Key') || req.headers.get('authorization');
   if (apiKeyHeader) {
     const auth = await validateApiKey(req);
-    if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
+    if (!auth.valid) {
+      return NextResponse.json(
+        { error: auth.error || 'Invalid or revoked API key' },
+        {
+          status: auth.status,
+          headers: auth.retryAfter > 0 ? { 'Retry-After': String(auth.retryAfter) } : undefined,
+        },
+      );
+    }
     const scopes = auth.scopes || [];
     if (!scopes.includes('suites:write')) {
       return NextResponse.json({ error: `Forbidden: scope required: suites:write, key has only: ${scopes.join(', ') || 'none'}` }, { status: 403 });
@@ -35,10 +43,13 @@ async function updateSuite(req: Request, id: string) {
     if (typeof body.name === 'string') patch.name = body.name;
     if (typeof body.description === 'string' || body.description === null) patch.description = body.description;
     if ('testPlanId' in body) patch.test_plan_id = typeof body.testPlanId === 'string' && body.testPlanId ? body.testPlanId : null;
-    const { data, error } = await supabase.from('test_suites').update(patch).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null).select('*').single();
+    const serviceSupabase = createServiceSupabaseClient();
+    if (!serviceSupabase) return NextResponse.json({ error: 'Server missing Supabase config' }, { status: 503 });
+    const { data, error } = await serviceSupabase.from('test_suites').update(patch).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null).select('*').single();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ testSuite: data });
   }
+  const supabase = await getSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -53,22 +64,32 @@ async function updateSuite(req: Request, id: string) {
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const includeDeleted = new URL(req.url).searchParams.get('include_deleted') === 'true';
-  const supabase = await getSupabase();
   const apiKeyHeader = req.headers.get('x-api-key') || req.headers.get('X-API-Key') || req.headers.get('authorization');
   if (apiKeyHeader) {
     const auth = await validateApiKey(req);
-    if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
+    if (!auth.valid) {
+      return NextResponse.json(
+        { error: auth.error || 'Invalid or revoked API key' },
+        {
+          status: auth.status,
+          headers: auth.retryAfter > 0 ? { 'Retry-After': String(auth.retryAfter) } : undefined,
+        },
+      );
+    }
     const scopes = auth.scopes || [];
     if (!scopes.includes('suites:read') && !scopes.includes('suites:write')) {
       return NextResponse.json({ error: 'Forbidden: scope required: suites:read' }, { status: 403 });
     }
-    const { data, error } = await supabase.from('test_suites').select('*').eq('id', id).eq('organization_id', auth.organization_id).single();
+    const serviceSupabase = createServiceSupabaseClient();
+    if (!serviceSupabase) return NextResponse.json({ error: 'Server missing Supabase config' }, { status: 503 });
+    const { data, error } = await serviceSupabase.from('test_suites').select('*').eq('id', id).eq('organization_id', auth.organization_id).single();
     if (error) return NextResponse.json({ error: error.message }, { status: 404 });
   if ((data as { deleted_at?: string | null } | null)?.deleted_at && !includeDeleted) return NextResponse.json({ error: 'Suite is in Trash.' }, { status: 404 });
-    const { data: links } = await supabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
+    const { data: links } = await serviceSupabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
     const cases = ((links ?? []).map((l: { test_cases: unknown }) => l.test_cases).filter(Boolean) as { case_key?: string | null }[]).sort((a, b) => String(a?.case_key ?? '').localeCompare(String(b?.case_key ?? ''), undefined, { numeric: true }));
     return NextResponse.json({ testSuite: data, testCases: cases });
   }
+  const supabase = await getSupabase();
   const { data, error } = await supabase.from('test_suites').select('*').eq('id', id).single();
   if (error) return NextResponse.json({ error: error.message }, { status: 404 });
   if ((data as { deleted_at?: string | null } | null)?.deleted_at && !includeDeleted) return NextResponse.json({ error: 'Suite is in Trash.' }, { status: 404 });
@@ -91,30 +112,42 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { id } = await params;
   const permanent = new URL(req.url).searchParams.get('permanent') === 'true';
   const now = new Date().toISOString();
-  const supabase = await getSupabase();
-  const { data: suiteRow } = await supabase.from('test_suites').select('id, name, organization_id').eq('id', id).maybeSingle();
   const apiKeyHeader = req.headers.get('x-api-key') || req.headers.get('X-API-Key') || req.headers.get('authorization');
   if (apiKeyHeader) {
     const auth = await validateApiKey(req);
-    if (!auth.valid) return NextResponse.json({ error: auth.error || 'Invalid or revoked API key' }, { status: 401 });
+    if (!auth.valid) {
+      return NextResponse.json(
+        { error: auth.error || 'Invalid or revoked API key' },
+        {
+          status: auth.status,
+          headers: auth.retryAfter > 0 ? { 'Retry-After': String(auth.retryAfter) } : undefined,
+        },
+      );
+    }
     const scopes = auth.scopes || [];
     const canDeleteSuite = scopes.includes('suites:write');
     if (!canDeleteSuite) {
       return NextResponse.json({ error: `Forbidden: scope required: suites:write, key has only: ${scopes.join(', ') || 'none'}` }, { status: 403 });
     }
+    const serviceSupabase = createServiceSupabaseClient();
+    if (!serviceSupabase) return NextResponse.json({ error: 'Server missing Supabase config' }, { status: 503 });
+    const { data: suiteRow } = await serviceSupabase.from('test_suites').select('id, name, organization_id').eq('id', id).eq('organization_id', auth.organization_id).maybeSingle();
+    if (!suiteRow) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
     if (permanent) {
-      const { error } = await supabase.from('test_suites').delete().eq('id', id).eq('organization_id', auth.organization_id);
+      const { error } = await serviceSupabase.from('test_suites').delete().eq('id', id).eq('organization_id', auth.organization_id);
       if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-      await logAudit(supabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? auth.organization_id, userId: null, userEmail: 'api-key', action: 'test_suite.delete_forever', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: true } });
+      await logAudit(serviceSupabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? auth.organization_id, userId: null, userEmail: 'api-key', action: 'test_suite.delete_forever', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: true } });
       return NextResponse.json({ deleted: true, permanent: true });
     }
-    const { error } = await supabase.from('test_suites').update({ deleted_at: now, updated_at: now }).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null);
+    const { error } = await serviceSupabase.from('test_suites').update({ deleted_at: now, updated_at: now }).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    await logAudit(supabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? auth.organization_id, userId: null, userEmail: 'api-key', action: 'test_suite.move_to_trash', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: false } });
+    await logAudit(serviceSupabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? auth.organization_id, userId: null, userEmail: 'api-key', action: 'test_suite.move_to_trash', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: false } });
     return NextResponse.json({ deleted: true, trashed: true });
   }
+  const supabase = await getSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+  const { data: suiteRow } = await supabase.from('test_suites').select('id, name, organization_id').eq('id', id).maybeSingle();
   if (permanent) {
     const { error } = await supabase.from('test_suites').delete().eq('id', id);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
