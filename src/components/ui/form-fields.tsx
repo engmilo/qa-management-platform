@@ -40,7 +40,7 @@ export function FormSelect({
   const { tx } = useTranslation();
   const [open, setOpen] = useState(false);
   const [dropUp, setDropUp] = useState(false);
-  const [menuMaxH, setMenuMaxH] = useState(240);
+  const [menuMaxH, setMenuMaxH] = useState(400);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     function onClick(e: MouseEvent) {
@@ -56,11 +56,11 @@ export function FormSelect({
       const rect = ref.current.getBoundingClientRect();
       const viewportH = window.visualViewport?.height ?? window.innerHeight;
       const itemCount = options.length + (placeholder !== undefined ? 1 : 0);
-      const menuH = Math.min(240, itemCount * 38 + 12);
+      const menuH = Math.min(400, itemCount * 38 + 12);
       const spaceBelow = viewportH - rect.bottom;
       const up = spaceBelow < menuH + 8 && rect.top > spaceBelow;
       setDropUp(up);
-      setMenuMaxH(Math.max(120, Math.min(240, (up ? rect.top : spaceBelow) - 8)));
+      setMenuMaxH(Math.max(120, Math.min(400, (up ? rect.top : spaceBelow) - 8)));
     }
     setOpen((v) => !v);
   };

@@ -1646,7 +1646,7 @@ html.dark .qmp-app {
 
 /* iPhone: stop Safari auto-zoom */
 @media (max-width: 767px) {
-  input, textarea { font-size:16px !important; }
+  input, textarea { font-size:0.8125rem !important; }
   html { -webkit-text-size-adjust:100%; }
   html, body { overflow-x:clip; max-width:100%; }
 }
