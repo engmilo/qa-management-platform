@@ -1726,3 +1726,26 @@ html.dark .qmp-app {
     line-height: 1.25 !important;
   }
 }
+
+
+/* qmp-menu-fit-v2: all dropdown items visible on mobile */
+@media (max-width: 767px) {
+  .qmp-app div.absolute:has(> button),
+  .qmp-app div.fixed:has(> button),
+  .qmp-app div.absolute:has(> [role="option"]),
+  .qmp-app [role="listbox"],
+  .qmp-app [role="menu"] {
+    max-height: min(420px, 78dvh) !important;
+  }
+  .qmp-app div.absolute:has(> button) > button,
+  .qmp-app div.fixed:has(> button) > button,
+  .qmp-app div.absolute:has(> [role="option"]) > [role="option"],
+  .qmp-app [role="listbox"] button,
+  .qmp-app [role="menu"] button {
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+    line-height: 1.25 !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+}
