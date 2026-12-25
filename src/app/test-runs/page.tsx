@@ -92,14 +92,14 @@ export default function TestRunsPage() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={tx('Search run...')}
                   aria-label={tx('Search runs')}
-                  className="w-full h-11 sm:h-9 px-3 text-base sm:text-[0.8125rem]"
+                  className="w-full h-11 sm:h-9 px-3 text-[0.8125rem]"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label={tx('Filter by status')}
-                className="w-full sm:w-auto h-11 sm:h-9 px-3 text-base sm:text-[0.8125rem] sm:ml-auto"
+                className="w-full sm:w-auto h-11 sm:h-9 px-3 text-[0.8125rem] sm:ml-auto"
               >
                 <option value="">{tx('All Status')}</option>
                 <option value="completed">{tx('Completed')}</option>

@@ -112,9 +112,9 @@ export default function ProjectsPage() {
             <div className="qmp-card p-3 flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center mt-4">
               <div className="relative flex-1 min-w-0 w-full sm:min-w-[13.75rem] sm:max-w-md">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--app-muted)] pointer-events-none" />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search projects...')} aria-label={tx('Search projects')} className="w-full h-11 sm:h-9 pl-9 pr-3 text-base sm:text-[0.8125rem] text-[var(--app-text)] placeholder:text-[var(--app-muted)]" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search projects...')} aria-label={tx('Search projects')} className="w-full h-11 sm:h-9 pl-9 pr-3 text-[0.8125rem] text-[var(--app-text)] placeholder:text-[var(--app-muted)]" />
               </div>
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-auto h-11 sm:h-9 px-3 text-base sm:text-[0.8125rem] sm:ml-auto">
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-auto h-11 sm:h-9 px-3 text-[0.8125rem] sm:ml-auto">
                 <option value="">{tx('All Status')}</option>
                 <option value="Active">{tx('Active')}</option>
                 <option value="Archived">{tx('Archived')}</option>

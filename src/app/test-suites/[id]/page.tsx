@@ -172,7 +172,7 @@ export default function TestSuiteDetailPage({ params }: { params: { id: string }
               </div>
               <div className="mt-3 space-y-2">
                 {cases.map((c: TestCase) => (
-                  <div key={c.id} className="flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2">
+                  <div key={c.id} className="flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2 text-sm">
                     <Link href={`/test-cases/${c.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline flex-1 min-w-0 truncate">{c.case_key ?? c.code} - {c.title}</Link>
                     <button onClick={() => { setCaseToRemove(c); setShowRemove(true); }} className={removeSolidBtn}>{tx('Remove')}</button>
                   </div>

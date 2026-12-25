@@ -57,7 +57,7 @@ function RoleDropdown({ value, options, onChange, buttonClassName = '', preferUp
           {options.map((o) => (
             <button key={o.value} type="button" role="option" aria-selected={o.value === value}
               onClick={() => { setOpen(false); if (o.value !== value) onChange(o.value); }}
-              className={'flex w-full items-center px-3 py-2 text-left text-xs font-normal whitespace-nowrap hover:bg-slate-100 dark:hover:bg-slate-700 ' + (o.value === value ? 'text-[#276fbf] dark:text-[#8ea2ff]' : 'text-slate-900 dark:text-white')}>
+              className={'flex w-full items-center px-3 py-2 text-left font-normal whitespace-nowrap hover:bg-slate-100 dark:hover:bg-slate-700 text-sm' + (o.value === value ? 'text-[#276fbf] dark:text-[#8ea2ff]' : 'text-slate-900 dark:text-white')}>
               {o.label}
             </button>
           ))}

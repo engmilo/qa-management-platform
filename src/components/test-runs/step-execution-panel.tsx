@@ -123,7 +123,7 @@ export function StepExecutionPanel({ executionId, onChanged }: { executionId: st
 
   return (
     <div className="border-t border-[var(--app-border)] bg-[var(--app-surface)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[var(--app-surface-2)] border-b border-[var(--app-border)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[var(--app-surface-2)] border-b border-[var(--app-border)] text-sm">
         <p className="text-xs font-medium text-[var(--app-text)]">
           {tx('Steps')} — {b.passed} {tx('passed')} • {b.failed} {tx('failed')} • {b.blocked} {tx('blocked')} • {b.retest} {tx('retest')} • {b.notRun} {tx('not run')} — {steps.length} {tx('total')}
         </p>

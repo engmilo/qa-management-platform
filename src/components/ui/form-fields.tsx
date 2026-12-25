@@ -40,6 +40,7 @@ export function FormSelect({
   const { tx } = useTranslation();
   const [open, setOpen] = useState(false);
   const [dropUp, setDropUp] = useState(false);
+  const [menuMaxH, setMenuMaxH] = useState(240);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     function onClick(e: MouseEvent) {
@@ -50,15 +51,28 @@ export function FormSelect({
   }, []);
   const selected = options.find((o) => o.value === value);
   const display = tx(selected ? selected.label : (placeholder ?? 'Select'));
+  const toggle = () => {
+    if (!open && ref.current) {
+      const rect = ref.current.getBoundingClientRect();
+      const viewportH = window.visualViewport?.height ?? window.innerHeight;
+      const itemCount = options.length + (placeholder !== undefined ? 1 : 0);
+      const menuH = Math.min(240, itemCount * 38 + 12);
+      const spaceBelow = viewportH - rect.bottom;
+      const up = spaceBelow < menuH + 8 && rect.top > spaceBelow;
+      setDropUp(up);
+      setMenuMaxH(Math.max(120, Math.min(240, (up ? rect.top : spaceBelow) - 8)));
+    }
+    setOpen((v) => !v);
+  };
   return (
     <FormField label={label}>
       <div ref={ref} className="relative">
-        <button type="button" onClick={() => { setDropUp(false); setOpen((v) => !v); }} className={`${inputCls} flex items-center justify-between text-left pr-10 cursor-pointer`}>
+        <button type="button" onClick={toggle} className={`${inputCls} flex items-center justify-between text-left pr-10 cursor-pointer`}>
           <span className="truncate max-sm:min-w-0" title={display}>{display}</span>
           <ChevronDown className="w-4 h-4 text-[var(--app-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </button>
         {open && (
-          <ul className={`qmp-menu absolute z-50 left-0 right-0 ${dropUp ? 'bottom-full mb-1' : 'top-full mt-1'} max-h-60 overflow-y-auto p-1`}>
+          <ul style={{ maxHeight: menuMaxH }} className={`qmp-menu absolute z-50 left-0 right-0 ${dropUp ? 'bottom-full mb-1' : 'top-full mt-1'} overflow-y-auto p-1`}>
             {placeholder !== undefined && (
               <li onClick={() => { onChange(''); setOpen(false); }} className="px-2.5 py-2 text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-muted)] hover:bg-[var(--app-hover)]">{tx(placeholder)}</li>
             )}
