@@ -1578,12 +1578,12 @@ html.dark .qmp-app {
       min-width: min(anchor-size(width), calc(100vw - 2rem));
       max-width: min(24rem, calc(100vw - 2rem));
       height: fit-content;
-      max-height: min(16rem, calc(100dvh - 2rem));
+      max-height: min(22rem, calc(100dvh - 2rem));
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior: contain;
       position-area: block-end span-inline-start;
-      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
       margin-block: 0.25rem;
       padding: 0.25rem;
       border: 1px solid var(--app-border-strong);
@@ -1593,7 +1593,7 @@ html.dark .qmp-app {
     }
     .qmp-app select option {
       font-size: 13px; line-height: 1.35;
-      padding: 0.5rem 0.625rem; border-radius: 0.5rem;
+      padding: 0.375rem 0.625rem; border-radius: 0.5rem;
       white-space: normal;
       overflow-wrap: anywhere;
       word-break: break-word;
