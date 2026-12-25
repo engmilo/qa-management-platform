@@ -258,3 +258,9 @@ html, body {
 @media (max-width: 767px) {
   select.badge-select { font-size: 0.71875rem !important; }
 }
+
+/* Compact filter selects: keep intended 12px on mobile,
+   exempt from the 16px form-control rule above */
+@media (max-width: 767px) {
+  select.compact-select { font-size: 0.75rem !important; }
+}
