@@ -1764,3 +1764,16 @@ html.dark .qmp-app {
     min-height: 0 !important;
   }
 }
+
+/* qmp-menu-fit-v4: long menus as fixed panel above Safari toolbar */
+@media (max-width: 767px) {
+  .qmp-app div.relative > ul.qmp-menu.absolute:has(> li:nth-child(7)) {
+    position: fixed !important;
+    left: 1rem !important;
+    right: 1rem !important;
+    top: auto !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 4.5rem) !important;
+    max-height: 70dvh !important;
+    z-index: 9999 !important;
+  }
+}
