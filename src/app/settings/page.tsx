@@ -282,7 +282,7 @@ export default function SettingsPage() {
 
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 mb-4 flex items-center gap-6">
               <span className="text-xs font-normal text-slate-900 dark:text-white whitespace-nowrap">{tx('ACTIVE ORGANIZATION:')}</span>
-              <select value={activeOrg} onChange={(e) => setActiveOrg(e.target.value)} className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal w-full max-w-md">
+              <select value={activeOrg} onChange={(e) => setActiveOrg(e.target.value)} className="compact-select border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal w-full max-w-md">
                 <option value={activeOrg} className="text-xs font-normal">{activeOrg || tx('Select organization')}</option>
               </select>
             </div>
