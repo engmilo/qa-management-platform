@@ -135,7 +135,7 @@ export default function ReportsPage() {
               </div>
             </div>
               </div>
-              <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="text-xs font-normal bg-white dark:bg-[#182232] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5">
+              <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="compact-select text-xs font-normal bg-white dark:bg-[#182232] border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5">
                 <option value="">{tx('All Projects')}</option>
                 {projects.map((p: Row) => (<option key={String(p.id)} value={String(p.id)}>{String(p.name ?? p.title ?? "")}</option>))}
               </select>
