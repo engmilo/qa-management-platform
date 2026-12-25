@@ -217,7 +217,7 @@ export default function TestRunDetailPage() {
               <select
                 value={execStatusFilter}
                 onChange={(e) => setExecStatusFilter(e.target.value)}
-                className="h-9 bg-slate-100 dark:bg-[#0B1220] border border-[#e2e8f0] dark:border-[#1E293B] rounded-lg px-3 text-[0.8125rem] font-normal text-slate-700 dark:text-slate-200 focus:outline-none w-full sm:w-auto"
+                className="compact-select h-9 bg-slate-100 dark:bg-[#0B1220] border border-[#e2e8f0] dark:border-[#1E293B] rounded-lg px-3 text-[0.8125rem] font-normal text-slate-700 dark:text-slate-200 focus:outline-none w-full sm:w-auto"
               >
                 <option value="">{tx('All Results (')}{execs.length})</option>
                 <option value="passed">{tx('Passed (')}{passed})</option>
@@ -259,7 +259,7 @@ export default function TestRunDetailPage() {
                                         <p className="font-normal sm:col-start-1 sm:row-start-1"><span className="text-slate-500">{tx('Step')} {s.step_number}:</span> {s.action}</p>
                                       <p className="font-normal sm:col-span-2 sm:row-start-2"><span className="text-slate-500">{tx('Expected:')}</span> {s.expected_result}</p>
                                       <AutoGrowTextarea disabled={isCompleted} value={s.actual_result} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], actual_result: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} placeholder={tx(tx(tx('Actual result...')))} rows={1} style={{ overflow: 'hidden', resize: 'none' }} className="w-full text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[2.5rem] sm:col-span-2 sm:row-start-3" />
-                                      <select disabled={isCompleted} value={s.status === 'not_run' || s.status === tx(tx('Not Run')) ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[2.5rem] h-10 w-full min-w-[8.75rem] sm:w-auto sm:col-start-2 sm:row-start-1 sm:justify-self-end">
+                                      <select disabled={isCompleted} value={s.status === 'not_run' || s.status === tx(tx('Not Run')) ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="compact-select text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[2.5rem] h-10 w-full min-w-[8.75rem] sm:w-auto sm:col-start-2 sm:row-start-1 sm:justify-self-end">
                                           <option value="not_run">{tx('Not Run')}</option><option value="passed">{tx('Passed')}</option><option value="failed">{tx('Failed')}</option><option value="blocked">{tx('Blocked')}</option><option value="retest">{tx('Retest')}</option>
                                         </select>
                                     </div>

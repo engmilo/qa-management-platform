@@ -1532,6 +1532,8 @@ html.dark .qmp-app {
   /* Badge selects match StatusBadge size, exempt from table select 1rem rule above */
   .qmp-app table select.badge-select,
   .qmp-app table select.badge-select selectedcontent { font-size: 0.71875rem !important; line-height: 1.55; min-height: 0; }
+  /* Compact selects inside tables keep 12px, exempt from table select 1rem rule above */
+  .qmp-app table select.compact-select { font-size: 0.75rem !important; }
   .qmp-app .qmp-menu { max-width: calc(100vw - 2rem); overflow-x: hidden; }
   .qmp-app form .qmp-menu li { overflow-wrap: anywhere; }
   @supports (appearance: base-select) {
