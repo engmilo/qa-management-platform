@@ -1686,3 +1686,22 @@ html.dark .qmp-app {
     display: none;
   }
 }
+
+/* qmp-dropdown-font-safety: trigger and menu text identical on mobile */
+@media (max-width: 767px) {
+  .qmp-app select,
+  .qmp-app [role="option"],
+  .qmp-app [role="menuitem"],
+  .qmp-app .relative > button,
+  .qmp-app .relative > button *,
+  .qmp-app .relative > [role="button"],
+  .qmp-app .relative > [role="button"] *,
+  .qmp-app .relative > div.absolute button,
+  .qmp-app .relative > div.absolute button *,
+  .qmp-app .relative > ul.absolute li,
+  .qmp-app .relative > ul.absolute button,
+  .qmp-app div.relative:has(> div.absolute) button,
+  .qmp-app div.relative:has(> div.absolute) button * {
+    font-size: 0.8125rem !important;
+  }
+}
