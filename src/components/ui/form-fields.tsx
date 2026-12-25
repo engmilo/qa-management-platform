@@ -58,7 +58,7 @@ export function FormSelect({
       const itemCount = options.length + (placeholder !== undefined ? 1 : 0);
       const menuH = Math.min(420, itemCount * 48 + 12);
       const spaceBelow = viewportH - rect.bottom;
-      const up = spaceBelow < menuH + 8 && rect.top > spaceBelow;
+      const up = (itemCount > 6 && rect.top > 320) || (spaceBelow < menuH + 8 && rect.top > spaceBelow);
       setDropUp(up);
       setMenuMaxH(Math.max(120, Math.min(420, (up ? rect.top : spaceBelow) - 8)));
     }
