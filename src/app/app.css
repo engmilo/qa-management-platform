@@ -1577,7 +1577,7 @@ html.dark .qmp-app {
       width: max-content;
       min-width: min(anchor-size(width), calc(100vw - 2rem));
       max-width: min(24rem, calc(100vw - 2rem));
-      height: fit-content;
+      align-self: start;
       max-height: min(22rem, calc(100dvh - 2rem));
       overflow-y: auto;
       overflow-x: hidden;
