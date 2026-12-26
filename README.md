@@ -123,9 +123,9 @@ Built end to end as a production-deployed portfolio project.
 ```
 Browser
   └─ Next.js App Router (React + Tailwind)
-       ├─ Pages: /, /auth/login, /auth/signup, /auth/forgot-password, /auth/reset-password, /dashboard, /projects, /requirements, /test-plans, ...
-       ├─ Components: Sidebar, Header, form-fields, ConfirmDialog
-       └─ API Routes: /api/projects, /api/requirements, /api/test-cases, ...
+       ├─ Pages: /, /login, /auth/*, /privacy, /terms, /dashboard, /projects, /requirements, /test-plans, /audit-log, /settings/api-keys, ...
+       ├─ Components: landing, auth, Sidebar, Header, form-fields, ConfirmDialog
+       └─ API Routes: /api/auth/demo-login, /api/projects, /api/requirements, /api/test-cases, /api/comments, /api/health, /api/audit-logs, /api/api-keys, ...
             └─ Supabase Route Client (Auth + RLS)
                  └─ PostgreSQL (Supabase)
 ```
@@ -133,7 +133,7 @@ Browser
 **Request flow (example: Create Test Case)**
 
 1. User fills `src/app/test-cases/new/page.tsx` → `POST /api/test-cases`
-2. Route handler checks `supabase.auth.getUser()` → `401` if missing.
+2. Route handler checks `supabase.auth.getUser()` → `401` if missing, then checks organization membership and role. Viewer/demo write requests are rejected on the server.
 3. Handler inserts into `test_cases` + `test_case_requirements` join rows.
 4. Page redirects to `/test-cases` list, which re-fetches with `cache: 'no-store'`.
 
@@ -142,10 +142,13 @@ Browser
 - Every user belongs to an `organization` via `organization_members` (`super_admin`, `org_admin`, `qa_manager`, `qa_engineer`, `developer`, `viewer`).
 - Most tables carry `organization_id` / `project_id`.
 - RLS + API filtering by `organization_id` / `project_id` keeps projects isolated.
+- The public demo uses a dedicated seeded Demo Workspace and a `viewer` membership, so demo data stays separate from owner workspaces.
+- Viewer read-only behaviour is enforced in both the UI and write API routes; hiding buttons is not the security boundary.
 
 **No separate backend**
 
 - All business logic lives in Route Handlers + client pages. There is no Express / FastAPI / separate server.
+- External services are limited to hosted database/auth, error monitoring, email delivery, and the AI provider used by the assistant.
 
 ---
 
@@ -153,13 +156,13 @@ Browser
 
 **Route:** `/` — `src/app/(marketing)/page.tsx` (route group with its own `layout.tsx` that loads the landing-only fonts Inter + Plus Jakarta Sans; all styles live in `src/app/(marketing)/landing.css` under the `.qmp` prefix).
 
-**What it does:** Public entry page for QMP. A calm, mostly flat dark page that tells a first-time visitor what QMP does and how to get started. It has a full EN / FI translation and is intentionally self-contained: no auth logic, API calls, or app state are touched, and the rest of the app keeps its own typography and design tokens.
+**What it does:** Public entry page for QMP. A calm, mostly flat dark page that tells a first-time visitor what QMP does and how to get started. It has a full EN / FI translation and is intentionally self-contained apart from the View live demo action, which starts the read-only demo session, and the rest of the app keeps its own typography and design tokens.
 
 **Page structure (components in `src/components/landing/`):**
 
 - `LandingPage.tsx` — thin client shell: wires `useTranslation()` and composes the skip link, nav, `<main>` (Hero, Features, HowItWorks) and footer.
 - `LandingNav.tsx` — sticky flat bar with the brand (`BrandMark.tsx`), two section links (`Features` → `#features`, `How it works` → `#how-it-works`), `LanguageSelectorLanding` (cookie `qa_locale` + reload, same behaviour as before), `Sign in` → `/login`, `Sign up` → `/auth/signup`. No hamburger: below 880px the section links hide, the brand tagline hides below 700px, and below 560px the sign-in link hides and the language toggle becomes icon-only, so the bar always fits down to 320px.
-- `Hero.tsx` — "Simple QA management for small teams" headline, one plain description, primary `Create an account` → `/auth/signup`, quiet secondary `See how it works` → `#how-it-works`, and a single static product preview (one test run with five rows and Passed / Failed / Blocked / Not run pills). The preview is decorative `aria-hidden` markup; there are no tabs or autoplay.
+- `Hero.tsx` — "Simple QA management for small teams" headline, one plain description, `View live demo` for the seeded read-only workspace, `Create an account` → `/auth/signup`, and quiet secondary `See how it works` → `#how-it-works`, and a single static product preview (one test run with five rows and Passed / Failed / Blocked / Not run pills). The preview is decorative `aria-hidden` markup; there are no tabs or autoplay.
 - `Features.tsx` — "What you can do": four plain items (Test cases, Test runs, Defects, Reports), each a plain Lucide icon + title + one sentence. No cards, tags or buttons.
 - `HowItWorks.tsx` — "How it works": three numbered steps (create an account, set up your organization, add tests and start a run) followed by a closing `Create an account` CTA and an `Already have an account? Sign in` link.
 - `LandingFooter.tsx` — brand, section links, `Sign in` and the copyright line (`landing.footer.rights`).
@@ -167,7 +170,7 @@ Browser
 
 **Rules (enforced):**
 
-- **Preserve behaviour:** nav keeps `Sign in` (`/login`) and `Sign up` (`/auth/signup`); sign-out still goes to `/` (landing). Keep `landing.nav.brandTag`, `landing.nav.switchLanguage` and `landing.footer.rights` — the auth pages and `LanguageSelectorLanding` reuse them — and keep the `.qmp .qmp-lang` rules in `landing.css`, since `LanguageSelectorLanding` only looks right on the landing page because of them.
+- **Preserve behaviour:** nav keeps `Sign in` (`/login`) and `Sign up` (`/auth/signup`); sign-out still goes to `/` (landing); `View live demo` must keep starting the seeded viewer session without exposing demo credentials. Keep `landing.nav.brandTag`, `landing.nav.switchLanguage` and `landing.footer.rights` — the auth pages and `LanguageSelectorLanding` reuse them — and keep the `.qmp .qmp-lang` rules in `landing.css`, since `LanguageSelectorLanding` only looks right on the landing page because of them.
 - **Copy:** plain, human, everyday wording; only real platform capabilities; no hype or generic SaaS phrasing ("revolutionize", "unlock the power", "seamlessly streamline", "the ultimate solution"). Every string has an English and Finnish entry under `landing.*` in `src/messages/en.json` / `fi.json`, with matching keys.
 - **Less is more:** three sections only — hero + static preview, what you can do, how it works. Do not add more cards, tabs, tours, floating chips, scroll reveals or background animation.
 - **Motion:** colour transitions on hover only; all transitions disabled under `prefers-reduced-motion`. No scroll-triggered reveals — content is always visible without JavaScript.
