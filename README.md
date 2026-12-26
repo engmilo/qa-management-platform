@@ -420,32 +420,64 @@ Core tables (PostgreSQL via Supabase). Field names use `snake_case` in DB, `came
 
 ## API Routes
 
-All under `src/app/api/`. All return JSON, `Cache-Control: no-store` for fresh data.
+Route handlers live in `src/app/api`. Methods are taken from each `route.ts` export. Demo/viewer sessions are read-only, and write handlers enforce that restriction on the server.
 
 | Route | Methods | Purpose |
 | --- | --- | --- |
-| `/api/projects` | `GET`, `POST` | List / create projects |
-| `/api/projects/[id]` | `GET`, `PATCH`, `DELETE` | Project detail, update, delete |
-| `/api/milestones` | `GET`, `POST` | List / create milestones |
-| `/api/milestones/[id]` | `GET`, `PATCH`, `DELETE` | Milestone detail / update / delete |
-| `/api/requirements` | `GET`, `POST` | List / create requirements |
-| `/api/requirements/[id]` | `GET`, `PATCH`, `DELETE` | Requirement detail / update / delete |
-| `/api/test-plans` | `GET`, `POST` | List / create test plans |
-| `/api/test-plans/[id]` | `GET`, `PATCH`, `DELETE` | Test plan detail / update / delete |
-| `/api/test-suites` | `GET`, `POST` | List / create suites |
-| `/api/test-suites/[id]` | `GET`, `PATCH`, `DELETE` | Suite detail / update / delete |
-| `/api/test-suites/[id]/cases` | `GET`, `POST`, `DELETE` | List cases in suite, add case (`{ testCaseId }`), remove case (`?testCaseId=`) |
-| `/api/test-cases` | `GET`, `POST` | List / create test cases (also writes join rows) |
-| `/api/test-cases/[id]` | `GET`, `PATCH`, `DELETE` | Test case detail / update / delete |
-| `/api/test-runs` | `GET`, `POST` | List / create runs |
-| `/api/test-runs/[id]` | `GET`, `PATCH`, `DELETE` | Run detail / update / delete |
-| `/api/test-runs/[id]/results` | `GET`, `POST` / `PATCH` | Results inside a run |
-| `/api/defects` | `GET`, `POST` | List / create defects |
-| `/api/defects/[id]` | `GET`, `PATCH`, `DELETE` | Defect detail / update / delete |
-| `/api/traceability` | `GET` | **Source of truth for Coverage** — returns `{ rows, covered, total, coveragePct }`, each row with `projectId`, `testCases`, `coverage` |
-| `/api/reports` | `GET` | Summary counts (legacy — Reports page now prefers Traceability for Coverage) |
+| `/api/ai-assistant/generate-test-cases` | `POST` | Generate draft test cases with AI |
+| `/api/ai-assistant` | `POST` | AI assistant requests |
+| `/api/api-keys/[id]/rotate` | `POST` | Rotate one API key |
+| `/api/api-keys/[id]` | `DELETE` | Manage one API key |
+| `/api/api-keys` | `GET`, `POST` | List and create API keys |
+| `/api/audit-logs` | `GET` | List audit log entries |
+| `/api/auth/2fa/disable` | `DELETE` | Disable two-factor authentication |
+| `/api/auth/2fa/login-verify` | `POST` | Verify a two-factor login code |
+| `/api/auth/2fa/setup` | `POST` | Start two-factor authentication setup |
+| `/api/auth/2fa/status` | `GET` | Check two-factor authentication status |
+| `/api/auth/2fa/verify` | `POST` | Verify two-factor authentication setup |
+| `/api/auth/demo-login` | `POST` | Start the read-only demo session |
+| `/api/comments` | `GET`, `POST`, `DELETE` | List and create comments |
 | `/api/dashboard` | `GET` | Dashboard aggregates |
-| `/api/ai/generate` | `POST` | AI Assistant — generate test cases from a requirement / prompt |
+| `/api/defects/[id]/restore` | `POST` | Restore a soft-deleted defect |
+| `/api/defects/[id]` | `GET`, `PATCH`, `DELETE` | Defect detail, update, and delete |
+| `/api/defects` | `GET`, `POST` | List and create defects |
+| `/api/health` | `GET` | Health check |
+| `/api/milestones/[id]/restore` | `POST` | Restore a soft-deleted milestone |
+| `/api/milestones/[id]` | `GET`, `POST`, `PATCH`, `DELETE` | Milestone detail, update, and delete |
+| `/api/milestones` | `GET`, `POST` | List and create milestones |
+| `/api/organizations/[id]` | `GET`, `POST`, `PATCH`, `DELETE` | Manage one organization |
+| `/api/organizations/members` | `GET`, `POST`, `PATCH` | Organization members |
+| `/api/organizations` | `GET`, `POST` | List and create organizations |
+| `/api/projects/[id]/restore` | `POST` | Restore a soft-deleted project |
+| `/api/projects/[id]` | `GET`, `POST`, `PATCH`, `DELETE` | Project detail, update, and delete |
+| `/api/projects` | `GET`, `POST` | List and create projects |
+| `/api/releases/[id]/restore` | `POST` | Restore a soft-deleted release |
+| `/api/releases/[id]` | `GET`, `POST`, `PATCH`, `DELETE` | Release detail, update, and delete |
+| `/api/releases` | `GET`, `POST` | List and create releases |
+| `/api/reports` | `GET` | Report summary counts |
+| `/api/requirements/[id]/restore` | `POST` | Restore a soft-deleted requirement |
+| `/api/requirements/[id]` | `GET`, `PATCH`, `DELETE` | Requirement detail, update, and delete |
+| `/api/requirements` | `GET`, `POST` | List and create requirements |
+| `/api/test-cases/[id]/restore` | `POST` | Restore a soft-deleted test case |
+| `/api/test-cases/[id]` | `GET`, `PATCH`, `DELETE` | Test case detail, update, and delete |
+| `/api/test-cases/export` | `GET` | Export test cases |
+| `/api/test-cases/import` | `POST` | Import test cases |
+| `/api/test-cases` | `GET`, `POST` | List and create test cases |
+| `/api/test-executions/[id]` | `PATCH` | Manage one test execution |
+| `/api/test-executions/[id]/steps` | `GET`, `PATCH` | Test execution step results |
+| `/api/test-plans/[id]/restore` | `POST` | Restore a soft-deleted test plan |
+| `/api/test-plans/[id]` | `GET`, `PUT`, `PATCH`, `DELETE` | Test plan detail, update, and delete |
+| `/api/test-plans` | `GET`, `POST` | List and create test plans |
+| `/api/test-runs/[id]/executions` | `GET` | Executions within a test run |
+| `/api/test-runs/[id]/restore` | `POST` | Restore a soft-deleted test run |
+| `/api/test-runs/[id]` | `GET`, `PATCH`, `DELETE` | Test run detail, update, and delete |
+| `/api/test-runs` | `GET`, `POST` | List and create test runs |
+| `/api/test-suites/[id]/cases` | `GET`, `POST`, `DELETE` | List, add, and remove cases in a suite |
+| `/api/test-suites/[id]/restore` | `POST` | Restore a soft-deleted test suite |
+| `/api/test-suites/[id]` | `GET`, `PUT`, `PATCH`, `DELETE` | Test suite detail, update, and delete |
+| `/api/test-suites` | `GET`, `POST` | List and create test suites |
+| `/api/traceability` | `GET` | Coverage source of truth for requirements and linked cases |
+| `/api/validate-key` | `GET` | Validate an API key |
 
 **Common query patterns**
 
@@ -783,7 +815,7 @@ Coverage % = round(covered / total * 100)
 **Features:**
 
 - Input: Select a requirement (or paste a description / acceptance criteria) + optional project / count.
-- **Generate** button → `POST /api/ai/generate` → returns draft test cases (Title, Steps, Expected Results).
+- **Generate** button → `POST /api/ai-assistant/generate-test-cases` → returns draft test cases (Title, Steps, Expected Results).
 - Review drafts in a table / list, edit inline, then **Add to Test Cases** / **Save as Draft**.
 - History: Previous generations for the same requirement.
 - Safety: AI output is always a draft — user must review and save. No auto-creation without confirmation.
@@ -1001,18 +1033,37 @@ src/
     traceability/page.tsx
     reports/page.tsx
     ai-assistant/page.tsx
-    settings/page.tsx
+    settings/
+      page.tsx
+      api-keys/page.tsx
+    audit-log/page.tsx
+    privacy/page.tsx
+    terms/page.tsx
+    icon.svg
+    opengraph-image.png
+    twitter-image.png
     api/
-      projects/...
-      requirements/...
-      test-cases/...
-      test-suites/[id]/cases/route.ts
-      test-runs/...
-      defects/...
-      traceability/route.ts
-      reports/route.ts
+      ai-assistant/...
+      api-keys/...
+      audit-logs/route.ts
+      auth/  ← demo-login and 2fa route handlers
+      comments/route.ts
       dashboard/route.ts
-      ai/generate/route.ts
+      defects/...  ← includes [id]/restore
+      health/route.ts
+      milestones/...  ← includes [id]/restore
+      organizations/...
+      projects/...  ← includes [id]/restore
+      releases/...  ← includes [id]/restore
+      reports/route.ts
+      requirements/...  ← includes [id]/restore
+      test-cases/...  ← includes import, export, and [id]/restore
+      test-executions/...
+      test-plans/...  ← includes [id]/restore
+      test-runs/...  ← includes [id]/executions and [id]/restore
+      test-suites/...  ← includes [id]/cases and [id]/restore
+      traceability/route.ts
+      validate-key/route.ts
   components/
     auth/
       AuthShell.tsx  ← shared backdrop, top bar, card slot, AuthMissing, AuthSuccess
@@ -1033,6 +1084,8 @@ src/
       route-client.ts
       browser-client.ts
     supabase.ts
+docs/screenshots/  ← README screenshots
+scripts/  ← screenshot and social-preview capture scripts
 ```
 
 ---
