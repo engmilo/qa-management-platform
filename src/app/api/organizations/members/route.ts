@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
 
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const role = typeof body.role === 'string' ? body.role : 'qa_engineer';
-  const allowed = ['super_admin', 'org_admin', 'qa_manager', 'qa_engineer', 'developer', 'viewer'];
+  const allowed = ['org_admin', 'qa_manager', 'qa_engineer', 'developer', 'viewer'];
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 });
   }
@@ -136,17 +136,23 @@ export async function POST(request: NextRequest) {
 
   // Lookup target in profiles
   let target: { id: string; email: string | null; full_name: string | null } | null = null;
+  const escapedEmail = email.replace(/[%_\\]/g, '\\$&');
   const { data: profile } = await admin
     .from('profiles')
     .select('id, email, full_name')
-    .ilike('email', email)
+    .ilike('email', escapedEmail)
     .maybeSingle();
   if (profile) target = profile as { id: string; email: string | null; full_name: string | null };
 
   // Fallback: exists in Auth but no profiles row yet (like your first Mailo Add user) -> bootstrap profiles
   if (!target) {
-    const { data: listed } = await admin.auth.admin.listUsers({ page: 1, perPage: 100 });
-    const authUser = (listed?.users ?? []).find((u) => (u.email?.toLowerCase() || '').toLowerCase() === email.toLowerCase());
+    let authUser;
+    for (let page = 1; page <= 50; page++) {
+      const { data: listed } = await admin.auth.admin.listUsers({ page, perPage: 100 });
+      const users = listed?.users ?? [];
+      authUser = users.find((u) => (u.email?.toLowerCase() || '') === email);
+      if (authUser || users.length < 100) break;
+    }
     if (authUser) {
       const fullName = String(authUser.user_metadata?.full_name || authUser.user_metadata?.display_name || authUser.user_metadata?.name || email.split('@')[0] || 'Member').trim();
       await admin.from('profiles').upsert({ id: authUser.id, email: authUser.email ?? null, full_name: fullName }, { onConflict: 'id' });
@@ -187,7 +193,7 @@ export async function PATCH(request: NextRequest) {
   const userId = typeof body.user_id === 'string' ? body.user_id : '';
   const role = typeof body.role === 'string' ? body.role : '';
   const organizationId = typeof body.organization_id === 'string' ? body.organization_id : '';
-  const allowed = ['super_admin', 'org_admin', 'qa_manager', 'qa_engineer', 'developer', 'viewer'];
+  const allowed = ['org_admin', 'qa_manager', 'qa_engineer', 'developer', 'viewer'];
   if (!userId || !organizationId || !allowed.includes(role)) {
     return NextResponse.json({ error: 'Invalid user, organization, or role.' }, { status: 400 });
   }
@@ -200,6 +206,36 @@ export async function PATCH(request: NextRequest) {
   const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceKey) return NextResponse.json({ error: 'Role change unavailable: configure SUPABASE_SECRET_KEY.' }, { status: 503 });
   const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  const { data: target, error: targetError } = await admin
+    .from('organization_members')
+    .select('user_id, role')
+    .eq('organization_id', organizationId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (targetError) return NextResponse.json({ error: 'Could not look up that organization member.' }, { status: 500 });
+  if (!target) return NextResponse.json({ error: 'That user is not a member of this organization.' }, { status: 404 });
+  const targetRow = target as { user_id: string; role: string };
+
+  if (userId === user.id && role !== targetRow.role) {
+    return NextResponse.json({ error: 'You cannot change your own role.' }, { status: 400 });
+  }
+  const callerRole = (myMemberships ?? []).find((m: MembershipRow) => m.organization_id === organizationId)?.role;
+  if (targetRow.role === 'super_admin' && callerRole !== 'super_admin') {
+    return NextResponse.json({ error: 'Only a super admin can change a super admin role.' }, { status: 403 });
+  }
+  const adminRoles = ['org_admin', 'super_admin'];
+  if (adminRoles.includes(targetRow.role) && !adminRoles.includes(role)) {
+    const { count, error: countError } = await admin
+      .from('organization_members')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId)
+      .in('role', adminRoles);
+    if (countError) return NextResponse.json({ error: 'Could not verify organization admins.' }, { status: 500 });
+    if ((count ?? 0) <= 1) {
+      return NextResponse.json({ error: 'Cannot demote the last organization admin.' }, { status: 403 });
+    }
+  }
 
   const { error } = await admin.from('organization_members').update({ role }).eq('organization_id', organizationId).eq('user_id', userId);
   if (error) return NextResponse.json({ error: `Could not change role: ${error.message}` }, { status: 500 });
