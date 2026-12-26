@@ -1,0 +1,55 @@
+name: Database Backup
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Dump database
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          supabase db dump --db-url "$DATABASE_URL" --role-only -f backup/roles.sql
+          supabase db dump --db-url "$DATABASE_URL" -f backup/schema.sql
+          supabase db dump --db-url "$DATABASE_URL" --data-only --use-copy -f backup/data.sql
+          ls -lh backup
+          test -s backup/schema.sql
+          test -s backup/data.sql
+
+      - name: Encrypt backup
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y%m%d-%H%M%S)
+          echo "BACKUP_NAME=db-backup-$stamp" >> "$GITHUB_ENV"
+          tar -czf "db-backup-$stamp.tar.gz" backup
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in "db-backup-$stamp.tar.gz" -out "db-backup-$stamp.tar.gz.enc" -pass env:BACKUP_PASSPHRASE
+          rm -rf backup "db-backup-$stamp.tar.gz"
+          ls -lh *.enc
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_NAME }}
+          path: '*.tar.gz.enc'
+          retention-days: 90
+          if-no-files-found: error
