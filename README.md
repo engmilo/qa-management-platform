@@ -1039,22 +1039,30 @@ src/
 
 ## Testing
 
+### Automated
+
+Commands: `npm test`, `npm run typecheck`, and `npx playwright test`.
+
+- **Vitest:** 35 tests for API-key auth and policy, header search, Supabase env validation, and service client.
+- **Playwright:** smoke and authentication specs in `tests/`. Use `PLAYWRIGHT_BASE_URL` for local or preview. External examples in `tests/demo/` are ignored.
+- **Captures:** `node scripts/capture-screenshots.mjs` regenerates README screenshots through the read-only demo. `node scripts/capture-og-image.mjs` regenerates the social preview image.
+
 ### Manual
 
 - Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
 - Auth manual: Sign Up with weak password → should show red rule → strong password → green `Strong password ✓` → create → Sign In → Forgot Password → check Inbox + Spam → click link → Reset Password with weak password → blocked → strong → success → Sign In with new password.
-- Landing manual: Nav has Features / How it works anchors, language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); hero has Create an account (`/auth/signup`) + See how it works (`#how-it-works`) and the static test-run preview; What you can do has 4 plain items; How it works has 3 steps + closing Create an account CTA + Sign in link; footer has brand, links and copyright; anchors scroll under the sticky nav; language toggle reloads in Finnish (EN / FI copy); no horizontal scroll at 320–1440px; reduced-motion disables the hover transitions and smooth scroll; page stays dark with light root theme.
+- Landing manual: Nav has Features / How it works anchors, language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); hero has View live demo + Create an account (`/auth/signup`) + See how it works (`#how-it-works`) and the static test-run preview; What you can do has 4 plain items; How it works has 3 steps + closing Create an account CTA + Sign in link; footer has brand, links and copyright; anchors scroll under the sticky nav; language toggle reloads in Finnish (EN / FI copy); no horizontal scroll at 320–1440px; reduced-motion disables the hover transitions and smooth scroll; page stays dark with light root theme.
 - Auth pages manual (`/login`, `/auth/login`, `/auth/signup`, `/auth/forgot-password`): single-column layout with one QMP brand in the top bar, no marketing copy or preview card, card centred above the fold at 1280×720 (on short viewports Sign Up tightens spacing and field heights to fit the four fields without scrolling); show/hide password toggles work and update their labels; links keep the `?lang=<locale>` param (`Forgot password?`, `Create one`, `Create one` → `/auth/signup`, `Sign in` / `Return to sign in` → `/auth/login`); language toggle switches EN / FI copy and hrefs; invalid login shows the Sonner error toast; signup shows the red password rule / green `Strong password ✓`, rejects weak or mismatched passwords with a toast, and shows the confirmation panel (or lands on `/dashboard` with a session); forgot password shows the error toast on failure, and the success toast + confirmation panel + Spam note on success; pages stay dark in light root theme and have no horizontal scroll at 320–1440px; reduced-motion keeps everything visible with no animation.
 - Sidebar manual: QMP brand mark + name/subtitle, grouped nav (OVERVIEW / WORKSPACE / TEST DESIGN / EXECUTION / INSIGHTS) with clear `.is-active` state, footer QMP v1.0; mobile drawer opens from the header menu button, closes on Escape / overlay / navigation; dark mode readable.
 - App design-system manual: authenticated pages use `app.css` tokens — light and dark both readable; 22px page titles; 13px inputs/tables; accent primary buttons, secondary outline buttons, red destructive buttons; confirm dialogs use `.qmp-dialog` with Cancel first and Delete/Remove last; tables scroll horizontally inside their card on narrow widths without page-level horizontal scroll (390 / 768 / 1024 / 1440); header search dropdown, language menu, profile menu, and toasts styled consistently; no legacy `#667eea` bars or white-on-white headings.
-- Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
 
-### Playwright specs (documented cases)
+### Playwright specs
 
-- `TC-003-add-to-cart-updated-11steps.spec.ts` — example E2E spec for add-to-cart flow (11 steps). Run with Playwright where configured:
-  ```bash
-  npx playwright test
-  ```
+- `tests/qmp-smoke.spec.ts`: login page smoke test.
+- `tests/TC-001-login-valid.spec.ts`: valid login.
+- `tests/TC-002-login-invalid.spec.ts`: invalid login.
+- `tests/TC-004-login-otp.spec.ts`: OTP login.
+- `tests/demo/`: external DemoBlaze examples, ignored by config.
 
 ### Type-check
 
