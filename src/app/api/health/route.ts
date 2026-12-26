@@ -1,98 +1,66 @@
 import { NextResponse } from 'next/server';
-import { createServerClient, type CookieOptions } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createClient } from '@supabase/supabase-js';
 import { validatePublicEnvVarsSafe } from '@/lib/supabase/env-validation';
 
 export const dynamic = 'force-dynamic';
 
-interface HealthCheckResult {
-  status: 'ok' | 'degraded' | 'down';
-  timestamp: string;
-  checks: {
-    supabase: { status: 'ok' | 'down'; latencyMs?: number };
-    auth: { status: 'ok' | 'down'; latencyMs?: number };
-    env: { status: 'ok' | 'down' };
-  };
+type Check = { status: 'ok' | 'down'; latencyMs?: number };
+
+async function checkAuth(url: string, anonKey: string): Promise<Check> {
+  const start = Date.now();
+  try {
+    const res = await fetch(`${url}/auth/v1/health`, {
+      headers: { apikey: anonKey },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(3000),
+    });
+    return { status: res.ok ? 'ok' : 'down', latencyMs: Date.now() - start };
+  } catch (err) {
+    console.error('Health auth check failed', err);
+    return { status: 'down', latencyMs: Date.now() - start };
+  }
 }
 
-export async function GET(): Promise<NextResponse<HealthCheckResult>> {
-  const startTime = Date.now();
-  const timestamp = new Date().toISOString();
+async function checkDatabase(url: string): Promise<Check> {
+  const start = Date.now();
+  const secretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secretKey) return { status: 'down', latencyMs: 0 };
+  try {
+    const admin = createClient(url, secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error } = await admin
+      .from('organizations')
+      .select('id', { count: 'exact', head: true })
+      .limit(1);
+    if (error) console.error('Health database check failed', error.message);
+    return { status: error ? 'down' : 'ok', latencyMs: Date.now() - start };
+  } catch (err) {
+    console.error('Health database check failed', err);
+    return { status: 'down', latencyMs: Date.now() - start };
+  }
+}
 
-  // Check environment variables
+export async function GET() {
   const envValidation = validatePublicEnvVarsSafe();
-  const envCheck = envValidation.valid
-    ? { status: 'ok' as const }
-    : { status: 'down' as const, error: envValidation.error };
+  const env: Check = { status: envValidation.valid ? 'ok' : 'down' };
 
-  // Check Supabase connectivity
-  let supabaseCheck: { status: 'ok' | 'down'; latencyMs?: number; error?: string } = { status: 'down', error: 'Not initialized' };
-  let authCheck: { status: 'ok' | 'down'; latencyMs?: number; error?: string } = { status: 'down', error: 'Not initialized' };
+  let supabase: Check = { status: 'down' };
+  let auth: Check = { status: 'down' };
 
   if (envValidation.valid) {
-    try {
-      const cookieStore = await cookies();
-      const supabase = createServerClient(
-        envValidation.supabaseUrl,
-        envValidation.anonKey,
-        {
-          cookies: {
-            get(name: string) {
-              return cookieStore.get(name)?.value;
-            },
-            set() {},
-            remove() {},
-          },
-        }
-      );
-
-      // Test Supabase connectivity with a simple query
-      const supabaseStart = Date.now();
-      const { error: dbError } = await supabase.from('organizations').select('id').limit(1);
-      const supabaseLatency = Date.now() - supabaseStart;
-
-      if (dbError) {
-        supabaseCheck = { status: 'down', latencyMs: supabaseLatency, error: dbError.message };
-      } else {
-        supabaseCheck = { status: 'ok', latencyMs: supabaseLatency };
-      }
-
-      // Test Auth connectivity
-      const authStart = Date.now();
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      const authLatency = Date.now() - authStart;
-
-      if (authError) {
-        authCheck = { status: 'down', latencyMs: authLatency, error: authError.message };
-      } else {
-        authCheck = { status: 'ok', latencyMs: authLatency };
-      }
-    } catch (err) {
-      const error = err instanceof Error ? err.message : 'Unknown error';
-      supabaseCheck = { status: 'down', error };
-      authCheck = { status: 'down', error };
-    }
-  } else {
-    supabaseCheck = { status: 'down', error: envValidation.error };
-    authCheck = { status: 'down', error: envValidation.error };
+    [supabase, auth] = await Promise.all([
+      checkDatabase(envValidation.supabaseUrl),
+      checkAuth(envValidation.supabaseUrl, envValidation.anonKey),
+    ]);
   }
 
-  const allOk = envCheck.status === 'ok' && supabaseCheck.status === 'ok' && authCheck.status === 'ok';
-  const anyDown = envCheck.status === 'down' || supabaseCheck.status === 'down' || authCheck.status === 'down';
+  const checks = { supabase, auth, env };
+  const downCount = Object.values(checks).filter((c) => c.status === 'down').length;
+  const status = downCount === 0 ? 'ok' : downCount === 3 ? 'down' : 'degraded';
 
-  const status = allOk ? 'ok' : anyDown ? 'degraded' : 'down';
-
-  const result: HealthCheckResult = {
-    status,
-    timestamp,
-    checks: {
-      supabase: { status: supabaseCheck.status, latencyMs: supabaseCheck.latencyMs },
-      auth: { status: authCheck.status, latencyMs: authCheck.latencyMs },
-      env: { status: envCheck.status },
-    },
-  };
-
-  const httpStatus = status === 'ok' ? 200 : status === 'degraded' ? 200 : 503;
-
-  return NextResponse.json(result, { status: httpStatus });
+  return NextResponse.json(
+    { status, timestamp: new Date().toISOString(), checks },
+    { status: status === 'ok' ? 200 : 503 }
+  );
 }
