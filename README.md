@@ -34,6 +34,7 @@ Built end to end as a production-deployed portfolio project.
 - [Stack & Technologies](#stack--technologies)
 - [Architecture](#architecture)
 - [Landing Page](#landing-page)
+- [Auth Pages](#auth-pages-login-sign-up-forgot-password)
 - [Authentication & Passwords](#authentication--passwords)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
@@ -61,6 +62,8 @@ Built end to end as a production-deployed portfolio project.
 - [What Is Implemented](#what-is-implemented)
 - [Known Gaps / Roadmap](#known-gaps--roadmap)
 - [Troubleshooting](#troubleshooting)
+- [License](#license)
+- [Contributing](#contributing)
 
 ---
 
@@ -73,8 +76,8 @@ Built end to end as a production-deployed portfolio project.
 | Framework | **Next.js 16 (App Router)** | `src/app/` routing, Server Components + Client Components (`"use client"` for interactive pages). |
 | UI Library | **React 19** | Hooks, client-side state, forms, modals. |
 | Language | **TypeScript** | Strict typing for pages, API handlers, and Supabase row types. |
-| Styling | **Tailwind CSS** | Utility-first. Dark mode via `dark:` variants. Shared palette: `#101622` background, `#182232` cards, `#28374d` borders, brand purple `#667eea`, hover `#5a6fd6`, secondary `#eef2ff`, delete/remove red `#dc2626`, semantic green `#48a43f` / `#16a34a` kept only for Passed / success / progress. Old primary blue `#276fbf` is no longer used for primary actions. |
-| Icons | **Lucide React** (`lucide-react`) | Sidebar icons, warnings, close (`X`), etc. Landing uses plain Lucide icons (no tiles) plus an inline SVG brand mark (`BrandMark.tsx`). Emoji is avoided for icons except the Bin (`🗑`) which is used as a text glyph where SVG icons get stripped on copy-paste. |
+| Styling | **Tailwind CSS 3** | Utility-first styling with shared design tokens in `src/app/app.css` and dark mode via `dark:` variants. |
+| Icons | **Lucide React** (`lucide-react`) | Sidebar and UI icons, plus an inline SVG brand mark on the landing page. |
 | Forms | Native React controlled inputs + shared `FormField` / `FormSelect` components in `src/components/ui/form-fields.tsx` | `inputCls` / `labelCls` shared classes for consistent inputs. |
 | Layout | `Sidebar` + `Header` on every dashboard page | `src/components/dashboard/sidebar.tsx`, `src/components/dashboard/header.tsx`. Full-height flex layout, `overflow-y-auto` main content. |
 | Toasts | **Sonner** (`sonner`) | `Toaster` in `src/app/layout.tsx`, `position="top-center"`, `marginTop: 72px`. No custom QMP toast. No Signed in toast — sign-in is silent. |
@@ -83,9 +86,9 @@ Built end to end as a production-deployed portfolio project.
 
 | Layer | Technology | Notes |
 | --- | --- | --- |
-| API | **Next.js Route Handlers** (`route.ts`) | `src/app/api/*/route.ts` — REST endpoints for every entity. `GET` list/detail, `POST` create, `PATCH` update, `DELETE` delete. |
+| API | **Next.js Route Handlers** (`route.ts`) | Entity CRUD plus demo login, comments, health, audit logs, API keys, two-factor authentication, import/export, and restore endpoints. |
 | Database | **Supabase (PostgreSQL)** | Single source of truth. Tables + Row Level Security (RLS). |
-| Auth | **Supabase Auth** | Email/password. `createRouteSupabaseClient()` in `src/lib/supabase/route-client.ts` for API routes. `getUser()` check on protected routes returns `401` when unauthenticated. Password reset via PKCE `token_hash` / `code` / `PASSWORD_RECOVERY`. |
+| Auth and Access | **Supabase Auth** | Email/password, one-click read-only demo session, optional two-factor authentication, and API keys. Protected route handlers check the user and enforce viewer read-only restrictions on writes. |
 | Client | **Supabase JS Client** | Browser + route clients. `cache: 'no-store'` on fetches for fresh data. |
 | Types | **Generated Supabase Types** (`Database`) | `src/lib/supabase.ts` / `supabase.ts` — `organizations`, `profiles`, `organization_members`, `projects`, `requirements`, etc. |
 
@@ -94,18 +97,24 @@ Built end to end as a production-deployed portfolio project.
 | Layer | Technology |
 | --- | --- |
 | Package Manager | `npm` |
-| Lint / Types | `tsc --noEmit` (must pass before commit), ESLint |
+| Lint / Types | `tsc --noEmit` before commit, ESLint |
+| Unit Tests | **Vitest** |
+| E2E Tests | **Playwright** |
+| CI | **GitHub Actions** for lint, type-check, build, unit tests, Playwright, and production verification |
+| Hosting | **Vercel** |
+| Database Backups | Nightly encrypted GitHub Actions backup artifacts |
+| Monitoring / Security | **Sentry**, enforced Content Security Policy, and rate limiting |
+| Email Deliverability | Supabase email by default; custom SMTP through Resend remains a roadmap decision |
+| Captures | Playwright scripts in `scripts/` for README screenshots and the social preview image |
+| Environment | `.env.local` locally and Vercel environment variables in Production |
 | Version Control | Git |
-| Hosting | **Vercel** (Next.js native) |
-| Email deliverability | **Resend** (custom SMTP, when configured) | Supabase default email goes to Spam, see [Authentication & Passwords](#authentication--passwords) |
-| E2E / Manual Specs | Playwright spec files (e.g. `TC-003-add-to-cart-updated-11steps.spec.ts`) for documented manual/automated cases |
-| Environment | `.env.local` — Supabase URL + keys (see below) |
 
 ### Why this stack
 
 - **Next.js App Router** keeps frontend + API in one repo, one deploy, no separate backend service to maintain.
 - **Supabase** gives Postgres + Auth + RLS out of the box, so multi-tenant org isolation is enforced at the DB layer, not just in UI code.
 - **Tailwind** keeps every page visually consistent without a heavy component library, and makes the dark-mode design system easy to maintain.
+- **Server-side role checks** make the public demo genuinely read-only, so recruiters can explore seeded data without registration or write access.
 
 ---
 
