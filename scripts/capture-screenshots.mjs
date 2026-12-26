@@ -7,7 +7,7 @@ await fs.mkdir(out, { recursive: true });
 
 const browser = await chromium.launch();
 const context = await browser.newContext({
-  viewport: { width: 1600, height: 1000 },
+  viewport: { width: 1600, height: 800 },
   deviceScaleFactor: 1,
   locale: 'en-US',
   colorScheme: 'dark',
