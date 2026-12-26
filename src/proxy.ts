@@ -94,8 +94,6 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  const { data: { user } } = await supabase.auth.getUser();
-
   const { pathname } = request.nextUrl;
   const protectedRoutes = [
     '/dashboard', '/projects', '/organizations', '/profile', '/settings',
@@ -105,6 +103,15 @@ export async function proxy(request: NextRequest) {
 
   const isProtected = protectedRoutes.some(route => pathname.startsWith(route));
   const isAuth = authRoutes.some(route => pathname.startsWith(route));
+
+  // Only resolve the user where the result changes behavior.
+  // Public pages and API routes skip the Auth round trip;
+  // API handlers authenticate themselves.
+  let user: Awaited<ReturnType<typeof supabase.auth.getUser>>['data']['user'] = null;
+  if (isProtected || isAuth) {
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  }
 
   // Rate limiting for auth endpoints (login, register, forgot-password)
   if (isAuth && ['POST', 'PUT', 'PATCH'].includes(request.method)) {
@@ -145,5 +152,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml).*)'],
 };
