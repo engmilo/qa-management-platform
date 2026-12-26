@@ -1,11 +1,32 @@
 # QA Management Platform
 
-A full-stack test management application for planning, designing, executing, and tracking software quality — from requirements through test cases, runs, defects, traceability, and reports.
+A full-stack test management platform for planning, designing, executing, and tracking software quality, from requirements through test cases, runs, defects, traceability, and reports.
 
-Built for a single QA team workflow: **one project → requirements → test plans / suites / cases → test runs → defects → traceability → reports**.
+**[View live demo](https://qa-management-platform.vercel.app)** · [Privacy Policy](https://qa-management-platform.vercel.app/privacy) · [Terms](https://qa-management-platform.vercel.app/terms)
 
-> Status: Actively developed. Core flows (Projects → Requirements → Test Plans / Suites / Cases → Runs → Defects → Traceability → Reports) are implemented and working in production. Landing + Auth are visually unified with the app. See [What is implemented](#what-is-implemented) and [Known gaps / roadmap](#known-gaps--roadmap).
+No account needed for the demo. It opens a seeded workspace in read-only viewer mode.
 
+![QA Management Platform dashboard](docs/screenshots/dashboard.png)
+
+## What it demonstrates
+
+- **End-to-end QA workflow:** projects and milestones, requirements, test plans, suites and cases, test runs and results, defects, traceability, and reports.
+- **Role-based workspaces:** owner, admin, member, and viewer roles, with read-only access enforced in both the UI and API routes.
+- **Production concerns:** Supabase Auth and PostgreSQL with Row Level Security, two-factor authentication, audit log, rate limiting, Sentry error tracking, health checks, and encrypted database backups.
+- **Localized product UI:** English and Finnish, dark and light themes, responsive layouts for desktop and mobile.
+- **Modern full-stack TypeScript:** Next.js 16 App Router, React 19, Tailwind CSS, Supabase, Zod, Vitest, and Playwright.
+
+Built end to end as a production-deployed portfolio project.
+
+## Screenshots
+
+| **Test execution** | **Traceability** |
+| --- | --- |
+| ![Test run execution](docs/screenshots/test-run.png) | ![Traceability matrix](docs/screenshots/traceability.png) |
+| **Reports** | **Landing page** |
+| ![Quality reports](docs/screenshots/reports.png) | ![Landing page](docs/screenshots/landing.png) |
+
+> Status: Actively developed. Core flows are implemented and working in production. See [What is implemented](#what-is-implemented) and [Known gaps / roadmap](#known-gaps--roadmap).
 ---
 
 ## Table of Contents
@@ -49,8 +70,8 @@ Built for a single QA team workflow: **one project → requirements → test pla
 
 | Layer | Technology | Notes |
 | --- | --- | --- |
-| Framework | **Next.js (App Router)** | `src/app/` routing, Server Components + Client Components (`"use client"` for interactive pages). |
-| UI Library | **React 18** | Hooks, client-side state, forms, modals. |
+| Framework | **Next.js 16 (App Router)** | `src/app/` routing, Server Components + Client Components (`"use client"` for interactive pages). |
+| UI Library | **React 19** | Hooks, client-side state, forms, modals. |
 | Language | **TypeScript** | Strict typing for pages, API handlers, and Supabase row types. |
 | Styling | **Tailwind CSS** | Utility-first. Dark mode via `dark:` variants. Shared palette: `#101622` background, `#182232` cards, `#28374d` borders, brand purple `#667eea`, hover `#5a6fd6`, secondary `#eef2ff`, delete/remove red `#dc2626`, semantic green `#48a43f` / `#16a34a` kept only for Passed / success / progress. Old primary blue `#276fbf` is no longer used for primary actions. |
 | Icons | **Lucide React** (`lucide-react`) | Sidebar icons, warnings, close (`X`), etc. Landing uses plain Lucide icons (no tiles) plus an inline SVG brand mark (`BrandMark.tsx`). Emoji is avoided for icons except the Bin (`🗑`) which is used as a text glyph where SVG icons get stripped on copy-paste. |
