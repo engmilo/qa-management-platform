@@ -1,4 +1,5 @@
 "use client";
+import { useOrgRole } from '@/lib/use-org-role';
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { Layers } from 'lucide-react';
@@ -14,6 +15,7 @@ interface TestSuiteItem {
 }
 
 export default function TestSuitesPage() {
+  const { canWrite } = useOrgRole();
   const { tx } = useTranslation();
   const [items, setItems] = useState<TestSuiteItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,8 +73,8 @@ export default function TestSuitesPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-                <Link href="/test-suites/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">{tx('+ New Test Suite')}</Link>
-                <Link href="/test-suites/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 min-h-[2.5rem] px-3 whitespace-nowrap shrink-0">{tx('Trash')}</Link>
+                <Link href="/test-suites/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0" style={canWrite ? undefined : { display: 'none' }}>{tx('+ New Test Suite')}</Link>
+                <Link href="/test-suites/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 min-h-[2.5rem] px-3 whitespace-nowrap shrink-0" style={canWrite ? undefined : { display: 'none' }}>{tx('Trash')}</Link>
               </div>
             </div>
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4">

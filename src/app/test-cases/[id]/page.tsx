@@ -1,4 +1,5 @@
 "use client";
+import { useOrgRole } from '@/lib/use-org-role';
 
 import Link from "next/link";
 import { useTranslation } from '@/lib/i18n';
@@ -61,6 +62,7 @@ interface TestCaseRow {
 
 
 export default function TestCaseDetailPage() {
+  const { canWrite } = useOrgRole();
   const { tx } = useTranslation();
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -207,9 +209,9 @@ export default function TestCaseDetailPage() {
                     <div>
                       <span className="inline-flex bg-[#1e2a3d] text-blue-300 text-xs px-2 py-0.5 rounded font-normal">{caseId}</span>
                       <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 mt-2">{tx('Test Case Details')}</h2>
-                      <p className="text-xs text-slate-500 mt-1 font-normal">{tx('Change any field and click Save Changes. There is no separate Edit button.')}</p>
+                      <p className="text-xs text-slate-500 mt-1 font-normal" style={canWrite ? undefined : { display: 'none' }}>{tx('Change any field and click Save Changes. There is no separate Edit button.')}</p>
                     </div>
-                    <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><Trash2 className="w-3.5 h-3.5" />{tx('Move to Trash')}</button>
+                    <button style={{ display: canWrite ? undefined : 'none',  fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><Trash2 className="w-3.5 h-3.5" />{tx('Move to Trash')}</button>
                   </div>
 
                   <div className="p-6 space-y-5">
@@ -252,7 +254,7 @@ export default function TestCaseDetailPage() {
                 
             {testCase && <CommentsSection entityType="test_case" entityId={id} />}
   <div className="mt-6 flex gap-2">
-  <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{saving ? tx('Saving...') : tx('Save Changes')}</button>
+  <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal" style={canWrite ? undefined : { display: 'none' }}>{saving ? tx('Saving...') : tx('Save Changes')}</button>
   <Link href="/test-cases" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link>
 </div>
 

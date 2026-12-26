@@ -1,4 +1,5 @@
 'use client';
+import { useOrgRole } from '@/lib/use-org-role';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
@@ -19,6 +20,7 @@ type Defect = {
 };
 
 export default function DefectsPage() {
+  const { canWrite } = useOrgRole();
   const { tx } = useTranslation();
   const [items, setItems] = useState<Defect[]>([]);
   const [loading, setLoading] = useState(true);
@@ -89,8 +91,8 @@ export default function DefectsPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-                <Link href="/defects/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal py-2 min-h-[2.5rem] min-w-[2.75rem] sm:min-h-0 sm:py-0"><Plus className="w-4 h-4 shrink-0" /> {tx('New Defect')}</Link>
-              <Link href="/defects/trash" className="w-full sm:w-auto font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.5rem] h-9 whitespace-nowrap flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal px-3 shrink-0">{tx('Trash')}</Link>
+                <Link href="/defects/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal py-2 min-h-[2.5rem] min-w-[2.75rem] sm:min-h-0 sm:py-0" style={canWrite ? undefined : { display: 'none' }}><Plus className="w-4 h-4 shrink-0" /> {tx('New Defect')}</Link>
+              <Link href="/defects/trash" className="w-full sm:w-auto font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.5rem] h-9 whitespace-nowrap flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal px-3 shrink-0" style={canWrite ? undefined : { display: 'none' }}>{tx('Trash')}</Link>
               </div>
             </div>
 

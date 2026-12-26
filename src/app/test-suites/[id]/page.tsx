@@ -1,4 +1,5 @@
 "use client";
+import { useOrgRole } from '@/lib/use-org-role';
 import { use, useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
@@ -29,6 +30,7 @@ const savedBannerCls = "w-full bg-green-500/10 border border-green-500/30 text-g
 const errorBannerCls = "w-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-normal rounded px-3 py-2.5";
 
 export default function TestSuiteDetailPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const { canWrite } = useOrgRole();
   const params = use(paramsPromise);
   const { tx } = useTranslation();
   const id = params.id;
@@ -156,7 +158,7 @@ export default function TestSuiteDetailPage({ params: paramsPromise }: { params:
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">{tx('Test Suite Details')}</h2>
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{cases.length} {tx('test case(s)')}</p>
                 </div>
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>{tx('Move to Trash')}</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4" style={canWrite ? undefined : { display: 'none' }}><TrashIcon /><span>{tx('Move to Trash')}</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
                 {savedFlash && <div className={savedBannerCls}>{tx('Saved.')}</div>}
@@ -182,7 +184,7 @@ export default function TestSuiteDetailPage({ params: paramsPromise }: { params:
               </div>
             </div>
             <div className="mt-6 flex gap-2">
-  <button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? tx('Saving...') : tx('Save Changes')}</button>
+  <button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1" style={canWrite ? undefined : { display: 'none' }}>{saving ? tx('Saving...') : tx('Save Changes')}</button>
   <Link href="/test-suites" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link>
 </div>
           </div>
@@ -201,7 +203,7 @@ export default function TestSuiteDetailPage({ params: paramsPromise }: { params:
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-              <button onClick={doDelete} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl border border-red-600 px-3.5 py-2.5 min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-1">{tx('Move to Trash')}</button>
+              <button onClick={doDelete} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl border border-red-600 px-3.5 py-2.5 min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-1" style={canWrite ? undefined : { display: 'none' }}>{tx('Move to Trash')}</button>
        <button onClick={() => setShowDelete(false)} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[2.75rem] hover:bg-slate-50 dark:hover:bg-slate-700 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-2">{tx('Cancel')}</button>
             </div>
           </div>

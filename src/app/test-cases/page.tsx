@@ -1,4 +1,5 @@
 'use client';
+import { useOrgRole } from '@/lib/use-org-role';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
@@ -18,6 +19,7 @@ interface ProjectRow {
 type TC = { id: string; case_key?: string; code?: string; title: string; priority: string; test_type?: string; type?: string; category: string; status?: string; automation_status?: string; automationStatus?: string; project_id?: string };
 
 export default function TestCasesPage() {
+  const { canWrite } = useOrgRole();
   const { tx } = useTranslation();
   const [cases, setCases] = useState<TC[]>([]);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
@@ -128,9 +130,9 @@ export default function TestCasesPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center w-full sm:w-auto sm:justify-end">
-                <Link href="/test-cases/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal py-2 min-h-[2.5rem] min-w-[2.75rem] sm:min-h-0 sm:py-0"><Plus className="w-4 h-4 shrink-0" /> {tx('New Test Case')}</Link>
-                <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded-xl py-2 min-h-[2.5rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">{tx('Export CSV')}</a>
-                <Link href="/test-cases/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.5rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0">{tx('Trash')}</Link>
+                <Link href="/test-cases/new" className="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal shadow-lg shadow-[#667eea]/20 transition-all whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal py-2 min-h-[2.5rem] min-w-[2.75rem] sm:min-h-0 sm:py-0" style={canWrite ? undefined : { display: 'none' }}><Plus className="w-4 h-4 shrink-0" /> {tx('New Test Case')}</Link>
+                <a href={`/api/test-cases/export?projectId=${projectFilter}&priority=${priorityFilter}&type=${typeFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`} download className="font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded-xl py-2 min-h-[2.5rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0" style={canWrite ? undefined : { display: 'none' }}>{tx('Export CSV')}</a>
+                <Link href="/test-cases/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white py-2 min-h-[2.5rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal h-9 px-3 whitespace-nowrap shrink-0" style={canWrite ? undefined : { display: 'none' }}>{tx('Trash')}</Link>
               </div>
             </div>
 
@@ -166,7 +168,7 @@ export default function TestCasesPage() {
                       <td className="px-4 py-3">
                         <select
                           value={c.status ?? 'draft'}
-                          disabled={savingId === c.id}
+                          disabled={!canWrite || savingId === c.id}
                           onChange={(e) => updateStatus(c.id, e.target.value)}
                           onClick={(e) => e.stopPropagation()}
                           onFocus={(e) => { if (window.matchMedia('(max-width: 639px)').matches) e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
@@ -182,7 +184,7 @@ export default function TestCasesPage() {
                       <td className="px-4 py-3">
                         <select
                           value={autoVal}
-                          disabled={savingId === c.id}
+                          disabled={!canWrite || savingId === c.id}
                           onChange={(e) => updateAutomation(c.id, e.target.value)}
                           onClick={(e) => e.stopPropagation()}
                           onFocus={(e) => { if (window.matchMedia('(max-width: 639px)').matches) e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}

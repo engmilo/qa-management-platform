@@ -1,4 +1,5 @@
 "use client";
+import { useOrgRole } from '@/lib/use-org-role';
 import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
 import { useParams, useRouter } from 'next/navigation';
@@ -29,6 +30,7 @@ interface ProjectRow {
 }
 
 export default function RequirementDetailPage() {
+  const { canWrite } = useOrgRole();
   const { tx } = useTranslation();
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -131,9 +133,9 @@ export default function RequirementDetailPage() {
                   <div>
                     <span className="font-mono text-xs font-normal text-[#276fbf] dark:text-[#4da3ff] bg-[#eff6ff] dark:bg-[#172739] border border-[#d2e3f5] dark:border-[#233f5d] px-2 py-1 rounded">{(req.req_key || (req as any).key || (req as any).code || '')}</span>
 
-                    <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1">{tx('This page is already in edit mode — change any field and click Save Changes. There is no separate Edit button.')}</p>
+                    <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1" style={canWrite ? undefined : { display: 'none' }}>{tx('This page is already in edit mode — change any field and click Save Changes. There is no separate Edit button.')}</p>
                   </div>
-                  <button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 py-1.5 rounded-xl border border-red-600 text-[0.8125rem] leading-5 tracking-normal sm:px-4 whitespace-nowrap"><Trash2 className="w-3.5 h-3.5" />{tx('Move to Trash')}</button>
+                  <button style={{ display: canWrite ? undefined : 'none',  fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 py-1.5 rounded-xl border border-red-600 text-[0.8125rem] leading-5 tracking-normal sm:px-4 whitespace-nowrap"><Trash2 className="w-3.5 h-3.5" />{tx('Move to Trash')}</button>
                 </div>
                 <div className="p-6 space-y-5">
                   <div><label className={labelCls}>{tx('Title *')}</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required className={inputCls} /></div>
@@ -155,7 +157,7 @@ export default function RequirementDetailPage() {
               </div>
 
               <div className="mt-6 flex gap-2">
-                <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{saving ? tx('Saving...') : tx('Save Changes')}</button>
+                <button disabled={saving} className="flex-1 bg-[#667eea] hover:bg-[#667eea] text-white text-xs font-normal py-2 rounded-xl disabled:opacity-50 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal" style={canWrite ? undefined : { display: 'none' }}>{saving ? tx('Saving...') : tx('Save Changes')}</button>
                 <Link href="/requirements" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link>
               </div>
             </form>

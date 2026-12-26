@@ -1,4 +1,5 @@
 'use client';
+import { useOrgRole } from '@/lib/use-org-role';
 
 import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
@@ -26,6 +27,7 @@ type Project = {
 };
 
 export default function ProjectDetailsPage() {
+  const { canWrite } = useOrgRole();
   const { tx, locale } = useTranslation();
   const params = useParams<{ id: string }>();
   const router = useRouter();
@@ -149,7 +151,7 @@ export default function ProjectDetailsPage() {
                 <form onSubmit={save}>
                   <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm overflow-hidden">
                     <div className="px-6 py-4 dark:border-[#28374d]">
-                      <div className="flex justify-between items-start text-[0.8125rem] leading-5 tracking-normal font-normal"><h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 text-[0.8125rem] leading-5 tracking-normal font-normal">{tx('Project Details')}</h1><button style={{ fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><Trash2 className="w-3.5 h-3.5" />{tx('Move to Trash')}</button></div>
+                      <div className="flex justify-between items-start text-[0.8125rem] leading-5 tracking-normal font-normal"><h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight text-left m-0 text-[0.8125rem] leading-5 tracking-normal font-normal">{tx('Project Details')}</h1><button style={{ display: canWrite ? undefined : 'none',  fontWeight: 400 }} type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><Trash2 className="w-3.5 h-3.5" />{tx('Move to Trash')}</button></div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">{tx('Create a repository for your test suites, runs, and cases')}</p>
                     </div>
                     <div className="p-6 space-y-5">
@@ -181,7 +183,7 @@ export default function ProjectDetailsPage() {
                   </div>
 
                   <div className="mt-6 flex gap-2">
-                    <button type="submit" disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? tx('Saving...') : tx('Save Changes')}</button>
+                    <button type="submit" disabled={saving} className="qmp-btn qmp-btn-primary flex-1" style={canWrite ? undefined : { display: 'none' }}>{saving ? tx('Saving...') : tx('Save Changes')}</button>
                     <Link href="/projects" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link>
                   </div>
                 </form>

@@ -20,6 +20,14 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const __segments = new URL(request.url).pathname.split('/').filter(Boolean);
+  const __execId = __segments[__segments.length - 1];
+  const { data: __exec } = await supabase.from('test_executions').select('id, test_runs(organization_id)').eq('id', __execId).maybeSingle();
+  const __runRaw = (__exec as any)?.test_runs;
+  const __run = Array.isArray(__runRaw) ? __runRaw[0] : __runRaw;
+  if (!__exec || !__run?.organization_id) return NextResponse.json({ error: 'Execution not found.' }, { status: 404 });
+  const { data: __membership } = await supabase.from('organization_members').select('role').eq('organization_id', __run.organization_id).eq('user_id', user.id).maybeSingle();
+  if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
 
   const executionId = params.id;
   let body: Record<string, unknown>;

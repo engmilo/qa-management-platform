@@ -69,6 +69,8 @@ export async function POST(request: NextRequest) {
   const { data: project, error: projectError } = await supabase
     .from('projects').select('id, organization_id').eq('id', projectId).maybeSingle();
   if (projectError || !project) return NextResponse.json({ error: 'Select a project you can access.' }, { status: 400 });
+  const { data: __membership } = await supabase.from('organization_members').select('role').eq('organization_id', project.organization_id).eq('user_id', user.id).maybeSingle();
+  if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
 
   if (requirementIds.length) {
     const { data: requirements, error: requirementsError } = await supabase

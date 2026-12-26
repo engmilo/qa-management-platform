@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { logAudit } from '@/lib/audit-log';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
+import { createServiceSupabaseClient } from '@/lib/supabase/service-client';
 import { requireOrgPermission, permissionError, UUID_RE } from '@/lib/auth/require-org-permission';
 import { updateTestRunSchema, normalizeExecutionStatus } from '@/lib/schemas';
 
@@ -46,9 +47,9 @@ export async function GET(_req: NextRequest, { params: paramsPromise }: { params
   const list = (executionsData ?? []) as TestExecutionRow[];
   let assignee_name: string | null = null, assignee_email: string | null = null;
   if (run.assigned_to) {
-    const { data: profData } = await supabase.from('profiles').select('full_name,email').eq('id', run.assigned_to).maybeSingle();
+    const { data: profData } = await (createServiceSupabaseClient() ?? supabase).from('profiles').select('full_name,email').eq('id', run.assigned_to).maybeSingle();
     const prof = profData as ProfileRow | null;
-    if (prof) { assignee_name = prof.full_name; assignee_email = prof.email; }
+    if (prof) { assignee_name = prof.full_name; assignee_email = run.assigned_to === user.id ? prof.email : null; }
   }
   const runWithName = { ...run, assignee_name, assignee_email };
   return NextResponse.json({ testRun: runWithName, run: runWithName, test_run: runWithName, data: runWithName, stats: stats(list), executions: list, test_cases: list });

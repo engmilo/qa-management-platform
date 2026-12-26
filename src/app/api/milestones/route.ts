@@ -123,6 +123,8 @@ export async function POST(req: NextRequest) {
   }
 
   const projectRow = project as ProjectRow;
+  const { data: __membership } = await supabase.from('organization_members').select('role').eq('organization_id', projectRow.organization_id).eq('user_id', user.id).maybeSingle();
+  if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
 
   const insertRow = {
     project_id: projectId,

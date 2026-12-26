@@ -1,4 +1,5 @@
 'use client';
+import { useOrgRole } from '@/lib/use-org-role';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
@@ -16,6 +17,7 @@ type Milestone = {
 };
 
 export default function MilestonesPage() {
+  const { canWrite } = useOrgRole();
   const { tx, locale } = useTranslation();
   const [items, setItems] = useState<Milestone[]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,8 +78,8 @@ export default function MilestonesPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-        <Link href="/milestones/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-2 lg:order-1">{tx('+ New Milestone')}</Link>
-        <Link href="/milestones/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-1 lg:order-2">{tx('Trash')}</Link>
+        <Link href="/milestones/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-2 lg:order-1" style={canWrite ? undefined : { display: 'none' }}>{tx('+ New Milestone')}</Link>
+        <Link href="/milestones/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-1 lg:order-2" style={canWrite ? undefined : { display: 'none' }}>{tx('Trash')}</Link>
               </div>
             </div>
 

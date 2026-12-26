@@ -110,6 +110,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Select a project you can access.' }, { status: 400 });
   }
   const projectRow = project as { id: string; organization_id: string };
+  const { data: __membership } = await supabase.from('organization_members').select('role').eq('organization_id', projectRow.organization_id).eq('user_id', user.id).maybeSingle();
+  if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
 
   const validPriorities = ['low', 'medium', 'high', 'critical'];
   const validStatuses = ['draft', 'under_review', 'approved', 'implemented', 'verified', 'rejected'];

@@ -1,4 +1,5 @@
 'use client';
+import { useOrgRole } from '@/lib/use-org-role';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
@@ -16,6 +17,7 @@ type TestPlan = {
 };
 
 export default function TestPlansPage() {
+  const { canWrite } = useOrgRole();
   const { tx } = useTranslation();
   const [items, setItems] = useState<TestPlan[]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,8 +78,8 @@ export default function TestPlansPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-                <Link href="/test-plans/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal">{tx('+ New Test Plan')}</Link>
-                <Link href="/test-plans/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal">{tx('Trash')}</Link>
+                <Link href="/test-plans/new" className="font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal" style={canWrite ? undefined : { display: 'none' }}>{tx('+ New Test Plan')}</Link>
+                <Link href="/test-plans/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal" style={canWrite ? undefined : { display: 'none' }}>{tx('Trash')}</Link>
               </div>
             </div>
 

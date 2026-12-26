@@ -1,4 +1,5 @@
 "use client";
+import { useOrgRole } from '@/lib/use-org-role';
 import { StatusBadge, getRequirementTypeTone, getPriorityTone, getRequirementStatusTone, formatBadgeLabel } from '@/components/ui/status-badge';
 import { useTranslation } from '@/lib/i18n';
 import { FileText } from 'lucide-react';
@@ -27,6 +28,7 @@ interface ProjectRow {
 }
 
 export default function RequirementsPage() {
+  const { canWrite } = useOrgRole();
   const { tx } = useTranslation();
   const [reqs, setReqs] = useState<RequirementRow[]>([]);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
@@ -106,8 +108,8 @@ export default function RequirementsPage() {
             </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center sm:justify-end w-full sm:w-auto">
-                <Link href="/requirements/new" className="text-sm font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{tx('+ Add Requirement')}</Link>
-                <Link href="/requirements/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal">{tx('Trash')}</Link>
+                <Link href="/requirements/new" className="text-sm font-normal bg-[#667eea] hover:bg-[#5a6fd6] text-white rounded-xl px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal" style={canWrite ? undefined : { display: 'none' }}>{tx('+ Add Requirement')}</Link>
+                <Link href="/requirements/trash" className="font-normal border border-red-600 dark:border-red-600 rounded-xl bg-red-600 dark:bg-red-600 text-white px-3 py-2 min-h-[2.75rem] min-w-[2.75rem] flex items-center justify-center hover:bg-red-700 dark:hover:bg-red-700 hover:bg-red-700 sm:h-9 sm:px-4 sm:min-h-0 sm:py-0 text-[0.8125rem] leading-5 tracking-normal" style={canWrite ? undefined : { display: 'none' }}>{tx('Trash')}</Link>
               </div>
             </div>
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-3 mt-4 flex flex-wrap gap-2 items-center">

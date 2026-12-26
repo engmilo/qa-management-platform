@@ -1,4 +1,5 @@
 "use client";
+import { useOrgRole } from '@/lib/use-org-role';
 import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
 import { useParams, useRouter } from 'next/navigation';
@@ -12,6 +13,7 @@ import { TestCaseSelector } from '@/components/forms/test-case-selector';
 import CommentsSection from '@/components/comments/CommentsSection';
 
 export default function DefectDetailPage() {
+  const { canWrite } = useOrgRole();
   const { tx, locale } = useTranslation();
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -125,7 +127,7 @@ export default function DefectDetailPage() {
                       <h1 className="text-lg font-bold mt-2">{defect.summary}</h1>
                       <p className="text-xs text-slate-500 mt-1">{tx('Created')} {defect.created_at ? new Date(defect.created_at).toLocaleString(locale === 'fi' ? 'fi-FI' : 'en-US') : ''}</p>
                     </div>
-                    <button type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1.5 font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 px-3 py-1.5 whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal sm:px-4"><Trash2 className="w-3.5 h-3.5" /> {tx('Move to Trash')}</button>
+                    <button type="button" onClick={() => setShowDeleteConfirm(true)} className="inline-flex items-center gap-1.5 font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 px-3 py-1.5 whitespace-nowrap shrink-0 text-[0.8125rem] leading-5 tracking-normal sm:px-4" style={canWrite ? undefined : { display: 'none' }}><Trash2 className="w-3.5 h-3.5" /> {tx('Move to Trash')}</button>
                   </div>
                   <div className="p-6 space-y-5">
                     <div><label className={labelCls}>{tx('Summary *')}</label><input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} required className={inputCls} /></div>
@@ -173,7 +175,7 @@ export default function DefectDetailPage() {
             )}
             {defect && <CommentsSection entityType="defect" entityId={id} />}
             {defect && (
-              <button type="submit" form="defect-form" disabled={saving} className="qmp-btn qmp-btn-primary w-full mt-4">{saving ? tx('Saving...') : tx('Save Changes')}</button>
+              <button type="submit" form="defect-form" disabled={saving} className="qmp-btn qmp-btn-primary w-full mt-4" style={canWrite ? undefined : { display: 'none' }}>{saving ? tx('Saving...') : tx('Save Changes')}</button>
             )}
           </div>
           <ConfirmDialog open={showDeleteConfirm} title={tx('Move this defect to Trash?')} message={tx('This will move this defect to Trash. You can restore it from Trash.')} confirmLabel={tx('Move to Trash')} deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />

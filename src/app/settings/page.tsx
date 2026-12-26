@@ -305,7 +305,7 @@ export default function SettingsPage() {
               </div>
             </div>
             <div className="mt-4">
-            {isDemoEmail(currentUserEmail) ? <p className="text-xs text-slate-500 dark:text-slate-400">{tx('Two-factor authentication is disabled for the read-only demo account.')}</p> : currentUserEmail ? <TwoFactorSetup /> : null}
+            {isDemoEmail(currentUserEmail) ? <p className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 text-xs text-slate-500 dark:text-slate-400">{tx('Two-factor authentication is disabled for the read-only demo account.')}</p> : currentUserEmail ? <TwoFactorSetup /> : null}
             </div>
             {msg && <div className={msgIsError ? "mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs" : "mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs"}>{msg}</div>}
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm">

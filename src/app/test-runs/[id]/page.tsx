@@ -1,4 +1,5 @@
 "use client";
+import { useOrgRole } from '@/lib/use-org-role';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { useParams } from 'next/navigation';
@@ -15,6 +16,7 @@ type Exec = { id: string; test_case_id: string; test_run_id: string; status: str
 type StepRow = { step_number: number; action: string; expected_result: string; status: string; actual_result: string; comments: string; test_case_step_id: string | null };
 
 export default function TestRunDetailPage() {
+  const { canWrite } = useOrgRole();
   const { tx, locale } = useTranslation();
   const params = useParams();
   const id = String(params?.id ?? '');
@@ -189,11 +191,11 @@ export default function TestRunDetailPage() {
                 <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{run?.project_name ? `${run.project_name} · ` : ''}{run?.created_at ? new Date(run.created_at).toLocaleString(locale === 'fi' ? 'fi-FI' : 'en-US') : ''}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:flex-nowrap sm:justify-end sm:items-center sm:w-auto">{runMsg && <span className="col-span-2 text-xs font-normal text-red-600 sm:col-span-1">{runMsg}</span>}
-                <Link href="/test-runs/new" className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl py-2 min-h-[2.5rem] min-w-[2.5rem] h-9 flex items-center justify-center text-[0.8125rem] leading-5 tracking-normal px-1.5 whitespace-nowrap shrink-0 sm:px-4">{tx('+ New Run')}</Link>
+                <Link href="/test-runs/new" className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl py-2 min-h-[2.5rem] min-w-[2.5rem] h-9 flex items-center justify-center text-[0.8125rem] leading-5 tracking-normal px-1.5 whitespace-nowrap shrink-0 sm:px-4" style={canWrite ? undefined : { display: 'none' }}>{tx('+ New Run')}</Link>
                 {isCompleted && <button onClick={() => setRunStatus('in_progress')} disabled={reopening} className="font-normal bg-amber-500 hover:bg-amber-600 text-white rounded-xl px-1.5 min-h-[2.5rem] min-w-[2.5rem] h-9 flex items-center justify-center disabled:opacity-50 sm:h-9 sm:px-4 text-[0.8125rem] leading-5 tracking-normal whitespace-nowrap shrink-0">{reopening ? tx('Reopening...') : tx('Reopen Run')}</button>}
-                {!isCompleted && <button onClick={() => setShowComplete(true)} className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl px-1.5 min-h-[2.5rem] min-w-[2.5rem] h-9 flex items-center justify-center sm:h-9 sm:px-4 text-[0.8125rem] leading-5 tracking-normal whitespace-nowrap shrink-0">{tx('Complete Run')}</button>}
+                {!isCompleted && <button onClick={() => setShowComplete(true)} className="font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl px-1.5 min-h-[2.5rem] min-w-[2.5rem] h-9 flex items-center justify-center sm:h-9 sm:px-4 text-[0.8125rem] leading-5 tracking-normal whitespace-nowrap shrink-0" style={canWrite ? undefined : { display: 'none' }}>{tx('Complete Run')}</button>}
         <span className={`inline-flex items-center justify-center whitespace-nowrap shrink-0 px-1.5 sm:px-4 rounded-xl text-[0.8125rem] leading-5 tracking-normal font-normal min-h-[2.5rem] h-9 ${isCompleted ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' : 'bg-blue-100 text-blue-700 dark:bg-[#667eea]/40 dark:text-blue-300'}`}>{tx((run?.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()))}</span>
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 py-2 min-h-[2.5rem] min-w-[2.5rem] h-9 flex justify-center text-[0.8125rem] leading-5 tracking-normal px-1.5 whitespace-nowrap shrink-0 sm:px-4"><Trash2 className="w-3 h-3" />{tx('Move to Trash')}</button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 font-normal bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded-xl border border-red-600 py-2 min-h-[2.5rem] min-w-[2.5rem] h-9 flex justify-center text-[0.8125rem] leading-5 tracking-normal px-1.5 whitespace-nowrap shrink-0 sm:px-4" style={canWrite ? undefined : { display: 'none' }}><Trash2 className="w-3 h-3" />{tx('Move to Trash')}</button>
               </div>
             </div>
 
@@ -258,8 +260,8 @@ export default function TestRunDetailPage() {
                                       
                                         <p className="font-normal sm:col-start-1 sm:row-start-1"><span className="text-slate-500">{tx('Step')} {s.step_number}:</span> {s.action}</p>
                                       <p className="font-normal sm:col-span-2 sm:row-start-2"><span className="text-slate-500">{tx('Expected:')}</span> {s.expected_result}</p>
-                                      <AutoGrowTextarea disabled={isCompleted} value={s.actual_result} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], actual_result: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} placeholder={tx(tx(tx('Actual result...')))} rows={1} style={{ overflow: 'hidden', resize: 'none' }} className="w-full text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[2.5rem] sm:col-span-2 sm:row-start-3" />
-                                      <select disabled={isCompleted} value={s.status === 'not_run' || s.status === tx(tx('Not Run')) ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="compact-select text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[2.5rem] h-10 w-full min-w-[8.75rem] sm:w-auto sm:col-start-2 sm:row-start-1 sm:justify-self-end">
+                                      <AutoGrowTextarea disabled={isCompleted || !canWrite} value={s.actual_result} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], actual_result: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} placeholder={tx(tx(tx('Actual result...')))} rows={1} style={{ overflow: 'hidden', resize: 'none' }} className="w-full text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[2.5rem] sm:col-span-2 sm:row-start-3" />
+                                      <select disabled={isCompleted || !canWrite} value={s.status === 'not_run' || s.status === tx(tx('Not Run')) ? s.status : s.status} onChange={(e) => { const n = [...steps]; n[i] = { ...n[i], status: e.target.value }; setStepsByExec((p) => ({ ...p, [ex.id]: n })); }} className="compact-select text-xs font-normal bg-white dark:bg-[#101622] border border-[#b6c2cf] dark:border-[#28374d] rounded min-h-[2.5rem] h-10 w-full min-w-[8.75rem] sm:w-auto sm:col-start-2 sm:row-start-1 sm:justify-self-end">
                                           <option value="not_run">{tx('Not Run')}</option><option value="passed">{tx('Passed')}</option><option value="failed">{tx('Failed')}</option><option value="blocked">{tx('Blocked')}</option><option value="retest">{tx('Retest')}</option>
                                         </select>
                                     </div>
@@ -285,7 +287,7 @@ export default function TestRunDetailPage() {
               return (
                 <div key={ex.id} className="mt-6 space-y-2">
                   <div className="flex flex-col sm:flex-row gap-2">
-                    <button onClick={() => saveSteps(ex.id)} disabled={!!savingSteps[ex.id]} className="flex-1 bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-[0.8125rem] leading-5 tracking-normal font-normal py-2 rounded-xl min-h-[2.5rem]">{tx('Save Steps')} {code ? `— ${code}` : ''} {savingSteps[ex.id] ? tx('Saving...') : ''}</button>
+                    <button onClick={() => saveSteps(ex.id)} disabled={!!savingSteps[ex.id]} className="flex-1 bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-[0.8125rem] leading-5 tracking-normal font-normal py-2 rounded-xl min-h-[2.5rem]" style={canWrite ? undefined : { display: 'none' }}>{tx('Save Steps')} {code ? `— ${code}` : ''} {savingSteps[ex.id] ? tx('Saving...') : ''}</button>
                     <button onClick={() => cancelSteps(ex.id)} className="flex-1 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/60 px-1.5 py-2 rounded-xl font-normal min-h-[2.5rem] text-[0.8125rem] leading-5 tracking-normal">{tx('Cancel')}</button>
                   </div>
                 </div>
@@ -302,7 +304,7 @@ export default function TestRunDetailPage() {
             <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1">{tx('You can reopen it later to change results.')}</p>
             <div className="flex flex-col sm:flex-row gap-2 mt-4">
               <button onClick={() => setShowComplete(false)} className="flex-1 font-normal border border-[#b6c2cf] dark:border-[#28374d] rounded-xl px-3 py-2.5 min-h-[2.5rem] text-[0.8125rem] leading-5 tracking-normal">{tx('Cancel')}</button>
-              <button onClick={() => setRunStatus('completed', true)} disabled={completing} className="flex-1 text-[0.8125rem] leading-5 tracking-normal font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl px-3 py-2.5 min-h-[2.5rem] h-9 disabled:opacity-50">{completing ? tx('Completing...') : tx('Complete Run')}</button>
+              <button onClick={() => setRunStatus('completed', true)} disabled={completing} className="flex-1 text-[0.8125rem] leading-5 tracking-normal font-normal bg-[#667eea] hover:bg-[#667eea] text-white rounded-xl px-3 py-2.5 min-h-[2.5rem] h-9 disabled:opacity-50" style={canWrite ? undefined : { display: 'none' }}>{completing ? tx('Completing...') : tx('Complete Run')}</button>
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useOrgRole } from '@/lib/use-org-role';
 import { use, useEffect, useRef, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
@@ -27,6 +28,7 @@ type Run = { id: string; name?: string; status?: string; test_plan_id?: string; 
 type Suite = { id: string; name?: string; description?: string; test_plan_id?: string; plan_id?: string; };
 
 export default function TestPlanDetailPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const { canWrite } = useOrgRole();
   const params = use(paramsPromise);
   const { tx } = useTranslation();
   const id = params.id;
@@ -124,7 +126,7 @@ export default function TestPlanDetailPage({ params: paramsPromise }: { params: 
                   <p className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">{projectName(form.project_id)}{form.milestone_id ? ` · ${tx('Milestone:')} ${releaseName(form.milestone_id)}` : ''}</p>
                 </div>
                 {/* FIX: Delete = solid red like Projects / Milestones / Requirements. Remove below stays plain red text. */}
-                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4"><TrashIcon /><span>{tx('Move to Trash')}</span></button>
+                <button onClick={() => setShowDelete(true)} className="inline-flex items-center gap-1 shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl border border-red-600 justify-center text-[0.8125rem] leading-5 tracking-normal sm:px-4" style={canWrite ? undefined : { display: 'none' }}><TrashIcon /><span>{tx('Move to Trash')}</span></button>
               </div>
               <div className="px-5 py-4 space-y-4">
                 <div><label className={labelCls}>{tx('Title *')}</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls + ' mt-1'} /></div>
@@ -180,7 +182,7 @@ export default function TestPlanDetailPage({ params: paramsPromise }: { params: 
                 {suites.length === 0 && <p className="text-xs font-normal text-slate-500">{tx('No suites linked to this plan.')}</p>}
               </div>
             </div>
-      <div className="mt-6 flex gap-2  text-[0.8125rem] leading-5 tracking-normal font-normal"><button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1">{saving ? tx('Saving...') : tx('Save Changes')}</button><Link href="/test-plans" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link></div>
+      <div className="mt-6 flex gap-2  text-[0.8125rem] leading-5 tracking-normal font-normal"><button onClick={save} disabled={saving} className="qmp-btn qmp-btn-primary flex-1" style={canWrite ? undefined : { display: 'none' }}>{saving ? tx('Saving...') : tx('Save Changes')}</button><Link href="/test-plans" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link></div>
           </div>
         </main>
       </div>
