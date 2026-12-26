@@ -238,6 +238,15 @@ Routes:
 | `/auth/forgot-password` | `src/app/auth/forgot-password/page.tsx` | Step 1: Enter email → request reset link (shared `ForgotPasswordScreen`; dark auth design) |
 | `/auth/reset-password` | `src/app/auth/reset-password/page.tsx` | Step 2: After clicking link → choose new password |
 | `/auth/update-password` | `src/app/auth/update-password/page.tsx` | Alternate reset / update flow (same rules) |
+| `/auth/register` | `src/app/auth/register/page.tsx` | Legacy unlinked register route |
+| `/api/auth/demo-login` | `src/app/api/auth/demo-login/route.ts` | Start the seeded read-only demo session |
+
+### Demo and two-factor access
+
+- **View live demo** on the landing hero and sign-in card posts to `/api/auth/demo-login`. The server reads `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` from secret environment variables; demo credentials are never sent to the browser or committed.
+- The demo user is a `viewer` in the dedicated Demo Workspace. Write actions are hidden in the UI and rejected by write API routes.
+- Two-factor setup and disable live in Settings through `/api/auth/2fa/*`. Two-factor controls are disabled for the demo account.
+- The `/api/auth/2fa/login-verify` endpoint exists, but `LoginScreen` does not yet prompt for a code during sign-in. This is tracked in Known Gaps / Roadmap.
 
 ### Wording — unified
 
@@ -1212,6 +1221,7 @@ npx tsc --noEmit
 - [ ] **AI Assistant:** Save drafts directly as test cases with one click and bulk generation for a whole test plan.
 - [ ] **Viewer direct routes:** Redirect viewers away from direct create routes such as `/test-runs/new`. Write APIs already reject viewer changes, but the form should not be shown.
 - [ ] **Auth abuse controls:** Add captcha for sign-up and demo login. Rate limiting is already in place.
+- [ ] **Two-factor login challenge:** Wire the existing `/api/auth/2fa/login-verify` endpoint into `LoginScreen`. Setup and disable are available in Settings, but sign-in does not yet prompt for a code.
 - [ ] **Lint cleanup:** Resolve remaining ESLint errors so the CI lint job is a reliable gate.
 - [ ] **Mobile and desktop polish:** Continue table, typography, and column-width refinement.
 - [ ] **Tests:** Expand Playwright coverage for demo entry, viewer read-only behavior, and core CRUD workflows. Add unit tests for coverage and test-run filter rules.
