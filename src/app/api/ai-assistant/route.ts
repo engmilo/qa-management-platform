@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 interface MembershipWithOrg {
   organization_id: string;
@@ -99,6 +100,14 @@ export async function POST(req: NextRequest) {
 
     const organizationId = membership.organization_id;
     const orgName = (membership as MembershipWithOrg).organizations?.[0]?.name || '';
+
+    const rl = await checkRateLimit(`ai-assistant:${user.id}`, 30, 60 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many AI requests. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } }
+      );
+    }
 
     const body = await req.json().catch(() => ({}));
     const rawMessage = (body.message ?? body.prompt ?? '').toString().trim();

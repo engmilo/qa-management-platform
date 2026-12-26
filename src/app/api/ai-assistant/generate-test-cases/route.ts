@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 interface ClaudeResponse {
   content?: Array<{ text: string }>;
@@ -77,7 +78,7 @@ export async function POST(req: NextRequest) {
     // Resolve user's active organization
     const { data: membership } = await supabase
       .from('organization_members')
-      .select('organization_id')
+      .select('organization_id, role')
       .eq('user_id', user.id)
       .limit(1)
       .maybeSingle();
@@ -90,6 +91,18 @@ export async function POST(req: NextRequest) {
     }
 
     const organizationId = membership.organization_id;
+
+    if (membership.role === 'viewer') {
+      return NextResponse.json({ error: 'Viewers cannot generate test cases.' }, { status: 403 });
+    }
+
+    const rl = await checkRateLimit(`ai-generate:${user.id}`, 10, 60 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many AI generation requests. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } }
+      );
+    }
 
     const body = await req.json().catch(() => ({}));
     const projectId = (body.projectId || body.project_id || '').toString().trim();

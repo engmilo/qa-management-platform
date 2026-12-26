@@ -4,42 +4,34 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 interface MembershipRow {
   organization_id: string;
+  role: string;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-async function verifyEntityAccess(supabase: SupabaseClient, userId: string, entityType: string, entityId: string): Promise<boolean> {
-  // 1. Get user's organization memberships
+async function verifyEntityAccess(supabase: SupabaseClient, userId: string, entityType: string, entityId: string): Promise<{ organizationId: string; role: string } | null> {
   const { data: memberships } = await supabase
     .from('organization_members')
-    .select('organization_id')
+    .select('organization_id, role')
     .eq('user_id', userId);
 
-  const orgIds = (memberships ?? []).map((m: MembershipRow) => m.organization_id).filter(Boolean);
-  if (orgIds.length === 0) return false;
+  const roleByOrg = new Map((memberships ?? []).map((m: MembershipRow) => [m.organization_id, m.role]));
+  const orgIds = [...roleByOrg.keys()].filter(Boolean);
+  if (orgIds.length === 0) return null;
 
-  // 2. Verify target entity belongs to one of user's organizations
-  if (entityType === 'test_case') {
-    const { data: item } = await supabase
-      .from('test_cases')
-      .select('id, organization_id')
-      .eq('id', entityId)
-      .in('organization_id', orgIds)
-      .maybeSingle();
-    return !!item;
-  }
+  const table = entityType === 'test_case' ? 'test_cases' : entityType === 'defect' ? 'defects' : null;
+  if (!table) return null;
 
-  if (entityType === 'defect') {
-    const { data: item } = await supabase
-      .from('defects')
-      .select('id, organization_id')
-      .eq('id', entityId)
-      .in('organization_id', orgIds)
-      .maybeSingle();
-    return !!item;
-  }
+  const { data: item } = await supabase
+    .from(table)
+    .select('id, organization_id')
+    .eq('id', entityId)
+    .in('organization_id', orgIds)
+    .maybeSingle();
+  if (!item) return null;
 
-  return false;
+  const organizationId = (item as { organization_id: string }).organization_id;
+  return { organizationId, role: roleByOrg.get(organizationId) ?? '' };
 }
 
 export async function GET(request: NextRequest) {
@@ -130,9 +122,12 @@ export async function POST(request: NextRequest) {
     }
 
     // Tenant / Organization Access Check
-    const hasAccess = await verifyEntityAccess(supabase, user.id, entity_type, entity_id);
-    if (!hasAccess) {
+    const access = await verifyEntityAccess(supabase, user.id, entity_type, entity_id);
+    if (!access) {
       return NextResponse.json({ error: 'Forbidden: Entity not found or access denied.' }, { status: 403 });
+    }
+    if (access.role === 'viewer') {
+      return NextResponse.json({ error: 'Viewers cannot comment.' }, { status: 403 });
     }
 
     const email = user.email || '';
