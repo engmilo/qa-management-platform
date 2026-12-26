@@ -1074,23 +1074,19 @@ npx tsc --noEmit
 
 ## Deployment
 
-- **Vercel:** Connect repo → set env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) → Deploy.
-- **Supabase:** Run migrations / `supabase_schema.sql` in SQL Editor. Enable RLS on all tables. Verify `test_case_requirements` join table exists. Auth → Email Templates: update copy to QMP wording + Spam note.
-- **Email (optional, for Inbox delivery):** Configure Resend custom SMTP in Supabase → Authentication → SMTP, see [Authentication & Passwords](#authentication--passwords).
-- **Supabase:** Run migrations / `supabase_schema.sql` in SQL Editor. Enable RLS on all tables. Verify `test_case_requirements` join table exists.
+- **Vercel:** Production deploys from `main` through the Vercel 【entity-GitHub¦canonical_name=GitHub】 integration. Set the environment variables above in Vercel, with demo credentials and other secrets marked sensitive.
+- **Supabase:** Run migrations from `supabase_migrations/` and enable Row Level Security on all tables. Configure Auth site URL and redirect URLs for the production domain. Update email templates with QMP wording and the Spam note.
+- **【entity-GitHub¦canonical_name=GitHub】 Actions CI:** `.github/workflows/ci.yml` defines lint, type-check, build, unit-test, Playwright, and production-verification jobs on Node 24.
+- **Database backups:** `.github/workflows/database-backup.yml` runs nightly at 02:17 UTC and stores encrypted backup artifacts for 90 days. It uses 【entity-GitHub¦canonical_name=GitHub】 secrets named `DATABASE_URL` and `BACKUP_PASSPHRASE`. A manual backup, decrypt, and restore-content test has passed.
+- **Support email:** `support@anonmilo.org` forwards to the maintainer inbox through Cloudflare Email Routing.
 - **Post-deploy checks:**
-  1. Landing `/` loads with hero + static test-run preview, 4 "What you can do" items, 3 "How it works" steps + closing CTA and the footer; nav links `/login` and `/auth/signup`; EN / FI toggle works.
-  2. Login (`/login` and `/auth/login`) shows the dark split-screen design, works, toggles EN / FI and shows an error toast for bad credentials.
-  3. Sign Up (`/auth/signup`) shows the dark card; weak password shows red rule, strong shows green `Strong password ✓`; mismatched passwords show a toast; valid sign-up shows the confirmation panel (or `/dashboard` with a session).
-  4. Forgot Password (`/auth/forgot-password`) shows the dark card with the Spam note under Send Reset Link; submit shows the success toast + confirmation panel + Spam note (or an error toast on failure).
-  5. Reset Password with weak password is blocked, strong works, no redirect to Dashboard during recovery.
-  6. Login works (original check, kept).
-  7. `/projects` lists projects.
-  8. `/traceability` shows `8 of 12 covered · 67%` (or current counts).
-  9. `/reports` with `QA Management Platform` shows `11 · 64%` (not `0%`).
-  10. `/test-runs` with Project filter shows correct runs (UNION).
-  11. `/test-suites/[id]` Save shows subtle Saved banner inside card, not solid green.
-  12. All New buttons use the accent `#5b5cf0` primary style, Delete / Remove are red, and the app is readable in both light and dark themes.
+    1. Landing `/` loads in English and Finnish, with View live demo, Create an account, and See how it works.
+    2. View live demo opens the seeded Demo Workspace as a read-only viewer without registration.
+    3. Viewer can browse dashboard, cases, runs, defects, traceability, and reports. Write actions are hidden and write APIs reject changes.
+    4. Owner sign-in still shows create, export, trash, save, and comment actions.
+    5. `/api/health` returns an OK status.
+    6. `/privacy` and `/terms` load.
+    7. Browser tab shows the QMP favicon and link previews include the Open Graph image.
 
 ---
 
