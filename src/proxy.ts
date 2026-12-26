@@ -4,7 +4,7 @@ import { validatePublicEnvVarsSafe } from '@/lib/supabase/env-validation';
 import { checkAuthRateLimit } from '@/lib/ratelimit-redis';
 import { logger } from '@/lib/logger';
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const startTime = Date.now();
   const requestId = crypto.randomUUID();
 

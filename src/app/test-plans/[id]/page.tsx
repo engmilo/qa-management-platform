@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -26,7 +26,8 @@ type Release = { id: string; version_name?: string; name?: string; status?: stri
 type Run = { id: string; name?: string; status?: string; test_plan_id?: string; plan_id?: string; };
 type Suite = { id: string; name?: string; description?: string; test_plan_id?: string; plan_id?: string; };
 
-export default function TestPlanDetailPage({ params }: { params: { id: string } }) {
+export default function TestPlanDetailPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const { tx } = useTranslation();
   const id = params.id;
   const [, setPlan] = useState<Plan | null>(null);

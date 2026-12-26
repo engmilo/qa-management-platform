@@ -5,7 +5,8 @@ import { logAudit } from '@/lib/audit-log';
 
 // POST /api/projects/[id]/restore - Restore from Trash
 // This is the endpoint the Trash page calls for Projects, same as Test Suites
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

@@ -24,8 +24,9 @@ function hashKey(value: string): string {
 
 export async function POST(
   _req: NextRequest,
-  { params }: { params: { id: string } },
+  { params: paramsPromise }: { params: Promise<{ id: string }> },
 ) {
+  const params = await paramsPromise;
   const supabase = createRouteSupabaseClient();
   const {
     data: { user },

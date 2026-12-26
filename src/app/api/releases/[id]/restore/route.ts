@@ -6,7 +6,8 @@ import { logAudit } from '@/lib/audit-log';
 // POST /api/releases/[id]/restore - Restore from Trash
 // Milestones UI deletes via /api/releases, not /api/milestones, so this file is the real one
 // Real table is `releases`, version_name = milestone name
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

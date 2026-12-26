@@ -6,7 +6,7 @@ import type { Database } from '@/types/supabase';
 import { validatePublicEnvVarsSafe } from '@/lib/supabase/env-validation';
 import { checkRateLimit } from '@/lib/rate-limit';
 
-function createRequestSupabaseClient() {
+async function createRequestSupabaseClient() {
   const envValidation = validatePublicEnvVarsSafe();
   if (!envValidation.valid) {
     // Return 503 so the UI can display a helpful message instead of crashing
@@ -16,7 +16,7 @@ function createRequestSupabaseClient() {
     });
   }
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
   return createServerClient<Database>(
     envValidation.supabaseUrl,
@@ -38,7 +38,7 @@ function createRequestSupabaseClient() {
 }
 
 export async function GET() {
-  const supabaseOrResponse = createRequestSupabaseClient();
+  const supabaseOrResponse = await createRequestSupabaseClient();
   // Check if it's a Response (error case)
   if (supabaseOrResponse instanceof Response) {
     return supabaseOrResponse;
@@ -92,7 +92,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const supabaseOrResponse = createRequestSupabaseClient();
+  const supabaseOrResponse = await createRequestSupabaseClient();
   if (supabaseOrResponse instanceof Response) {
     return supabaseOrResponse;
   }

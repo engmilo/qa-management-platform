@@ -1,11 +1,8 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    serverComponentsExternalPackages: ['@supabase/supabase-js'],
-  },
-  // Image Optimization API disabled until Next.js major upgrade.
-  // Critical RCE advisories affect the optimizer in Next 14.
+  serverExternalPackages: ['@supabase/supabase-js'],
+  // Image Optimization API disabled. Only next/image use is the
   // Only next/image use is the 2FA QR code, unaffected.
   images: {
     unoptimized: true,

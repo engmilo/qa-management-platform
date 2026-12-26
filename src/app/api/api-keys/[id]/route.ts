@@ -4,8 +4,9 @@ import { isApiKeyAdminForOrganization } from '@/lib/api-key-admin';
 
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: { id: string } },
+  { params: paramsPromise }: { params: Promise<{ id: string }> },
 ) {
+  const params = await paramsPromise;
   const supabase = createRouteSupabaseClient();
   const {
     data: { user },

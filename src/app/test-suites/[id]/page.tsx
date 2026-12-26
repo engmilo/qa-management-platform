@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -28,7 +28,8 @@ const removeSolidBtn = "text-xs font-normal bg-[#dc2626] hover:bg-[#b91c1c] disa
 const savedBannerCls = "w-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-normal rounded px-3 py-2.5";
 const errorBannerCls = "w-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-normal rounded px-3 py-2.5";
 
-export default function TestSuiteDetailPage({ params }: { params: { id: string } }) {
+export default function TestSuiteDetailPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const { tx } = useTranslation();
   const id = params.id;
   const [, setSuite] = useState<SuiteData | null>(null);

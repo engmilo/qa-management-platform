@@ -22,8 +22,9 @@ interface MemberOutput {
   isCurrentUser: boolean;
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
-  const cookieStore = cookies();
+export async function PATCH(request: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const cookieStore = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -67,8 +68,9 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   return NextResponse.json({ organization: org });
 }
 
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
-  const cookieStore = cookies();
+export async function POST(request: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const cookieStore = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -169,8 +171,9 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   return NextResponse.json({ member: { email, role } }, { status: 201 });
 }
 
-export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
-  const cookieStore = cookies();
+export async function GET(_request: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const cookieStore = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -256,8 +259,9 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
   return NextResponse.json({ members }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
-  const cookieStore = cookies();
+export async function DELETE(request: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const cookieStore = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
