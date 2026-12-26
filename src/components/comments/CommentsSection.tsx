@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useOrgRole } from '@/lib/use-org-role';
 import { Trash2 } from 'lucide-react';
 
 type CommentRow = {
@@ -17,6 +18,7 @@ type CommentRow = {
 
 export default function CommentsSection({ entityType, entityId }: { entityType: 'test_case' | 'defect'; entityId: string }) {
   const { tx, locale } = useTranslation();
+  const { canWrite } = useOrgRole();
   const [comments, setComments] = useState<CommentRow[]>([]);
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(true);
@@ -37,7 +39,7 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
   useEffect(() => { load(); }, [load]);
 
   const addComment = async () => {
-    if (!text.trim() || saving) return;
+    if (!canWrite || !text.trim() || saving) return;
     setError('');
     setSaving(true);
     const res = await fetch('/api/comments', {
@@ -53,6 +55,7 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
   };
 
   const deleteComment = async () => {
+    if (!canWrite) return;
     if (!commentToDelete || deletingComment) return;
     setError('');
     setDeletingComment(true);
@@ -71,7 +74,7 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
       {loading ? (
         <p className="text-xs text-slate-500">{tx('Loading comments...')}</p>
       ) : comments.length === 0 ? (
-        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{tx('No comments yet. Be the first to comment.')}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{(canWrite ? tx('No comments yet. Be the first to comment.') : tx('No comments yet.'))}</p>
       ) : (
         <div className="space-y-3 mb-4">
           {comments.map((c) => (
@@ -79,7 +82,7 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{c.author_name}</span>
                 <span className="text-xs text-slate-400">{new Date(c.created_at).toLocaleString(locale === 'fi' ? 'fi-FI' : 'en-US')}</span>
-                {c.author_id && c.author_id === currentUserId && (
+                {canWrite && (c.author_id && c.author_id === currentUserId) && (
                   <button type="button" aria-label={tx('Delete comment')} title={tx('Delete comment')} onClick={() => setCommentToDelete(c)} className="ml-auto inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -92,7 +95,9 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
       )}
 
       {error && <p className="text-xs text-red-600 mb-2">{tx(error)}</p>}
-      <AutoGrowTextarea
+      {canWrite && (
+        <>
+          <AutoGrowTextarea
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={tx('Add a comment...')}
@@ -106,7 +111,9 @@ export default function CommentsSection({ entityType, entityId }: { entityType: 
         className="mt-2 bg-[#667eea] hover:bg-[#5a6fd6] disabled:opacity-50 text-white text-xs font-semibold px-3 py-2 rounded lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal lg:font-normal"
       >
         {saving ? tx('Posting...') : tx('Add Comment')}
-      </button>
+          </button>
+        </>
+      )}
       <ConfirmDialog open={!!commentToDelete} title={tx('Delete this comment?')} message={tx('This will permanently delete your comment. This cannot be undone.')} confirmLabel={tx('Delete comment')} deleting={deletingComment} onConfirm={deleteComment} onCancel={() => setCommentToDelete(null)} />
     </div>
   );

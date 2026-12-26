@@ -176,7 +176,10 @@ export default function DefectDetailPage() {
             )}
             {defect && <CommentsSection entityType="defect" entityId={id} />}
             {defect && (
-              <button type="submit" form="defect-form" disabled={saving} className="qmp-btn qmp-btn-primary w-full mt-4" style={canWrite ? undefined : { display: 'none' }}>{saving ? tx('Saving...') : tx('Save Changes')}</button>
+              <div className="mt-4 flex gap-2">
+                <button type="submit" form="defect-form" disabled={saving} className="qmp-btn qmp-btn-primary flex-1" style={canWrite ? undefined : { display: 'none' }}>{saving ? tx('Saving...') : tx('Save Changes')}</button>
+                <Link href="/defects" className="qmp-btn qmp-btn-secondary flex-1">{tx('Cancel')}</Link>
+              </div>
             )}
           </div>
           <ConfirmDialog open={showDeleteConfirm} title={tx('Move this defect to Trash?')} message={tx('This will move this defect to Trash. You can restore it from Trash.')} confirmLabel={tx('Move to Trash')} deleting={deleting} onConfirm={remove} onCancel={() => setShowDeleteConfirm(false)} />
