@@ -418,11 +418,12 @@ Create `.env.local` in the project root. See `.env.example` for the same list wi
 | `ANTHROPIC_API_KEY` | AI Assistant provider key | For AI features |
 | `DEMO_USER_EMAIL` | Dedicated demo account email | For demo login |
 | `DEMO_USER_PASSWORD` | Dedicated demo account password | For demo login |
-| `NEXT_PUBLIC_APP_URL` | Canonical app URL | Optional |
 | `PLAYWRIGHT_BASE_URL` | Playwright base URL | Local and CI |
 | `SCREENSHOT_BASE_URL` | Screenshot script base URL | Local tooling |
 
 > Never commit `.env.local`. Supabase secret keys, Upstash token, Anthropic key, and demo password must stay server-only.
+
+GitHub Actions also uses repository secrets for CI and backups: `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` for authenticated Playwright checks, plus `DATABASE_URL` and `BACKUP_PASSPHRASE` for encrypted database backups. These are not local `.env.local` variables.
 
 ---
 
@@ -449,6 +450,8 @@ Core tables (PostgreSQL via Supabase). Field names use `snake_case` in DB, `came
 | `test_case_steps` (where used) | Steps as rows | `test_case_id`, `step_number`, `action`, `expected_result` |
 
 > **Important:** Test Case ↔ Requirement links live **only** in `test_case_requirements`. The `test_cases` row itself does **not** reliably carry `requirement_id`. Any code that reads coverage from `test_cases.requirement_id` will return 0%. Always read coverage from `/api/traceability` (which reads the join table) or from the join table directly.
+
+Additional tables or views referenced by the current app or migrations: `IF`, `api_key_audit_log`, `api_keys`, `api_test_cases`, `api_test_collections`, `api_test_results`, `api_test_runs`, `audit_logs`, `comments`, `execution_steps`, `performance_test_results`, `performance_tests`, `test_execution_steps`, `test_executions`, `user_2fa`, `visual_baselines`, `visual_test_projects`, `visual_test_results`, `visual_test_runs`.
 
 ---
 
@@ -872,6 +875,8 @@ Coverage % = round(covered / total * 100)
 - **Preferences:** Theme (Light / Dark / System), Default Project, Date format.
 - **Danger Zone:** Delete organization (admin only, confirm modal).
 
+**Additional settings and oversight routes:** `/audit-log` shows workspace audit entries, and `/settings/api-keys` manages API keys. Settings also contains two-factor setup, which is disabled for the demo account.
+
 ---
 
 ## Shared UI Conventions
@@ -977,6 +982,8 @@ Test Management for your team  ← text-sm text-white/80, centered
 - Body / inputs: `13px` regular (`--app-text` / `--app-text-2`), muted secondary text `--app-muted`.
 - Do not use `font-medium` for page titles — 600/700 is the standard.
 
+**Viewer/demo UI:** Create, edit, delete, trash, export, save, and comment actions are hidden for viewers. This is a usability layer; write API routes enforce the same restriction on the server.
+
 ---
 
 ## Key Business Rules
@@ -1014,6 +1021,8 @@ Test Management for your team  ← text-sm text-white/80, centered
 
 9. **Copy-paste safety**
    - No raw SVG tags in pasted files (they get stripped by the editor). Use text glyphs (`🗑`, `!`, `←`) or Lucide components imported from `lucide-react`.
+
+**Demo and oversight rules:** The public demo is isolated in the seeded Demo Workspace with a viewer membership. Comments are hidden for viewers, audit entries record workspace activity, API keys are managed from Settings, and two-factor setup is disabled for the demo account.
 
 ---
 
@@ -1260,6 +1269,12 @@ npx tsc --noEmit
 | Toast at bottom / not centered | `Toaster` position wrong | `layout.tsx`: `Toaster position="top-center"`, `marginTop: 72px`. No custom `toast.custom` position needed. |
 | Bracket classes missing after paste `[13px]` etc. | Terminal paste strips `[...]` | Paste full file in VS Code, not terminal. Verify `[#667eea]` classes still present after paste. |
 | Sidebar shows `QA Management Platform` (too long, wraps) | Old sidebar brand | Sidebar brand is now `QMP` + Q logo `w-10 h-10`. Replace full sidebar file. |
+
+### Demo login or viewer access looks wrong
+
+- Check `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` are set as secret Production variables and that the demo user still has a viewer membership in the Demo Workspace.
+- Viewer accounts cannot create, edit, delete, export, or comment by design.
+- Check `/api/health` before debugging page-level errors.
 
 ---
 
