@@ -348,18 +348,21 @@ No code change / no push needed for the SMTP fix — it is Supabase + Resend + D
 
 ### Prerequisites
 
-- Node.js 18+ (20 recommended)
+- Node.js 24 recommended, matching CI. Node.js 20.9+ is the minimum for the current framework version.
 - npm
-- A Supabase project (URL + anon key + service key for local dev if needed)
-- VS Code for `.tsx` edits, terminal only for `npm` / `git` / `python` commands
+- A Supabase project
+- Optional: a dedicated demo user and seeded Demo Workspace if you want View live demo locally
 
 ### Install
 
 ```bash
-git clone <repo-url>
-cd <repo>
+git clone https://github.com/engmilo/qa-management-platform.git
+cd qa-management-platform
 npm install
+cp .env.example .env.local
 ```
+
+Fill in `.env.local` using the Environment Variables section below. Never commit `.env.local` or demo credentials.
 
 ### Run locally
 
@@ -368,11 +371,16 @@ npm run dev
 # open http://localhost:3000
 ```
 
-### Type-check (required before commit)
+Create an account, or use View live demo if the demo user and seed data are configured.
+
+### Verify before commit
 
 ```bash
-npx tsc --noEmit
+npm run typecheck
+npm test
 ```
+
+Run `npm run build` as well when a change affects routing, configuration, or production behaviour. Lint cleanup is tracked in Known Gaps / Roadmap.
 
 ### Build / Production
 
@@ -381,16 +389,17 @@ npm run build
 npm start
 ```
 
+Production deploys from `main` through Vercel. See Deployment for environment, database, backup, and post-deploy checks.
+
 ### Commit pattern used in this project
 
 ```bash
-npx tsc --noEmit
-git add <changed-file>
+git status --short
+git diff --check
+git add <changed-files>
 git commit -m "Area: what changed"
 git push
 ```
-
-> Paste rule: When pasting code into VS Code from chat / terminal, bracketed Tailwind classes like `[13px]`, `[15px]`, `[33px]`, `[#667eea]` can get stripped. Prefer full-file paste in VS Code, not terminal patching, and verify the file still contains `[#667eea]` / `[#...]` classes after paste.
 
 ---
 
