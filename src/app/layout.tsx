@@ -8,8 +8,24 @@ import "./globals.css";
 import "./app.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://qa-management-platform.vercel.app"),
   title: "QA Management Platform",
-  description: "Modern SaaS platform for software testing lifecycle management",
+  description:
+    "Plan requirements, design test cases, execute runs, track defects, and report quality in one workspace. Explore the read-only live demo.",
+  openGraph: {
+    title: "QA Management Platform",
+    description:
+      "Plan requirements, design test cases, execute runs, track defects, and report quality in one workspace. Explore the read-only live demo.",
+    url: "/",
+    siteName: "QA Management Platform",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "QA Management Platform",
+    description:
+      "Plan requirements, design test cases, execute runs, track defects, and report quality in one workspace. Explore the read-only live demo.",
+  },
 };
 
 export default function RootLayout({
