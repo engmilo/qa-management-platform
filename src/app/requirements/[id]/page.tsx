@@ -31,6 +31,7 @@ interface ProjectRow {
 
 export default function RequirementDetailPage() {
   const { canWrite } = useOrgRole();
+  useEffect(() => { document.body.classList.toggle('qmp-readonly-form', !canWrite); return () => { document.body.classList.remove('qmp-readonly-form'); }; }, [canWrite]);
   const { tx } = useTranslation();
   const params = useParams<{ id: string }>();
   const id = params.id;

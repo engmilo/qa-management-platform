@@ -29,6 +29,7 @@ type Suite = { id: string; name?: string; description?: string; test_plan_id?: s
 
 export default function TestPlanDetailPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const { canWrite } = useOrgRole();
+  useEffect(() => { document.body.classList.toggle('qmp-readonly-form', !canWrite); return () => { document.body.classList.remove('qmp-readonly-form'); }; }, [canWrite]);
   const params = use(paramsPromise);
   const { tx } = useTranslation();
   const id = params.id;
@@ -154,7 +155,7 @@ export default function TestPlanDetailPage({ params: paramsPromise }: { params: 
             </div>
 
             <div className="bg-white dark:bg-[#182232] border border-[#cbd5e1] dark:border-[#28374d] shadow-sm dark:shadow-none rounded-md p-5 mt-4">
-              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">{tx('Test Runs in this Plan')}</h2><Link href={`/test-runs/new?plan=${id}`} className="qmp-btn qmp-btn-primary whitespace-nowrap">{tx('Create Run from Plan')}</Link></div>
+              <div className="flex items-center justify-between"><h2 className="text-xs font-normal text-slate-900 dark:text-white">{tx('Test Runs in this Plan')}</h2><Link href={`/test-runs/new?plan=${id}`} className="qmp-btn qmp-btn-primary whitespace-nowrap" style={canWrite ? undefined : { display: 'none' }}>{tx('Create Run from Plan')}</Link></div>
               <div className="mt-3 space-y-2">
                 {runs.map((r: Run) => (
                   <div key={r.id} className="flex items-center justify-between border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2 text-sm">
@@ -175,7 +176,7 @@ export default function TestPlanDetailPage({ params: paramsPromise }: { params: 
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex-1 min-w-0 text-xs font-normal">{s.name} — <span className="text-slate-500">{s.description}</span></span>
                       {/* FIX 2: Remove stays plain red text, X left of Remove, no box — UNCHANGED */}
-                      <button onClick={() => { setSuiteToRemove(s); setShowRemove(true); }} className="inline-flex items-center gap-1 shrink-0 whitespace-nowrap bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.5rem] rounded-xl justify-center text-[0.8125rem] leading-5 tracking-normal"><span>{tx('Remove')}</span></button>
+                      <button onClick={() => { setSuiteToRemove(s); setShowRemove(true); }} className="inline-flex items-center gap-1 shrink-0 whitespace-nowrap bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.5rem] rounded-xl justify-center text-[0.8125rem] leading-5 tracking-normal" style={canWrite ? undefined : { display: 'none' }}><span>{tx('Remove')}</span></button>
                     </div>
                   </div>
                 ))}

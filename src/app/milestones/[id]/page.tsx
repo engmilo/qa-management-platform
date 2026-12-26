@@ -34,6 +34,7 @@ interface MilestoneRow {
 
 export default function MilestoneDetailPage() {
   const { canWrite } = useOrgRole();
+  useEffect(() => { document.body.classList.toggle('qmp-readonly-form', !canWrite); return () => { document.body.classList.remove('qmp-readonly-form'); }; }, [canWrite]);
   const { tx } = useTranslation();
   const params = useParams<{ id: string }>();
   const id = params.id;

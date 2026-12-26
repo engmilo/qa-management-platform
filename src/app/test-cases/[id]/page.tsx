@@ -63,6 +63,7 @@ interface TestCaseRow {
 
 export default function TestCaseDetailPage() {
   const { canWrite } = useOrgRole();
+  useEffect(() => { document.body.classList.toggle('qmp-readonly-form', !canWrite); return () => { document.body.classList.remove('qmp-readonly-form'); }; }, [canWrite]);
   const { tx } = useTranslation();
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -233,14 +234,14 @@ export default function TestCaseDetailPage() {
                     <div><label className="block text-xs font-normal mb-1.5">{tx('Description')}</label><AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={3} className="w-full border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden" /></div>
 
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-2 text-[0.8125rem] leading-5 tracking-normal font-normal"><span className="font-semibold text-slate-900 dark:text-white text-[0.8125rem] leading-5 tracking-normal font-normal">{tx('Steps & Expected Result')}</span><button type="button" onClick={addStep} className="inline-flex items-center justify-center shrink-0 bg-[#667eea] hover:bg-[#667eea] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal">{tx('+ Add Step')}</button></div>
+                      <div className="flex items-center justify-between gap-2 mb-2 text-[0.8125rem] leading-5 tracking-normal font-normal"><span className="font-semibold text-slate-900 dark:text-white text-[0.8125rem] leading-5 tracking-normal font-normal">{tx('Steps & Expected Result')}</span><button type="button" onClick={addStep} className="inline-flex items-center justify-center shrink-0 bg-[#667eea] hover:bg-[#667eea] text-white font-normal px-3 h-9 min-h-[2.5rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal" style={canWrite ? undefined : { display: 'none' }}>{tx('+ Add Step')}</button></div>
                       <div className="space-y-2">
                         {steps.map((step, index) => (
                           <div key={index} className="grid grid-cols-[auto_1fr] gap-2 items-start">
                             <span className="text-xs text-slate-500 pt-2 w-4 shrink-0">{index + 1}.</span>
                             <AutoGrowTextarea value={step.action} onChange={(e) => updateStep(index, "action", e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} placeholder={tx('Action')} rows={1} className="flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden min-h-[2.25rem]" />
                             <AutoGrowTextarea value={step.expected} onChange={(e) => updateStep(index, "expected", e.target.value)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} placeholder={tx('Expected result')} rows={1} className="col-start-2 flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden min-h-[2.25rem]" />
-                            <button type="button" onClick={() => { setStepToRemove(index); setShowRemoveStepConfirm(true); }} style={{ fontWeight: 400 }} className="col-start-2 justify-self-end inline-flex items-center justify-center bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.25rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal">{tx('Remove')}</button>
+                            <button type="button" onClick={() => { setStepToRemove(index); setShowRemoveStepConfirm(true); }} style={{ display: canWrite ? undefined : 'none',  fontWeight: 400 }} className="col-start-2 justify-self-end inline-flex items-center justify-center bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.25rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal">{tx('Remove')}</button>
                           </div>
                         ))}
                       </div>

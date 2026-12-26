@@ -31,6 +31,7 @@ const errorBannerCls = "w-full bg-red-500/10 border border-red-500/30 text-red-4
 
 export default function TestSuiteDetailPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const { canWrite } = useOrgRole();
+  useEffect(() => { document.body.classList.toggle('qmp-readonly-form', !canWrite); return () => { document.body.classList.remove('qmp-readonly-form'); }; }, [canWrite]);
   const params = use(paramsPromise);
   const { tx } = useTranslation();
   const id = params.id;
@@ -171,13 +172,13 @@ export default function TestSuiteDetailPage({ params: paramsPromise }: { params:
               <h2 className="text-xs font-normal text-slate-900 dark:text-white">{tx('Test Cases in this Suite')}</h2>
               <div className="flex gap-2 mt-3">
                 <select value={selected} onChange={(e) => setSelected(e.target.value)} className={inputCls + ' flex-1 compact-select'}><option value="">{tx('Select a test case to add...')}</option>{allCases.map((c: TestCase) => { const full = `${c.case_key ?? c.code} - ${c.title}`; const label = isNarrow && full.length > 34 ? `${full.slice(0, 33).trimEnd()}…` : full; return (<option key={c.id} value={String(c.id)}>{label}</option>); })}</select>
-                <button onClick={addCase} className="font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[2.5rem] whitespace-nowrap shrink-0 flex items-center justify-center text-[0.8125rem] leading-5 tracking-normal">{tx('Add Case')}</button>
+                <button onClick={addCase} className="font-normal bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white rounded-xl px-3 h-9 min-h-[2.5rem] whitespace-nowrap shrink-0 flex items-center justify-center text-[0.8125rem] leading-5 tracking-normal" style={canWrite ? undefined : { display: 'none' }}>{tx('Add Case')}</button>
               </div>
               <div className="mt-3 space-y-2">
                 {cases.map((c: TestCase) => (
                   <div key={c.id} className="flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700/50 rounded px-3 py-2 text-sm">
                     <Link href={`/test-cases/${c.id}`} className="text-sm font-normal text-[#667eea] dark:text-blue-400 hover:underline flex-1 min-w-0 truncate">{c.case_key ?? c.code} - {c.title}</Link>
-                    <button onClick={() => { setCaseToRemove(c); setShowRemove(true); }} className={removeSolidBtn}>{tx('Remove')}</button>
+                    <button onClick={() => { setCaseToRemove(c); setShowRemove(true); }} className={removeSolidBtn} style={canWrite ? undefined : { display: 'none' }}>{tx('Remove')}</button>
                   </div>
                 ))}
                 {cases.length === 0 && <p className="text-xs font-normal text-slate-500">{tx('No test cases in this suite yet.')}</p>}
@@ -222,7 +223,7 @@ export default function TestSuiteDetailPage({ params: paramsPromise }: { params:
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
-       <button onClick={doRemove} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-1">{tx('Remove case')}</button>
+       <button onClick={doRemove} className="font-normal bg-red-600 hover:bg-red-700 text-white rounded-xl px-3.5 py-2.5 min-h-[2.75rem] text-[0.8125rem] leading-5 tracking-normal order-1 sm:order-1" style={canWrite ? undefined : { display: 'none' }}>{tx('Remove case')}</button>
        <button onClick={() => { setShowRemove(false); setCaseToRemove(null); }} className="font-normal border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 min-h-[2.75rem] hover:bg-slate-50 dark:hover:bg-slate-700 h-9 text-[0.8125rem] leading-5 tracking-normal order-2 sm:order-2">{tx('Cancel')}</button>
             </div>
           </div>

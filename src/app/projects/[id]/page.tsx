@@ -28,6 +28,7 @@ type Project = {
 
 export default function ProjectDetailsPage() {
   const { canWrite } = useOrgRole();
+  useEffect(() => { document.body.classList.toggle('qmp-readonly-form', !canWrite); return () => { document.body.classList.remove('qmp-readonly-form'); }; }, [canWrite]);
   const { tx, locale } = useTranslation();
   const params = useParams<{ id: string }>();
   const router = useRouter();

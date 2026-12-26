@@ -1777,3 +1777,9 @@ html.dark .qmp-app {
     z-index: 9999 !important;
   }
 }
+
+/* Viewer read-only detail forms */
+body.qmp-readonly-form main input,
+body.qmp-readonly-form main textarea,
+body.qmp-readonly-form main select { pointer-events: none; }
+body.qmp-readonly-form main select { opacity: 0.65; }

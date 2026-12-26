@@ -14,6 +14,7 @@ import CommentsSection from '@/components/comments/CommentsSection';
 
 export default function DefectDetailPage() {
   const { canWrite } = useOrgRole();
+  useEffect(() => { document.body.classList.toggle('qmp-readonly-form', !canWrite); return () => { document.body.classList.remove('qmp-readonly-form'); }; }, [canWrite]);
   const { tx, locale } = useTranslation();
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -145,13 +146,13 @@ export default function DefectDetailPage() {
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <label className="text-xs font-normal">{tx('Steps to Reproduce')}</label>
-                        <button type="button" onClick={addStep} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal px-2.5 py-1 rounded-xl text-[0.8125rem] leading-5 tracking-normal">{tx('+ Add Step')}</button>
+                        <button type="button" onClick={addStep} className="h-8 inline-flex items-center bg-[#667eea] hover:bg-[#667eea] text-white font-normal px-2.5 py-1 rounded-xl text-[0.8125rem] leading-5 tracking-normal" style={canWrite ? undefined : { display: 'none' }}>{tx('+ Add Step')}</button>
                       </div>
                       {steps.length === 0 ? <p className="text-xs text-slate-500 dark:text-slate-400">{tx('No steps yet. Click + Add Step.')}</p> : steps.map((step, index) => (
                         <div key={index} className="flex items-start gap-2 mb-2">
                           <span className="text-xs text-slate-500 pt-2 w-4 shrink-0">{index + 1}.</span>
                           <AutoGrowTextarea value={step} onChange={(e) => updateStep(index, e.target.value)} rows={1} placeholder={tx('Step')} className={`flex-1 border border-[#d8dee4] dark:border-[#28374d] rounded px-3 py-1.5 text-[0.8125rem] bg-white dark:bg-[#101622] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#276fbf] resize-none overflow-hidden`} />
-                          <button type="button" onClick={() => { setStepToRemove(index); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.25rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal">{tx('Remove')}</button>
+                          <button type="button" onClick={() => { setStepToRemove(index); setShowStepConfirm(true); }} className="inline-flex items-center justify-center shrink-0 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-normal px-3 h-8 min-h-[2.25rem] whitespace-nowrap rounded-xl text-[0.8125rem] leading-5 tracking-normal" style={canWrite ? undefined : { display: 'none' }}>{tx('Remove')}</button>
                         </div>
                       ))}
                     </div>
