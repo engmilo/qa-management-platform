@@ -4,6 +4,12 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ['@supabase/supabase-js'],
   },
+  // Image Optimization API disabled until Next.js major upgrade.
+  // Critical RCE advisories affect the optimizer in Next 14.
+  // Only next/image use is the 2FA QR code, unaffected.
+  images: {
+    unoptimized: true,
+  },
   // CSP is report-only for now. Check browser console violations,
   // then switch the header key to Content-Security-Policy to enforce.
   async headers() {
