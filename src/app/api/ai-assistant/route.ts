@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
+import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { checkRateLimit } from '@/lib/rate-limit';
 
 interface MembershipWithOrg {
@@ -78,6 +79,9 @@ export async function POST(req: NextRequest) {
       data: { user },
       error: authError,
     } = await supabase.auth.getUser();
+    if (isDemoUser(user)) {
+      return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
+    }
 
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });

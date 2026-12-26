@@ -20,3 +20,4 @@ make-mh-same-blue.py
 
 # local patch scripts
 *.py
+backups/

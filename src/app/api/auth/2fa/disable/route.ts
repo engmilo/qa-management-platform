@@ -1,3 +1,4 @@
+import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
@@ -8,6 +9,9 @@ import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 export async function DELETE() {
   const supabase = createRouteSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (isDemoUser(user)) {
+    return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
+  }
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const { data: deleted, error } = await supabase

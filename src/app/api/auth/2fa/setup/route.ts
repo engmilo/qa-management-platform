@@ -1,3 +1,4 @@
+import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
@@ -9,6 +10,9 @@ import QRCode from 'qrcode';
 export async function POST() {
   const supabase = createRouteSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (isDemoUser(user)) {
+    return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
+  }
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   // Rate limit: 3 attempts / 15 min per user — prevent 2FA setup spam

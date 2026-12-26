@@ -8,6 +8,7 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from '@/lib/i18n';
 import { AuthMissing, AuthShell } from '@/components/auth/AuthShell';
+import { DemoLoginButton } from '@/components/auth/DemoLoginButton';
 
 /**
  * Shared login experience for `/login` and `/auth/login`.
@@ -148,6 +149,17 @@ export function LoginScreen() {
             )}
           </button>
         </form>
+
+        <DemoLoginButton
+          label={t('landing.hero.ctaDemo')}
+          className="qauth-submit"
+          style={{
+            marginTop: 12,
+            background: 'rgba(255,255,255,0.06)',
+            border: '1px solid rgba(255,255,255,0.35)',
+            color: 'inherit',
+          }}
+        />
 
         <p className="qauth-switch">
           <span>{t('auth.noAccount')}</span>{' '}

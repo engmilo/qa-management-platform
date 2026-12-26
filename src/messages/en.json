@@ -404,6 +404,7 @@
       "titleAccent": "small teams",
       "description": "Create projects, write test cases, run tests, and track defects. QMP keeps your team's QA work in one straightforward place.",
       "ctaPrimary": "Create an account",
+      "ctaDemo": "View live demo",
       "ctaSecondary": "See how it works",
       "preview": {
         "project": "Online store",

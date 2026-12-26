@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { TranslateFn } from '@/lib/i18n';
+import { DemoLoginButton } from '@/components/auth/DemoLoginButton';
 
 const PREVIEW_ROWS = [
   { id: 'TC-001', titleKey: 'landing.hero.preview.tc1', status: 'passed', statusKey: 'landing.hero.preview.passed' },
@@ -21,7 +22,11 @@ export function Hero({ t }: { t: TranslateFn }) {
         <p className="qmp-hero-desc">{t('landing.hero.description')}</p>
 
         <div className="qmp-hero-actions">
-          <a href="/auth/signup" className="qmp-btn qmp-btn-primary qmp-btn-lg">
+          <DemoLoginButton
+            label={t('landing.hero.ctaDemo')}
+            className="qmp-btn qmp-btn-primary qmp-btn-lg"
+          />
+          <a href="/auth/signup" className="qmp-link-arrow">
             {t('landing.hero.ctaPrimary')}
             <ArrowRight aria-hidden="true" />
           </a>
