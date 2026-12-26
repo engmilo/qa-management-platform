@@ -26,6 +26,12 @@ export function Hero({ t }: { t: TranslateFn }) {
             label={t('landing.hero.ctaDemo')}
             className="qmp-btn qmp-btn-primary qmp-btn-lg"
           />
+          <DemoLoginButton
+            label={t('landing.hero.ctaTour')}
+            className="qmp-btn qmp-btn-lg"
+            style={{ border: '1px solid currentColor', background: 'transparent' }}
+            redirectTo="/dashboard?tour=1"
+          />
           <a href="/auth/signup" className="qmp-link-arrow">
             {t('landing.hero.ctaPrimary')}
             <ArrowRight aria-hidden="true" />

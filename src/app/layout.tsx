@@ -3,6 +3,7 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { LocaleProvider } from "@/lib/i18n";
+import { DemoTour } from "@/components/demo/DemoTour";
 import { Toaster } from "sonner";
 import "./globals.css";
 import "./app.css";
@@ -60,7 +61,7 @@ export default function RootLayout({
       <body className="font-sans antialiased bg-background text-foreground transition-colors duration-150">
         <ThemeProvider>
           <LocaleProvider>
-            <ErrorBoundary><AuthProvider>{children}</AuthProvider></ErrorBoundary>
+            <ErrorBoundary><AuthProvider>{children}<DemoTour /></AuthProvider></ErrorBoundary>
           </LocaleProvider>
         </ThemeProvider>
         <Toaster position="top-right" theme="system" toastOptions={{ className: "!bg-[#0a0d1c]/95 !border !border-white/10 !text-[#f5f6fc] !rounded-xl !shadow-2xl backdrop-blur-xl", style: { marginTop: '4.5rem' } }} />

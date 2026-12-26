@@ -405,6 +405,7 @@
       "description": "Luo projekteja, kirjoita testitapauksia, suorita testejä ja kirjaa virheitä. QMP pitää tiimisi QA-työn yhdessä selkeässä paikassa.",
       "ctaPrimary": "Luo tili",
       "ctaDemo": "Katso demo",
+      "ctaTour": "Katso automaattinen demo",
       "ctaSecondary": "Katso, miten se toimii",
       "preview": {
         "project": "Verkkokauppa",
