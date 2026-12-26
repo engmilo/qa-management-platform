@@ -192,12 +192,16 @@ Browser
 | `/auth/login` | `src/app/auth/login/page.tsx` | `src/components/auth/LoginScreen.tsx` |
 | `/auth/signup` | `src/app/auth/signup/page.tsx` | `src/components/auth/SignupScreen.tsx` |
 | `/auth/forgot-password` | `src/app/auth/forgot-password/page.tsx` | `src/components/auth/ForgotPasswordScreen.tsx` |
+| `/auth/reset-password` | `src/app/auth/reset-password/page.tsx` | Page component |
+| `/auth/update-password` | `src/app/auth/update-password/page.tsx` | Page component |
+| `/auth/register` | `src/app/auth/register/page.tsx` | Legacy unlinked page component |
 
-All four routes are thin `'use client'` files (`export const dynamic = 'force-dynamic'`) that render a shared screen; each has its own `layout.tsx` that loads Inter + Plus Jakarta Sans through `src/lib/auth-fonts.ts`, sets the page title (`Sign in / Sign up / Reset password — QA Management Platform`) and imports the scoped stylesheet `src/components/auth/login.css` (all rules namespaced under `.qauth`). `AuthShell.tsx` provides the shared chrome: `AuthBackdrop`, top bar, card slot, copyright note, `AuthMissing` and `AuthSuccess`.
+The first four routes are thin `'use client'` files (`export const dynamic = 'force-dynamic'`) that render a shared screen; each has its own `layout.tsx` that loads Inter + Plus Jakarta Sans through `src/lib/auth-fonts.ts`, sets the page title (`Sign in / Sign up / Reset password — QA Management Platform`) and imports the scoped stylesheet `src/components/auth/login.css` (all rules namespaced under `.qauth`). `AuthShell.tsx` provides the shared chrome: `AuthBackdrop`, top bar, card slot, copyright note, `AuthMissing` and `AuthSuccess`.
 
 **What they do (behaviour preserved):**
 
 - **Sign in** (`LoginScreen`): `getSupabaseBrowserClient()`, session check → `/dashboard`, `signInWithPassword({ email, password })`, `toast.error(error.message)` on failure, `router.replace('/dashboard')` on success.
+- **Demo sign in** (`DemoLoginButton`): shared by `LoginScreen` and the landing `Hero`; posts to `/api/auth/demo-login` and starts the seeded read-only viewer session without exposing demo credentials.
 - **Sign up** (`SignupScreen`): session check → `/dashboard`; inline password rule check + `toast.error(passwordError)` (English messages unchanged), `Passwords do not match.` toast, `signUp({ email, password, options: { data: { full_name: fullName } } })`, error toast, session → `Account created!` toast + `/dashboard`, otherwise the confirmation panel (`auth.accountCreated` + email + `auth.checkInbox`). Password rule order: 8+ chars, 1 uppercase, 1 lowercase, 1 number, 1 special character — keep it identical on Sign Up, Reset Password and Update Password.
 - **Forgot password** (`ForgotPasswordScreen`): `resetPasswordForEmail(email, { redirectTo: '<origin>/auth/reset-password' })`, error toast on failure, success toast (`auth.resetLinkSent`) + confirmation panel (`auth.resetLinkSentTo` + email + `auth.checkInboxSpam`), Spam / Junk note under the button.
 
@@ -205,21 +209,21 @@ All four routes are thin `'use client'` files (`export const dynamic = 'force-dy
 
 - **Top bar:** QMP brand link to `/` on the left, `Back to home` (icon-only on phones) and `LanguageSelectorLanding` on the right.
 - **Centred glass card (max 440px) over the animated dark backdrop:** kicker, title, supporting copy, labelled inputs with icons and `autoComplete`, gradient submit button with loading spinner / `aria-busy`, and a bottom switch row (`No account yet? Create one` → `/auth/signup?lang=<locale>`; `Already have an account? Sign in` → `/auth/login?lang=<locale>`; `Remember your password? Return to sign in` → `/auth/login?lang=<locale>`). No marketing copy or product preview — the card is the only content.
-- **Sign in:** email + password fields, show/hide password toggle, `Forgot password?` → `/auth/forgot-password?lang=<locale>`.
+- **Sign in:** email + password fields, show/hide password toggle, `Forgot password?` link with the locale parameter, and `DemoLoginButton` for read-only demo access.
 - **Sign up:** Full Name, Email, Password and Confirm Password fields (show/hide toggle on both passwords), always-visible requirements line with red rule error or green `Strong password ✓` as the user types.
 - **Forgot password:** Email field, `Send Reset Link`, Spam / Junk note under the button.
 - **Missing Supabase config:** Sign In and Sign Up render a small centred card with `auth.supabaseNotConfigured` and a link back to `/`.
 
 **Rules (enforced):**
 
-- **Preserve behaviour:** auth logic lives in the screen components only and must not change.
+- **Preserve behaviour:** auth logic lives in the screen components and `DemoLoginButton`; demo credentials stay server-side and are never exposed in the UI.
 - **Copy:** new strings live under `auth.login.*`, `auth.signup.*` and `auth.forgot.eyebrow` in `src/messages/en.json` / `fi.json`; existing `auth.*`, `landing.nav.brandTag` and `landing.footer.rights` keys are reused.
 - **Scoping:** `.qauth`-namespaced CSS overrides the global `!important` input / button rules from `globals.css` (dark inputs, focus ring, 16px input font on mobile) and stays dark even when the root theme is light.
 - **Motion:** transform / opacity only; all animation and hover transforms are disabled under `prefers-reduced-motion`, with no content hidden.
 - **Accessibility:** labelled inputs (`htmlFor`), accessible show/hide toggles with `aria-pressed` / `aria-controls`, visible focus rings, semantic `main`, `role="status"` confirmation panels, responsive from 320px with no horizontal overflow.
 - **Scope note:** Reset Password (`/auth/reset-password`) and Update Password (`/auth/update-password`) still use the previous purple-gradient layout; `/auth/register` is the legacy unlinked register route and was not redesigned.
 
-**Use it when:** You change auth copy, layout, or behaviour — edit the screen component + `login.css` once and verify `/login`, `/auth/login`, `/auth/signup` and `/auth/forgot-password` in English and Finnish. The brand panel copy on login was removed on request; keep the card as the only content in the shell.
+**Use it when:** You change auth copy, layout, or behaviour — edit the screen component + `login.css` once and verify `/login`, `/auth/login`, `/auth/signup` and `/auth/forgot-password` in English and Finnish. Also verify `DemoLoginButton` on the landing hero and sign-in card. The brand panel copy on login was removed on request; keep the card as the only content in the shell.
 ---
 
 ## Authentication & Passwords
