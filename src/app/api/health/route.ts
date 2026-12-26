@@ -8,18 +8,16 @@ export const dynamic = 'force-dynamic';
 interface HealthCheckResult {
   status: 'ok' | 'degraded' | 'down';
   timestamp: string;
-  uptime: number;
   checks: {
-    supabase: { status: 'ok' | 'down'; latencyMs?: number; error?: string };
-    auth: { status: 'ok' | 'down'; latencyMs?: number; error?: string };
-    env: { status: 'ok' | 'down'; error?: string };
+    supabase: { status: 'ok' | 'down'; latencyMs?: number };
+    auth: { status: 'ok' | 'down'; latencyMs?: number };
+    env: { status: 'ok' | 'down' };
   };
 }
 
 export async function GET(): Promise<NextResponse<HealthCheckResult>> {
   const startTime = Date.now();
   const timestamp = new Date().toISOString();
-  const uptime = process.uptime();
 
   // Check environment variables
   const envValidation = validatePublicEnvVarsSafe();
@@ -87,11 +85,10 @@ export async function GET(): Promise<NextResponse<HealthCheckResult>> {
   const result: HealthCheckResult = {
     status,
     timestamp,
-    uptime,
     checks: {
-      supabase: supabaseCheck,
-      auth: authCheck,
-      env: envCheck,
+      supabase: { status: supabaseCheck.status, latencyMs: supabaseCheck.latencyMs },
+      auth: { status: authCheck.status, latencyMs: authCheck.latencyMs },
+      env: { status: envCheck.status },
     },
   };
 

@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import type { Database } from '@/types/supabase';
 import { validatePublicEnvVarsSafe } from '@/lib/supabase/env-validation';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 function createRequestSupabaseClient() {
   const envValidation = validatePublicEnvVarsSafe();
@@ -124,6 +125,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Use a slug with lowercase letters, numbers, and single hyphens.' }, { status: 400 });
   }
 
+  const rl = await checkRateLimit(`org-create:${user.id}`, 5, 24 * 60 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many organizations created. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } }
+    );
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceRoleKey || /^(your|example|placeholder|replace|insert|put|change)[-_ ]/i.test(serviceRoleKey)) {
@@ -148,7 +157,7 @@ export async function POST(request: NextRequest) {
   // can safely bootstrap that row and the first organization membership.
   const { error: profileError } = await admin.from('profiles').upsert(
     { id: user.id, email: user.email, full_name: fullName },
-    { onConflict: 'id' }
+    { onConflict: 'id', ignoreDuplicates: true }
   );
 
   if (profileError) {

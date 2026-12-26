@@ -18,8 +18,9 @@ interface TestCaseRow {
 function csvCell(value: unknown): string {
   if (value === null || value === undefined) return '';
   const s = Array.isArray(value) ? value.join('; ') : String(value);
-  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  if (/[",\n\r]/.test(safe)) return `"${safe.replace(/"/g, '""')}"`;
+  return safe;
 }
 
 // GET /api/test-cases/export?projectId=...&priority=...&type=...&status=...&search=...
@@ -31,6 +32,15 @@ export async function GET(request: NextRequest) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const { data: memberships } = await supabase
+    .from('organization_members')
+    .select('role')
+    .eq('user_id', user.id);
+  if (!memberships?.length) return NextResponse.json({ error: 'No organization.' }, { status: 403 });
+  if (memberships.every((m) => m.role === 'viewer')) {
+    return NextResponse.json({ error: 'Viewers cannot export test cases.' }, { status: 403 });
+  }
 
   const params = request.nextUrl.searchParams;
   const projectId = params.get('projectId') || params.get('project_id') || '';
@@ -44,9 +54,10 @@ export async function GET(request: NextRequest) {
   if (priority && priority !== 'all') query = query.eq('priority', priority.toLowerCase());
   if (type && type !== 'all') query = query.eq('test_type', type.toLowerCase());
   if (status && status !== 'all') query = query.eq('status', status.toLowerCase());
-  if (search) query = query.or(`case_key.ilike.%${search}%,title.ilike.%${search}%`);
+  const safeSearch = search.replace(/[%_,()\\]/g, ' ').trim();
+  if (safeSearch) query = query.or(`case_key.ilike.%${safeSearch}%,title.ilike.%${safeSearch}%`);
 
-  const { data, error } = await query;
+  const { data, error } = await query.limit(5000);
   if (error) return NextResponse.json({ error: 'Could not load test cases.' }, { status: 500 });
 
   const header = ['Key', 'Title', 'Type', 'Priority', 'Category', 'Automation', 'Status', 'Description', 'Preconditions', 'Estimate (min)', 'Tags'];

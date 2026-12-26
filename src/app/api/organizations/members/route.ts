@@ -29,8 +29,9 @@ export async function GET() {
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   // 1. Orgs this user belongs to — anon client, RLS-safe
-  const { data: myMemberships } = await supabase.from('organization_members').select('organization_id').eq('user_id', user.id);
+  const { data: myMemberships } = await supabase.from('organization_members').select('organization_id, role').eq('user_id', user.id);
   const orgIds = [...new Set((myMemberships ?? []).map((m) => m.organization_id))];
+  const adminOrgIds = new Set((myMemberships ?? []).filter((m) => ['org_admin', 'super_admin'].includes(m.role)).map((m) => m.organization_id));
   if (!orgIds.length) return NextResponse.json({ members: [] });
 
   // 2. Members in those orgs
@@ -53,15 +54,22 @@ export async function GET() {
       (profiles ?? []).forEach((p: ProfileRow) => nameById.set(p.id, { full_name: p.full_name ?? null, email: p.email ?? null }));
       // Auth metadata as backup — this is where "Zam..." in your header comes from
       // even if no profiles row exists
-      const { data: listed } = await admin.auth.admin.listUsers({ page: 1, perPage: 100 });
-      (listed?.users ?? []).forEach((u) => {
-        if (!userIds.includes(u.id)) return;
-        const existing = nameById.get(u.id);
-        const metaName = u.user_metadata?.full_name || u.user_metadata?.name || null;
-        if (!existing || !existing.full_name) {
-          nameById.set(u.id, { full_name: metaName || existing?.full_name || null, email: u.email || existing?.email || null });
+      const missingName = userIds.some((id) => !nameById.get(id)?.full_name);
+      if (missingName) {
+        for (let page = 1; page <= 50; page++) {
+          const { data: listed } = await admin.auth.admin.listUsers({ page, perPage: 100 });
+          const users = listed?.users ?? [];
+          users.forEach((u) => {
+            if (!userIds.includes(u.id)) return;
+            const existing = nameById.get(u.id);
+            const metaName = u.user_metadata?.full_name || u.user_metadata?.name || null;
+            if (!existing || !existing.full_name) {
+              nameById.set(u.id, { full_name: metaName || existing?.full_name || null, email: u.email || existing?.email || null });
+            }
+          });
+          if (users.length < 100) break;
         }
-      });
+      }
       usedAdmin = true;
     } catch {}
   }
@@ -73,13 +81,15 @@ export async function GET() {
 
   const out = (members ?? []).map((m: MembershipRow) => {
     const p = nameById.get(m.user_id);
+    const canSeeEmail = m.user_id === user.id || adminOrgIds.has(m.organization_id);
+    const email = canSeeEmail ? p?.email || null : null;
     return {
       user_id: m.user_id,
       organization_id: m.organization_id,
       role: m.role,
       full_name: p?.full_name || null,
-      email: p?.email || null,
-      displayName: p?.full_name || p?.email || 'Assigned',
+      email,
+      displayName: p?.full_name || email || 'Assigned',
     } as MemberOutput;
   });
 
