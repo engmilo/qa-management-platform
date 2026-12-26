@@ -18,6 +18,7 @@ export function LandingFooter({ t }: { t: TranslateFn }) {
 
         <p className="qmp-footer-rights">{t('landing.footer.rights')}</p>
       </div>
-    </footer>
+    <div className="flex flex-wrap justify-center gap-4 py-3 text-sm"><a href="/privacy" className="underline opacity-80 hover:opacity-100">Privacy Policy</a><a href="/terms" className="underline opacity-80 hover:opacity-100">Terms of Service</a></div>
+</footer>
   );
 }
