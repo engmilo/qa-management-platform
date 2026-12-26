@@ -116,6 +116,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `Missing required fields: ${missing}` }, { status: 400 });
   }
 
+  const { data: membership } = await supabase
+    .from('organization_members')
+    .select('role')
+    .eq('organization_id', organizationId)
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (!membership) {
+    return NextResponse.json({ error: 'You are not a member of this organization.' }, { status: 403 });
+  }
+  if (membership.role === 'viewer') {
+    return NextResponse.json({ error: 'Viewers cannot create projects.' }, { status: 403 });
+  }
+
   const { data: project, error } = await supabase
   .from('projects')
   .insert([{

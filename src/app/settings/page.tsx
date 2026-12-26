@@ -1,4 +1,5 @@
 "use client";
+import { isDemoEmail } from '@/lib/demo-account';
 import TwoFactorSetup from '@/components/settings/two-factor-setup';
 import { useTranslation } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
@@ -304,7 +305,7 @@ export default function SettingsPage() {
               </div>
             </div>
             <div className="mt-4">
-            <TwoFactorSetup />
+            {isDemoEmail(currentUserEmail) ? <p className="text-xs text-slate-500 dark:text-slate-400">{tx('Two-factor authentication is disabled for the read-only demo account.')}</p> : currentUserEmail ? <TwoFactorSetup /> : null}
             </div>
             {msg && <div className={msgIsError ? "mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs" : "mb-4 p-3 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-900 rounded text-xs"}>{msg}</div>}
             <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm">
@@ -350,7 +351,7 @@ export default function SettingsPage() {
                     const busy = deactivatingId === id;
                     return (
                       <div key={id || i} className="flex flex-col gap-2 border border-[#e2e8f0] dark:border-[#28374d] rounded p-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="min-w-0 flex-1"><p className="text-xs font-normal text-slate-900 dark:text-white truncate">{nameOf(m)}</p><p className="text-xs font-normal text-slate-500 dark:text-slate-400 truncate">{emailOf(m)}</p></div>
+                        <div className="min-w-0 flex-1"><p className="text-xs font-normal text-slate-900 dark:text-white truncate">{nameOf(m)}</p>{emailOf(m) !== '—' && <p className="text-xs font-normal text-slate-500 dark:text-slate-400 truncate">{emailOf(m)}</p>}</div>
                         <div className="flex items-center gap-2 flex-wrap sm:shrink-0">
                           {isYou || !isOrgAdmin ? (
                             <span className="inline-flex items-center px-3 py-1.5 rounded text-xs font-normal bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">{tx(labelFor(m.role))}</span>

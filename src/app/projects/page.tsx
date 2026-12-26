@@ -40,6 +40,17 @@ export default function ProjectsPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  const [orgRole, setOrgRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/organizations', { cache: 'no-store' })
+      .then((r) => r.json().catch(() => ({})))
+      .then((data) => {
+        const list = Array.isArray(data?.organizations) ? data.organizations : Array.isArray(data) ? data : [];
+        setOrgRole(list[0]?.role ? String(list[0].role) : 'unknown');
+      })
+      .catch(() => setOrgRole('unknown'));
+  }, []);
 
   useEffect(() => {
     if (sessionStorage.getItem('projectSaved') !== '1') return;
@@ -100,8 +111,12 @@ export default function ProjectsPage() {
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-2 shrink-0 sm:ml-auto">
-                <Link href="/projects/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal flex items-center text-[0.8125rem] leading-5 tracking-normal">{tx('+ New Project')}</Link>
-                <Link href="/projects/trash" className="w-full sm:w-auto h-11 sm:h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal flex items-center justify-center shrink-0 text-[0.8125rem] leading-5 tracking-normal">{tx('Trash')}</Link>
+                {orgRole !== null && orgRole !== 'viewer' && (
+                  <>
+                    <Link href="/projects/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal flex items-center text-[0.8125rem] leading-5 tracking-normal">{tx('+ New Project')}</Link>
+                    <Link href="/projects/trash" className="w-full sm:w-auto h-11 sm:h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal flex items-center justify-center shrink-0 text-[0.8125rem] leading-5 tracking-normal">{tx('Trash')}</Link>
+                  </>
+                )}
               </div>
             </div>
             {error && (

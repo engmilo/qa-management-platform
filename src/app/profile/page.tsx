@@ -1,4 +1,5 @@
 'use client';
+import { isDemoEmail } from '@/lib/demo-account';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
@@ -39,7 +40,7 @@ export default function ProfilePage() {
         return;
       }
       setEmail(user.email ?? '');
-      const name = String(user.user_metadata?.full_name || user.user_metadata?.name || '');
+      const name = isDemoEmail(user.email) ? 'Demo Viewer' : String(user.user_metadata?.full_name || user.user_metadata?.name || '');
       setFullName(name);
       setInitialFullName(name);
       setCreatedAt(user.created_at ? new Date(user.created_at).toLocaleDateString(locale === 'fi' ? 'fi-FI' : 'en-US') : '');
@@ -56,6 +57,7 @@ export default function ProfilePage() {
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
     );
+    if (isDemoEmail(email)) { setSaving(false); setError('Profile editing is disabled for the read-only demo account.'); return; }
     const { error } = await supabase.auth.updateUser({ data: { full_name: fullName } });
     setSaving(false);
     if (error) {
@@ -73,8 +75,8 @@ export default function ProfilePage() {
 
   const initials = (() => {
     const parts = fullName.trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return 'MH';
-    return ((parts[0][0] || 'M') + (parts[1]?.[0] || 'H')).toUpperCase();
+    if (!parts.length) return email ? email.slice(0, 2).toUpperCase() : 'U';
+    return (parts[0][0] + (parts[1]?.[0] || parts[0][1] || '')).toUpperCase();
   })();
 
   return (
@@ -131,6 +133,7 @@ export default function ProfilePage() {
                       <input
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
+                        disabled={isDemoEmail(email)}
                         className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded font-normal px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#276fbf]"
                       />
                     </div>

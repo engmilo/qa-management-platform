@@ -55,11 +55,14 @@ export default function NewProjectPage() {
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [isViewer, setIsViewer] = useState(false);
 
   useEffect(() => {
     fetch('/api/organizations', { cache: 'no-store' })
       .then((r) => r.json())
       .then((data) => {
+        const rawList = Array.isArray(data?.organizations) ? data.organizations : [];
+        setIsViewer(rawList[0]?.role === 'viewer');
         const list = normalizeOrgs(data);
         if (list.length > 0) {
           setOrgs(list);
@@ -102,6 +105,24 @@ export default function NewProjectPage() {
       setSaving(false);
     }
   };
+
+  if (isViewer) {
+    return (
+      <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
+        <Sidebar />
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <Header />
+          <main className="flex-1 overflow-y-auto p-6">
+            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md p-6">
+              <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">{tx('Read-only demo')}</h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">{tx('Viewers cannot create projects. Explore the existing project, test cases, runs, and defects instead.')}</p>
+              <Link href="/projects" className="inline-flex mt-4 text-[#276fbf] dark:text-[#4da3ff] hover:underline text-sm">{tx('Back to Projects')}</Link>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">

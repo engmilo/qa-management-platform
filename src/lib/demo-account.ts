@@ -5,3 +5,7 @@ export function isDemoUser(user: { email?: string | null } | null | undefined): 
 }
 
 export const DEMO_BLOCKED_MESSAGE = 'This action is disabled for the demo account.';
+
+export function isDemoEmail(email?: string | null): boolean {
+  return email?.trim().toLowerCase() === 'demo@anonmilo.org';
+}

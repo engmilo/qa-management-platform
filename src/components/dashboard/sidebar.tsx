@@ -38,13 +38,23 @@ const groups = [
 function NavContent({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
   const { tx } = useTranslation();
+  const [orgRole, setOrgRole] = useState<string | null>(null);
+  useEffect(() => {
+    fetch('/api/organizations', { cache: 'no-store' })
+      .then((r) => r.json().catch(() => ({})))
+      .then((data) => {
+        const list = Array.isArray(data?.organizations) ? data.organizations : Array.isArray(data) ? data : [];
+        setOrgRole(list[0]?.role ? String(list[0].role) : 'unknown');
+      })
+      .catch(() => setOrgRole('unknown'));
+  }, []);
   return (
     <nav className="qmp-nav flex-1 overflow-y-auto flex flex-col">
       {groups.map((g) => (
         <div key={g.label} className="shrink-0">
           <p className={`qmp-nav-label ${collapsed ? 'sr-only' : ''}`}>{tx(g.label)}</p>
           <div className="flex flex-col gap-0.5">
-            {g.items.map(({ href, label, Icon }) => {
+            {g.items.filter((item) => !['/ai-assistant', '/audit-log'].includes(item.href) || (orgRole !== null && orgRole !== 'viewer')).map(({ href, label, Icon }) => {
               const active = pathname === href || pathname?.startsWith(href + '/');
               return (
                 <Link

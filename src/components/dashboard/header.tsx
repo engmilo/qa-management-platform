@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun, Menu } from 'lucide-react';
+import { isDemoEmail } from '@/lib/demo-account';
 
 export function Header() {
   const pathname = usePathname();
@@ -14,11 +15,12 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [dark, setDark] = useState(true);
-  const [initials, setInitials] = useState('MH');
+  const [initials, setInitials] = useState('');
   const [email, setEmail] = useState('');
-  const [fullName, setFullName] = useState('Milo Haireche');
+  const [fullName, setFullName] = useState('');
   const [orgName, setOrgName] = useState<string | null>(null);
   const [orgLoading, setOrgLoading] = useState(true);
+  const [orgRole, setOrgRole] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const saved = typeof window !== 'undefined' ? localStorage.getItem('qa_theme') : null;
@@ -38,10 +40,10 @@ export function Header() {
       const user = data.user;
       if (!user) return;
       setEmail(user.email ?? '');
-      const name = String(user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Milo Haireche');
+      const name = isDemoEmail(user.email) ? 'Demo Viewer' : String(user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'User');
       setFullName(name);
-      const parts = name.trim().split(/\s+/);
-      setInitials(((parts[0]?.[0] || 'M') + (parts[1]?.[0] || 'H')).toUpperCase());
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      setInitials((parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] || 'U').slice(0, 2)).toUpperCase());
     });
   }, []);
   useEffect(() => {
@@ -53,6 +55,7 @@ export function Header() {
         const first = list[0];
         const name = first?.organization?.name ?? first?.name ?? first?.organization_name ?? first?.organizations?.name ?? first?.org?.name ?? null;
         setOrgName(name ? String(name) : null);
+        setOrgRole(first?.role ? String(first.role) : null);
       } catch { setOrgName(null); } finally { setOrgLoading(false); }
     })();
   }, []);
@@ -100,7 +103,10 @@ export function Header() {
           </Link>
         )}
         <HeaderLanguage />
-        {pathname !== '/projects' && (
+        {orgRole === 'viewer' && (
+          <span className="qmp-pill hidden sm:inline-flex">{tx('Read-only demo')}</span>
+        )}
+        {pathname !== '/projects' && !orgLoading && orgRole !== 'viewer' && (
           <Link href="/projects/new" aria-label={tx('New Project')} className="qmp-btn qmp-btn-primary px-2.5 sm:px-3.5">
             <Plus className="w-4 h-4 shrink-0" /><span className="hidden sm:inline">{tx('New Project')}</span>
           </Link>

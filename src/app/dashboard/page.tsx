@@ -34,6 +34,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [orgLoading, setOrgLoading] = useState(true);
   const [hasOrg, setHasOrg] = useState(false);
+  const [orgRole, setOrgRole] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -45,6 +46,7 @@ export default function DashboardPage() {
         ]);
         const members = membersRes.members ?? membersRes.users ?? [];
         const orgList = Array.isArray(orgsRes?.organizations) ? orgsRes.organizations : Array.isArray(orgsRes) ? orgsRes : [];
+        setOrgRole(orgList[0]?.role ? String(orgList[0].role) : null);
         const has = members.length > 0 || orgList.length > 0;
         setHasOrg(has);
         if (!has) { setD(null); setLoading(false); return; }
@@ -190,28 +192,51 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
               {/* Quick links */}
               <section className="qmp-card p-5 lg:col-span-2">
-                <h2 className="qmp-section-title">{tx('Quick Links')}</h2>
+                <h2 className="qmp-section-title">{tx(orgRole === 'viewer' ? 'Explore the Demo' : 'Quick Links')}</h2>
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
-                  <Link href="/requirements/new" className="qmp-quick-link">
-                    <span className="qmp-quick-link-icon"><Plus className="h-4 w-4" /></span>
-                    <span className="flex-1">{tx('New Requirement')}</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
-                  </Link>
-                  <Link href="/test-cases/new" className="qmp-quick-link">
-                    <span className="qmp-quick-link-icon"><Plus className="h-4 w-4" /></span>
-                    <span className="flex-1">{tx('New Test Case')}</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
-                  </Link>
-                  <Link href="/test-runs/new" className="qmp-quick-link">
-                    <span className="qmp-quick-link-icon"><Plus className="h-4 w-4" /></span>
-                    <span className="flex-1">{tx('New Test Run')}</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
-                  </Link>
-                  <Link href="/defects/new" className="qmp-quick-link">
-                    <span className="qmp-quick-link-icon"><Plus className="h-4 w-4" /></span>
-                    <span className="flex-1">{tx('New Defect')}</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
-                  </Link>
+                  {orgRole === 'viewer' ? (
+                    <>
+                      <Link href="/projects" className="qmp-quick-link">
+                        <span className="qmp-quick-link-icon"><ArrowRight className="h-4 w-4" /></span>
+                        <span className="flex-1">{tx('Projects')}</span>
+                      </Link>
+                      <Link href="/test-cases" className="qmp-quick-link">
+                        <span className="qmp-quick-link-icon"><ArrowRight className="h-4 w-4" /></span>
+                        <span className="flex-1">{tx('Test Cases')}</span>
+                      </Link>
+                      <Link href="/test-runs" className="qmp-quick-link">
+                        <span className="qmp-quick-link-icon"><ArrowRight className="h-4 w-4" /></span>
+                        <span className="flex-1">{tx('Test Runs')}</span>
+                      </Link>
+                      <Link href="/defects" className="qmp-quick-link">
+                        <span className="qmp-quick-link-icon"><ArrowRight className="h-4 w-4" /></span>
+                        <span className="flex-1">{tx('Defects')}</span>
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link href="/requirements/new" className="qmp-quick-link">
+                        <span className="qmp-quick-link-icon"><Plus className="h-4 w-4" /></span>
+                        <span className="flex-1">{tx('New Requirement')}</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
+                      </Link>
+                      <Link href="/test-cases/new" className="qmp-quick-link">
+                        <span className="qmp-quick-link-icon"><Plus className="h-4 w-4" /></span>
+                        <span className="flex-1">{tx('New Test Case')}</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
+                      </Link>
+                      <Link href="/test-runs/new" className="qmp-quick-link">
+                        <span className="qmp-quick-link-icon"><Plus className="h-4 w-4" /></span>
+                        <span className="flex-1">{tx('New Test Run')}</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
+                      </Link>
+                      <Link href="/defects/new" className="qmp-quick-link">
+                        <span className="qmp-quick-link-icon"><Plus className="h-4 w-4" /></span>
+                        <span className="flex-1">{tx('New Defect')}</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
+                      </Link>
+                    </>
+                  )}
                 </div>
               </section>
 
