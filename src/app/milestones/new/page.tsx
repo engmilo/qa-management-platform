@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
+import { useRequireWrite } from '@/lib/use-require-write';
 import { useEffect, useState } from 'react';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -11,7 +12,7 @@ import { DateField } from '@/components/ui/form-fields';
 
 type Project = { id: string; name: string; key: string };
 
-export default function NewMilestonePage() {
+function NewMilestonePageForm() {
   const { tx } = useTranslation();
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
@@ -114,4 +115,10 @@ export default function NewMilestonePage() {
       </div>
     </div>
   );
+}
+
+export default function NewMilestonePage() {
+  const { blocked } = useRequireWrite('/milestones');
+  if (blocked) return null;
+  return <NewMilestonePageForm />;
 }

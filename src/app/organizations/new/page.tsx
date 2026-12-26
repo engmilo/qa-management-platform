@@ -2,12 +2,13 @@
 import { useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
+import { useRequireWrite } from '@/lib/use-require-write';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { Plus, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
-export default function NewOrganizationPage() {
+function NewOrganizationPageForm() {
   const { tx } = useTranslation();
   const router = useRouter();
   const [name, setName] = useState('');
@@ -137,4 +138,10 @@ export default function NewOrganizationPage() {
       </div>
     </div>
   );
+}
+
+export default function NewOrganizationPage() {
+  const { blocked } = useRequireWrite('/dashboard');
+  if (blocked) return null;
+  return <NewOrganizationPageForm />;
 }

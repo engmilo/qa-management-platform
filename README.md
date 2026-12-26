@@ -1217,7 +1217,7 @@ npx tsc --noEmit
 - [x] Shared UI conventions (Save outside, Saved subtle, Remove solid red, Delete Bin, breadcrumb + title, font-bold titles)
 - [x] Dark mode (Tailwind `dark:`) across all pages
 - [x] One-click live demo with a dedicated seeded Demo Workspace: 1 project, 6 requirements, 12 test cases, 1 test plan, 3 test suites, 1 test run, 12 executions, and 5 defects
-- [x] Viewer read-only mode enforced in the UI and API routes, including hidden create, edit, delete, trash, export, and comment actions
+- [x] Viewer read-only mode enforced in the UI and API routes, including hidden create, edit, delete, trash, export, and comment actions, plus redirects from direct create routes
 - [x] Comments on test cases and defects, hidden for viewers
 - [x] Two-factor authentication settings, disabled for the demo account
 - [x] Audit log and API-key settings
@@ -1237,7 +1237,6 @@ npx tsc --noEmit
 - [ ] **Reports:** Export to CSV / PDF, trend charts over time, and execution coverage as a separate card from link coverage.
 - [ ] **Defects:** Attachments / screenshots and Jira / 【entity-GitHub¦canonical_name=GitHub】 sync.
 - [ ] **AI Assistant:** Save drafts directly as test cases with one click and bulk generation for a whole test plan.
-- [ ] **Viewer direct routes:** Redirect viewers away from direct create routes such as `/test-runs/new`. Write APIs already reject viewer changes, but the form should not be shown.
 - [ ] **Auth abuse controls:** Add captcha for sign-up and demo login. Rate limiting is already in place.
 - [ ] **Two-factor login challenge:** Wire the existing `/api/auth/2fa/login-verify` endpoint into `LoginScreen`. Setup and disable are available in Settings, but sign-in does not yet prompt for a code.
 - [ ] **Lint cleanup:** Resolve remaining ESLint errors so the CI lint job is a reliable gate.

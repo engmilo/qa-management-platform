@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useRequireWrite } from '@/lib/use-require-write';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { inputCls, FormField, FormSelect } from '@/components/ui/form-fields';
@@ -45,7 +46,7 @@ function normalizeOrgs(data: unknown): Org[] {
     .filter((o) => o.id && o.name);
 }
 
-export default function NewProjectPage() {
+function NewProjectPageForm() {
   const { tx } = useTranslation();
   const router = useRouter();
   const [orgs, setOrgs] = useState<Org[]>([]);
@@ -179,4 +180,10 @@ export default function NewProjectPage() {
       </div>
     </div>
   );
+}
+
+export default function NewProjectPage() {
+  const { blocked } = useRequireWrite('/projects');
+  if (blocked) return null;
+  return <NewProjectPageForm />;
 }

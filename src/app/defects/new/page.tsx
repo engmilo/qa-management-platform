@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { useRequireWrite } from '@/lib/use-require-write';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { ProjectSelector, type ProjectOption } from '@/components/forms/project-selector';
@@ -11,7 +12,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ArrowLeft } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 
-export default function NewDefectPage() {
+function NewDefectPageForm() {
   const { tx } = useTranslation();
   const router = useRouter();
   const [project, setProject] = useState<ProjectOption | null>(null);
@@ -137,4 +138,10 @@ export default function NewDefectPage() {
       </div>
     </div>
   );
+}
+
+export default function NewDefectPage() {
+  const { blocked } = useRequireWrite('/defects');
+  if (blocked) return null;
+  return <NewDefectPageForm />;
 }

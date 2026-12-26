@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useRequireWrite } from '@/lib/use-require-write';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { inputCls, labelCls, FormField, FormSelect } from '@/components/ui/form-fields';
@@ -43,7 +44,7 @@ function normalizeReqs(data: unknown): Requirement[] {
   })).filter((r) => r.id && r.name);
 }
 
-export default function NewTestCasePage() {
+function NewTestCasePageForm() {
   const { tx } = useTranslation();
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
@@ -326,4 +327,10 @@ export default function NewTestCasePage() {
       </div>
     </div>
   );
+}
+
+export default function NewTestCasePage() {
+  const { blocked } = useRequireWrite('/test-cases');
+  if (blocked) return null;
+  return <NewTestCasePageForm />;
 }

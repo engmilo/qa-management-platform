@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useRequireWrite } from '@/lib/use-require-write';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { inputCls, labelCls, FormField, FormSelect } from '@/components/ui/form-fields';
@@ -71,7 +72,7 @@ function normalizeCases(data: unknown): TestCase[] {
   })).filter((c) => c.id && c.name);
 }
 
-export default function NewTestRunPage() {
+function NewTestRunPageForm() {
   const { tx } = useTranslation();
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
@@ -293,4 +294,10 @@ export default function NewTestRunPage() {
       </div>
     </div>
   );
+}
+
+export default function NewTestRunPage() {
+  const { blocked } = useRequireWrite('/test-runs');
+  if (blocked) return null;
+  return <NewTestRunPageForm />;
 }
