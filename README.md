@@ -1120,23 +1120,32 @@ npx tsc --noEmit
 - [x] Settings (Organization, Profile, Members, Preferences)
 - [x] Shared UI conventions (Save outside, Saved subtle, Remove solid red, Delete Bin, breadcrumb + title, font-bold titles)
 - [x] Dark mode (Tailwind `dark:`) across all pages
+- [x] One-click live demo with a dedicated seeded Demo Workspace: 1 project, 6 requirements, 12 test cases, 1 test plan, 3 test suites, 1 test run, 12 executions, and 5 defects
+- [x] Viewer read-only mode enforced in the UI and API routes, including hidden create, edit, delete, trash, export, and comment actions
+- [x] Comments on test cases and defects, hidden for viewers
+- [x] Two-factor authentication settings, disabled for the demo account
+- [x] Audit log and API-key settings
+- [x] Privacy Policy and Terms pages
+- [x] Health endpoint, enforced Content Security Policy, rate limiting, and Sentry integration
+- [x] Favicon, social preview image, README screenshots, and Playwright capture scripts
+- [x] Nightly encrypted database backups with a tested decrypt and restore-content check
+- [x] Support email forwarding
 
 ---
 
 ## Known Gaps / Roadmap
 
-- [ ] **Email deliverability:** Custom SMTP with a separate clean QMP domain in Resend + Supabase (not a disposable-email domain). Until then, reset emails may land in Spam — mitigated by in-app Spam notes.
-- [ ] **Backups + restore test:** 6 CSVs to test Supabase project, verify `/test-cases` shows TC-003 with 11 steps.
-- [ ] **Security check:** RLS / service key / git history. Rotate any leaked keys.
-- [ ] **Auth hardening:** 2FA / MFA decision, TC-004, session timeout.
-- [ ] **REQ-107** — needs Title + Description (currently a placeholder row with 0 cases). Add full requirement text before it can be covered.
-- [ ] **Test Runs:** Bulk result entry, run cloning, export to CSV / PDF.
-- [ ] **Reports:** Export to CSV / PDF, trend charts over time, execution coverage (Passed / Total in completed runs) as a separate card from link coverage.
-- [ ] **Defects:** Attachments / screenshots, comments / activity log, Jira / GitHub sync.
-- [ ] **AI Assistant:** Save drafts directly as Test Cases with one click, bulk generation for a whole Test Plan.
-- [ ] **Settings:** Role-based permissions enforcement in UI (currently RLS + API, UI still shows all actions), audit log.
-- [ ] **Mobile:** Sidebar collapses on small screens; some tables need horizontal scroll polish.
-- [ ] **Tests:** Add automated Playwright + unit tests for Coverage / UNION / EMPTY = NONE rules.
+- [ ] **Email deliverability:** Decide on custom SMTP with a clean QMP domain in Resend and Supabase. Until then, reset emails may land in Spam, mitigated by in-app Spam notes.
+- [ ] **REQ-107:** Needs full Title and Description text. It is currently a placeholder row with 0 linked cases.
+- [ ] **Test Runs:** Bulk result entry, run cloning, and export to CSV / PDF.
+- [ ] **Reports:** Export to CSV / PDF, trend charts over time, and execution coverage as a separate card from link coverage.
+- [ ] **Defects:** Attachments / screenshots and Jira / 【entity-GitHub¦canonical_name=GitHub】 sync.
+- [ ] **AI Assistant:** Save drafts directly as test cases with one click and bulk generation for a whole test plan.
+- [ ] **Viewer direct routes:** Redirect viewers away from direct create routes such as `/test-runs/new`. Write APIs already reject viewer changes, but the form should not be shown.
+- [ ] **Auth abuse controls:** Add captcha for sign-up and demo login. Rate limiting is already in place.
+- [ ] **Lint cleanup:** Resolve remaining ESLint errors so the CI lint job is a reliable gate.
+- [ ] **Mobile and desktop polish:** Continue table, typography, and column-width refinement.
+- [ ] **Tests:** Expand Playwright coverage for demo entry, viewer read-only behavior, and core CRUD workflows. Add unit tests for coverage and test-run filter rules.
 
 ---
 
