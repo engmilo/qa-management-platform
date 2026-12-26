@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "QA Management Platform",
     description:
       "Plan requirements, design test cases, execute runs, track defects, and report quality in one workspace. Explore the read-only live demo.",
