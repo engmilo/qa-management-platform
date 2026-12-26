@@ -371,19 +371,24 @@ git push
 
 ## Environment Variables
 
-Create `.env.local` in the project root:
+Create `.env.local` in the project root. See `.env.example` for the same list with empty values.
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-# Optional, if used by route clients / AI features
-OPENAI_API_KEY=...
-# Optional, if Resend is used directly in code (usually SMTP only, not code)
-RESEND_API_KEY=re_...
-```
+| Variable | Purpose | Required |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Yes |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key | Yes |
+| `SUPABASE_SECRET_KEY` | Server-only Supabase secret key | Yes, or legacy key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Legacy server-only service-role key | Alternative |
+| `UPSTASH_REDIS_REST_URL` | Rate-limit Redis URL | Production |
+| `UPSTASH_REDIS_REST_TOKEN` | Rate-limit Redis token | Production |
+| `ANTHROPIC_API_KEY` | AI Assistant provider key | For AI features |
+| `DEMO_USER_EMAIL` | Dedicated demo account email | For demo login |
+| `DEMO_USER_PASSWORD` | Dedicated demo account password | For demo login |
+| `NEXT_PUBLIC_APP_URL` | Canonical app URL | Optional |
+| `PLAYWRIGHT_BASE_URL` | Playwright base URL | Local and CI |
+| `SCREENSHOT_BASE_URL` | Screenshot script base URL | Local tooling |
 
-> Never commit `.env.local`. Rotate keys if they leak. The anon key is safe for the browser; the service-role key must stay server-only.
+> Never commit `.env.local`. Supabase secret keys, Upstash token, Anthropic key, and demo password must stay server-only.
 
 ---
 
