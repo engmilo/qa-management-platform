@@ -451,7 +451,7 @@ Core tables (PostgreSQL via Supabase). Field names use `snake_case` in DB, `came
 
 > **Important:** Test Case ↔ Requirement links live **only** in `test_case_requirements`. The `test_cases` row itself does **not** reliably carry `requirement_id`. Any code that reads coverage from `test_cases.requirement_id` will return 0%. Always read coverage from `/api/traceability` (which reads the join table) or from the join table directly.
 
-Additional tables or views referenced by the current app or migrations: `IF`, `api_key_audit_log`, `api_keys`, `api_test_cases`, `api_test_collections`, `api_test_results`, `api_test_runs`, `audit_logs`, `comments`, `execution_steps`, `performance_test_results`, `performance_tests`, `test_execution_steps`, `test_executions`, `user_2fa`, `visual_baselines`, `visual_test_projects`, `visual_test_results`, `visual_test_runs`.
+Additional tables or views referenced by the current app or migrations: `api_key_audit_log`, `api_keys`, `api_test_cases`, `api_test_collections`, `api_test_results`, `api_test_runs`, `audit_logs`, `comments`, `execution_steps`, `performance_test_results`, `performance_tests`, `test_execution_steps`, `test_executions`, `user_2fa`, `visual_baselines`, `visual_test_projects`, `visual_test_results`, `visual_test_runs`.
 
 ---
 
