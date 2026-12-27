@@ -158,7 +158,7 @@ export function Header() {
             </button>
           </>
         )}
-        {pathname !== '/projects' && !orgLoading && orgName && orgRole !== 'viewer' && (
+        {pathname === '/dashboard' && !orgLoading && orgName && orgRole !== 'viewer' && (
           <Link href="/projects/new" aria-label={tx('New Project')} className="qmp-btn qmp-btn-primary px-2.5 sm:px-3.5">
             <Plus className="w-4 h-4 shrink-0" /><span className="hidden sm:inline">{tx('New Project')}</span>
           </Link>

@@ -693,7 +693,7 @@ export function SandboxCursorTour() {
         )}
         <MousePointer2 style={{ marginLeft: -3, marginTop: -2 }} className="h-7 w-7 fill-white text-slate-900 drop-shadow-[0_2px_5px_rgba(0,0,0,0.45)]" />
       </div>
-      <div className="fixed bottom-4 left-1/2 z-[9998] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2">
+      <div className="fixed bottom-4 left-4 lg:left-[15.5rem] z-[9998] w-[min(28rem,calc(100vw-2rem))]">
         <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0a0d1c]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
           <div className="min-w-0 flex-1">
             {section && (
