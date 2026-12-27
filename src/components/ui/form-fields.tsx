@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
@@ -142,6 +142,37 @@ export function DateField({
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open || !anchor) return;
+    function place() {
+      const trigger = triggerRef.current;
+      const panel = panelRef.current;
+      if (!trigger || !panel) return;
+      const rect = trigger.getBoundingClientRect();
+      const panelRect = panel.getBoundingClientRect();
+      const width = panelRect.width;
+      const height = panelRect.height;
+      const left = Math.max(16, Math.min(rect.left, window.innerWidth - width - 16));
+      let top = rect.bottom + 8;
+      if (top + height > window.innerHeight - 16 && rect.top - height - 8 >= 16) {
+        top = rect.top - height - 8;
+      }
+      top = Math.max(16, Math.min(top, window.innerHeight - height - 16));
+      setAnchor((prev) => (
+        prev && Math.abs(prev.left - left) < 1 && Math.abs(prev.top - top) < 1
+          ? prev
+          : { left, top }
+      ));
+    }
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open, anchor?.left, anchor?.top, view.year, view.month]);
 
   function openCalendar() {
     const initial = parsed ?? { year: today.getFullYear(), month: today.getMonth(), day: today.getDate() };
