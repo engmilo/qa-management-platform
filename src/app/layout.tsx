@@ -47,7 +47,7 @@ export default function RootLayout({
                 } else {
                   document.documentElement.classList.remove('dark');
                 }
-              
+
                 if (localStorage.getItem('qa_sidebar_collapsed') === '1') {
                   document.documentElement.classList.add('qa-sidebar-collapsed');
                 } else {
