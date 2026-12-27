@@ -36,7 +36,7 @@ async function shot(name) {
 await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
 await shot('landing');
 
-await page.getByRole('button', { name: 'View live demo' }).first().click();
+await page.getByRole('button', { name: 'Try live sandbox demo' }).first().click();
 await page.waitForURL('**/dashboard', { timeout: 30000 });
 await page.getByText('Explore the Demo').waitFor({ timeout: 30000 }).catch(() => {});
 await shot('dashboard');

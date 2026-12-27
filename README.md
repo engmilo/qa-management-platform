@@ -1141,7 +1141,7 @@ Commands: `npm test`, `npm run typecheck`, and `npx playwright test`.
 
 - **Vitest:** 35 tests for API-key auth and policy, header search, Supabase env validation, and service client.
 - **Playwright:** smoke and authentication specs in `tests/`. Use `PLAYWRIGHT_BASE_URL` for local or preview. External examples in `tests/demo/` are ignored.
-- **Captures:** `node scripts/capture-screenshots.mjs` regenerates README screenshots through the read-only demo. `node scripts/capture-og-image.mjs` regenerates the social preview image.
+- **Captures:** `node scripts/capture-screenshots.mjs` regenerates README screenshots through a private sandbox demo session. `node scripts/capture-og-image.mjs` regenerates the social preview image.
 
 ### Manual
 
