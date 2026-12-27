@@ -8,7 +8,6 @@ import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { ArrowLeft } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
-import { DateField } from '@/components/ui/form-fields';
 
 type Project = { id: string; name: string; key: string };
 
@@ -16,7 +15,7 @@ function NewMilestonePageForm() {
   const { tx } = useTranslation();
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
-  const [form, setForm] = useState({ project_id: '', name: '', description: '', status: 'planned', start_date: '', due_date: '' });
+  const [form, setForm] = useState({ project_id: '', name: '', description: '', status: 'planning', start_date: '', due_date: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -87,7 +86,6 @@ function NewMilestonePageForm() {
                     <div>
                       <label className={labelCls}>{tx('Status')}</label>
                       <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] rounded px-3 py-2 text-xs font-normal">
-                        <option value="planned">{tx('Planned')}</option>
                         <option value="planning">{tx('Planning')}</option>
                         <option value="in_progress">{tx('In Progress')}</option>
                         <option value="completed">{tx('Completed')}</option>
