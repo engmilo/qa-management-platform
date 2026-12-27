@@ -453,7 +453,7 @@ html.dark .qmp-app {
 
 .qmp-menu {
   background-color: var(--app-surface);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
   border: 1px solid var(--app-border);
   border-radius: 0.875rem;
   box-shadow: var(--app-shadow-lg);
@@ -1763,6 +1763,13 @@ html.dark .qmp-app {
     height: auto !important;
     min-height: 0 !important;
   }
+}
+
+/* Dropdown transparency fix: ensure solid backgrounds for all dropdown menus */
+.qmp-app .qmp-menu,
+.qmp-app .qmp-menu * {
+  background-color: var(--app-surface) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)) !important;
 }
 
 /* qmp-menu-fit-v4: long menus as fixed panel above Safari toolbar */
