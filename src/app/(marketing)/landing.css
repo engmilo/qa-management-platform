@@ -867,7 +867,7 @@ html:has(.qmp) body {
 
   .qmp-hero-actions {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.625rem;
     width: 100%;
   }
@@ -875,6 +875,7 @@ html:has(.qmp) body {
   .qmp-hero-actions .qmp-btn {
     width: 100%;
     max-width: 20rem;
+    margin-inline: auto;
   }
 
   .qmp-preview {
@@ -1047,8 +1048,8 @@ html:has(.qmp) body {
   .qmp .qmp-lang { padding: 0 0.375rem; gap: 0.25rem; }
   .qmp .qmp-nav-signin { padding: 0.5rem 0.25rem; font-size: 0.75rem !important; }
   .qmp .qmp-nav-actions .qmp-btn-sm { padding: 0 0.5rem; font-size: 0.75rem !important; }
-  .qmp .qmp-hero-actions { flex-direction: column; align-items: stretch; }
-  .qmp .qmp-hero-actions .qmp-btn-lg { width: 100%; justify-content: center; }
+  .qmp .qmp-hero-actions { flex-direction: column; align-items: center; }
+  .qmp .qmp-hero-actions .qmp-btn-lg { width: 100%; max-width: 20rem; margin-inline: auto; justify-content: center; }
   .qmp .qmp-hero-actions .qmp-link-arrow { align-self: center; }
 }
 

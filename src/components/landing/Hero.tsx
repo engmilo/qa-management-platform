@@ -30,6 +30,10 @@ export function Hero({ t }: { t: TranslateFn }) {
             {t('landing.hero.ctaPrimary')}
             <ArrowRight aria-hidden="true" />
           </a>
+          <a href="#features" className="qmp-link-arrow">
+            {t('landing.nav.features')}
+            <ArrowDown aria-hidden="true" />
+          </a>
           <a href="#how-it-works" className="qmp-link-arrow">
             {t('landing.hero.ctaSecondary')}
             <ArrowDown aria-hidden="true" />
