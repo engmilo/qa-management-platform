@@ -11,11 +11,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://qa-management-platform.vercel.app"),
   title: "QA Management Platform",
   description:
-    "Plan requirements, design test cases, execute runs, track defects, and report quality in one workspace. Explore the read-only live demo.",
+    "Plan requirements, design test cases, execute runs, track defects, and report quality in one workspace. Explore the private sandbox demo.",
   openGraph: {
     title: "QA Management Platform",
     description:
-      "Plan requirements, design test cases, execute runs, track defects, and report quality in one workspace. Explore the read-only live demo.",
+      "Plan requirements, design test cases, execute runs, track defects, and report quality in one workspace. Explore the private sandbox demo.",
     url: "/",
     siteName: "QA Management Platform",
     type: "website",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "QA Management Platform",
     description:
-      "Plan requirements, design test cases, execute runs, track defects, and report quality in one workspace. Explore the read-only live demo.",
+      "Plan requirements, design test cases, execute runs, track defects, and report quality in one workspace. Explore the private sandbox demo.",
   },
 };
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { checkRateLimit } from '@/lib/rate-limit';
 
@@ -73,6 +74,9 @@ export async function POST(req: NextRequest) {
 
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
+    }
+    if (isDemoUser(user)) {
+      return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
     }
 
     // Resolve user's active organization

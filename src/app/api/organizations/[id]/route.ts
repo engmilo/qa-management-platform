@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
@@ -92,6 +93,9 @@ export async function POST(request: NextRequest, { params: paramsPromise }: { pa
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (isDemoUser(user)) {
+    return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
   }
 
   const { data: membership, error: membershipError } = await supabase
@@ -277,6 +281,9 @@ export async function DELETE(request: NextRequest, { params: paramsPromise }: { 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (isDemoUser(user)) {
+    return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
   }
 
   

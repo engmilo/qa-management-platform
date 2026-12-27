@@ -6,14 +6,16 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
-import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun, Menu } from 'lucide-react';
-import { isDemoEmail } from '@/lib/demo-account';
+import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun, Menu, RotateCcw } from 'lucide-react';
+import { toast } from 'sonner';
+import { isDemoEmail, isSandboxEmail } from '@/lib/demo-account';
 
 export function Header() {
   const pathname = usePathname();
   const { tx } = useTranslation();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [resettingSandbox, setResettingSandbox] = useState(false);
   const [dark, setDark] = useState(true);
   const [initials, setInitials] = useState('');
   const [email, setEmail] = useState('');
@@ -40,7 +42,7 @@ export function Header() {
       const user = data.user;
       if (!user) return;
       setEmail(user.email ?? '');
-      const name = isDemoEmail(user.email) ? 'Demo Viewer' : String(user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'User');
+      const name = isSandboxEmail(user.email) ? 'Sandbox User' : isDemoEmail(user.email) ? 'Demo Viewer' : String(user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'User');
       setFullName(name);
       const parts = name.trim().split(/\s+/).filter(Boolean);
       setInitials((parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] || 'U').slice(0, 2)).toUpperCase());
@@ -74,6 +76,18 @@ export function Header() {
     } catch { window.location.href = '/auth/login'; }
   };
   const goToProfile = () => { setOpen(false); window.location.href = '/profile'; };
+  const handleResetSandbox = async () => {
+    if (resettingSandbox) return;
+    setResettingSandbox(true);
+    try {
+      const res = await fetch('/api/auth/sandbox-login', { method: 'POST' });
+      if (!res.ok) throw new Error('sandbox reset failed');
+      window.location.href = '/dashboard';
+    } catch {
+      toast.error(tx('Sandbox reset failed. Please try again.'));
+      setResettingSandbox(false);
+    }
+  };
   return (
     <header className="qmp-header flex min-w-0 items-center justify-between px-3 sm:px-6 gap-2 shrink-0 sticky top-0 z-30">
       {/* Left: mobile menu + global search */}
@@ -105,6 +119,15 @@ export function Header() {
         <HeaderLanguage />
         {orgRole === 'viewer' && (
           <span className="qmp-pill hidden sm:inline-flex">{tx('Read-only demo')}</span>
+        )}
+        {isSandboxEmail(email) && (
+          <>
+            <span className="qmp-pill hidden md:inline-flex">{tx('Sandbox demo')}</span>
+            <button type="button" onClick={() => void handleResetSandbox()} disabled={resettingSandbox} aria-label={tx('Reset sandbox')} title={tx('Reset sandbox')} className="qmp-btn px-2.5">
+              <RotateCcw className={`w-4 h-4 shrink-0 ${resettingSandbox ? 'animate-spin' : ''}`} />
+              <span className="hidden lg:inline">{tx('Reset sandbox')}</span>
+            </button>
+          </>
         )}
         {pathname !== '/projects' && !orgLoading && orgRole !== 'viewer' && (
           <Link href="/projects/new" aria-label={tx('New Project')} className="qmp-btn qmp-btn-primary px-2.5 sm:px-3.5">

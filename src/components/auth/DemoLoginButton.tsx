@@ -16,7 +16,7 @@ export function DemoLoginButton({ label, className, style }: {
   async function handleDemoLogin() {
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/demo-login', { method: 'POST' });
+      const res = await fetch('/api/auth/sandbox-login', { method: 'POST' });
       if (!res.ok) throw new Error('demo login failed');
       router.replace('/dashboard');
       router.refresh();
