@@ -16,7 +16,7 @@ function NewMilestonePageForm() {
   const { tx } = useTranslation();
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
-  const [form, setForm] = useState({ project_id: '', name: '', description: '', status: 'planned', due_date: '' });
+  const [form, setForm] = useState({ project_id: '', name: '', description: '', status: 'planned', start_date: '', due_date: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -83,7 +83,7 @@ function NewMilestonePageForm() {
                     <label className={labelCls}>{tx('Name *')}</label>
                     <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required placeholder={tx('e.g. Beta Release')} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded font-normal px-3 py-2 text-sm" />
                   </div>
-                  <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-3 gap-4">
                     <div>
                       <label className={labelCls}>{tx('Status')}</label>
                       <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] rounded px-3 py-2 text-xs font-normal">
@@ -97,6 +97,7 @@ function NewMilestonePageForm() {
                         <option value="archived">{tx('Archived')}</option>
                       </select>
                     </div>
+                    <DateField label="Start Date" labelClassName={labelCls} value={form.start_date} onChange={(v) => setForm({ ...form, start_date: v })} inputClassName="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded pl-3 pr-10 py-2 text-sm cursor-pointer" />
                     <DateField label="Due Date" labelClassName={labelCls} value={form.due_date} onChange={(v) => setForm({ ...form, due_date: v })} inputClassName="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded pl-3 pr-10 py-2 text-sm cursor-pointer" />
                   </div>
                   <div>

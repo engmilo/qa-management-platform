@@ -2,13 +2,15 @@
 import { HeaderSearch } from '@/components/ui/header-search';
 import { HeaderLanguage } from '@/components/ui/header-language';
 import { useTranslation } from '@/lib/i18n';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun, Menu, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { isDemoEmail, isSandboxEmail } from '@/lib/demo-account';
+
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export function Header() {
   const pathname = usePathname();
@@ -48,19 +50,45 @@ export function Header() {
       setInitials((parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] || 'U').slice(0, 2)).toUpperCase());
     });
   }, []);
-  useEffect(() => {
-    (async () => {
+  useBrowserLayoutEffect(() => {
+    let cancelled = false;
+    const cachedHasOrg = sessionStorage.getItem('qmp_has_org');
+    if (cachedHasOrg !== null) {
+      setOrgName(sessionStorage.getItem('qmp_org_name') || null);
+      setOrgRole(sessionStorage.getItem('qmp_org_role') || null);
+      setOrgLoading(false);
+    }
+    async function loadOrganization() {
       try {
         const res = await fetch('/api/organizations', { cache: 'no-store' });
         const data = await res.json().catch(() => ({}));
         const list = Array.isArray(data?.organizations) ? data.organizations : Array.isArray(data) ? data : [];
         const first = list[0];
         const name = first?.organization?.name ?? first?.name ?? first?.organization_name ?? first?.organizations?.name ?? first?.org?.name ?? null;
+        const role = first?.role ? String(first.role) : null;
+        if (cancelled) return;
         setOrgName(name ? String(name) : null);
-        setOrgRole(first?.role ? String(first.role) : null);
-      } catch { setOrgName(null); } finally { setOrgLoading(false); }
-    })();
-  }, []);
+        setOrgRole(role);
+        sessionStorage.setItem('qmp_has_org', list.length > 0 ? '1' : '0');
+        sessionStorage.setItem('qmp_org_name', name ? String(name) : '');
+        sessionStorage.setItem('qmp_org_role', role ?? '');
+      } catch {
+        if (!cancelled && cachedHasOrg === null) {
+          setOrgName(null);
+          setOrgRole(null);
+        }
+      } finally {
+        if (!cancelled) setOrgLoading(false);
+      }
+    }
+    void loadOrganization();
+    const onOrganizationChanged = () => { void loadOrganization(); };
+    window.addEventListener('qmp:organization-changed', onOrganizationChanged);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('qmp:organization-changed', onOrganizationChanged);
+    };
+  }, [pathname]);
   useEffect(() => {
     const onDown = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener('mousedown', onDown);
@@ -70,6 +98,9 @@ export function Header() {
     if (signingOut) return;
     setSigningOut(true); setOpen(false);
     try {
+      sessionStorage.removeItem('qmp_has_org');
+      sessionStorage.removeItem('qmp_org_name');
+      sessionStorage.removeItem('qmp_org_role');
       const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
       await supabase.auth.signOut();
       window.location.href = '/auth/login';
@@ -82,6 +113,9 @@ export function Header() {
     try {
       const res = await fetch('/api/auth/sandbox-login', { method: 'POST' });
       if (!res.ok) throw new Error('sandbox reset failed');
+      sessionStorage.removeItem('qmp_has_org');
+      sessionStorage.removeItem('qmp_org_name');
+      sessionStorage.removeItem('qmp_org_role');
       window.location.href = '/dashboard';
     } catch {
       toast.error(tx('Sandbox reset failed. Please try again.'));
@@ -95,32 +129,27 @@ export function Header() {
         <button type="button" aria-label={tx('Toggle sidebar')} onClick={() => window.dispatchEvent(new CustomEvent('qa:toggle-sidebar'))} className="qmp-icon-btn -ml-1 shrink-0 w-10">
           <Menu className="w-5 h-5" />
         </button>
-        <HeaderSearch />
+        {orgName ? <HeaderSearch /> : <div className="flex-1" />}
         <div className="hidden lg:block w-2 shrink-0" />
       </div>
       {/* Right: workspace, language, primary action, theme, account */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {orgLoading ? (
-          <span className="qmp-pill hidden sm:inline-flex animate-pulse" aria-busy="true">
-            <Building2 className="w-4 h-4 shrink-0" />
-            <span className="truncate">{tx('Loading...')}</span>
-          </span>
-        ) : orgName ? (
-          <Link href="/settings" className="qmp-pill hidden sm:inline-flex" title={orgName}>
+        {orgLoading ? null : orgName ? (
+          <Link href="/settings" className="qmp-pill inline-flex max-w-[7.5rem] sm:max-w-none" title={orgName}>
             <Building2 className="w-4 h-4 shrink-0" />
             <span className="truncate">{orgName}</span>
           </Link>
         ) : (
-          <Link href="/organizations/new" className="qmp-btn qmp-btn-primary hidden sm:inline-flex">
+          <Link href="/organizations/new" className="qmp-btn qmp-btn-primary inline-flex px-2.5 sm:px-3.5">
             <Building2 className="w-4 h-4 shrink-0" />
-            <span>{tx('Create Organization')}</span>
+            <span className="truncate">{tx('Create Organization')}</span>
           </Link>
         )}
         <HeaderLanguage />
         {orgRole === 'viewer' && (
           <span className="qmp-pill hidden sm:inline-flex">{tx('Read-only demo')}</span>
         )}
-        {isSandboxEmail(email) && (
+        {isSandboxEmail(email) && orgName && (
           <>
             <span className="qmp-pill hidden md:inline-flex">{tx('Sandbox demo')}</span>
             <button type="button" onClick={() => void handleResetSandbox()} disabled={resettingSandbox} aria-label={tx('Reset sandbox')} title={tx('Reset sandbox')} className="qmp-btn px-2.5">
@@ -129,7 +158,7 @@ export function Header() {
             </button>
           </>
         )}
-        {pathname !== '/projects' && !orgLoading && orgRole !== 'viewer' && (
+        {pathname !== '/projects' && !orgLoading && orgName && orgRole !== 'viewer' && (
           <Link href="/projects/new" aria-label={tx('New Project')} className="qmp-btn qmp-btn-primary px-2.5 sm:px-3.5">
             <Plus className="w-4 h-4 shrink-0" /><span className="hidden sm:inline">{tx('New Project')}</span>
           </Link>

@@ -33,7 +33,7 @@ export function SandboxDemoFlow() {
         <div className="min-w-0 flex-1">
           <h2 className="text-[0.9375rem] font-semibold text-[var(--app-text)]">{tx('Private sandbox demo')}</h2>
           <p className="text-[0.8125rem] text-[var(--app-muted)] mt-1 max-w-2xl">
-            {tx('This workspace is yours alone. Watch a guided demo: a cursor creates a project, requirement, test plan, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.')}
+            {tx('This sandbox starts empty and is yours alone. Watch a guided demo: a cursor creates an organization, project, milestone, requirement, test plan, test suite, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">

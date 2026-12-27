@@ -4,6 +4,7 @@ import { useTranslation } from '@/lib/i18n';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
+import { useOrgRole } from '@/lib/use-org-role';
 import { Search, FolderKanban } from 'lucide-react';
 
 type Project = {
@@ -40,17 +41,7 @@ export default function ProjectsPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
-  const [orgRole, setOrgRole] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetch('/api/organizations', { cache: 'no-store' })
-      .then((r) => r.json().catch(() => ({})))
-      .then((data) => {
-        const list = Array.isArray(data?.organizations) ? data.organizations : Array.isArray(data) ? data : [];
-        setOrgRole(list[0]?.role ? String(list[0].role) : 'unknown');
-      })
-      .catch(() => setOrgRole('unknown'));
-  }, []);
+  const { orgRole, orgLoading, hasOrg } = useOrgRole();
 
   useEffect(() => {
     if (sessionStorage.getItem('projectSaved') !== '1') return;
@@ -111,20 +102,33 @@ export default function ProjectsPage() {
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-2 shrink-0 sm:ml-auto">
-                {orgRole !== null && orgRole !== 'viewer' && (
+                {!orgLoading && !hasOrg && (
+                  <Link href="/organizations/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal flex items-center text-[0.8125rem] leading-5 tracking-normal">{tx('Create Organization')}</Link>
+                )}
+                {!orgLoading && hasOrg && orgRole !== 'viewer' && (
                   <>
-                    <Link href="/organizations/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-xl border border-[#667eea] text-[#667eea] hover:bg-[#eef2ff] dark:hover:bg-[#1f2c3f] font-normal flex items-center text-[0.8125rem] leading-5 tracking-normal">{tx('Create Organization')}</Link>
                     <Link href="/projects/new" className="w-full sm:w-auto justify-center h-11 sm:h-9 px-4 rounded-xl bg-[#667eea] hover:bg-[#5a6fd6] text-white font-normal flex items-center text-[0.8125rem] leading-5 tracking-normal">{tx('+ New Project')}</Link>
                     <Link href="/projects/trash" className="w-full sm:w-auto h-11 sm:h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-normal flex items-center justify-center shrink-0 text-[0.8125rem] leading-5 tracking-normal">{tx('Trash')}</Link>
                   </>
                 )}
               </div>
             </div>
-            {error && (
+            {hasOrg && error && (
               <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[0.8125rem] text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
                 {error}
               </div>
             )}
+            {orgLoading && (
+              <div className="qmp-card p-8 text-center mt-4 text-[0.8125rem] text-slate-500 dark:text-slate-400">{tx('Loading...')}</div>
+            )}
+            {!orgLoading && !hasOrg && (
+              <div className="qmp-card p-8 text-center mt-4">
+                <h2 className="text-[0.9375rem] font-semibold text-slate-900 dark:text-white">{tx('Create your organization to start')}</h2>
+                <p className="mt-2 text-[0.8125rem] text-slate-500 dark:text-slate-400">{tx('Create an organization first. Then + New Project will appear here.')}</p>
+              </div>
+            )}
+            {hasOrg && (
+            <>
             <div className="qmp-card p-3 flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center mt-4">
               <div className="relative flex-1 min-w-0 w-full sm:min-w-[13.75rem] sm:max-w-md">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--app-muted)] pointer-events-none" />
@@ -178,6 +182,8 @@ export default function ProjectsPage() {
               </table>
             </div>
             <p className="text-xs text-slate-400 mt-2 sm:hidden">{tx('← Swipe table sideways to see all columns')}</p>
+            </>
+            )}
           </div>
         </main>
       </div>

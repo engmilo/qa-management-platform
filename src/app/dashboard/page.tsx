@@ -41,14 +41,12 @@ export default function DashboardPage() {
     (async () => {
       setOrgLoading(true);
       try {
-        const [membersRes, orgsRes] = await Promise.all([
-          fetch('/api/organizations/members', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
-          fetch('/api/organizations', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
-        ]);
-        const members = membersRes.members ?? membersRes.users ?? [];
+        const orgsRes = await fetch('/api/organizations', { cache: 'no-store' })
+          .then((r) => r.json().catch(() => ({})))
+          .catch(() => ({}));
         const orgList = Array.isArray(orgsRes?.organizations) ? orgsRes.organizations : Array.isArray(orgsRes) ? orgsRes : [];
         setOrgRole(orgList[0]?.role ? String(orgList[0].role) : null);
-        const has = members.length > 0 || orgList.length > 0;
+        const has = orgList.length > 0;
         setHasOrg(has);
         if (!has) { setD(null); setLoading(false); return; }
         setLoading(true);
@@ -102,13 +100,14 @@ export default function DashboardPage() {
               <p className="text-[0.8125rem] text-[var(--app-muted)] mt-1">{tx('Overview of your testing activity.')}</p>
                 </div>
               </div>
+              <SandboxDemoFlow />
               <div className="qmp-card p-8 text-center">
                 <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <h2 className="text-[0.9375rem] font-semibold text-[var(--app-text)]">{tx('Create your organization to start')}</h2>
                 <p className="mx-auto mt-2 max-w-lg text-[0.8125rem] leading-relaxed text-[var(--app-muted)]">{tx('An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.')}</p>
-                <p className="mt-4 text-[0.8125rem] font-medium text-[var(--app-accent-text)]">{tx('Use the Create Organization button in the top right header to create your organization.')}</p>
+                <p className="mt-4 text-[0.8125rem] font-medium text-[var(--app-accent-text)]">{tx('Watch the guided demo, or use the Create Organization button in the top right header.')}</p>
               </div>
             </div>
           </main>

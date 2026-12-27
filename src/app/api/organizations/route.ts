@@ -115,18 +115,24 @@ export async function POST(request: NextRequest) {
   }
 
   const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+  const requestedSlug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
 
   if (!name || name.length > 255) {
     return NextResponse.json({ error: 'Enter an organization name up to 255 characters.' }, { status: 400 });
   }
 
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug) || requestedSlug.length > 100) {
     return NextResponse.json({ error: 'Use a slug with lowercase letters, numbers, and single hyphens.' }, { status: 400 });
   }
 
   const sandboxUser = isSandboxEmail(user.email) || user.user_metadata?.sandbox === true;
-  if (isDemoUser(user) && !(sandboxUser && slug.startsWith('sandbox-'))) {
+  const sandboxSlugBase = requestedSlug.startsWith('sandbox-')
+    ? requestedSlug
+    : `sandbox-${requestedSlug}`;
+  const slug = sandboxUser
+    ? `${sandboxSlugBase.slice(0, 91).replace(/-+$/, '')}-${user.id.slice(0, 8)}`
+    : requestedSlug;
+  if (isDemoUser(user) && !sandboxUser) {
     return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
   }
 
@@ -150,6 +156,23 @@ export async function POST(request: NextRequest) {
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  if (sandboxUser) {
+    const { data: existingMemberships, error: existingError } = await admin
+      .from('organization_members')
+      .select('organization_id')
+      .eq('user_id', user.id)
+      .limit(1);
+    if (existingError) {
+      return NextResponse.json({ error: 'Could not check the sandbox organization.' }, { status: 500 });
+    }
+    if (existingMemberships?.length) {
+      return NextResponse.json(
+        { error: 'This sandbox already has an organization. Reset the sandbox to start again.' },
+        { status: 409 }
+      );
+    }
+  }
 
   const fullName = String(
     user.user_metadata?.full_name ||

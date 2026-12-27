@@ -36,6 +36,7 @@ export function SandboxCursorTour() {
   }, []);
 
   function stop() {
+    delete document.body.dataset.qmpSandboxTour;
     document.querySelector('main')?.style.removeProperty('padding-bottom');
     cancelledRef.current = true;
     runningRef.current = false;
@@ -44,7 +45,7 @@ export function SandboxCursorTour() {
   }
 
   async function sleep(ms: number) {
-    const end = Date.now() + ms * 1.55; // tour pacing: deliberately unhurried
+    const end = Date.now() + ms * 1.9; // tour pacing: deliberately unhurried
     while (Date.now() < end) {
       if (cancelledRef.current) throw new TourCancelled();
       await new Promise((resolve) => setTimeout(resolve, Math.min(60, end - Date.now())));
@@ -70,9 +71,9 @@ export function SandboxCursorTour() {
 
   async function moveTo(el: HTMLElement) {
     const main = document.querySelector('main');
-    if (main) main.style.paddingBottom = '9.5rem';
+    if (main) main.style.paddingBottom = '11rem';
     let rect = el.getBoundingClientRect();
-    const inView = rect.top >= 70 && rect.bottom <= window.innerHeight - 90;
+    const inView = rect.top >= 70 && rect.bottom <= window.innerHeight - 160;
     if (!inView) {
       el.scrollIntoView({ block: 'center', behavior: 'smooth' });
       await sleep(420);
@@ -229,6 +230,124 @@ export function SandboxCursorTour() {
     await clickEl(label, 520);
   }
 
+  async function openCreatedAndCancel(listPath: string, texts: string[], sectionLabel: string) {
+    say('Open the newly created item, check it, then Cancel back to the list.', sectionLabel);
+    const link = await waitFor(() => {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(`main a[href^="${listPath}/"]`));
+      return links.find((item) => {
+        const href = item.getAttribute('href') ?? '';
+        if (href.endsWith('/new') || href.endsWith('/trash')) return false;
+        const rowText = item.closest('tr')?.textContent ?? '';
+        const text = `${item.textContent ?? ''} ${rowText}`;
+        return isVisible(item) && texts.some((needle) => text.includes(needle));
+      }) ?? null;
+    }, 18000);
+    await clickEl(link, 700);
+    await waitFor(() => window.location.pathname.startsWith(`${listPath}/`)
+      && window.location.pathname !== `${listPath}/new`
+      && window.location.pathname !== `${listPath}/trash`);
+    await sleep(850);
+    const cancel = await waitFor(() => {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(`main a[href="${listPath}"]`));
+      return links.find((item) => {
+        const text = item.textContent?.trim() ?? '';
+        return isVisible(item) && (text === tx('Cancel') || text === 'Cancel' || text === 'Peruuta');
+      }) ?? null;
+    }, 18000);
+    await clickEl(cancel, 650);
+    await waitFor(() => window.location.pathname === listPath);
+    await sleep(600);
+  }
+
+  async function chooseDate(index: number, target: string) {
+    const trigger = await waitFor(() => {
+      const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('main form button[data-date-trigger="true"]'))
+        .filter(isVisible);
+      return triggers[index] ?? null;
+    }, 18000);
+    await clickEl(trigger, 650);
+    for (let attempt = 0; attempt < 24; attempt += 1) {
+      const day = document.querySelector<HTMLButtonElement>(`button[data-date-value="${target}"]`);
+      if (day && isVisible(day)) {
+        await clickEl(day, 650);
+        return;
+      }
+      const panel = document.querySelector<HTMLElement>('[data-date-calendar="true"]');
+      const selects = panel?.querySelectorAll<HTMLSelectElement>('select');
+      if (!panel || !selects || selects.length < 2) {
+        await sleep(220);
+        continue;
+      }
+      const [targetYear, targetMonth] = target.split('-').map(Number);
+      const viewMonth = Number(selects[0].value) + 1;
+      const viewYear = Number(selects[1].value);
+      const delta = (targetYear - viewYear) * 12 + (targetMonth - viewMonth);
+      if (delta === 0) {
+        await sleep(220);
+        continue;
+      }
+      const nav = panel.querySelector<HTMLButtonElement>(
+        delta > 0 ? 'button[data-date-next-month="true"]' : 'button[data-date-prev-month="true"]'
+      );
+      if (!nav) break;
+      await clickEl(nav, 420);
+    }
+    throw new Error(`Tour date not found: ${target}`);
+  }
+
+  async function executeFailedRun(caseKey: string) {
+    const viewSteps = await waitFor(() => {
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
+      return buttons.find((button) =>
+        button.textContent?.includes('View steps') || button.textContent?.includes('▼')) ?? null;
+    }, 18000);
+    await clickEl(viewSteps, 700);
+
+    const actual = await waitFor(() => {
+      const areas = Array.from(document.querySelectorAll<HTMLTextAreaElement>('main textarea')).filter(isVisible);
+      return areas[0] ?? null;
+    }, 18000);
+    await typeInto(actual, 'Confirmation took 6.2 seconds, over the 3 second requirement.', 12);
+
+    const status = await waitFor(() => {
+      const selects = Array.from(document.querySelectorAll<HTMLSelectElement>('main select')).filter(isVisible);
+      return selects.find((select) =>
+        select.value === 'not_run'
+        && Array.from(select.options).some((option) => option.value === 'failed')) ?? null;
+    }, 18000);
+    await moveTo(status);
+    setRipple((value) => value + 1);
+    await sleep(260);
+    setNativeValue(status, 'failed');
+    await sleep(650);
+    setHighlight(null);
+
+    const save = await waitFor(() => {
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
+      return buttons.find((button) =>
+        button.textContent?.includes(caseKey) && !button.textContent?.includes('▼')) ?? null;
+    }, 18000);
+    await clickEl(save, 900);
+    await sleep(750);
+
+    const cancel = await waitFor(() => {
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
+      return buttons.find((button) => {
+        const text = button.textContent?.trim() ?? '';
+        return text === tx('Cancel') || text === 'Cancel' || text === 'Peruuta';
+      }) ?? null;
+    }, 18000);
+    await clickEl(cancel, 600);
+
+    const back = await waitFor(() => {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href="/test-runs"]'));
+      return links.find(isVisible) ?? null;
+    }, 18000);
+    await clickEl(back, 650);
+    await waitFor(() => window.location.pathname === '/test-runs');
+    await sleep(600);
+  }
+
   function say(text: string, sectionLabel: string) {
     setCaption(tx(text));
     setSection(sectionLabel);
@@ -240,6 +359,7 @@ export function SandboxCursorTour() {
     cancelledRef.current = false;
     setFinished(false);
     setActive(true);
+    document.body.dataset.qmpSandboxTour = 'true';
     posRef.current = { x: startX, y: startY };
     setPos({ x: startX, y: startY });
 
@@ -247,44 +367,52 @@ export function SandboxCursorTour() {
     const organizationName = `Sandbox Demo Organization ${stamp}`;
     const projectKey = `DEMO${stamp}`;
     const projectName = `Demo Checkout ${stamp}`;
+    const milestoneName = `Checkout Release ${stamp}`;
     const reqKey = `REQ-${stamp}`;
     const reqTitle = 'Saved-card checkout completes within 3 seconds';
     const planName = `Checkout Plan ${stamp}`;
+    const suiteName = `Saved-card Checkout Suite ${stamp}`;
     const caseKey = `TC-${stamp}`;
     const caseTitle = 'Checkout with saved card completes';
     const runName = `Checkout Run ${stamp}`;
+    const dateAfter = (days: number) => {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    };
 
     try {
-      say('This is your private sandbox. Watch the cursor work through a full QA workflow.', '');
+      say('This is your private sandbox. It starts empty. Watch the cursor work through a full QA workflow.', '');
       await sleep(700);
 
-      say('First, create an organization. It isolates projects, test runs, defects, and team members.', `1/9 · ${tx('Organization')}`);
+      say('First, create an organization. It isolates projects, test runs, defects, and team members.', `1/11 · ${tx('Organization')}`);
       await navTo('/projects');
+      const startState = await waitFor(() => {
+        const create = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href="/organizations/new"]'))
+          .find(isVisible);
+        if (create) return 'empty';
+        const newProject = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href="/projects/new"]'))
+          .find(isVisible);
+        return newProject ? 'has-org' : null;
+      }, 18000);
+      if (startState === 'has-org') {
+        say('This sandbox already has an organization. Reset the sandbox from the header, then watch the guided demo again from an empty sandbox.', '');
+        setFinished(true);
+        return;
+      }
       await clickMainLink('/organizations/new');
       let form = await waitForm();
       await typeInto(textInputs(form)[0], organizationName, 24);
       await sleep(650);
       await submitForm('/dashboard');
 
-      say('Now create a project inside that organization.', `2/9 · ${tx('Project')}`);
+      say('Open Organization Settings to check the created organization, then return to Projects.', `1/11 · ${tx('Organization')}`);
+      await navTo('/settings');
+      await waitFor(() => document.body.textContent?.includes(organizationName), 18000);
+      await sleep(900);
       await navTo('/projects');
-      await clickMainLink('/projects/new');
-      await waitForm();
-      await chooseFormOption(0, organizationName);
-      form = await waitForm();
-      await typeInto(textInputs(form)[0], projectKey, 34);
-      await typeInto(textInputs(form)[1], projectName, 26);
 
-      say('Cancel discards the form without saving.', `2/9 · ${tx('Project')}`);
-      const cancel = await waitFor(() => {
-        const link = formEl()?.querySelector<HTMLAnchorElement>('a[href="/projects"]');
-        return isVisible(link ?? null) ? link : null;
-      });
-      await clickEl(cancel, 650);
-      await waitFor(() => window.location.pathname === '/projects');
-      await sleep(600);
-
-      say('Now create it for real and save.', `2/9 · ${tx('Project')}`);
+      say('Now create a project inside that organization.', `2/11 · ${tx('Project')}`);
       await clickMainLink('/projects/new');
       await waitForm();
       await chooseFormOption(0, organizationName);
@@ -293,8 +421,22 @@ export function SandboxCursorTour() {
       await typeInto(textInputs(form)[1], projectName, 26);
       await typeInto(textAreas(form)[0], 'Demo project created by the guided sandbox tour.', 11);
       await submitForm('/projects');
+      await openCreatedAndCancel('/projects', [projectName], `2/11 · ${tx('Project')}`);
 
-      say('Next, a requirement for this project.', `3/9 · ${tx('Requirement')}`);
+      say('Add a milestone with start and due dates.', `3/11 · ${tx('Milestone')}`);
+      await navTo('/milestones');
+      await clickMainLink('/milestones/new');
+      form = await waitForm();
+      await chooseNativeOption(projectName);
+      form = await waitForm();
+      await typeInto(textInputs(form)[0], milestoneName, 24);
+      await chooseDate(0, dateAfter(0));
+      await chooseDate(1, dateAfter(14));
+      await typeInto(textAreas(form)[0], 'Saved-card checkout release milestone.', 11);
+      await submitForm('/milestones');
+      await openCreatedAndCancel('/milestones', [milestoneName], `3/11 · ${tx('Milestone')}`);
+
+      say('Next, a requirement for this project.', `4/11 · ${tx('Requirement')}`);
       await navTo('/requirements');
       await clickMainLink('/requirements/new');
       await waitForm();
@@ -304,18 +446,35 @@ export function SandboxCursorTour() {
       await typeInto(textInputs(form)[1], reqTitle, 20);
       await typeInto(textAreas(form)[0], 'Returning customers paying with a saved card should see confirmation within 3 seconds.', 10);
       await submitForm('/requirements');
+      await openCreatedAndCancel('/requirements', [reqKey, reqTitle], `4/11 · ${tx('Requirement')}`);
 
-      say('A test plan groups the testing effort.', `4/9 · ${tx('Test Plan')}`);
+      say('A test plan groups the testing effort and links to the milestone.', `5/11 · ${tx('Test Plan')}`);
       await navTo('/test-plans');
       await clickMainLink('/test-plans/new');
       await waitForm();
       await chooseFormOption(0, projectName);
+      await chooseFormOption(1, milestoneName);
       form = await waitForm();
       await typeInto(textInputs(form)[0], planName, 26);
       await typeInto(textAreas(form)[0], 'Covers saved-card checkout for the demo release.', 11);
+      await chooseDate(0, dateAfter(0));
+      await chooseDate(1, dateAfter(10));
       await submitForm('/test-plans');
+      await openCreatedAndCancel('/test-plans', [planName], `5/11 · ${tx('Test Plan')}`);
 
-      say('Now a test case, linked to the plan and the requirement.', `5/9 · ${tx('Test Case')}`);
+      say('A test suite groups related cases inside the plan.', `6/11 · ${tx('Test Suite')}`);
+      await navTo('/test-suites');
+      await clickMainLink('/test-suites/new');
+      await waitForm();
+      await chooseFormOption(0, projectName);
+      await chooseFormOption(1, planName);
+      form = await waitForm();
+      await typeInto(textInputs(form)[0], suiteName, 24);
+      await typeInto(textAreas(form)[0], 'Saved-card checkout cases for the demo release.', 11);
+      await submitForm('/test-suites');
+      await openCreatedAndCancel('/test-suites', [suiteName], `6/11 · ${tx('Test Suite')}`);
+
+      say('Now a test case, linked to the plan and the requirement.', `7/11 · ${tx('Test Case')}`);
       await navTo('/test-cases');
       await clickMainLink('/test-cases/new');
       await waitForm();
@@ -343,8 +502,9 @@ export function SandboxCursorTour() {
       await typeInto(textAreas(form)[3], 'Confirmation appears within 3 seconds', 14);
       await clickCheckboxByText([reqTitle, reqKey]);
       await submitForm('/test-cases');
+      await openCreatedAndCancel('/test-cases', [caseKey, caseTitle], `7/11 · ${tx('Test Case')}`);
 
-      say('Create a test run from the plan and pick the case.', `6/9 · ${tx('Test Run')}`);
+      say('Create a test run from the plan and pick the case.', `8/11 · ${tx('Test Run')}`);
       await navTo('/test-runs');
       await clickMainLink('/test-runs/new');
       await waitForm();
@@ -357,7 +517,10 @@ export function SandboxCursorTour() {
       if (textInputs(form)[2]) await typeInto(textInputs(form)[2], 'Chrome, Windows', 24);
       await submitForm('/test-runs/', true);
 
-      say('The run is ready to execute. When a case fails, file a defect.', `7/9 · ${tx('Defect')}`);
+      say('Execute the case, mark it Failed, save the steps, then Cancel back to the run list.', `8/11 · ${tx('Test Run')}`);
+      await executeFailedRun(caseKey);
+
+      say('The case failed, so file a defect.', `9/11 · ${tx('Defect')}`);
       await navTo('/defects');
       await clickMainLink('/defects/new');
       form = await waitForm();
@@ -387,24 +550,25 @@ export function SandboxCursorTour() {
         setHighlight(null);
       }
       await submitForm('/defects');
+      await openCreatedAndCancel('/defects', ['Saved-card checkout spinner exceeds 3 seconds'], `9/11 · ${tx('Defect')}`);
 
-      say('Traceability links the requirement to its test case and defect.', `8/9 · ${tx('Traceability')}`);
+      say('Traceability links the requirement to its test case and defect.', `10/11 · ${tx('Traceability')}`);
       await navTo('/traceability');
       await typeMainSearch(reqKey);
       await sleep(900);
 
-      say('Insights: Reports summarize coverage, test runs, and defects for the project.', `9/9 · ${tx('Insights')}`);
+      say('Insights: Reports summarize coverage, test runs, and defects for the project.', `11/11 · ${tx('Insights')}`);
       await navTo('/reports');
       await chooseNativeOption(projectName);
       await sleep(1000);
 
-      say('AI Assistant can generate test cases and summaries from a requirement.', `9/9 · ${tx('Insights')}`);
+      say('AI Assistant can generate test cases and summaries from a requirement.', `11/11 · ${tx('Insights')}`);
       await navTo('/ai-assistant');
       await chooseNativeOption(projectName);
       await chooseNativeOption([reqTitle, reqKey]);
       await sleep(900);
 
-      say('Audit Log records who created or changed each item.', `9/9 · ${tx('Insights')}`);
+      say('Audit Log records who created or changed each item.', `11/11 · ${tx('Insights')}`);
       await navTo('/audit-log');
       await typeMainSearch(projectName);
       await sleep(1000);
@@ -419,6 +583,8 @@ export function SandboxCursorTour() {
         setFinished(true);
       }
     } finally {
+      delete document.body.dataset.qmpSandboxTour;
+      document.querySelector('main')?.style.removeProperty('padding-bottom');
       runningRef.current = false;
       setHighlight(null);
     }

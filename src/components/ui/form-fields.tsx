@@ -144,7 +144,7 @@ export function DateField({
   function openCalendar() {
     const initial = parsed ?? { year: today.getFullYear(), month: today.getMonth(), day: today.getDate() };
     setView({ year: initial.year, month: initial.month });
-    if (window.matchMedia('(max-width: 639px)').matches) {
+    if (document.body.dataset.qmpSandboxTour === 'true' || window.matchMedia('(max-width: 639px)').matches) {
       setOpen(true);
     } else if (dateRef.current?.showPicker) {
       try { dateRef.current.showPicker(); } catch { dateRef.current.focus(); }
@@ -187,6 +187,7 @@ export function DateField({
         onClick={openCalendar}
         aria-haspopup="dialog"
         aria-expanded={open}
+        data-date-trigger="true"
         aria-label={tx(label)}
         className={`${inputClassName ?? `${inputCls} pr-10`} relative flex min-w-0 max-w-full items-center text-left cursor-pointer`}
       >
@@ -205,12 +206,13 @@ export function DateField({
             ref={panelRef}
             tabIndex={-1}
             role="dialog"
+            data-date-calendar="true"
             aria-modal="true"
             aria-label={tx(label)}
-            className="max-h-[calc(100dvh-1rem)] w-full max-w- overflow-y-auto rounded-t-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-[var(--app-text)] shadow-xl outline-none sm:rounded-2xl"
+            className="max-h-[calc(100dvh-1rem)] w-full max-w-sm overflow-y-auto rounded-t-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-[var(--app-text)] shadow-xl outline-none sm:rounded-2xl"
           >
             <div className="mb-2 flex items-center gap-1">
-              <button type="button" aria-label={prevMonthLabel} onClick={() => moveMonth(-1)} className={navBtnCls}>
+              <button type="button" data-date-prev-month="true" aria-label={prevMonthLabel} onClick={() => moveMonth(-1)} className={navBtnCls}>
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <select
@@ -229,7 +231,7 @@ export function DateField({
               >
                 {years.map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
-              <button type="button" aria-label={nextMonthLabel} onClick={() => moveMonth(1)} className={navBtnCls}>
+              <button type="button" data-date-next-month="true" aria-label={nextMonthLabel} onClick={() => moveMonth(1)} className={navBtnCls}>
                 <ChevronRight className="h-5 w-5" />
               </button>
               <button type="button" aria-label={tx('Cancel')} onClick={closeCalendar} className={navBtnCls}>
@@ -250,6 +252,7 @@ export function DateField({
                 return (
                   <button
                     key={dateValue}
+                    data-date-value={dateValue}
                     type="button"
                     aria-pressed={selected}
                     aria-label={new Date(view.year, view.month, day).toLocaleDateString(localeTag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}

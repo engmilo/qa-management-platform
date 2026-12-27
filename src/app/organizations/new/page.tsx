@@ -39,6 +39,7 @@ function NewOrganizationPageForm() {
         setError(result.error || 'Could not create the organization.');
         return;
       }
+      window.dispatchEvent(new CustomEvent('qmp:organization-changed'));
       router.push('/dashboard');
       router.refresh();
     } catch {
