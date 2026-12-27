@@ -36,6 +36,7 @@ export function SandboxCursorTour() {
   }, []);
 
   function stop() {
+    document.querySelector('main')?.style.removeProperty('padding-bottom');
     cancelledRef.current = true;
     runningRef.current = false;
     setActive(false);
@@ -43,7 +44,7 @@ export function SandboxCursorTour() {
   }
 
   async function sleep(ms: number) {
-    const end = Date.now() + ms;
+    const end = Date.now() + ms * 1.55; // tour pacing: deliberately unhurried
     while (Date.now() < end) {
       if (cancelledRef.current) throw new TourCancelled();
       await new Promise((resolve) => setTimeout(resolve, Math.min(60, end - Date.now())));
@@ -68,6 +69,8 @@ export function SandboxCursorTour() {
   }
 
   async function moveTo(el: HTMLElement) {
+    const main = document.querySelector('main');
+    if (main) main.style.paddingBottom = '9.5rem';
     let rect = el.getBoundingClientRect();
     const inView = rect.top >= 70 && rect.bottom <= window.innerHeight - 90;
     if (!inView) {
@@ -372,7 +375,7 @@ export function SandboxCursorTour() {
         />
       )}
       <div
-        className="pointer-events-none fixed z-[9999] transition-all duration-500 ease-out"
+        className="pointer-events-none fixed z-[9999] transition-all duration-700 ease-out"
         style={{ left: pos.x, top: pos.y }}
         aria-hidden
       >
@@ -384,7 +387,7 @@ export function SandboxCursorTour() {
         )}
         <MousePointer2 style={{ marginLeft: -3, marginTop: -2 }} className="h-7 w-7 fill-white text-slate-900 drop-shadow-[0_2px_5px_rgba(0,0,0,0.45)]" />
       </div>
-      <div className="fixed bottom-5 left-1/2 z-[9998] w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2">
+      <div className="fixed bottom-4 left-1/2 z-[9998] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2">
         <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0a0d1c]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
           <div className="min-w-0 flex-1">
             {section && (
