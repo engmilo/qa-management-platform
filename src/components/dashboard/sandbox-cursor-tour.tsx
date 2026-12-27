@@ -207,9 +207,12 @@ export function SandboxCursorTour() {
 
   async function submitForm(expectedPath: string, prefix = false) {
     const form = await waitForm();
-    const button = await waitFor(() =>
-      form.querySelector<HTMLButtonElement>('button[type="submit"]')
-      ?? form.querySelector<HTMLButtonElement>('button.qmp-btn-primary'));
+    const button = await waitFor(() => {
+      const candidates = Array.from(form.querySelectorAll<HTMLButtonElement>(
+        'button[type="submit"], button.qmp-btn-primary, button:not([type])'
+      ));
+      return candidates.find((item) => isVisible(item) && !item.disabled) ?? null;
+    });
     await clickEl(button, 700);
     await waitFor(() => prefix
       ? window.location.pathname.startsWith(expectedPath) && window.location.pathname !== `${expectedPath}new`
