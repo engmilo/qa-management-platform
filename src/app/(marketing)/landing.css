@@ -806,6 +806,11 @@ html:has(.qmp) body {
   .qmp-nav-links {
     display: flex;
   }
+
+  /* Header already shows Features / How it works at this width. */
+  .qmp-hero-section-link {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
