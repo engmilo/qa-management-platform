@@ -165,7 +165,7 @@ export async function createSandboxDemo(
 
   const sandboxId = randomUUID();
   const email = `sandbox+${sandboxId}@anonmilo.org`;
-  const password = `${randomUUID()}-${randomUUID()}Aa1!`;
+  const password = `${randomUUID()}Aa1!`;
   const { data: created, error: createError } = await service.auth.admin.createUser({
     email,
     password,
