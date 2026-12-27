@@ -1,4 +1,4 @@
-import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
+import { isDemoUser, isSandboxEmail, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
@@ -99,10 +99,6 @@ export async function POST(request: NextRequest) {
   }
   const supabase = supabaseOrResponse;
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (isDemoUser(user)) {
-    return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
-  }
-
   if (authError || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -127,6 +123,11 @@ export async function POST(request: NextRequest) {
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) {
     return NextResponse.json({ error: 'Use a slug with lowercase letters, numbers, and single hyphens.' }, { status: 400 });
+  }
+
+  const sandboxUser = isSandboxEmail(user.email) || user.user_metadata?.sandbox === true;
+  if (isDemoUser(user) && !(sandboxUser && slug.startsWith('sandbox-'))) {
+    return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
   }
 
   const rl = await checkRateLimit(`org-create:${user.id}`, 5, 24 * 60 * 60 * 1000);

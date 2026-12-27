@@ -281,11 +281,12 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 mb-4 flex items-center gap-6">
+            <div className="bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] rounded-md shadow-sm p-4 mb-4 flex flex-wrap items-center gap-3 sm:gap-6">
               <span className="text-xs font-normal text-slate-900 dark:text-white whitespace-nowrap">{tx('ACTIVE ORGANIZATION:')}</span>
               <select value={activeOrg} onChange={(e) => setActiveOrg(e.target.value)} className="compact-select border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-3 py-2 text-xs font-normal w-full max-w-md">
                 <option value={activeOrg} className="text-xs font-normal">{activeOrg || tx('Select organization')}</option>
               </select>
+              <Link href="/organizations/new" className="shrink-0 whitespace-nowrap px-4 py-2 rounded-xl border border-[#667eea] text-[#667eea] hover:bg-[#eef2ff] dark:hover:bg-[#1f2c3f] text-xs font-normal">{tx('Create Organization')}</Link>
             </div>
 
             {orgError && <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded text-xs">{orgError}</div>}
