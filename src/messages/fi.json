@@ -543,6 +543,8 @@
     "File defect from failure": "Kirjaa vika epäonnistumisesta",
     "Demo flow complete": "Demoflow valmis",
     "Undo demo flow": "Kumoa demoflow",
+    "Too many sandbox demo attempts. Please try again later.": "Liian monta sandbox-demoyritystä. Yritä myöhemmin uudelleen.",
+    "Demo is temporarily unavailable. Please try again in a moment.": "Demo ei ole tilapäisesti käytettävissä. Yritä hetken kuluttua uudelleen.",
     "This workspace is yours alone. Watch a guided demo: a cursor creates a project, requirement, test plan, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.": "Tämä työtila on vain sinun. Katso ohjattu demo: kursori luo projektin, vaatimuksen, testisuunnitelman, testitapauksen, testiajon ja vian oikeassa käyttöliittymässä. Tai tutki itse ja nollaa milloin tahansa yläpalkista.",
     "Watch guided demo": "Katso ohjattu demo",
     "Stop demo": "Pysäytä demo",

@@ -543,6 +543,8 @@
     "File defect from failure": "File defect from failure",
     "Demo flow complete": "Demo flow complete",
     "Undo demo flow": "Undo demo flow",
+    "Too many sandbox demo attempts. Please try again later.": "Too many sandbox demo attempts. Please try again later.",
+    "Demo is temporarily unavailable. Please try again in a moment.": "Demo is temporarily unavailable. Please try again in a moment.",
     "This workspace is yours alone. Watch a guided demo: a cursor creates a project, requirement, test plan, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.": "This workspace is yours alone. Watch a guided demo: a cursor creates a project, requirement, test plan, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.",
     "Watch guided demo": "Watch guided demo",
     "Stop demo": "Stop demo",
