@@ -5,11 +5,10 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-export function DemoLoginButton({ label, className, style, redirectTo = '/dashboard' }: {
+export function DemoLoginButton({ label, className, style }: {
   label: string;
   className?: string;
   style?: React.CSSProperties;
-  redirectTo?: string;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -19,10 +18,7 @@ export function DemoLoginButton({ label, className, style, redirectTo = '/dashbo
     try {
       const res = await fetch('/api/auth/demo-login', { method: 'POST' });
       if (!res.ok) throw new Error('demo login failed');
-      if (redirectTo.includes('tour=1')) {
-        try { sessionStorage.setItem('qmp_demo_tour', '1'); } catch {}
-      }
-      router.replace(redirectTo);
+      router.replace('/dashboard');
       router.refresh();
     } catch {
       toast.error('Demo is temporarily unavailable. Please try again in a moment.');
