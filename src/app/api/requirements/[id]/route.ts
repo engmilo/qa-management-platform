@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
+import { createServiceSupabaseClient } from '@/lib/supabase/service-client';
 import { requireOrgPermission, permissionError, UUID_RE } from '@/lib/auth/require-org-permission';
 import { logAudit } from '@/lib/audit-log';
 
@@ -51,25 +52,66 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Requirement not found.' }, { status: 404 });
-  const { searchParams: __sp } = new URL(req.url);
-  const __permanent = __sp.get('permanent') === 'true';
-  if (!__permanent) {
-    const { error: __softError } = await supabase.from('requirements').update({ deleted_at: new Date().toISOString() }).eq('id', params.id);
-    if (__softError) return NextResponse.json({ error: __softError.message }, { status: 400 });
+  const { data: existing } = await supabase.from('requirements').select('id, organization_id, title').eq('id', params.id).maybeSingle();
+  if (!existing) return NextResponse.json({ error: 'Requirement not found.' }, { status: 404 });
+  const existingRow = existing as RequirementRow & { title?: string };
+  const { searchParams } = new URL(req.url);
+  const permanent = searchParams.get('permanent') === 'true';
+
+  if (!permanent) {
+    let canDelete = true;
+    try {
+      await requireOrgPermission(supabase, user.id, existingRow.organization_id, 'canDeleteRequirement');
+    } catch {
+      canDelete = false;
+    }
+    if (canDelete) {
+      const { error: softError } = await supabase.from('requirements').update({ deleted_at: new Date().toISOString() }).eq('id', params.id);
+      if (softError) return NextResponse.json({ error: softError.message }, { status: 400 });
+      return NextResponse.json({ deleted: true, trashed: true });
+    }
+    // Sandbox exception: qa_manager cannot delete requirements in a real
+    // workspace, but a private sandbox is the visitor's own throwaway org,
+    // so allow trashing there. Verified server-side by org slug.
+    try {
+      await requireOrgPermission(supabase, user.id, existingRow.organization_id, 'canCreateTestPlan');
+    } catch (e) {
+      const pe = permissionError(e);
+      return NextResponse.json({ error: pe.message }, { status: pe.status });
+    }
+    const service = createServiceSupabaseClient();
+    if (!service) return NextResponse.json({ error: 'Insufficient permissions.' }, { status: 403 });
+    const { data: org } = await service.from('organizations').select('slug').eq('id', existingRow.organization_id).maybeSingle();
+    const slug = (org as { slug?: string } | null)?.slug ?? '';
+    if (!slug.startsWith('sandbox-')) {
+      return NextResponse.json({ error: 'Insufficient permissions.' }, { status: 403 });
+    }
+    const { error: sandboxError } = await service
+      .from('requirements')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', params.id)
+      .eq('organization_id', existingRow.organization_id);
+    if (sandboxError) return NextResponse.json({ error: sandboxError.message }, { status: 400 });
     return NextResponse.json({ deleted: true, trashed: true });
   }
-  const { data: __existing } = await supabase.from('requirements').select('*').eq('id', params.id).maybeSingle();
+
+  try {
+    await requireOrgPermission(supabase, user.id, existingRow.organization_id, 'canDeleteRequirement');
+  } catch (e) {
+    const pe = permissionError(e);
+    return NextResponse.json({ error: pe.message }, { status: pe.status });
+  }
   const { error } = await supabase.from('requirements').delete().eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   try {
     await logAudit(supabase, {
-      organizationId: (__existing as any)?.organization_id,
+      organizationId: existingRow.organization_id,
       userId: user.id,
       userEmail: user.email,
       action: 'requirement.delete_permanent',
       entityType: 'requirement',
       entityId: params.id,
-      entityName: (__existing as any)?.title ?? (__existing as any)?.name ?? (__existing as any)?.summary ?? '',
+      entityName: existingRow.title ?? '',
       details: {},
     });
   } catch {}
