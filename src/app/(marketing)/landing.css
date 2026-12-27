@@ -808,7 +808,7 @@ html:has(.qmp) body {
   }
 
   /* Header already shows Features / How it works at this width. */
-  .qmp-hero-section-link {
+  .qmp .qmp-hero-actions .qmp-hero-section-link {
     display: none;
   }
 }
