@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logAudit } from '@/lib/audit-log';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
@@ -139,5 +140,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  await logAudit(supabase, { organizationId: projectRow.organization_id, userId: user.id, userEmail: user.email, action: 'requirement.create', entityType: 'requirement', entityId: requirement.id, entityName: requirement.title, details: { project_id: projectRow.id, req_key: reqKey } });
   return NextResponse.json({ requirement }, { status: 201 });
 }

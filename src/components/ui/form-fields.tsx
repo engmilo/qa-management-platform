@@ -117,6 +117,7 @@ export function DateField({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState<{ left: number; top: number } | null>(null);
   const localeTag = locale === 'fi' ? 'fi-FI' : 'en-US';
   const display = value ? new Date(value + "T00:00:00").toLocaleDateString(localeTag, { month: "short", day: "numeric", year: "numeric" }) : "";
   const parsed = parseDateValue(value);
@@ -128,6 +129,7 @@ export function DateField({
 
   function closeCalendar() {
     setOpen(false);
+    setAnchor(null);
     triggerRef.current?.focus();
   }
 
@@ -144,7 +146,18 @@ export function DateField({
   function openCalendar() {
     const initial = parsed ?? { year: today.getFullYear(), month: today.getMonth(), day: today.getDate() };
     setView({ year: initial.year, month: initial.month });
-    if (document.body.dataset.qmpSandboxTour === 'true' || window.matchMedia('(max-width: 639px)').matches) {
+    const tour = document.body.dataset.qmpSandboxTour === 'true';
+    if (tour || window.matchMedia('(max-width: 639px)').matches) {
+      if (tour && triggerRef.current) {
+        const rect = triggerRef.current.getBoundingClientRect();
+        const width = Math.min(384, window.innerWidth - 32);
+        const left = Math.max(16, Math.min(rect.left, window.innerWidth - width - 16));
+        let top = rect.bottom + 8;
+        if (top + 408 > window.innerHeight) top = Math.max(16, rect.top - 408);
+        setAnchor({ left, top });
+      } else {
+        setAnchor(null);
+      }
       setOpen(true);
     } else if (dateRef.current?.showPicker) {
       try { dateRef.current.showPicker(); } catch { dateRef.current.focus(); }
@@ -199,7 +212,7 @@ export function DateField({
       <Calendar className="w-4 h-4 text-[var(--app-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       {open && (
         <div
-          className="fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4"
+          className={anchor ? "fixed inset-0 z-[120] bg-slate-950/30" : "fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4"}
           onMouseDown={(e) => { if (e.target === e.currentTarget) closeCalendar(); }}
         >
           <div
@@ -209,6 +222,7 @@ export function DateField({
             data-date-calendar="true"
             aria-modal="true"
             aria-label={tx(label)}
+            style={anchor ? { position: 'fixed', left: anchor.left, top: anchor.top, width: 'min(24rem, calc(100vw - 2rem))' } : undefined}
             className="max-h-[calc(100dvh-1rem)] w-full max-w-sm overflow-y-auto rounded-t-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-[var(--app-text)] shadow-xl outline-none sm:rounded-2xl"
           >
             <div className="mb-2 flex items-center gap-1">

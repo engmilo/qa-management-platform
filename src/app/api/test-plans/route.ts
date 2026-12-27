@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logAudit } from '@/lib/audit-log';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
 export async function GET(request: NextRequest) {
@@ -39,7 +40,18 @@ export async function POST(request: NextRequest) {
   const { data: __membership } = await supabase.from('organization_members').select('role').eq('organization_id', project.organization_id).eq('user_id', user.id).maybeSingle();
   if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
 
+  const rawReleaseId = [body.releaseId, body.release_id, body.milestoneId, body.milestone_id]
+    .find((v) => typeof v === 'string' && v) as string | undefined;
+  let releaseId: string | null = null;
+  if (rawReleaseId) {
+    const { data: release } = await supabase.from('releases').select('id')
+      .eq('id', rawReleaseId).eq('project_id', project.id).maybeSingle();
+    if (!release) return NextResponse.json({ error: 'Select a milestone from this project.' }, { status: 400 });
+    releaseId = release.id;
+  }
+
   const { data: plan, error } = await supabase.from('test_plans').insert({
+    release_id: releaseId,
     project_id: project.id,
     organization_id: project.organization_id,
     title,
@@ -50,5 +62,6 @@ export async function POST(request: NextRequest) {
   }).select().single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  await logAudit(supabase, { organizationId: project.organization_id, userId: user.id, userEmail: user.email, action: 'test_plan.create', entityType: 'test_plan', entityId: plan.id, entityName: plan.title, details: { project_id: project.id, release_id: releaseId } });
   return NextResponse.json({ testPlan: plan }, { status: 201 });
 }

@@ -1,4 +1,5 @@
 import { isDemoUser, isSandboxEmail, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
+import { logAudit } from '@/lib/audit-log';
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
@@ -218,5 +219,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `Could not add you as organization admin: ${membershipError.message}` }, { status: 500 });
   }
 
+  await logAudit(admin, { organizationId: organization.id, userId: user.id, userEmail: user.email, action: 'organization.create', entityType: 'organization', entityId: organization.id, entityName: organization.name, details: { slug: organization.slug } });
   return NextResponse.json({ organization }, { status: 201 });
 }

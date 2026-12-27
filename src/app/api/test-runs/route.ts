@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logAudit } from '@/lib/audit-log';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError, UUID_RE } from '@/lib/auth/require-org-permission';
 
@@ -51,6 +52,7 @@ export async function POST(request: NextRequest) {
     configuration: typeof body.configuration === 'string' ? body.configuration.trim() || null : null,
   }).select().single();
   if (runError || !run) return NextResponse.json({ error: runError?.message || 'Could not create the test run.' }, { status: 400 });
+  await logAudit(supabase, { organizationId: projectRow.organization_id, userId: user.id, userEmail: user.email, action: 'test_run.create', entityType: 'test_run', entityId: run.id, entityName: run.name, details: { project_id: projectRow.id, test_plan_id: testPlanId } });
 
   // Resolve cases: UNION of explicit caseIds + suiteIds, deduplicated
   let caseIds: string[] = [];

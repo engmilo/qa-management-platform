@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logAudit } from '@/lib/audit-log';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
 interface StepInput {
@@ -124,5 +125,6 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  await logAudit(supabase, { organizationId: project.organization_id, userId: user.id, userEmail: user.email, action: 'test_case.create', entityType: 'test_case', entityId: testCase.id, entityName: testCase.title, details: { project_id: project.id, case_key: caseKey } });
   return NextResponse.json({ testCase }, { status: 201 });
 }

@@ -139,12 +139,12 @@ export function Header() {
             <Building2 className="w-4 h-4 shrink-0" />
             <span className="truncate">{orgName}</span>
           </Link>
-        ) : (
+        ) : pathname !== '/projects' && pathname !== '/organizations/new' ? (
           <Link href="/organizations/new" className="qmp-btn qmp-btn-primary inline-flex px-2.5 sm:px-3.5">
             <Building2 className="w-4 h-4 shrink-0" />
             <span className="truncate">{tx('Create Organization')}</span>
           </Link>
-        )}
+        ) : null}
         <HeaderLanguage />
         {orgRole === 'viewer' && (
           <span className="qmp-pill hidden sm:inline-flex">{tx('Read-only demo')}</span>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logAudit } from '@/lib/audit-log';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
 import { createDefectSchema } from '@/lib/schemas';
@@ -97,6 +98,7 @@ export async function POST(request: NextRequest) {
     test_execution_id: testExecutionId,
   }).select().single();
   if (error) return NextResponse.json({ error: error.code === '23505' ? 'That defect key is already used in this project.' : error.message }, { status: error.code === '23505' ? 409 : 400 });
+  await logAudit(supabase, { organizationId: projectRow.organization_id, userId: user.id, userEmail: user.email, action: 'defect.create', entityType: 'defect', entityId: defect.id, entityName: defect.summary, details: { project_id: projectRow.id, defect_key: defectKey, test_case_id: testCaseId } });
   return NextResponse.json({ defect }, { status: 201 });
 }
 

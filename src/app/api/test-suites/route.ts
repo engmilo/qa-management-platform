@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logAudit } from '@/lib/audit-log';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
 
@@ -42,5 +43,6 @@ export async function POST(request: NextRequest) {
   }
   const { data: suite, error } = await supabase.from('test_suites').insert({ project_id: projectRow.id, organization_id: projectRow.organization_id, test_plan_id: testPlanId, name, description: typeof body.description === 'string' ? body.description.trim() || null : null }).select().single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  await logAudit(supabase, { organizationId: projectRow.organization_id, userId: user.id, userEmail: user.email, action: 'test_suite.create', entityType: 'test_suite', entityId: suite.id, entityName: suite.name, details: { project_id: projectRow.id, test_plan_id: testPlanId } });
   return NextResponse.json({ testSuite: suite }, { status: 201 });
 }

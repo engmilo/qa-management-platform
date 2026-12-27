@@ -92,8 +92,8 @@ export function SandboxCursorTour() {
     setRipple((value) => value + 1);
     await sleep(200);
     el.click();
-    await sleep(pauseAfter);
     setHighlight(null);
+    await sleep(pauseAfter);
   }
 
   function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string) {
@@ -163,6 +163,7 @@ export function SandboxCursorTour() {
       await sleep(650);
     }
     await waitFor(() => window.location.pathname === href);
+    document.querySelector('main')?.style.setProperty('padding-bottom', '11rem');
     await sleep(550);
   }
 
@@ -173,6 +174,7 @@ export function SandboxCursorTour() {
     });
     await clickEl(link, 650);
     await waitFor(() => window.location.pathname === href);
+    document.querySelector('main')?.style.setProperty('padding-bottom', '11rem');
     await sleep(550);
   }
 
@@ -262,6 +264,54 @@ export function SandboxCursorTour() {
     await sleep(600);
   }
 
+  async function linkCaseToSuite(suiteName: string, caseKey: string, caseTitle: string) {
+    say('Now link the test case into the suite, save, then Cancel back to the list.', `7/11 · ${tx('Test Case')}`);
+    await navTo('/test-suites');
+    const suiteLink = await waitFor(() => {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href^="/test-suites/"]'));
+      return links.find((item) => {
+        const href = item.getAttribute('href') ?? '';
+        return isVisible(item) && !href.endsWith('/new') && !href.endsWith('/trash')
+          && (item.textContent?.includes(suiteName) ?? false);
+      }) ?? null;
+    }, 18000);
+    await clickEl(suiteLink, 700);
+    await waitFor(() => window.location.pathname.startsWith('/test-suites/')
+      && window.location.pathname !== '/test-suites/new');
+    await sleep(750);
+    await chooseNativeOption([caseKey, caseTitle]);
+    const addCase = await waitFor(() => {
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
+      return buttons.find((button) => {
+        const text = button.textContent?.trim() ?? '';
+        return text === tx('Add Case') || text === 'Add Case';
+      }) ?? null;
+    }, 18000);
+    await clickEl(addCase, 800);
+    await waitFor(() => {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href^="/test-cases/"]'));
+      return links.find((item) => isVisible(item) && (item.textContent?.includes(caseKey) ?? false)) ?? null;
+    }, 18000);
+    const save = await waitFor(() => {
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
+      return buttons.find((button) => {
+        const text = button.textContent?.trim() ?? '';
+        return text === tx('Save Changes') || text === 'Save Changes';
+      }) ?? null;
+    }, 18000);
+    await clickEl(save, 900);
+    const cancel = await waitFor(() => {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href="/test-suites"]'));
+      return links.find((item) => {
+        const text = item.textContent?.trim() ?? '';
+        return isVisible(item) && (text === tx('Cancel') || text === 'Cancel' || text === 'Peruuta');
+      }) ?? null;
+    }, 18000);
+    await clickEl(cancel, 650);
+    await waitFor(() => window.location.pathname === '/test-suites');
+    await sleep(600);
+  }
+
   async function chooseDate(index: number, target: string) {
     const trigger = await waitFor(() => {
       const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('main form button[data-date-trigger="true"]'))
@@ -339,8 +389,8 @@ export function SandboxCursorTour() {
         const text = button.textContent?.trim() ?? '';
         return text === tx('Cancel') || text === 'Cancel' || text === 'Peruuta';
       }) ?? null;
-    }, 18000);
-    await clickEl(cancel, 600);
+    }, 2500).catch(() => null);
+    if (cancel) await clickEl(cancel, 600);
 
     const back = await waitFor(() => {
       const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href="/test-runs"]'));
@@ -448,6 +498,8 @@ export function SandboxCursorTour() {
       await typeInto(textInputs(form)[0], reqKey, 34);
       await typeInto(textInputs(form)[1], reqTitle, 20);
       await typeInto(textAreas(form)[0], 'Returning customers paying with a saved card should see confirmation within 3 seconds.', 10);
+      await chooseFormOption(2, tx('High'));
+      await chooseFormOption(3, tx('Approved'));
       await submitForm('/requirements');
       await openCreatedAndCancel('/requirements', [reqKey, reqTitle], `4/11 · ${tx('Requirement')}`);
 
@@ -477,7 +529,7 @@ export function SandboxCursorTour() {
       await submitForm('/test-suites');
       await openCreatedAndCancel('/test-suites', [suiteName], `6/11 · ${tx('Test Suite')}`);
 
-      say('Now a test case, linked to the plan and the requirement.', `7/11 · ${tx('Test Case')}`);
+      say('Now a test case, linked to the plan, the requirement, and then the suite.', `7/11 · ${tx('Test Case')}`);
       await navTo('/test-cases');
       await clickMainLink('/test-cases/new');
       await waitForm();
@@ -487,6 +539,7 @@ export function SandboxCursorTour() {
       await typeInto(textInputs(form)[0], caseKey, 34);
       await typeInto(textInputs(form)[1], caseTitle, 22);
       await typeInto(textAreas(form)[0], 'Verifies saved-card checkout meets the 3 second requirement.', 11);
+      await typeInto(textAreas(form)[1], 'Returning customer is signed in and has a saved card.', 11);
       if (textAreas(form).length < 4) {
         const addStep = await waitFor(() => {
           const buttons = Array.from(formEl()?.querySelectorAll<HTMLButtonElement>('button[type="button"]') ?? []);
@@ -503,11 +556,15 @@ export function SandboxCursorTour() {
       }
       await typeInto(textAreas(form)[2], 'Add an item to the cart and confirm payment with the saved card', 12);
       await typeInto(textAreas(form)[3], 'Confirmation appears within 3 seconds', 14);
+      await chooseFormOption(2, tx('Checkout'));
+      await chooseFormOption(4, tx('High'));
+      await chooseFormOption(5, tx('Approved'));
       await clickCheckboxByText([reqTitle, reqKey]);
       await submitForm('/test-cases');
       await openCreatedAndCancel('/test-cases', [caseKey, caseTitle], `7/11 · ${tx('Test Case')}`);
+      await linkCaseToSuite(suiteName, caseKey, caseTitle);
 
-      say('Create a test run from the plan and pick the case.', `8/11 · ${tx('Test Run')}`);
+      say('Create a test run from the plan and pick the suite and the case.', `8/11 · ${tx('Test Run')}`);
       await navTo('/test-runs');
       await clickMainLink('/test-runs/new');
       await waitForm();
@@ -515,15 +572,18 @@ export function SandboxCursorTour() {
       form = await waitForm();
       await typeInto(textInputs(form)[0], runName, 26);
       await chooseFormOption(1, planName);
+      await clickCheckboxByText([suiteName]);
       await clickCheckboxByText([caseTitle, caseKey]);
       form = await waitForm();
+      if (textInputs(form)[1]) await typeInto(textInputs(form)[1], 'Sandbox User', 24);
       if (textInputs(form)[2]) await typeInto(textInputs(form)[2], 'Chrome, Windows', 24);
+      if (textAreas(form)[0]) await typeInto(textAreas(form)[0], 'Verify saved-card checkout against the 3 second requirement.', 11);
       await submitForm('/test-runs/', true);
 
-      say('Execute the case, mark it Failed, save the steps, then Cancel back to the run list.', `8/11 · ${tx('Test Run')}`);
+      say('Execute the case, mark it Failed, save the steps, then return to the run list.', `8/11 · ${tx('Test Run')}`);
       await executeFailedRun(caseKey);
 
-      say('The case failed, so file a defect.', `9/11 · ${tx('Defect')}`);
+      say('The case failed, so file a defect linked to that test case.', `9/11 · ${tx('Defect')}`);
       await navTo('/defects');
       await clickMainLink('/defects/new');
       form = await waitForm();
@@ -540,6 +600,9 @@ export function SandboxCursorTour() {
       await sleep(620);
       setHighlight(null);
       form = await waitForm();
+      await chooseNativeOption([caseKey, caseTitle]);
+      form = await waitForm();
+      await typeInto(textInputs(form)[0], `BUG-${stamp}`, 30);
       await typeInto(textInputs(form)[1], 'Saved-card checkout spinner exceeds 3 seconds', 18);
       await typeInto(textAreas(form)[0], 'Confirmation took 6.2 seconds with a saved card, over the 3 second requirement.', 10);
       const severity = Array.from(form.querySelectorAll<HTMLSelectElement>('select'))
@@ -552,6 +615,12 @@ export function SandboxCursorTour() {
         await sleep(520);
         setHighlight(null);
       }
+      await chooseNativeOption(tx('High'));
+      form = await waitForm();
+      await typeInto(textInputs(form)[2], 'Chrome, Windows', 24);
+      await typeInto(textAreas(form)[1], 'Add an item to the cart and confirm payment with the saved card.', 11);
+      await typeInto(textAreas(form)[2], 'Confirmation appears within 3 seconds.', 14);
+      await typeInto(textAreas(form)[3], 'Confirmation took 6.2 seconds.', 14);
       await submitForm('/defects');
       await openCreatedAndCancel('/defects', ['Saved-card checkout spinner exceeds 3 seconds'], `9/11 · ${tx('Defect')}`);
 
@@ -569,12 +638,18 @@ export function SandboxCursorTour() {
       await navTo('/ai-assistant');
       await chooseNativeOption(projectName);
       await chooseNativeOption([reqTitle, reqKey]);
+      const promptChip = await waitFor(() => {
+        const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
+        return buttons.find((button) =>
+          button.textContent?.includes(tx('Summarize open defects for this week'))
+          || button.textContent?.includes('Summarize open defects')) ?? null;
+      }, 18000).catch(() => null);
+      if (promptChip) await clickEl(promptChip, 700);
       await sleep(900);
 
       say('Audit Log records who created or changed each item.', `11/11 · ${tx('Insights')}`);
       await navTo('/audit-log');
-      await typeMainSearch(projectName);
-      await sleep(1000);
+      await sleep(1600);
 
       await navTo('/dashboard');
       say('Done. The organization and everything after it were created for real in your sandbox. Explore it, edit it, or reset the sandbox from the header.', '');

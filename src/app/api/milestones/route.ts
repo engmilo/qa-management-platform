@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logAudit } from '@/lib/audit-log';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 
 interface ProjectRow {
@@ -145,6 +146,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  await logAudit(supabase, { organizationId: projectRow.organization_id, userId: user.id, userEmail: user.email, action: 'milestone.create', entityType: 'milestone', entityId: (data as any).id, entityName: versionName.trim(), details: { project_id: projectId } });
   const mapped = { ...data, name: (data as any).version_name, title: (data as any).version_name };
   return NextResponse.json({ milestone: mapped, release: mapped }, { status: 201 });
 }
