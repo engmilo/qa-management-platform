@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
-import { Building2, Plus, ChevronDown, User, LogOut, Moon, Sun, Menu, RotateCcw } from 'lucide-react';
+import { Building2, ChevronDown, User, LogOut, Moon, Sun, Menu, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { isDemoEmail, isSandboxEmail } from '@/lib/demo-account';
 
@@ -157,11 +157,6 @@ export function Header() {
               <span className="hidden lg:inline">{tx('Reset sandbox')}</span>
             </button>
           </>
-        )}
-        {pathname === '/dashboard' && !orgLoading && orgName && orgRole !== 'viewer' && (
-          <Link href="/projects/new" aria-label={tx('New Project')} className="qmp-btn qmp-btn-primary px-2.5 sm:px-3.5">
-            <Plus className="w-4 h-4 shrink-0" /><span className="hidden sm:inline">{tx('New Project')}</span>
-          </Link>
         )}
         <button type="button" onClick={toggleTheme} aria-label={tx('Toggle theme')} className="qmp-icon-btn">
           {dark ? <Sun className="w-[1.125rem] h-[1.125rem]" /> : <Moon className="w-[1.125rem] h-[1.125rem]" />}
