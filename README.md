@@ -2,9 +2,9 @@
 
 A full-stack test management platform for planning, designing, executing, and tracking software quality, from requirements through test cases, runs, defects, traceability, and reports.
 
-**[View live demo](https://qa-management-platform.vercel.app)** · [Privacy Policy](https://qa-management-platform.vercel.app/privacy) · [Terms](https://qa-management-platform.vercel.app/terms)
+**[Try live sandbox demo](https://qa-management-platform.vercel.app)** · [Privacy Policy](https://qa-management-platform.vercel.app/privacy) · [Terms](https://qa-management-platform.vercel.app/terms)
 
-No account needed for the demo. It opens a seeded workspace in read-only viewer mode.
+No account needed for the demo. Each visitor gets a private sandbox workspace cloned from seeded data, with real create, edit, and delete. Sandboxes expire after 24 hours and can be reset from the header.
 
 ![QA Management Platform dashboard](docs/screenshots/dashboard.png)
 
@@ -86,9 +86,9 @@ Built end to end as a production-deployed portfolio project.
 
 | Layer | Technology | Notes |
 | --- | --- | --- |
-| API | **Next.js Route Handlers** (`route.ts`) | Entity CRUD plus demo login, comments, health, audit logs, API keys, two-factor authentication, import/export, and restore endpoints. |
+| API | **Next.js Route Handlers** (`route.ts`) | Entity CRUD plus sandbox demo login, comments, health, audit logs, API keys, two-factor authentication, import/export, and restore endpoints. |
 | Database | **Supabase (PostgreSQL)** | Single source of truth. Tables + Row Level Security (RLS). |
-| Auth and Access | **Supabase Auth** | Email/password, one-click read-only demo session, optional two-factor authentication, and API keys. Protected route handlers check the user and enforce viewer read-only restrictions on writes. |
+| Auth and Access | **Supabase Auth** | Email/password, one-click private sandbox demo session, optional two-factor authentication, and API keys. Protected route handlers check the user and enforce viewer read-only restrictions on writes. |
 | Client | **Supabase JS Client** | Browser + route clients. `cache: 'no-store'` on fetches for fresh data. |
 | Types | **Generated Supabase Types** (`Database`) | `src/lib/supabase.ts` / `supabase.ts` — `organizations`, `profiles`, `organization_members`, `projects`, `requirements`, etc. |
 
@@ -114,7 +114,7 @@ Built end to end as a production-deployed portfolio project.
 - **Next.js App Router** keeps frontend + API in one repo, one deploy, no separate backend service to maintain.
 - **Supabase** gives Postgres + Auth + RLS out of the box, so multi-tenant org isolation is enforced at the DB layer, not just in UI code.
 - **Tailwind** keeps every page visually consistent without a heavy component library, and makes the dark-mode design system easy to maintain.
-- **Server-side role checks** make the public demo genuinely read-only, so recruiters can explore seeded data without registration or write access.
+- **Private sandbox demo:** each visitor gets an isolated cloned workspace with real write access, so recruiters can try create/edit/delete without registration and without affecting anyone else. Sensitive actions (API keys, invites, AI generation, 2FA, organization deletion) stay blocked server-side.
 
 ---
 
@@ -125,7 +125,7 @@ Browser
   └─ Next.js App Router (React + Tailwind)
        ├─ Pages: /, /login, /auth/*, /privacy, /terms, /dashboard, /projects, /requirements, /test-plans, /audit-log, /settings/api-keys, ...
        ├─ Components: landing, auth, Sidebar, Header, form-fields, ConfirmDialog
-       └─ API Routes: /api/auth/demo-login, /api/projects, /api/requirements, /api/test-cases, /api/comments, /api/health, /api/audit-logs, /api/api-keys, ...
+       └─ API Routes: /api/auth/sandbox-login, /api/projects, /api/requirements, /api/test-cases, /api/comments, /api/health, /api/audit-logs, /api/api-keys, ...
             └─ Supabase Route Client (Auth + RLS)
                  └─ PostgreSQL (Supabase)
 ```
@@ -133,7 +133,7 @@ Browser
 **Request flow (example: Create Test Case)**
 
 1. User fills `src/app/test-cases/new/page.tsx` → `POST /api/test-cases`
-2. Route handler checks `supabase.auth.getUser()` → `401` if missing, then checks organization membership and role. Viewer/demo write requests are rejected on the server.
+2. Route handler checks `supabase.auth.getUser()` → `401` if missing, then checks organization membership and role. Viewer write requests are rejected on the server; sandbox demo users can write only inside their own cloned workspace.
 3. Handler inserts into `test_cases` + `test_case_requirements` join rows.
 4. Page redirects to `/test-cases` list, which re-fetches with `cache: 'no-store'`.
 
@@ -142,8 +142,8 @@ Browser
 - Every user belongs to an `organization` via `organization_members` (`super_admin`, `org_admin`, `qa_manager`, `qa_engineer`, `developer`, `viewer`).
 - Most tables carry `organization_id` / `project_id`.
 - RLS + API filtering by `organization_id` / `project_id` keeps projects isolated.
-- The public demo uses a dedicated seeded Demo Workspace and a `viewer` membership, so demo data stays separate from owner workspaces.
-- Viewer read-only behaviour is enforced in both the UI and write API routes; hiding buttons is not the security boundary.
+- The public demo clones the seeded Demo Workspace into a private sandbox organization per visitor (`qa_manager` membership), so demo changes stay separate from owner workspaces and from other visitors.
+- Viewer read-only behaviour is enforced in both the UI and write API routes; hiding buttons is not the security boundary. Sandbox sessions expire after 24 hours, and sensitive actions are blocked server-side for demo accounts.
 
 **No separate backend**
 
@@ -156,13 +156,13 @@ Browser
 
 **Route:** `/` — `src/app/(marketing)/page.tsx` (route group with its own `layout.tsx` that loads the landing-only fonts Inter + Plus Jakarta Sans; all styles live in `src/app/(marketing)/landing.css` under the `.qmp` prefix).
 
-**What it does:** Public entry page for QMP. A calm, mostly flat dark page that tells a first-time visitor what QMP does and how to get started. It has a full EN / FI translation and is intentionally self-contained apart from the View live demo action, which starts the read-only demo session, and the rest of the app keeps its own typography and design tokens.
+**What it does:** Public entry page for QMP. A calm, mostly flat dark page that tells a first-time visitor what QMP does and how to get started. It has a full EN / FI translation and is intentionally self-contained apart from the Try live sandbox demo action, which creates a private sandbox demo session, and the rest of the app keeps its own typography and design tokens.
 
 **Page structure (components in `src/components/landing/`):**
 
 - `LandingPage.tsx` — thin client shell: wires `useTranslation()` and composes the skip link, nav, `<main>` (Hero, Features, HowItWorks) and footer.
 - `LandingNav.tsx` — sticky flat bar with the brand (`BrandMark.tsx`), two section links (`Features` → `#features`, `How it works` → `#how-it-works`), `LanguageSelectorLanding` (cookie `qa_locale` + reload, same behaviour as before), `Sign in` → `/login`, `Sign up` → `/auth/signup`. No hamburger: below 880px the section links hide, the brand tagline hides below 700px, and below 560px the sign-in link hides and the language toggle becomes icon-only, so the bar always fits down to 320px.
-- `Hero.tsx` — "Simple QA management for small teams" headline, one plain description, `View live demo` for the seeded read-only workspace, `Create an account` → `/auth/signup`, and quiet secondary `See how it works` → `#how-it-works`, and a single static product preview (one test run with five rows and Passed / Failed / Blocked / Not run pills). The preview is decorative `aria-hidden` markup; there are no tabs or autoplay.
+- `Hero.tsx` — "Simple QA management for small teams" headline, one plain description, `Try live sandbox demo` for a private cloned workspace, `Create an account` → `/auth/signup`, and quiet secondary `See how it works` → `#how-it-works`, and a single static product preview (one test run with five rows and Passed / Failed / Blocked / Not run pills). The preview is decorative `aria-hidden` markup; there are no tabs or autoplay.
 - `Features.tsx` — "What you can do": four plain items (Test cases, Test runs, Defects, Reports), each a plain Lucide icon + title + one sentence. No cards, tags or buttons.
 - `HowItWorks.tsx` — "How it works": three numbered steps (create an account, set up your organization, add tests and start a run) followed by a closing `Create an account` CTA and an `Already have an account? Sign in` link.
 - `LandingFooter.tsx` — brand, section links, `Sign in` and the copyright line (`landing.footer.rights`).
@@ -170,7 +170,7 @@ Browser
 
 **Rules (enforced):**
 
-- **Preserve behaviour:** nav keeps `Sign in` (`/login`) and `Sign up` (`/auth/signup`); sign-out still goes to `/` (landing); `View live demo` must keep starting the seeded viewer session without exposing demo credentials. Keep `landing.nav.brandTag`, `landing.nav.switchLanguage` and `landing.footer.rights` — the auth pages and `LanguageSelectorLanding` reuse them — and keep the `.qmp .qmp-lang` rules in `landing.css`, since `LanguageSelectorLanding` only looks right on the landing page because of them.
+- **Preserve behaviour:** nav keeps `Sign in` (`/login`) and `Sign up` (`/auth/signup`); sign-out still goes to `/` (landing); `Try live sandbox demo` must keep creating a private sandbox session without exposing credentials. Keep `landing.nav.brandTag`, `landing.nav.switchLanguage` and `landing.footer.rights` — the auth pages and `LanguageSelectorLanding` reuse them — and keep the `.qmp .qmp-lang` rules in `landing.css`, since `LanguageSelectorLanding` only looks right on the landing page because of them.
 - **Copy:** plain, human, everyday wording; only real platform capabilities; no hype or generic SaaS phrasing ("revolutionize", "unlock the power", "seamlessly streamline", "the ultimate solution"). Every string has an English and Finnish entry under `landing.*` in `src/messages/en.json` / `fi.json`, with matching keys.
 - **Less is more:** three sections only — hero + static preview, what you can do, how it works. Do not add more cards, tabs, tours, floating chips, scroll reveals or background animation.
 - **Motion:** colour transitions on hover only; all transitions disabled under `prefers-reduced-motion`. No scroll-triggered reveals — content is always visible without JavaScript.
@@ -201,7 +201,7 @@ The first four routes are thin `'use client'` files (`export const dynamic = 'fo
 **What they do (behaviour preserved):**
 
 - **Sign in** (`LoginScreen`): `getSupabaseBrowserClient()`, session check → `/dashboard`, `signInWithPassword({ email, password })`, `toast.error(error.message)` on failure, `router.replace('/dashboard')` on success.
-- **Demo sign in** (`DemoLoginButton`): shared by `LoginScreen` and the landing `Hero`; posts to `/api/auth/demo-login` and starts the seeded read-only viewer session without exposing demo credentials.
+- **Demo sign in** (`DemoLoginButton`): shared by `LoginScreen` and the landing `Hero`; posts to `/api/auth/sandbox-login` and creates a private sandbox session without exposing credentials.
 - **Sign up** (`SignupScreen`): session check → `/dashboard`; inline password rule check + `toast.error(passwordError)` (English messages unchanged), `Passwords do not match.` toast, `signUp({ email, password, options: { data: { full_name: fullName } } })`, error toast, session → `Account created!` toast + `/dashboard`, otherwise the confirmation panel (`auth.accountCreated` + email + `auth.checkInbox`). Password rule order: 8+ chars, 1 uppercase, 1 lowercase, 1 number, 1 special character — keep it identical on Sign Up, Reset Password and Update Password.
 - **Forgot password** (`ForgotPasswordScreen`): `resetPasswordForEmail(email, { redirectTo: '<origin>/auth/reset-password' })`, error toast on failure, success toast (`auth.resetLinkSent`) + confirmation panel (`auth.resetLinkSentTo` + email + `auth.checkInboxSpam`), Spam / Junk note under the button.
 
@@ -209,14 +209,14 @@ The first four routes are thin `'use client'` files (`export const dynamic = 'fo
 
 - **Top bar:** QMP brand link to `/` on the left, `Back to home` (icon-only on phones) and `LanguageSelectorLanding` on the right.
 - **Centred glass card (max 440px) over the animated dark backdrop:** kicker, title, supporting copy, labelled inputs with icons and `autoComplete`, gradient submit button with loading spinner / `aria-busy`, and a bottom switch row (`No account yet? Create one` → `/auth/signup?lang=<locale>`; `Already have an account? Sign in` → `/auth/login?lang=<locale>`; `Remember your password? Return to sign in` → `/auth/login?lang=<locale>`). No marketing copy or product preview — the card is the only content.
-- **Sign in:** email + password fields, show/hide password toggle, `Forgot password?` link with the locale parameter, and `DemoLoginButton` for read-only demo access.
+- **Sign in:** email + password fields, show/hide password toggle, `Forgot password?` link with the locale parameter, and `DemoLoginButton` for private sandbox demo access.
 - **Sign up:** Full Name, Email, Password and Confirm Password fields (show/hide toggle on both passwords), always-visible requirements line with red rule error or green `Strong password ✓` as the user types.
 - **Forgot password:** Email field, `Send Reset Link`, Spam / Junk note under the button.
 - **Missing Supabase config:** Sign In and Sign Up render a small centred card with `auth.supabaseNotConfigured` and a link back to `/`.
 
 **Rules (enforced):**
 
-- **Preserve behaviour:** auth logic lives in the screen components and `DemoLoginButton`; demo credentials stay server-side and are never exposed in the UI.
+- **Preserve behaviour:** auth logic lives in the screen components and `DemoLoginButton`; sandbox credentials are generated server-side and never exposed in the UI.
 - **Copy:** new strings live under `auth.login.*`, `auth.signup.*` and `auth.forgot.eyebrow` in `src/messages/en.json` / `fi.json`; existing `auth.*`, `landing.nav.brandTag` and `landing.footer.rights` keys are reused.
 - **Scoping:** `.qauth`-namespaced CSS overrides the global `!important` input / button rules from `globals.css` (dark inputs, focus ring, 16px input font on mobile) and stays dark even when the root theme is light.
 - **Motion:** transform / opacity only; all animation and hover transforms are disabled under `prefers-reduced-motion`, with no content hidden.
@@ -239,12 +239,12 @@ Routes:
 | `/auth/reset-password` | `src/app/auth/reset-password/page.tsx` | Step 2: After clicking link → choose new password |
 | `/auth/update-password` | `src/app/auth/update-password/page.tsx` | Alternate reset / update flow (same rules) |
 | `/auth/register` | `src/app/auth/register/page.tsx` | Legacy unlinked register route |
-| `/api/auth/demo-login` | `src/app/api/auth/demo-login/route.ts` | Start the seeded read-only demo session |
+| `/api/auth/sandbox-login` | `src/app/api/auth/sandbox-login/route.ts` | Create a private sandbox demo session |
 
 ### Demo and two-factor access
 
-- **View live demo** on the landing hero and sign-in card posts to `/api/auth/demo-login`. The server reads `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` from secret environment variables; demo credentials are never sent to the browser or committed.
-- The demo user is a `viewer` in the dedicated Demo Workspace. Write actions are hidden in the UI and rejected by write API routes.
+- **Try live sandbox demo** on the landing hero and sign-in card posts to `/api/auth/sandbox-login`. The server creates a temporary user and clones the seeded Demo Workspace into a private organization; generated credentials are never sent to the browser or committed. Requires the Supabase service-role key server-side.
+- The sandbox user is a `qa_manager` in their own cloned workspace, so create/edit/delete are real. Sandboxes expire after 24 hours and can be reset from the header. API keys, member invites, AI generation, 2FA, and organization deletion are blocked server-side for demo accounts.
 - Two-factor setup and disable live in Settings through `/api/auth/2fa/*`. Two-factor controls are disabled for the demo account.
 - The `/api/auth/2fa/login-verify` endpoint exists, but `LoginScreen` does not yet prompt for a code during sign-in. This is tracked in Known Gaps / Roadmap.
 
@@ -351,7 +351,7 @@ No code change / no push needed for the SMTP fix — it is Supabase + Resend + D
 - Node.js 24 recommended, matching CI. Node.js 20.9+ is the minimum for the current framework version.
 - npm
 - A Supabase project
-- Optional: a dedicated demo user and seeded Demo Workspace if you want View live demo locally
+- Optional: seeded Demo Workspace (`supabase/demo_seed.sql`) and a Supabase service-role key if you want the sandbox demo locally
 
 ### Install
 
@@ -362,7 +362,7 @@ npm install
 cp .env.example .env.local
 ```
 
-Fill in `.env.local` using the Environment Variables section below. Never commit `.env.local` or demo credentials.
+Fill in `.env.local` using the Environment Variables section below. Never commit `.env.local` or service-role keys.
 
 ### Run locally
 
@@ -371,7 +371,7 @@ npm run dev
 # open http://localhost:3000
 ```
 
-Create an account, or use View live demo if the demo user and seed data are configured.
+Create an account, or use Try live sandbox demo if the seed data and service-role key are configured.
 
 ### Verify before commit
 
@@ -416,8 +416,8 @@ Create `.env.local` in the project root. See `.env.example` for the same list wi
 | `UPSTASH_REDIS_REST_URL` | Rate-limit Redis URL | Production |
 | `UPSTASH_REDIS_REST_TOKEN` | Rate-limit Redis token | Production |
 | `ANTHROPIC_API_KEY` | AI Assistant provider key | For AI features |
-| `DEMO_USER_EMAIL` | Dedicated demo account email | For demo login |
-| `DEMO_USER_PASSWORD` | Dedicated demo account password | For demo login |
+| `DEMO_USER_EMAIL` | Legacy read-only demo account email | Optional, legacy demo login only |
+| `DEMO_USER_PASSWORD` | Legacy read-only demo account password | Optional, legacy demo login only |
 | `PLAYWRIGHT_BASE_URL` | Playwright base URL | Local and CI |
 | `SCREENSHOT_BASE_URL` | Screenshot script base URL | Local tooling |
 
@@ -457,7 +457,7 @@ Additional tables or views referenced by the current app or migrations: `api_key
 
 ## API Routes
 
-Route handlers live in `src/app/api`. Methods are taken from each `route.ts` export. Demo/viewer sessions are read-only, and write handlers enforce that restriction on the server.
+Route handlers live in `src/app/api`. Methods are taken from each `route.ts` export. Viewer sessions are read-only and write handlers enforce that on the server; sandbox demo sessions can write only inside their cloned workspace.
 
 | Route | Methods | Purpose |
 | --- | --- | --- |
@@ -472,7 +472,7 @@ Route handlers live in `src/app/api`. Methods are taken from each `route.ts` exp
 | `/api/auth/2fa/setup` | `POST` | Start two-factor authentication setup |
 | `/api/auth/2fa/status` | `GET` | Check two-factor authentication status |
 | `/api/auth/2fa/verify` | `POST` | Verify two-factor authentication setup |
-| `/api/auth/demo-login` | `POST` | Start the read-only demo session |
+| `/api/auth/sandbox-login` | `POST` | Create a private sandbox demo session |
 | `/api/comments` | `GET`, `POST`, `DELETE` | List and create comments |
 | `/api/dashboard` | `GET` | Dashboard aggregates |
 | `/api/defects/[id]/restore` | `POST` | Restore a soft-deleted defect |
@@ -982,7 +982,7 @@ Test Management for your team  ← text-sm text-white/80, centered
 - Body / inputs: `13px` regular (`--app-text` / `--app-text-2`), muted secondary text `--app-muted`.
 - Do not use `font-medium` for page titles — 600/700 is the standard.
 
-**Viewer/demo UI:** Create, edit, delete, trash, export, save, and comment actions are hidden for viewers. This is a usability layer; write API routes enforce the same restriction on the server.
+**Viewer UI:** Create, edit, delete, trash, export, save, and comment actions are hidden for viewers. This is a usability layer; write API routes enforce the same restriction on the server.
 
 ---
 
@@ -1022,7 +1022,7 @@ Test Management for your team  ← text-sm text-white/80, centered
 9. **Copy-paste safety**
    - No raw SVG tags in pasted files (they get stripped by the editor). Use text glyphs (`🗑`, `!`, `←`) or Lucide components imported from `lucide-react`.
 
-**Demo and oversight rules:** The public demo is isolated in the seeded Demo Workspace with a viewer membership. Comments are hidden for viewers, audit entries record workspace activity, API keys are managed from Settings, and two-factor setup is disabled for the demo account.
+**Demo and oversight rules:** The public demo runs in a private sandbox cloned from the seeded Demo Workspace. Comments are hidden for viewers, audit entries record workspace activity, API keys are managed from Settings, and two-factor setup is disabled for the demo account.
 
 ---
 
@@ -1089,7 +1089,7 @@ src/
       ai-assistant/...
       api-keys/...
       audit-logs/route.ts
-      auth/  ← demo-login and 2fa route handlers
+      auth/  ← sandbox-login and 2fa route handlers
       comments/route.ts
       dashboard/route.ts
       defects/...  ← includes [id]/restore
@@ -1147,7 +1147,7 @@ Commands: `npm test`, `npm run typecheck`, and `npx playwright test`.
 
 - Use the app: Create Project → Requirement → Test Plan → Test Suite → Test Case → Test Run → Defect → Traceability → Reports. Verify counts match at each step.
 - Auth manual: Sign Up with weak password → should show red rule → strong password → green `Strong password ✓` → create → Sign In → Forgot Password → check Inbox + Spam → click link → Reset Password with weak password → blocked → strong → success → Sign In with new password.
-- Landing manual: Nav has Features / How it works anchors, language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); hero has View live demo + Create an account (`/auth/signup`) + See how it works (`#how-it-works`) and the static test-run preview; What you can do has 4 plain items; How it works has 3 steps + closing Create an account CTA + Sign in link; footer has brand, links and copyright; anchors scroll under the sticky nav; language toggle reloads in Finnish (EN / FI copy); no horizontal scroll at 320–1440px; reduced-motion disables the hover transitions and smooth scroll; page stays dark with light root theme.
+- Landing manual: Nav has Features / How it works anchors, language toggle, Sign in (`/login`) and Sign up (`/auth/signup`); hero has Try live sandbox demo + Create an account (`/auth/signup`) + See how it works (`#how-it-works`) and the static test-run preview; What you can do has 4 plain items; How it works has 3 steps + closing Create an account CTA + Sign in link; footer has brand, links and copyright; anchors scroll under the sticky nav; language toggle reloads in Finnish (EN / FI copy); no horizontal scroll at 320–1440px; reduced-motion disables the hover transitions and smooth scroll; page stays dark with light root theme.
 - Auth pages manual (`/login`, `/auth/login`, `/auth/signup`, `/auth/forgot-password`): single-column layout with one QMP brand in the top bar, no marketing copy or preview card, card centred above the fold at 1280×720 (on short viewports Sign Up tightens spacing and field heights to fit the four fields without scrolling); show/hide password toggles work and update their labels; links keep the `?lang=<locale>` param (`Forgot password?`, `Create one`, `Create one` → `/auth/signup`, `Sign in` / `Return to sign in` → `/auth/login`); language toggle switches EN / FI copy and hrefs; invalid login shows the Sonner error toast; signup shows the red password rule / green `Strong password ✓`, rejects weak or mismatched passwords with a toast, and shows the confirmation panel (or lands on `/dashboard` with a session); forgot password shows the error toast on failure, and the success toast + confirmation panel + Spam note on success; pages stay dark in light root theme and have no horizontal scroll at 320–1440px; reduced-motion keeps everything visible with no animation.
 - Sidebar manual: QMP brand mark + name/subtitle, grouped nav (OVERVIEW / WORKSPACE / TEST DESIGN / EXECUTION / INSIGHTS) with clear `.is-active` state, footer QMP v1.0; mobile drawer opens from the header menu button, closes on Escape / overlay / navigation; dark mode readable.
 - App design-system manual: authenticated pages use `app.css` tokens — light and dark both readable; 22px page titles; 13px inputs/tables; accent primary buttons, secondary outline buttons, red destructive buttons; confirm dialogs use `.qmp-dialog` with Cancel first and Delete/Remove last; tables scroll horizontally inside their card on narrow widths without page-level horizontal scroll (390 / 768 / 1024 / 1440); header search dropdown, language menu, profile menu, and toasts styled consistently; no legacy `#667eea` bars or white-on-white headings.
@@ -1176,8 +1176,8 @@ npx tsc --noEmit
 - **Database backups:** `.github/workflows/database-backup.yml` runs nightly at 02:17 UTC and stores encrypted backup artifacts for 90 days. It uses 【entity-GitHub¦canonical_name=GitHub】 secrets named `DATABASE_URL` and `BACKUP_PASSPHRASE`. A manual backup, decrypt, and restore-content test has passed.
 - **Support email:** `support@anonmilo.org` forwards to the maintainer inbox through Cloudflare Email Routing.
 - **Post-deploy checks:**
-    1. Landing `/` loads in English and Finnish, with View live demo, Create an account, and See how it works.
-    2. View live demo opens the seeded Demo Workspace as a read-only viewer without registration.
+    1. Landing `/` loads in English and Finnish, with Try live sandbox demo, Create an account, and See how it works.
+    2. Try live sandbox demo opens the seeded Demo Workspace as a read-only viewer without registration.
     3. Viewer can browse dashboard, cases, runs, defects, traceability, and reports. Write actions are hidden and write APIs reject changes.
     4. Owner sign-in still shows create, export, trash, save, and comment actions.
     5. `/api/health` returns an OK status.
