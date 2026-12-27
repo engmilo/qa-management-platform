@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
+import { SandboxDemoFlow } from '@/components/dashboard/sandbox-demo-flow';
 import { useTranslation } from '@/lib/i18n';
 import { LayoutDashboard, ListChecks, PlayCircle, Bug, TrendingUp, Plus, ArrowRight, Activity, Building2 } from 'lucide-react';
 
@@ -136,6 +137,8 @@ export default function DashboardPage() {
               <p className="text-[0.8125rem] text-[var(--app-muted)] mt-1">{tx('Overview of your testing activity.')}</p>
               </div>
             </div>
+
+            <SandboxDemoFlow />
 
             {/* Stat cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5 items-stretch">

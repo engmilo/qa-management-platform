@@ -38,7 +38,7 @@ await shot('landing');
 
 await page.getByRole('button', { name: 'Try live sandbox demo' }).first().click();
 await page.waitForURL('**/dashboard', { timeout: 30000 });
-await page.getByText('Explore the Demo').waitFor({ timeout: 30000 }).catch(() => {});
+await page.getByText('Reset sandbox').waitFor({ timeout: 30000 }).catch(() => {});
 await shot('dashboard');
 
 await page.goto(base + '/test-runs', { waitUntil: 'domcontentloaded' });
