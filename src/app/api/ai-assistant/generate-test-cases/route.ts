@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
+import { isDemoUser, isSandboxUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { checkRateLimit } from '@/lib/rate-limit';
 
@@ -40,6 +40,8 @@ interface GeneratedCase {
   steps: Array<{ action: string; expected_result: string }>;
   priority: string;
   test_type: string;
+  coverage_group?: string;
+  category?: string;
 }
 
 function repairJson(raw: string): GeneratedCase[] {
@@ -64,6 +66,86 @@ function repairJson(raw: string): GeneratedCase[] {
   }
 }
 
+
+type CoverageGroup = 'Happy' | 'Negative' | 'Edge' | 'Security';
+
+function normalizeGroup(c: GeneratedCase): CoverageGroup {
+  const raw = String(c.coverage_group || '').toLowerCase();
+  if (raw.includes('security')) return 'Security';
+  if (raw.includes('negative')) return 'Negative';
+  if (raw.includes('edge')) return 'Edge';
+  if (raw.includes('happy')) return 'Happy';
+  const value = `${c.title} ${c.description} ${c.test_type}`.toLowerCase();
+  if (/unauthor|permission|security|token|password|sensitive/.test(value)) return 'Security';
+  if (/invalid|reject|missing|empty|expired|lockout|negative/.test(value)) return 'Negative';
+  if (/boundary|maximum|minimum|limit|edge/.test(value)) return 'Edge';
+  return 'Happy';
+}
+
+function fallbackCases(req: {
+  title?: string | null;
+  description?: string | null;
+  acceptance_criteria?: string | null;
+  acceptanceCriteria?: string | null;
+}): GeneratedCase[] {
+  const subject = String(req.title || 'the requirement').trim();
+  const category = /checkout|payment|cart/i.test(subject)
+    ? 'Checkout'
+    : /login|auth|password|2fa/i.test(subject)
+      ? 'Authentication'
+      : /security|permission/i.test(subject)
+        ? 'Security'
+        : 'General';
+  const make = (
+    coverage_group: CoverageGroup,
+    title: string,
+    action: string,
+    expected: string,
+    priority: string,
+    test_type: string
+  ): GeneratedCase => ({
+    title,
+    description: action,
+    preconditions: `The user can access ${subject}.`,
+    steps: [
+      { action: `Open the flow for ${subject}.`, expected_result: 'The flow loads with the correct initial state.' },
+      { action, expected_result: expected },
+      { action: 'Verify the final state and any saved data.', expected_result: 'The result is consistent after refresh.' },
+    ],
+    priority,
+    test_type,
+    coverage_group,
+    category,
+  });
+  return [
+    make('Happy', `Complete Primary Flow For ${subject}`, 'Complete the primary flow with valid data.', 'The flow completes successfully and shows confirmation.', 'critical', 'functional'),
+    make('Happy', `Verify Acceptance Criteria For ${subject}`, 'Verify each acceptance criterion with valid data.', 'Every acceptance criterion is satisfied.', 'high', 'functional'),
+    make('Happy', `Persist Completed Result For ${subject}`, 'Complete the flow, refresh, and reopen the result.', 'The completed result remains saved and accurate.', 'high', 'regression'),
+    make('Negative', `Reject Missing Required Input For ${subject}`, 'Submit the flow with required input missing.', 'Validation blocks submission and identifies the missing input.', 'high', 'negative'),
+    make('Negative', `Reject Invalid Input For ${subject}`, 'Submit invalid values in each validated field.', 'Invalid values are rejected without saving incorrect data.', 'high', 'negative'),
+    make('Negative', `Recover From Interrupted Flow For ${subject}`, 'Interrupt the flow, retry, and complete it again.', 'Retry recovers safely without duplicate or partial data.', 'medium', 'negative'),
+    make('Edge', `Verify Boundary Values For ${subject}`, 'Test minimum, maximum, and just-outside boundary values.', 'Boundary values behave according to the requirement.', 'high', 'edge'),
+    make('Edge', `Handle Empty And Maximum Data For ${subject}`, 'Test empty data and the maximum supported data size.', 'The flow remains usable and shows clear feedback.', 'medium', 'edge'),
+    make('Security', `Block Unauthorized Access For ${subject}`, 'Attempt access without the required permission or role.', 'Unauthorized access is blocked and no protected data is shown.', 'critical', 'security'),
+    make('Security', `Protect Sensitive Data For ${subject}`, 'Inspect screens, messages, and saved output for sensitive data exposure.', 'Sensitive data is masked or omitted where required.', 'high', 'security'),
+  ];
+}
+
+function coverageSummary(cases: Array<{ coverage_group: CoverageGroup; title: string; description: string }>) {
+  const groups: Record<CoverageGroup, number> = { Happy: 0, Negative: 0, Edge: 0, Security: 0 };
+  cases.forEach((c) => { groups[c.coverage_group] += 1; });
+  const value = cases.map((c) => `${c.title} ${c.description}`).join(' ').toLowerCase();
+  const gaps: string[] = [];
+  if (groups.Happy === 0) gaps.push('Happy path coverage is missing.');
+  if (groups.Negative === 0) gaps.push('Negative coverage is missing.');
+  if (groups.Edge === 0) gaps.push('Edge coverage is missing.');
+  if (groups.Security === 0) gaps.push('Security coverage is missing.');
+  if (!/boundary|maximum|minimum|limit/.test(value)) gaps.push('Boundary values are not explicitly covered.');
+  if (!/unauthor|permission|role|access/.test(value)) gaps.push('Permission and unauthorized access are not explicitly covered.');
+  if (!/retry|recover|timeout|interrupt/.test(value)) gaps.push('Retry and recovery behavior are not explicitly covered.');
+  return { groups, gaps };
+}
+
 export async function POST(req: NextRequest) {
   try {
     const supabase = createRouteSupabaseClient();
@@ -75,7 +157,8 @@ export async function POST(req: NextRequest) {
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
     }
-    if (isDemoUser(user)) {
+    const sandbox = isSandboxUser(user);
+    if (isDemoUser(user) && !sandbox) {
       return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
     }
 
@@ -100,7 +183,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Viewers cannot generate test cases.' }, { status: 403 });
     }
 
-    const rl = await checkRateLimit(`ai-generate:${user.id}`, 10, 60 * 60 * 1000);
+    const rl = await checkRateLimit(`ai-generate:${user.id}`, sandbox ? 3 : 10, 60 * 60 * 1000);
     if (!rl.allowed) {
       return NextResponse.json(
         { error: 'Too many AI generation requests. Please try again later.' },
@@ -152,7 +235,7 @@ const { data: existing } = await supabase.from('test_cases').select('case_key').
     const nextNum = maxNum + 1;
     const nextCaseKey = `TC-${String(nextNum).padStart(3, '0')}`;
 
-    const system = `You are a QA assistant. Return ONLY a JSON array, no markdown, no extra text, no code fences. Each item must be: {"title": string, "description": string, "preconditions": string, "steps": [{"action": string, "expected_result": string}], "priority": "low"|"medium"|"high"|"critical", "test_type": "functional"|"regression"|"smoke"|"negative"|"edge"}. Titles must be Title Case, unique, testable. Steps must be numbered logically, 3-8 steps each.`;
+    const system = `You are a QA assistant. Return ONLY a JSON array, no markdown, no extra text, no code fences. Each item must be: {"title": string, "description": string, "preconditions": string, "steps": [{"action": string, "expected_result": string}], "priority": "low"|"medium"|"high"|"critical", "test_type": "functional"|"regression"|"smoke"|"negative"|"edge"|"security", "coverage_group": "Happy"|"Negative"|"Edge"|"Security", "category": "General"|"Authentication"|"Checkout"|"Payments"|"Search"|"Profile"|"Notifications"|"Security"}. Titles must be Title Case, unique, testable. Steps must be numbered logically, 3-5 steps each.`;
 
     interface RequirementRow {
   req_key?: string;
@@ -162,23 +245,23 @@ const { data: existing } = await supabase.from('test_cases').select('case_key').
   acceptanceCriteria?: string;
 }
 
-const userMsg = `Generate ALL test cases needed for complete coverage of this requirement. Do not limit to a fixed number — typically 12-25. Stop only when every scenario type is covered.\n\nRequirement: ${reqRow.req_key || ''} — ${reqRow.title || ''}\nDescription: ${reqRow.description || ''}\nAcceptance Criteria: ${(reqRow as RequirementRow).acceptance_criteria || (reqRow as RequirementRow).acceptanceCriteria || ''}\n\nCover: happy path, invalid/negative, edge, empty, expired/lockout, resend/retry, cancel, timeout where relevant. Keep each field concise: description 1 sentence, preconditions 1 sentence, each step action and expected_result 1 sentence, max 5 steps per case. Escape all double-quotes inside strings. Return ONLY JSON array.`;
+    const userMsg = `Generate ${sandbox ? 'exactly 10' : '12-20'} test cases for complete coverage of this requirement. Distribution must include Happy, Negative, Edge, and Security groups${sandbox ? ': 3 Happy, 3 Negative, 2 Edge, 2 Security' : ''}.\n\nRequirement: ${reqRow.req_key || ''} — ${reqRow.title || ''}\nDescription: ${reqRow.description || ''}\nAcceptance Criteria: ${(reqRow as RequirementRow).acceptance_criteria || (reqRow as RequirementRow).acceptanceCriteria || ''}\n\nCover: happy path, invalid/negative, boundary/edge, empty, expired/lockout, resend/retry, cancel, timeout, permission/unauthorized access, and sensitive data where relevant. Keep each field concise: description 1 sentence, preconditions 1 sentence, each step action and expected_result 1 sentence, max 5 steps per case. Escape all double-quotes inside strings. Return ONLY JSON array.`;
 
-    let raw = await callClaude(userMsg, system);
-    let cases: GeneratedCase[];
+    let cases: GeneratedCase[] = [];
+    let source: 'live' | 'fallback' = 'live';
     try {
-      cases = repairJson(raw);
+      let raw = await callClaude(userMsg, system);
+      try {
+        cases = repairJson(raw);
+      } catch {
+        const fixMsg = `Your previous output was invalid JSON and could not be parsed. Return ONLY a valid JSON array, no markdown, no extra text. Escape all quotes inside strings with \\\". Keep description to 1 sentence, preconditions to 1 sentence, steps to max 5, each action and expected_result to 1 sentence. No trailing commas.\n\nPrevious output (first 8000 chars): ${raw.slice(0, 8000)}`;
+        raw = await callClaude(fixMsg, system);
+        cases = repairJson(raw);
+      }
+      if (!Array.isArray(cases) || cases.length === 0) throw new Error('Claude returned no cases.');
     } catch {
-      // Retry once: ask Claude to return ONLY valid JSON, shorter fields
-      const fixMsg = `Your previous output was invalid JSON and could not be parsed. Return ONLY a valid JSON array, no markdown, no extra text. Escape all quotes inside strings with \\". Keep description to 1 sentence, preconditions to 1 sentence, steps to max 5, each action and expected_result to 1 sentence. No trailing commas.
-
-Previous output (first 8000 chars): ${raw.slice(0, 8000)}`;
-      raw = await callClaude(fixMsg, system);
-      cases = repairJson(raw);
-    }
-
-    if (!Array.isArray(cases) || cases.length === 0) {
-      throw new Error('Claude returned no cases. Try again.');
+      cases = fallbackCases(reqRow as RequirementRow);
+      source = 'fallback';
     }
 
     interface CaseStep {
@@ -206,11 +289,17 @@ Previous output (first 8000 chars): ${raw.slice(0, 8000)}`;
       )
         ? String(c.test_type || 'functional').toLowerCase()
         : 'functional',
+      coverage_group: normalizeGroup(c),
+      category: ['General', 'Authentication', 'Checkout', 'Payments', 'Search', 'Profile', 'Notifications', 'Security'].includes(String(c.category || ''))
+        ? String(c.category)
+        : 'General',
       suggestedCaseKey: `TC-${String(nextNum + i).padStart(3, '0')}`,
     }));
 
     return NextResponse.json({
       cases: cleaned,
+      source,
+      coverage: coverageSummary(cleaned),
       nextCaseKey,
       requirement: { id: reqRow.id, req_key: reqRow.req_key, title: reqRow.title },
     });

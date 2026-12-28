@@ -9,7 +9,9 @@ import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
 type Msg = { role: 'user' | 'assistant'; text: string };
 type Project = { id: string; name: string };
 type Requirement = { id: string; label: string; project_id: string };
-type GenCase = { title: string; description: string; preconditions: string; steps: { action: string; expected_result: string }[]; priority: string; test_type: string; suggestedCaseKey: string };
+type GenCase = { title: string; description: string; preconditions: string; steps: { action: string; expected_result: string }[]; priority: string; test_type: string; coverage_group?: string; category?: string; suggestedCaseKey: string };
+type Suite = { id: string; name: string };
+type Coverage = { groups: Record<string, number>; gaps: string[] };
 
 interface RawApiResponse {
   id?: unknown;
@@ -74,6 +76,10 @@ export default function AIAssistantPage() {
   const [genCreating, setGenCreating] = useState(false);
   const [genMsg, setGenMsg] = useState('');
   const [genError, setGenError] = useState('');
+  const [genCoverage, setGenCoverage] = useState<Coverage | null>(null);
+  const [genSource, setGenSource] = useState('');
+  const [suites, setSuites] = useState<Suite[]>([]);
+  const [genSuiteId, setGenSuiteId] = useState('');
 
   useEffect(() => {
     fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).then((d) => { const list = normProjects(d); setProjects(list); if (list.length) setGenProjectId(list[0].id); }).catch(() => {});
@@ -85,6 +91,18 @@ export default function AIAssistantPage() {
     if (filteredReqs.length && !filteredReqs.some((r) => r.id === genReqId)) setGenReqId(filteredReqs[0].id);
     if (!filteredReqs.length) setGenReqId('');
   }, [filteredReqs, genReqId]);
+
+  useEffect(() => {
+    if (!genProjectId) { setSuites([]); setGenSuiteId(''); return; }
+    fetch(`/api/test-suites?projectId=${encodeURIComponent(genProjectId)}`, { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        const list = Array.isArray(d?.testSuites) ? d.testSuites.map((s: Suite) => ({ id: String(s.id), name: String(s.name) })).filter((s: Suite) => s.id && s.name) : [];
+        setSuites(list);
+        setGenSuiteId(list[0]?.id || '');
+      })
+      .catch(() => { setSuites([]); setGenSuiteId(''); });
+  }, [genProjectId]);
 
   const autoGrow = () => {
     const el = inputRef.current;
@@ -132,11 +150,13 @@ const send = async (e?: React.FormEvent) => {
 
   interface GenerateResponse {
   cases?: GenCase[];
+  coverage?: Coverage;
+  source?: string;
   error?: string;
 }
 
 const generate = async () => {
-    setGenError(''); setGenMsg(''); setGenCases([]); setGenSelected([]);
+    setGenError(''); setGenMsg(''); setGenCases([]); setGenSelected([]); setGenCoverage(null); setGenSource('');
     if (!genProjectId) { setGenError('Select a project.'); return; }
     if (!genReqId) { setGenError('Select a requirement.'); return; }
     setGenLoading(true);
@@ -147,7 +167,9 @@ const generate = async () => {
       const cases = data.cases || [];
       setGenCases(cases);
       setGenSelected(cases.map((c) => c.suggestedCaseKey));
-      setGenMsg(`${cases.length} ${tx('cases generated. Tick the ones you want, then Create Selected.')}`);
+      setGenCoverage(data.coverage || null);
+      setGenSource(data.source || '');
+      setGenMsg(`${cases.length} ${tx('cases generated. Review coverage, edit or reject, then approve selected.')}`);
     } catch (err) {
       setGenError(err instanceof Error ? err.message : tx('Could not generate test cases.'));
     } finally { setGenLoading(false); }
@@ -157,6 +179,15 @@ const generate = async () => {
     setGenSelected((prev) => prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]);
   };
 
+  const updateGenTitle = (key: string, title: string) => {
+    setGenCases((prev) => prev.map((c) => c.suggestedCaseKey === key ? { ...c, title } : c));
+  };
+
+  const rejectGen = (key: string) => {
+    setGenCases((prev) => prev.filter((c) => c.suggestedCaseKey !== key));
+    setGenSelected((prev) => prev.filter((x) => x !== key));
+  };
+
   const createSelected = async () => {
     setGenError(''); setGenMsg('');
     const toCreate = genCases.filter((c) => genSelected.includes(c.suggestedCaseKey));
@@ -164,6 +195,7 @@ const generate = async () => {
     setGenCreating(true);
     try {
       let created = 0;
+      const createdIds: string[] = [];
       for (const c of toCreate) {
         const res = await fetch('/api/test-cases', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -172,16 +204,31 @@ const generate = async () => {
             caseKey: c.suggestedCaseKey, case_key: c.suggestedCaseKey,
             title: c.title, description: c.description, preconditions: c.preconditions,
             steps: c.steps, priority: c.priority, testType: ['functional','regression','integration','system','api','ui','performance','security','exploratory','uat'].includes(c.test_type) ? c.test_type : 'functional', type: ['functional','regression','integration','system','api','ui','performance','security','exploratory','uat'].includes(c.test_type) ? c.test_type : 'functional',
-            status: 'draft', category: 'General',
+            status: 'draft', category: c.category || 'General',
             requirementIds: [genReqId], requirement_ids: [genReqId],
           }),
         });
         const d = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(d.error || `${tx('Could not create')} ${c.suggestedCaseKey}`);
+        if (d.testCase?.id) createdIds.push(String(d.testCase.id));
         created++;
       }
-      setGenMsg(`${created} ${tx('test case(s) created — open Test Cases to see them, already linked to the requirement.')}`);
-      setGenCases([]); setGenSelected([]);
+      let addedToSuite = 0;
+      if (genSuiteId) {
+        for (const testCaseId of createdIds) {
+          const suiteRes = await fetch(`/api/test-suites/${genSuiteId}/cases`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ testCaseId }),
+          });
+          if (!suiteRes.ok) throw new Error(tx('Cases created, but could not add them to the selected suite.'));
+          addedToSuite++;
+        }
+      }
+      const suiteName = suites.find((s) => s.id === genSuiteId)?.name;
+      setGenMsg(suiteName
+        ? `${created} ${tx('test case(s) created and')} ${addedToSuite} ${tx('added to suite')} ${suiteName}.`
+        : `${created} ${tx('test case(s) created — open Test Cases to see them, already linked to the requirement.')}`);
+      setGenCases([]); setGenSelected([]); setGenCoverage(null); setGenSource('');
     } catch (err) {
       setGenError(err instanceof Error ? err.message : tx('Could not create test cases.'));
     } finally { setGenCreating(false); }
@@ -234,14 +281,58 @@ const generate = async () => {
               {genError && (<p className="text-xs text-red-600 dark:text-red-400 mt-2">{genError}</p>)}
               {genMsg && (<p className="text-xs text-green-700 dark:text-green-400 mt-2">{genMsg}</p>)}
               {genCases.length > 0 && (
-                <div className="mt-3 border border-[#d8dee4] dark:border-[#28374d] rounded p-3 space-y-2">
-                  {genCases.map((c) => (
-                    <label key={c.suggestedCaseKey} className="flex items-start gap-2 text-xs font-normal cursor-pointer">
-                      <input type="checkbox" checked={genSelected.includes(c.suggestedCaseKey)} onChange={() => toggleGen(c.suggestedCaseKey)} className="accent-[#276fbf] mt-0.5" />
-                      <span><b>{c.suggestedCaseKey}</b> — {c.title} <span className="text-slate-500">[{tx(c.priority)} / {tx(c.test_type)}] — {c.steps.length} {tx('steps')}</span><br /><span className="text-slate-500">{c.description}</span></span>
-                    </label>
-                  ))}
-                  <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl mt-2 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{genCreating ? tx('Creating...') : `${tx('Create Selected')} (${genSelected.length})`}</button>
+                <div className="mt-3 border border-[#d8dee4] dark:border-[#28374d] rounded p-3 space-y-3">
+                  {genCoverage && (
+                    <div className="rounded-xl bg-[#eef2ff] dark:bg-[#1f2c3f] border border-[#d8dee4] dark:border-[#28374d] p-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <b className="text-xs">{tx('Coverage Copilot')}</b>
+                        <span className="text-[0.6875rem] rounded-full bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] px-2 py-0.5">{genSource === 'fallback' ? tx('Fallback result') : tx('Live AI')}</span>
+                        {(['Happy', 'Negative', 'Edge', 'Security'] as const).map((group) => (
+                          <span key={group} className="text-[0.6875rem] rounded-full bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] px-2 py-0.5">{tx(group)}: {genCoverage.groups[group] || 0}</span>
+                        ))}
+                      </div>
+                      {genCoverage.gaps.length > 0 ? (
+                        <ul className="mt-2 list-disc pl-4 text-xs text-amber-700 dark:text-amber-300">
+                          {genCoverage.gaps.map((gap) => (<li key={gap}>{tx(gap)}</li>))}
+                        </ul>
+                      ) : (
+                        <p className="mt-2 text-xs text-green-700 dark:text-green-400">{tx('No major coverage gaps detected.')}</p>
+                      )}
+                    </div>
+                  )}
+                  {(['Happy', 'Negative', 'Edge', 'Security'] as const).map((group) => {
+                    const groupCases = genCases.filter((c) => (c.coverage_group || 'Happy') === group);
+                    if (!groupCases.length) return null;
+                    return (
+                      <div key={group} className="space-y-2">
+                        <h3 className="text-xs font-bold m-0">{tx(group)} ({groupCases.length})</h3>
+                        {groupCases.map((c) => (
+                          <div key={c.suggestedCaseKey} className="flex items-start gap-2 text-xs">
+                            <input type="checkbox" checked={genSelected.includes(c.suggestedCaseKey)} onChange={() => toggleGen(c.suggestedCaseKey)} className="accent-[#276fbf] mt-2" />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <b>{c.suggestedCaseKey}</b>
+                                <input value={c.title} onChange={(e) => updateGenTitle(c.suggestedCaseKey, e.target.value)} className="min-w-0 flex-1 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-1 text-xs" />
+                                <span className="text-slate-500">[{tx(c.priority)} / {tx(c.test_type)}] — {c.steps.length} {tx('steps')}</span>
+                                <button type="button" onClick={() => rejectGen(c.suggestedCaseKey)} className="text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900 rounded px-2 py-1">{tx('Reject')}</button>
+                              </div>
+                              <p className="text-slate-500 mt-1 mb-0">{c.description}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div>
+                      <label className="block text-xs font-normal mb-1">{tx('Add approved cases to suite')}</label>
+                      <select value={genSuiteId} onChange={(e) => setGenSuiteId(e.target.value)} className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs max-w-full">
+                        <option value="">{tx('No suite')}</option>
+                        {suites.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}
+                      </select>
+                    </div>
+                    <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{genCreating ? tx('Creating...') : `${genSuiteId ? tx('Approve to Suite') : tx('Create Selected')} (${genSelected.length})`}</button>
+                  </div>
                 </div>
               )}
             </div>

@@ -20,4 +20,13 @@ export function isDemoUser(
   return user.email.trim().toLowerCase() === demoEmail || isDemoEmail(user.email);
 }
 
+export function isSandboxUser(
+  user:
+    | { email?: string | null; user_metadata?: Record<string, unknown> | null }
+    | null
+    | undefined
+): boolean {
+  return user?.user_metadata?.sandbox === true || isSandboxEmail(user?.email);
+}
+
 export const DEMO_BLOCKED_MESSAGE = 'This action is disabled for the demo account.';

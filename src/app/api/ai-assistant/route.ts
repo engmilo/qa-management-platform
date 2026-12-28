@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
-import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
+import { isDemoUser, isSandboxUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { checkRateLimit } from '@/lib/rate-limit';
 
 interface MembershipWithOrg {
@@ -21,7 +21,7 @@ interface TestRunRow {
   status: string;
 }
 
-async function callClaude(userMessage: string, systemPrompt: string): Promise<string> {
+async function callClaudeLive(userMessage: string, systemPrompt: string): Promise<string> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     throw new Error('ANTHROPIC_API_KEY is not configured on the server. Add it to .env.local and Vercel, then restart.');
@@ -64,6 +64,15 @@ async function callClaude(userMessage: string, systemPrompt: string): Promise<st
   throw new Error(lastError || 'Claude API error.');
 }
 
+async function callClaude(userMessage: string, systemPrompt: string, fallback?: string): Promise<string> {
+  try {
+    return await callClaudeLive(userMessage, systemPrompt);
+  } catch (e) {
+    if (fallback) return fallback;
+    throw e;
+  }
+}
+
 function getSystemPrompt(orgName: string): string {
   return `You are a QA assistant inside the QA Management Platform${orgName ? ` for ${orgName}` : ''}.
 Help with test cases, test plans, test runs summaries, and defect drafts.
@@ -79,7 +88,8 @@ export async function POST(req: NextRequest) {
       data: { user },
       error: authError,
     } = await supabase.auth.getUser();
-    if (isDemoUser(user)) {
+    const sandbox = isSandboxUser(user);
+    if (isDemoUser(user) && !sandbox) {
       return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
     }
 
@@ -105,7 +115,7 @@ export async function POST(req: NextRequest) {
     const organizationId = membership.organization_id;
     const orgName = (membership as MembershipWithOrg).organizations?.[0]?.name || '';
 
-    const rl = await checkRateLimit(`ai-assistant:${user.id}`, 30, 60 * 60 * 1000);
+    const rl = await checkRateLimit(`ai-assistant:${user.id}`, sandbox ? 5 : 30, 60 * 60 * 1000);
     if (!rl.allowed) {
       return NextResponse.json(
         { error: 'Too many AI requests. Please try again later.' },
@@ -147,7 +157,8 @@ export async function POST(req: NextRequest) {
 
       const reply = await callClaude(
         `Summarize these open defects for this week. Group by severity, call out Critical/High first, suggest what to fix/retest first.\n\nDefects (real data from DB):\n${context}\n\nUser request: ${rawMessage}`,
-        systemPrompt
+        systemPrompt,
+        `Open defects summary\n\n${context}\n\nFix and retest Critical/High defects first, then verify linked test cases before closing.`
       );
       return NextResponse.json({ reply });
     }
@@ -167,13 +178,14 @@ export async function POST(req: NextRequest) {
 
       const reply = await callClaude(
         `Summarize these test runs. Total, how many Completed, recent trend, what to do next.\n\nTest Runs (real data from DB):\n${context}\n\nUser request: ${rawMessage}`,
-        systemPrompt
+        systemPrompt,
+        `Test runs summary\n\n${context}\n\nReview failed or blocked runs first, link defects to failed executions, then rerun the affected suite.`
       );
       return NextResponse.json({ reply });
     }
 
     // Everything else — direct Claude call with QA system instructions
-    const reply = await callClaude(rawMessage, systemPrompt);
+    const reply = await callClaude(rawMessage, systemPrompt, `Structured QA draft for: ${rawMessage}\n\n1. Happy path: complete the primary flow with valid data.\n2. Negative: reject missing and invalid input.\n3. Edge: verify boundary, empty, and maximum values.\n4. Security: block unauthorized access and protect sensitive data.\n\nUse Generate Test Cases from a Requirement above to create grouped, reviewable cases.`);
     return NextResponse.json({ reply });
   } catch (e) {
     return NextResponse.json(
