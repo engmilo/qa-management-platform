@@ -21,6 +21,7 @@ export function SandboxCursorTour() {
   const [highlight, setHighlight] = useState<Rect | null>(null);
   const [ripple, setRipple] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [chapterMode, setChapterMode] = useState(false);
   const cancelledRef = useRef(false);
   const runningRef = useRef(false);
   const posRef = useRef({ x: -100, y: -100 });
@@ -41,7 +42,24 @@ export function SandboxCursorTour() {
     cancelledRef.current = true;
     runningRef.current = false;
     setActive(false);
+    setChapterMode(false);
     setHighlight(null);
+  }
+
+  function jumpToChapter(href: string, label: string, text: string) {
+    cancelledRef.current = true;
+    runningRef.current = false;
+    delete document.body.dataset.qmpSandboxTour;
+    document.querySelector('main')?.style.removeProperty('padding-bottom');
+    setHighlight(null);
+    posRef.current = { x: -100, y: -100 };
+    setPos({ x: -100, y: -100 });
+    setChapterMode(true);
+    setFinished(true);
+    setActive(true);
+    setSection(tx(label));
+    setCaption(tx(text));
+    router.push(href);
   }
 
   async function sleep(ms: number) {
@@ -422,6 +440,7 @@ export function SandboxCursorTour() {
     runningRef.current = true;
     cancelledRef.current = false;
     setFinished(false);
+    setChapterMode(false);
     setActive(true);
     document.body.dataset.qmpSandboxTour = 'true';
     posRef.current = { x: startX, y: startY };
@@ -656,18 +675,31 @@ export function SandboxCursorTour() {
       await chooseNativeOption(projectName);
       await sleep(1000);
 
-      say('AI Assistant can generate test cases and summaries from a requirement. In this sandbox, AI actions are disabled, so the tour fills a prompt without sending it.', `11/11 · ${tx('Insights')}`);
+      say('AI Coverage Copilot generates grouped Happy, Negative, Edge, and Security cases from the requirement, shows coverage gaps, then approves selected cases into the suite.', `11/11 · ${tx('AI Copilot')}`);
       await navTo('/ai-assistant');
       await chooseNativeOption(projectName);
       await chooseNativeOption([reqTitle, reqKey]);
-      const promptChip = await waitFor(() => {
+      const generateButton = await waitFor(() => {
         const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
-        return buttons.find((button) =>
-          button.textContent?.includes(tx('Summarize open defects for this week'))
-          || button.textContent?.includes('Summarize open defects')) ?? null;
+        return buttons.find((button) => {
+          const label = button.textContent?.trim() ?? '';
+          return label === tx('Generate') || label === 'Generate';
+        }) ?? null;
+      }, 18000);
+      await clickEl(generateButton, 1200);
+      await waitFor(() => document.body.textContent?.includes(tx('Coverage Copilot')) || document.body.textContent?.includes('Coverage Copilot'), 60000);
+      await sleep(1200);
+      const approveButton = await waitFor(() => {
+        const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
+        return buttons.find((button) => {
+          const label = button.textContent?.trim() ?? '';
+          return label.includes(tx('Approve to Suite')) || label.includes('Approve to Suite') || label.includes(tx('Create Selected')) || label.includes('Create Selected');
+        }) ?? null;
       }, 18000).catch(() => null);
-      if (promptChip) await clickEl(promptChip, 700);
-      await sleep(500);
+      if (approveButton) {
+        await clickEl(approveButton, 1500);
+        await waitFor(() => document.body.textContent?.includes('added to suite') || document.body.textContent?.includes(tx('added to suite')) || document.body.textContent?.includes('test case(s) created'), 30000).catch(() => null);
+      }
       await sleep(1400);
 
       say('Audit Log records who created or changed each item.', `11/11 · ${tx('Insights')}`);
@@ -695,14 +727,15 @@ export function SandboxCursorTour() {
 
   return (
     <>
-      <div className="fixed inset-0 z-[9990]" aria-hidden />
-      {highlight && (
+      {!chapterMode && <div className="fixed inset-0 z-[9990]" aria-hidden />}
+      {!chapterMode && highlight && (
         <div
           className="pointer-events-none fixed z-[9995] rounded-xl border-2 border-[#667eea] shadow-[0_0_0_4px_rgba(102,126,234,0.22)] transition-none"
           style={{ left: highlight.x, top: highlight.y, width: highlight.w, height: highlight.h }}
           aria-hidden
         />
       )}
+      {!chapterMode && (
       <div
         className="pointer-events-none fixed z-[9999] transition-[left,top] duration-700 ease-out"
         style={{ left: pos.x, top: pos.y }}
@@ -716,8 +749,10 @@ export function SandboxCursorTour() {
         )}
         <MousePointer2 style={{ marginLeft: -3, marginTop: -2 }} className="h-7 w-7 fill-white text-slate-900 drop-shadow-[0_2px_5px_rgba(0,0,0,0.45)]" />
       </div>
+      )}
       <div className="pointer-events-none fixed bottom-4 left-4 md:left-[15.5rem] z-[9998] w-[min(24rem,calc(100vw-2rem))] md:w-[min(24rem,calc(100vw-17rem))]">
-        <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0a0d1c]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
+        <div className="rounded-2xl border border-white/15 bg-[#0a0d1c]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
+          <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             {section && (
               <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-[#a5b4fc]">{section}</p>
@@ -732,6 +767,25 @@ export function SandboxCursorTour() {
             <X className="h-4 w-4" />
             {finished ? tx('Close') : tx('Stop demo')}
           </button>
+          </div>
+          <div className="pointer-events-auto mt-3 flex flex-wrap gap-1.5">
+            {[
+              ['AI Copilot', '/ai-assistant', 'AI Coverage Copilot: pick project and requirement, Generate grouped cases, review gaps, approve selected into suite.'],
+              ['Traceability', '/traceability', 'Traceability links requirement to test cases, executions, and defects.'],
+              ['Reports', '/reports', 'Reports summarize coverage, test runs, and defects.'],
+              ['Defects', '/defects', 'Defects linked to failed executions and test cases.'],
+              ['Test Runs', '/test-runs', 'Test runs execute suites and record pass, fail, and blocked results.'],
+            ].map(([label, href, text]) => (
+              <button
+                key={href}
+                type="button"
+                onClick={() => jumpToChapter(href, label, text)}
+                className="rounded-full border border-white/20 px-2.5 py-1 text-[0.6875rem] font-medium text-white transition-colors hover:bg-white/10"
+              >
+                {tx(label)}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </>
