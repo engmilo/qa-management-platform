@@ -260,7 +260,7 @@ export default function DashboardPage() {
                       </div>
                     ))
                   ) : (
-                    <div className="qmp-empty">{tx('No recent activity yet.')}</div>
+                    loading ? <div className="qmp-empty">{tx('Loading…')}</div> : <div className="qmp-empty">{tx('No recent activity yet.')}</div>
                   )}
                 </div>
               </section>

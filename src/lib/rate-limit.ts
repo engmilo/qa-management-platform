@@ -21,7 +21,15 @@ export async function checkRateLimit(
   limit: number = API_KEY_RATE_LIMIT,
   windowMs: number = API_KEY_RATE_WINDOW_MS
 ): Promise<RateLimitResult> {
-  return redisCheckRateLimit(key, limit, windowMs);
+  try {
+    return await redisCheckRateLimit(key, limit, windowMs);
+  } catch (error) {
+    const missingUpstashEnv = error instanceof Error && error.message.startsWith('Missing UPSTASH_REDIS_REST_URL');
+    if (process.env.NODE_ENV !== 'production' && missingUpstashEnv) {
+      return checkRateLimitSync(key, limit, windowMs);
+    }
+    throw error;
+  }
 }
 
 /**

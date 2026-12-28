@@ -62,7 +62,7 @@ export default function MilestoneDetailPage() {
         setForm({
           versionName: release.version_name ?? release.versionName ?? release.name ?? '',
           description: release.description ?? '',
-          status: release.status ?? 'planning',
+          status: release.status === 'planned' ? 'planning' : (release.status ?? 'planning'),
           startDate: release.start_date ? String(release.start_date).slice(0, 10) : '',
           releaseDate: release.release_date ? String(release.release_date).slice(0, 10) : '',
         });
@@ -157,7 +157,7 @@ export default function MilestoneDetailPage() {
                       <div>
                         <span className={labelCls}>{tx('STATUS')}</span>
                         <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls}>
-                          {[{value:'planned',label: tx('Planned')},{value:'planning',label: tx('Planning')},{value:'in_progress',label: tx('In Progress')},{value:'completed',label: tx('Completed')},{value:'delayed',label: tx('Delayed')},{value:'cancelled',label: tx('Cancelled')},{value:'released',label: tx('Released')},{value:'archived',label: tx('Archived')}].map((o) => <option key={o.value} value={String(o.value)}>{o.label}</option>)}
+                          {[{value:'planning',label: tx('Planning')},{value:'in_progress',label: tx('In Progress')},{value:'completed',label: tx('Completed')},{value:'delayed',label: tx('Delayed')},{value:'cancelled',label: tx('Cancelled')},{value:'released',label: tx('Released')},{value:'archived',label: tx('Archived')}].map((o) => <option key={o.value} value={String(o.value)}>{o.label}</option>)}
                         </select>
                       </div>
                       <DateField label={tx('START DATE')} value={form.startDate} onChange={(v) => setForm({ ...form, startDate: v })} />
