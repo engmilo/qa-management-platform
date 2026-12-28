@@ -75,8 +75,8 @@ export function SandboxCursorTour() {
     let rect = el.getBoundingClientRect();
     const inView = rect.top >= 70 && rect.bottom <= window.innerHeight - 200;
     if (!inView) {
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      await sleep(420);
+      el.scrollIntoView({ block: 'center', behavior: 'auto' });
+      await sleep(650);
       rect = el.getBoundingClientRect();
     }
     const target = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -146,7 +146,14 @@ export function SandboxCursorTour() {
         .filter((btn) => btn.querySelector('span.truncate') && isVisible(btn));
       return buttons[index] ?? null;
     });
-    await clickEl(button, 420);
+    const main = document.querySelector('main');
+    if (main) {
+      const rect = button.getBoundingClientRect();
+      const desiredTop = Math.max(520, window.innerHeight - 260);
+      main.scrollTop += rect.top - desiredTop;
+      await sleep(650);
+    }
+    await clickEl(button, 1000);
     const item = await waitFor(() => {
       const items = Array.from(document.querySelectorAll<HTMLElement>('ul.qmp-menu li'));
       return items.find((li) => li.textContent?.trim() === optionText && isVisible(li)) ?? null;
