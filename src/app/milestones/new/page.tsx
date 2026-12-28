@@ -8,6 +8,7 @@ import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { ArrowLeft } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
+import { DateField } from '@/components/ui/form-fields';
 
 type Project = { id: string; name: string; key: string };
 
