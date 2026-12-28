@@ -73,7 +73,7 @@ export function SandboxCursorTour() {
     const main = document.querySelector('main');
     if (main) main.style.paddingBottom = '12.5rem';
     let rect = el.getBoundingClientRect();
-    const inView = rect.top >= 70 && rect.bottom <= window.innerHeight - 200;
+    const inView = rect.top >= 76 && rect.bottom <= window.innerHeight - 120;
     if (!inView) {
       el.scrollIntoView({ block: 'center', behavior: 'auto' });
       await sleep(650);
@@ -149,7 +149,7 @@ export function SandboxCursorTour() {
     const main = document.querySelector('main');
     if (main) {
       const rect = button.getBoundingClientRect();
-      const desiredTop = Math.max(520, window.innerHeight - 260);
+      const desiredTop = Math.max(556, window.innerHeight - 260);
       main.scrollTop += rect.top - desiredTop;
       await sleep(650);
     }
@@ -199,9 +199,9 @@ export function SandboxCursorTour() {
     }, 18000);
     await moveTo(found.select);
     setRipple((value) => value + 1);
-    await sleep(260);
+    await sleep(900);
     setNativeValue(found.select, found.value);
-    await sleep(650);
+    await sleep(900);
     setHighlight(null);
   }
 
@@ -261,7 +261,8 @@ export function SandboxCursorTour() {
     await waitFor(() => window.location.pathname.startsWith(`${listPath}/`)
       && window.location.pathname !== `${listPath}/new`
       && window.location.pathname !== `${listPath}/trash`);
-    await sleep(850);
+    document.querySelector('main')?.scrollTo({ top: 0, behavior: 'auto' });
+    await sleep(1400);
     const cancel = await waitFor(() => {
       const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(`main a[href="${listPath}"]`));
       return links.find((item) => {
@@ -715,7 +716,7 @@ export function SandboxCursorTour() {
         )}
         <MousePointer2 style={{ marginLeft: -3, marginTop: -2 }} className="h-7 w-7 fill-white text-slate-900 drop-shadow-[0_2px_5px_rgba(0,0,0,0.45)]" />
       </div>
-      <div className="pointer-events-none fixed bottom-4 left-4 lg:left-[15.5rem] z-[9998] w-[min(24rem,calc(100vw-2rem))]">
+      <div className="pointer-events-none fixed bottom-4 left-4 md:left-[15.5rem] z-[9998] w-[min(24rem,calc(100vw-2rem))] md:w-[min(24rem,calc(100vw-17rem))]">
         <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0a0d1c]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
           <div className="min-w-0 flex-1">
             {section && (
