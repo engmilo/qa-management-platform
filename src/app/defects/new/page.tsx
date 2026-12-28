@@ -11,6 +11,7 @@ import { TestCaseSelector } from '@/components/forms/test-case-selector';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ArrowLeft } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
+import { FormSelect } from '@/components/ui/form-fields';
 
 function NewDefectPageForm() {
   const { tx } = useTranslation();
@@ -101,8 +102,8 @@ function NewDefectPageForm() {
                     </div>
                     <div><label className={labelCls}>{tx('Description / Overview')}</label><AutoGrowTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }} rows={3} placeholder={tx('High level overview of what broke and under what circumstances')} className={`${inputCls} resize-none overflow-hidden`} /></div>
                     <div className="grid sm:grid-cols-3 gap-4">
-                      <div><label className={labelCls}>{tx('Severity')}</label><select value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })} className={selectCls}>{[{value:'trivial',label: tx('Trivial')},{value:'minor',label: tx('Minor')},{value:'major',label: tx('Major')},{value:'critical',label: tx('Critical')},{value:'blocker',label: tx('Blocker')}].map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
-                      <div><label className={labelCls}>{tx('Priority')}</label><select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className={selectCls}>{[{value:'low',label: tx('Low')},{value:'medium',label: tx('Medium')},{value:'high',label: tx('High')},{value:'critical',label: tx('Critical')}].map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
+                      <FormSelect label={tx('Severity')} value={form.severity} onChange={(severity) => setForm({ ...form, severity })} options={[{value:'trivial',label: tx('Trivial')},{value:'minor',label: tx('Minor')},{value:'major',label: tx('Major')},{value:'critical',label: tx('Critical')},{value:'blocker',label: tx('Blocker')}]} />
+                      <FormSelect label={tx('Priority')} value={form.priority} onChange={(priority) => setForm({ ...form, priority })} options={[{value:'low',label: tx('Low')},{value:'medium',label: tx('Medium')},{value:'high',label: tx('High')},{value:'critical',label: tx('Critical')}]} />
                       <div><label className={labelCls}>{tx('Environment')}</label><input value={form.environment} onChange={(e) => setForm({ ...form, environment: e.target.value })} placeholder={tx('e.g. Staging / iOS 17 Safari')} className={inputCls} /></div>
                     </div>
 

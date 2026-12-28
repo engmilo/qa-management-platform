@@ -646,17 +646,8 @@ export function SandboxCursorTour() {
       await typeInto(textInputs(form)[0], `BUG-${stamp}`, 30);
       await typeInto(textInputs(form)[1], 'Saved-card checkout spinner exceeds 3 seconds', 18);
       await typeInto(textAreas(form)[0], 'Confirmation took 6.2 seconds with a saved card, over the 3 second requirement.', 10);
-      const severity = Array.from(form.querySelectorAll<HTMLSelectElement>('select'))
-        .find((select) => Array.from(select.options).some((option) => option.value === 'major'));
-      if (severity) {
-        await moveTo(severity);
-        setRipple((value) => value + 1);
-        await sleep(240);
-        setNativeValue(severity, 'major');
-        await sleep(520);
-        setHighlight(null);
-      }
-      await chooseNativeOption(tx('High'));
+      await chooseFormOption(0, tx('Major'));
+      await chooseFormOption(1, tx('High'));
       form = await waitForm();
       await typeInto(textInputs(form)[2], 'Chrome, Windows', 24);
       await typeInto(textAreas(form)[1], 'Add an item to the cart and confirm payment with the saved card.', 11);
