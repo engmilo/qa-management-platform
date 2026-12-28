@@ -525,7 +525,6 @@ export function SandboxCursorTour() {
       await chooseNativeOption(projectName);
       form = await waitForm();
       await typeInto(textInputs(form)[0], milestoneName, 24);
-      await chooseFormOption(2, tx('Active'));
       await chooseDate(0, dateAfter(0));
       await chooseDate(1, dateAfter(14));
       await typeInto(textAreas(form)[0], 'Saved-card checkout release milestone.', 11);
@@ -556,6 +555,7 @@ export function SandboxCursorTour() {
       form = await waitForm();
       await typeInto(textInputs(form)[0], planName, 26);
       await typeInto(textAreas(form)[0], 'Covers saved-card checkout for the demo release.', 11);
+      await chooseFormOption(2, tx('Active'));
       await chooseDate(0, dateAfter(0));
       await chooseDate(1, dateAfter(10));
       await submitForm('/test-plans');
