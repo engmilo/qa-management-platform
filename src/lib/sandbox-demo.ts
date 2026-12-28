@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const SANDBOX_TTL_MS = 24 * 60 * 60 * 1000;
+const CLEANUP_THROTTLE_MS = 15 * 60 * 1000;
+let lastCleanupStartedAt = 0;
 
 export interface SandboxDemoCredentials {
   email: string;
@@ -51,7 +53,7 @@ async function cleanupExpiredSandboxes(service: SupabaseClient): Promise<void> {
       && email.endsWith('@anonmilo.org')
       && Boolean(user.created_at)
       && user.created_at < cutoff;
-  });
+  }).slice(0, 10);
 
   for (const user of expiredUsers) {
     const { data: memberships } = await service
@@ -81,7 +83,11 @@ async function cleanupExpiredSandboxes(service: SupabaseClient): Promise<void> {
 export async function createSandboxDemo(
   service: SupabaseClient
 ): Promise<SandboxDemoCredentials> {
-  await cleanupExpiredSandboxes(service).catch(() => undefined);
+  const now = Date.now();
+  if (now - lastCleanupStartedAt > CLEANUP_THROTTLE_MS) {
+    lastCleanupStartedAt = now;
+    void cleanupExpiredSandboxes(service).catch(() => undefined);
+  }
 
   const sandboxId = randomUUID();
   const email = `sandbox+${sandboxId}@anonmilo.org`;

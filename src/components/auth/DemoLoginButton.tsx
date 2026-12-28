@@ -24,7 +24,6 @@ export function DemoLoginButton({ label, className, style }: {
         throw new Error(typeof data?.error === 'string' ? data.error : 'Demo is temporarily unavailable. Please try again in a moment.');
       }
       router.replace('/dashboard');
-      router.refresh();
     } catch (error) {
       toast.error(tx(error instanceof Error ? error.message : 'Demo is temporarily unavailable. Please try again in a moment.'));
       setLoading(false);
@@ -43,7 +42,7 @@ export function DemoLoginButton({ label, className, style }: {
       {loading ? (
         <>
           <Loader2 aria-hidden="true" className="animate-spin" />
-          <span>{label}</span>
+          <span>{tx('Creating your sandbox...')}</span>
         </>
       ) : (
         <>
