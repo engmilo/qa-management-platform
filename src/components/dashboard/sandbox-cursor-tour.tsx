@@ -711,14 +711,9 @@ export function SandboxCursorTour() {
         const select = formEl()?.querySelector<HTMLSelectElement>('select');
         if (!select) return null;
         const option = Array.from(select.options).find((item) => item.textContent?.includes(projectName));
-        return option ? { select, value: option.value } : null;
+        return option ? { select, option } : null;
       }, 18000);
-      await moveTo(projectSelect.select);
-      setRipple((value) => value + 1);
-      await sleep(260);
-      setNativeValue(projectSelect.select, projectSelect.value);
-      await sleep(620);
-      setHighlight(null);
+      await selectNativeOption(projectSelect.select, projectSelect.option);
       form = await waitForm();
       await chooseNativeOption([caseKey, caseTitle]);
       form = await waitForm();
@@ -759,6 +754,7 @@ export function SandboxCursorTour() {
       await clickEl(generateButton, 1200);
       await waitFor(() => document.body.textContent?.includes(tx('Coverage Copilot')) || document.body.textContent?.includes('Coverage Copilot'), 60000);
       await sleep(1200);
+      await chooseNativeOption(suiteName).catch(() => null);
       const approveButton = await waitFor(() => {
         const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
         return buttons.find((button) => {
