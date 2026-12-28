@@ -80,6 +80,7 @@ export default function AIAssistantPage() {
   const [genSource, setGenSource] = useState('');
   const [suites, setSuites] = useState<Suite[]>([]);
   const [genSuiteId, setGenSuiteId] = useState('');
+  const [genNewSuiteName, setGenNewSuiteName] = useState('AI Coverage Suite');
 
   useEffect(() => {
     fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).then((d) => { const list = normProjects(d); setProjects(list); if (list.length) setGenProjectId(list[0].id); }).catch(() => {});
@@ -99,9 +100,9 @@ export default function AIAssistantPage() {
       .then((d) => {
         const list = Array.isArray(d?.testSuites) ? d.testSuites.map((s: Suite) => ({ id: String(s.id), name: String(s.name) })).filter((s: Suite) => s.id && s.name) : [];
         setSuites(list);
-        setGenSuiteId(list[0]?.id || '');
+        setGenSuiteId(list[0]?.id || '__new__');
       })
-      .catch(() => { setSuites([]); setGenSuiteId(''); });
+      .catch(() => { setSuites([]); setGenSuiteId('__new__'); });
   }, [genProjectId]);
 
   const autoGrow = () => {
@@ -214,9 +215,26 @@ const generate = async () => {
         created++;
       }
       let addedToSuite = 0;
-      if (genSuiteId) {
+      let suiteId = genSuiteId;
+      let suiteName = suites.find((s) => s.id === genSuiteId)?.name;
+      if (suiteId === '__new__') {
+        const name = genNewSuiteName.trim() || 'AI Coverage Suite';
+        const suiteCreateRes = await fetch('/api/test-suites', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ projectId: genProjectId, name, description: 'Created from AI Coverage Copilot approval.' }),
+        });
+        const suiteData = await suiteCreateRes.json().catch(() => ({}));
+        if (!suiteCreateRes.ok) throw new Error(suiteData.error || tx('Cases created, but could not create the suite.'));
+        suiteId = String(suiteData.testSuite?.id || suiteData.suite?.id || '');
+        suiteName = String(suiteData.testSuite?.name || suiteData.suite?.name || name);
+        if (suiteId) {
+          setSuites((prev) => [...prev, { id: suiteId, name: suiteName || name }]);
+          setGenSuiteId(suiteId);
+        }
+      }
+      if (suiteId) {
         for (const testCaseId of createdIds) {
-          const suiteRes = await fetch(`/api/test-suites/${genSuiteId}/cases`, {
+          const suiteRes = await fetch(`/api/test-suites/${suiteId}/cases`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ testCaseId }),
           });
@@ -224,7 +242,6 @@ const generate = async () => {
           addedToSuite++;
         }
       }
-      const suiteName = suites.find((s) => s.id === genSuiteId)?.name;
       setGenMsg(suiteName
         ? `${created} ${tx('test case(s) created and')} ${addedToSuite} ${tx('added to suite')} ${suiteName}.`
         : `${created} ${tx('test case(s) created — open Test Cases to see them, already linked to the requirement.')}`);
@@ -288,7 +305,7 @@ const generate = async () => {
                         <b className="text-xs">{tx('Coverage Copilot')}</b>
                         <span className="text-[0.6875rem] rounded-full bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] px-2 py-0.5">{genSource === 'fallback' ? tx('Fallback result') : tx('Live AI')}</span>
                         {(['Happy', 'Negative', 'Edge', 'Security'] as const).map((group) => (
-                          <span key={group} className="text-[0.6875rem] rounded-full bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] px-2 py-0.5">{tx(group)}: {genCoverage.groups[group] || 0}</span>
+                          <span key={group} className="text-[0.6875rem] rounded-full bg-white dark:bg-[#182232] border border-[#d8dee4] dark:border-[#28374d] px-2 py-0.5">{tx(group)}: {genCases.filter((c) => (c.coverage_group || 'Happy') === group).length}</span>
                         ))}
                       </div>
                       {genCoverage.gaps.length > 0 ? (
@@ -329,7 +346,11 @@ const generate = async () => {
                       <select value={genSuiteId} onChange={(e) => setGenSuiteId(e.target.value)} className="border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs max-w-full">
                         <option value="">{tx('No suite')}</option>
                         {suites.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}
+                        <option value="__new__">{tx('Create new suite')}</option>
                       </select>
+                      {genSuiteId === '__new__' && (
+                        <input value={genNewSuiteName} onChange={(e) => setGenNewSuiteName(e.target.value)} placeholder={tx('New suite name')} className="mt-2 block border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full" />
+                      )}
                     </div>
                     <button onClick={createSelected} disabled={genCreating || genSelected.length === 0} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal">{genCreating ? tx('Creating...') : `${genSuiteId ? tx('Approve to Suite') : tx('Create Selected')} (${genSelected.length})`}</button>
                   </div>
