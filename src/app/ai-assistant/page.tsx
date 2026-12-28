@@ -156,13 +156,13 @@ const send = async (e?: React.FormEvent) => {
   error?: string;
 }
 
-const generate = async () => {
+const generate = async (sampleOnly = false) => {
     setGenError(''); setGenMsg(''); setGenCases([]); setGenSelected([]); setGenCoverage(null); setGenSource('');
     if (!genProjectId) { setGenError('Select a project.'); return; }
     if (!genReqId) { setGenError('Select a requirement.'); return; }
     setGenLoading(true);
     try {
-      const res = await fetch('/api/ai-assistant/generate-test-cases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: genProjectId, requirementId: genReqId }) });
+      const res = await fetch('/api/ai-assistant/generate-test-cases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: genProjectId, requirementId: genReqId, sampleOnly }) });
       const data = (await res.json().catch(() => ({}))) as GenerateResponse;
       if (!res.ok) throw new Error(data.error || 'Could not generate test cases.');
       const cases = data.cases || [];
@@ -293,7 +293,8 @@ const generate = async () => {
                     {filteredReqs.map((r) => (<option key={r.id} value={r.id}>{r.label}</option>))}
                   </select>
                 </div>
-                <button onClick={generate} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? tx('Generating...') : tx('Generate')}</button>
+                <button onClick={() => generate()} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? tx('Generating...') : tx('Generate')}</button>
+                <button onClick={() => generate(true)} disabled={genLoading || !genProjectId || !genReqId} className="bg-white hover:bg-slate-50 dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] disabled:opacity-50 text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center">{tx('Load sample')}</button>
               </div>
               {genError && (<p className="text-xs text-red-600 dark:text-red-400 mt-2">{genError}</p>)}
               {genMsg && (<p className="text-xs text-green-700 dark:text-green-400 mt-2">{genMsg}</p>)}

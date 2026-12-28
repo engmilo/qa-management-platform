@@ -183,15 +183,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Viewers cannot generate test cases.' }, { status: 403 });
     }
 
-    const rl = await checkRateLimit(`ai-generate:${user.id}`, sandbox ? 3 : 10, 60 * 60 * 1000);
-    if (!rl.allowed) {
-      return NextResponse.json(
-        { error: 'Too many AI generation requests. Please try again later.' },
-        { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } }
-      );
-    }
-
     const body = await req.json().catch(() => ({}));
+    const sampleOnly = body.sampleOnly === true;
+    let sandboxRateLimited = false;
+    let sandboxBudgetExceeded = false;
+    if (!sampleOnly) {
+      const rl = await checkRateLimit(`ai-generate:${user.id}`, sandbox ? 3 : 10, 60 * 60 * 1000);
+      if (!rl.allowed && !sandbox) {
+        return NextResponse.json(
+          { error: 'Too many AI generation requests. Please try again later.' },
+          { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } }
+        );
+      }
+      sandboxRateLimited = sandbox && !rl.allowed;
+      if (sandbox && !sandboxRateLimited) {
+        const dailyLimit = Math.max(1, Number(process.env.SANDBOX_AI_DAILY_LIMIT || 20) || 20);
+        const globalRl = await checkRateLimit('ai-generate:sandbox-global', dailyLimit, 24 * 60 * 60 * 1000);
+        sandboxBudgetExceeded = !globalRl.allowed;
+      }
+    }
     const projectId = (body.projectId || body.project_id || '').toString().trim();
     const requirementId = (body.requirementId || body.requirement_id || '').toString().trim();
 
@@ -250,6 +260,7 @@ const { data: existing } = await supabase.from('test_cases').select('case_key').
     let cases: GeneratedCase[] = [];
     let source: 'live' | 'fallback' = 'live';
     try {
+      if (sampleOnly || sandboxRateLimited || sandboxBudgetExceeded) throw new Error('Use fallback coverage.');
       let raw = await callClaude(userMsg, system);
       try {
         cases = repairJson(raw);
