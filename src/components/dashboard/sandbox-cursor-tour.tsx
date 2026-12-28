@@ -93,25 +93,34 @@ export function SandboxCursorTour() {
     let rect = el.getBoundingClientRect();
     const inView = rect.top >= 76 && rect.bottom <= window.innerHeight - 120;
     if (!inView) {
+      const before = { x: rect.left, y: rect.top };
       el.scrollIntoView({ block: 'center', behavior: 'auto' });
       await sleep(650);
       rect = el.getBoundingClientRect();
+      const shifted = {
+        x: posRef.current.x + (rect.left - before.x),
+        y: posRef.current.y + (rect.top - before.y),
+      };
+      posRef.current = shifted;
+      setPos(shifted);
     }
     const target = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     const distance = Math.hypot(target.x - posRef.current.x, target.y - posRef.current.y);
-    setHighlight({ x: rect.left - 4, y: rect.top - 4, w: rect.width + 8, h: rect.height + 8 });
+    setHighlight(null);
     posRef.current = target;
     setPos(target);
     await sleep(distance > 420 ? 720 : distance > 140 ? 540 : 340);
+    rect = el.getBoundingClientRect();
+    setHighlight({ x: rect.left - 4, y: rect.top - 4, w: rect.width + 8, h: rect.height + 8 });
   }
 
-  async function clickEl(el: HTMLElement, pauseAfter = 520) {
+  async function clickEl(el: HTMLElement, pauseAfter = 520, keepHighlight = false) {
     await moveTo(el);
     setRipple((value) => value + 1);
     await sleep(200);
     el.click();
-    setHighlight(null);
     await sleep(pauseAfter);
+    if (!keepHighlight) setHighlight(null);
   }
 
   function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string) {
@@ -128,7 +137,7 @@ export function SandboxCursorTour() {
   }
 
   async function typeInto(el: HTMLInputElement | HTMLTextAreaElement, text: string, speed = 24) {
-    await clickEl(el, 180);
+    await clickEl(el, 180, true);
     el.focus();
     let value = '';
     for (const char of text) {
@@ -170,7 +179,15 @@ export function SandboxCursorTour() {
     if (main) {
       const rect = button.getBoundingClientRect();
       const desiredTop = Math.max(556, window.innerHeight - 260);
+      const beforeScroll = main.scrollTop;
       main.scrollTop += rect.top - desiredTop;
+      const delta = main.scrollTop - beforeScroll;
+      if (delta) {
+        const shifted = { x: posRef.current.x, y: posRef.current.y - delta };
+        posRef.current = shifted;
+        setPos(shifted);
+        setHighlight(null);
+      }
       await sleep(650);
     }
     await clickEl(button, 1000);
@@ -206,6 +223,60 @@ export function SandboxCursorTour() {
     await sleep(550);
   }
 
+  async function selectNativeOption(select: HTMLSelectElement, option: HTMLOptionElement) {
+    const optionIndex = Array.from(select.options).indexOf(option);
+    if (optionIndex < 0) return;
+    await moveTo(select);
+    setRipple((value) => value + 1);
+    await sleep(300);
+    const rect = select.getBoundingClientRect();
+    const styles = getComputedStyle(select);
+    const menuHeight = Math.min(select.options.length * 36 + 8, 260);
+    const menuTop = rect.bottom + menuHeight > window.innerHeight - 16
+      ? Math.max(76, rect.top - menuHeight - 4)
+      : rect.bottom + 4;
+    const menu = document.createElement('ul');
+    menu.className = 'qmp-menu';
+    menu.style.position = 'fixed';
+    menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8))}px`;
+    menu.style.top = `${menuTop}px`;
+    menu.style.width = `${rect.width}px`;
+    menu.style.maxHeight = '260px';
+    menu.style.overflowY = 'auto';
+    menu.style.zIndex = '9998';
+    menu.style.background = styles.backgroundColor;
+    menu.style.color = styles.color;
+    menu.style.border = `1px solid ${styles.borderColor}`;
+    menu.style.borderRadius = '8px';
+    menu.style.boxShadow = '0 12px 32px rgba(0,0,0,0.35)';
+    menu.style.padding = '4px';
+    menu.style.margin = '0';
+    menu.style.listStyle = 'none';
+    Array.from(select.options).forEach((itemOption) => {
+      const li = document.createElement('li');
+      li.textContent = itemOption.textContent;
+      li.style.padding = '8px 10px';
+      li.style.borderRadius = '6px';
+      li.style.fontSize = '13px';
+      li.style.lineHeight = '18px';
+      li.style.whiteSpace = 'normal';
+      li.style.wordBreak = 'break-word';
+      if (itemOption === option) li.style.background = 'rgba(102,126,234,0.18)';
+      menu.appendChild(li);
+    });
+    document.body.appendChild(menu);
+    await sleep(650);
+    const item = menu.children[optionIndex] as HTMLElement;
+    menu.scrollTop = Math.max(0, item.offsetTop - 72);
+    await sleep(300);
+    await clickEl(item, 450);
+    setNativeValue(select, option.value);
+    select.blur();
+    menu.remove();
+    setHighlight(null);
+    await sleep(450);
+  }
+
   async function chooseNativeOption(optionText: string | string[]) {
     const needles = Array.isArray(optionText) ? optionText : [optionText];
     const found = await waitFor(() => {
@@ -213,16 +284,11 @@ export function SandboxCursorTour() {
       for (const select of selects) {
         const option = Array.from(select.options).find((item) =>
           needles.some((needle) => item.textContent?.includes(needle)));
-        if (option) return { select, value: option.value };
+        if (option) return { select, option };
       }
       return null;
     }, 18000);
-    await moveTo(found.select);
-    setRipple((value) => value + 1);
-    await sleep(900);
-    setNativeValue(found.select, found.value);
-    await sleep(900);
-    setHighlight(null);
+    await selectNativeOption(found.select, found.option);
   }
 
   async function typeMainSearch(text: string) {
@@ -399,13 +465,8 @@ export function SandboxCursorTour() {
         select.value === 'not_run'
         && Array.from(select.options).some((option) => option.value === 'failed')) ?? null;
     }, 18000);
-    await moveTo(status);
-    setRipple((value) => value + 1);
-    await sleep(260);
-    setNativeValue(status, 'failed');
-    status.blur();
-    await sleep(650);
-    setHighlight(null);
+    const failedOption = Array.from(status.options).find((option) => option.value === 'failed');
+    if (failedOption) await selectNativeOption(status, failedOption);
 
     const save = await waitFor(() => {
       const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
