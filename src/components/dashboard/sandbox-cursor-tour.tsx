@@ -137,6 +137,8 @@ export function SandboxCursorTour() {
       await sleep(char === ' ' ? speed / 2 : speed);
     }
     await sleep(220);
+    el.blur();
+    setHighlight(null);
   }
 
   function formEl(): HTMLFormElement | null {
@@ -401,6 +403,7 @@ export function SandboxCursorTour() {
     setRipple((value) => value + 1);
     await sleep(260);
     setNativeValue(status, 'failed');
+    status.blur();
     await sleep(650);
     setHighlight(null);
 
@@ -412,14 +415,12 @@ export function SandboxCursorTour() {
     await clickEl(save, 900);
     await sleep(750);
 
-    const cancel = await waitFor(() => {
+    const hideSteps = await waitFor(() => {
       const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
-      return buttons.find((button) => {
-        const text = button.textContent?.trim() ?? '';
-        return text === tx('Cancel') || text === 'Cancel' || text === 'Peruuta';
-      }) ?? null;
+      return buttons.find((button) =>
+        button.textContent?.includes('Hide steps') || button.textContent?.includes('▲')) ?? null;
     }, 2500).catch(() => null);
-    if (cancel) await clickEl(cancel, 600);
+    if (hideSteps) await clickEl(hideSteps, 600);
 
     const back = await waitFor(() => {
       const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href="/test-runs"]'));
@@ -524,6 +525,7 @@ export function SandboxCursorTour() {
       await chooseNativeOption(projectName);
       form = await waitForm();
       await typeInto(textInputs(form)[0], milestoneName, 24);
+      await chooseFormOption(2, tx('Active'));
       await chooseDate(0, dateAfter(0));
       await chooseDate(1, dateAfter(14));
       await typeInto(textAreas(form)[0], 'Saved-card checkout release milestone.', 11);
@@ -539,6 +541,7 @@ export function SandboxCursorTour() {
       await typeInto(textInputs(form)[0], reqKey, 34);
       await typeInto(textInputs(form)[1], reqTitle, 20);
       await typeInto(textAreas(form)[0], 'Returning customers paying with a saved card should see confirmation within 3 seconds.', 10);
+      await chooseFormOption(1, tx('Functional'));
       await chooseFormOption(2, tx('High'));
       await chooseFormOption(3, tx('Approved'));
       await submitForm('/requirements');
@@ -598,6 +601,7 @@ export function SandboxCursorTour() {
       await typeInto(textAreas(form)[2], 'Add an item to the cart and confirm payment with the saved card', 12);
       await typeInto(textAreas(form)[3], 'Confirmation appears within 3 seconds', 14);
       await chooseFormOption(2, tx('Checkout'));
+      await chooseFormOption(3, tx('Functional'));
       await chooseFormOption(4, tx('High'));
       await chooseFormOption(5, tx('Approved'));
       await clickCheckboxByText([reqTitle, reqKey]);
