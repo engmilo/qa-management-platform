@@ -376,6 +376,18 @@ export function SandboxCursorTour() {
     await waitFor(() => window.location.pathname.startsWith('/test-suites/')
       && window.location.pathname !== '/test-suites/new');
     await sleep(750);
+    const suiteNameInput = Array.from(document.querySelectorAll<HTMLInputElement>('main input')).filter(isVisible)[0];
+    if (suiteNameInput) {
+      await moveTo(suiteNameInput);
+      await sleep(450);
+      setHighlight(null);
+    }
+    const suiteDescription = Array.from(document.querySelectorAll<HTMLTextAreaElement>('main textarea')).filter(isVisible)[0];
+    if (suiteDescription) {
+      await moveTo(suiteDescription);
+      await sleep(450);
+      setHighlight(null);
+    }
     await chooseNativeOption([caseKey, caseTitle]);
     const addCase = await waitFor(() => {
       const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
@@ -446,6 +458,7 @@ export function SandboxCursorTour() {
   }
 
   async function executeFailedRun(caseKey: string) {
+    await chooseNativeOption([tx('All Results'), 'All Results', 'Kaikki']);
     const viewSteps = await waitFor(() => {
       const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
       return buttons.find((button) =>
