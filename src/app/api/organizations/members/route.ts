@@ -24,7 +24,7 @@ interface MemberOutput {
   displayName: string;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -35,8 +35,14 @@ export async function GET() {
   const adminOrgIds = new Set((myMemberships ?? []).filter((m) => ['org_admin', 'super_admin'].includes(m.role)).map((m) => m.organization_id));
   if (!orgIds.length) return NextResponse.json({ members: [] });
 
-  // 2. Members in those orgs
-  const { data: members } = await supabase.from('organization_members').select('user_id, organization_id, role').in('organization_id', orgIds);
+  const requestedOrganizationId = request.nextUrl.searchParams.get('organization_id')?.trim() || '';
+  if (requestedOrganizationId && !orgIds.includes(requestedOrganizationId)) {
+    return NextResponse.json({ error: 'You do not belong to this organization.' }, { status: 403 });
+  }
+  const scopedOrgIds = requestedOrganizationId ? [requestedOrganizationId] : orgIds;
+
+  // 2. Members in the requested organization, or all caller organizations when unscoped
+  const { data: members } = await supabase.from('organization_members').select('user_id, organization_id, role').in('organization_id', scopedOrgIds);
   const userIds = [...new Set((members ?? []).map((m) => m.user_id))];
   if (!userIds.length) return NextResponse.json({ members: [] });
 
