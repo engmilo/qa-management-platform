@@ -200,7 +200,7 @@ export default function TestCasesPage() {
                     );
                   })}
                   {filtered.length === 0 && !loading && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">{tx('No test cases found.')}</td></tr>}
-                  {loading && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">{tx('Loading...')}</td></tr>}
+                  {loading && filtered.length === 0 && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">{tx('Loading...')}</td></tr>}
                 </tbody>
               </table>
             </div>

@@ -171,7 +171,6 @@ export default function DefectDetailPage() {
                   <p className="text-xs">{tx('Test case:')} <Link href={`/test-cases/${defect.test_case_id}`} className="text-[#276fbf] hover:underline font-semibold">{defect.test_cases.case_key} — {defect.test_cases.title}</Link></p>
                 ) : <p className="text-xs text-slate-400">{tx('No test case linked. Select a linked test case above and save changes.')}</p>}
                 {defect.test_execution_id && <p className="text-xs mt-2 text-slate-500">{tx('Execution:')} <span className="font-mono">{String(defect.test_execution_id).slice(0, 8)}</span> {tx('· Status:')} {defect.test_executions?.status ?? '—'}</p>}
-                {!defect.test_execution_id && defect.test_cases && <p className="text-xs mt-2 text-slate-400">{tx('No execution linked.')}</p>}
               </section>
             )}
             {defect && <CommentsSection entityType="defect" entityId={id} />}

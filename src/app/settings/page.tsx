@@ -124,29 +124,33 @@ export default function SettingsPage() {
         // ORGANIZATION PROFILE input empty, even though user HAS an org.
         // /api/organizations returns { organizations: [{ role, organization: { id, name } }] } - name lives here.
         // So fetch BOTH: members from members API, name + id from organizations API.
-        const [membersRes, orgsRes] = await Promise.all([
-          fetch('/api/organizations/members', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
-          fetch('/api/organizations', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({})),
-        ]);
-        const list: Member[] = membersRes.members ?? membersRes.users ?? [];
+        const orgsRes = await fetch('/api/organizations', { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({}));
         // Name from organizations list first, fallback to members API if it ever returns it.
         const orgList = Array.isArray(orgsRes?.organizations) ? orgsRes.organizations : Array.isArray(orgsRes) ? orgsRes : [];
         const firstOrg = orgList[0];
         const orgNameFromOrgs = firstOrg?.organization?.name ?? firstOrg?.name ?? firstOrg?.organization_name ?? '';
         const orgIdFromOrgs = firstOrg?.organization?.id ?? firstOrg?.id ?? firstOrg?.organization_id ?? '';
+        const membersUrl = orgIdFromOrgs
+          ? `/api/organizations/members?organization_id=${encodeURIComponent(String(orgIdFromOrgs))}`
+          : '/api/organizations/members';
+        const membersRes = await fetch(membersUrl, { cache: 'no-store' }).then((r) => r.json().catch(() => ({}))).catch(() => ({}));
+        const list: Member[] = membersRes.members ?? membersRes.users ?? [];
         const orgNameFromMembers = membersRes.organization?.name || membersRes.org?.name || '';
         const orgIdFromMembers = membersRes.organization?.id || membersRes.org?.id || list[0]?.organization_id || '';
         const finalName = orgNameFromOrgs || orgNameFromMembers || '';
         const finalId = orgIdFromOrgs || orgIdFromMembers || '';
+        const scopedList = finalId
+          ? list.filter((m) => (m as any).organization_id === finalId)
+          : list;
 
-        if (list.length === 0 && !finalName) {
+        if (scopedList.length === 0 && !finalName) {
           setMembers([]);
           setOrgName('');
           setActiveOrg('');
           setOrgId('');
           setHasOrg(false);
         } else {
-          setMembers(list);
+          setMembers(scopedList);
           if (finalName) { setOrgName(String(finalName)); setActiveOrg(String(finalName)); }
           if (finalId) setOrgId(String(finalId));
           setHasOrg(true);
@@ -185,15 +189,20 @@ export default function SettingsPage() {
     if (!inviteEmail.trim()) return;
     setMsg('');
     try {
-      const res = await fetch('/api/organizations/members', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: inviteEmail.trim(), role: inviteRole }) });
+      const res = await fetch('/api/organizations/members', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: inviteEmail.trim(), role: inviteRole, organization_id: orgId || undefined }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not invite.');
       setMsg('Invite sent.');
       setMsgIsError(false)
       setInviteEmail('');
-      const r2 = await fetch('/api/organizations/members', { cache: 'no-store' });
+      const membersUrl = orgId
+        ? `/api/organizations/members?organization_id=${encodeURIComponent(orgId)}`
+        : '/api/organizations/members';
+      const r2 = await fetch(membersUrl, { cache: 'no-store' });
       const d2 = await r2.json().catch(() => ({}));
-      if (d2.members?.length) setMembers(d2.members);
+      if (Array.isArray(d2.members)) {
+        setMembers(orgId ? d2.members.filter((m: any) => m.organization_id === orgId) : d2.members);
+      }
     } catch (e) { setMsg(e instanceof Error ? e.message : tx('Could not invite. User must be registered.'));
       setMsgIsError(true)
     }

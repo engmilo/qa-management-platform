@@ -71,12 +71,12 @@ export function SandboxCursorTour() {
 
   async function moveTo(el: HTMLElement) {
     const main = document.querySelector('main');
-    if (main) main.style.paddingBottom = '11rem';
+    if (main) main.style.paddingBottom = '12.5rem';
     let rect = el.getBoundingClientRect();
-    const inView = rect.top >= 70 && rect.bottom <= window.innerHeight - 160;
+    const inView = rect.top >= 76 && rect.bottom <= window.innerHeight - 120;
     if (!inView) {
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      await sleep(420);
+      el.scrollIntoView({ block: 'center', behavior: 'auto' });
+      await sleep(650);
       rect = el.getBoundingClientRect();
     }
     const target = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -146,7 +146,14 @@ export function SandboxCursorTour() {
         .filter((btn) => btn.querySelector('span.truncate') && isVisible(btn));
       return buttons[index] ?? null;
     });
-    await clickEl(button, 420);
+    const main = document.querySelector('main');
+    if (main) {
+      const rect = button.getBoundingClientRect();
+      const desiredTop = Math.max(556, window.innerHeight - 260);
+      main.scrollTop += rect.top - desiredTop;
+      await sleep(650);
+    }
+    await clickEl(button, 1000);
     const item = await waitFor(() => {
       const items = Array.from(document.querySelectorAll<HTMLElement>('ul.qmp-menu li'));
       return items.find((li) => li.textContent?.trim() === optionText && isVisible(li)) ?? null;
@@ -159,11 +166,12 @@ export function SandboxCursorTour() {
       .find(isVisible);
     if (link) await clickEl(link, 650);
     else {
+      setHighlight(null);
       router.push(href);
       await sleep(650);
     }
     await waitFor(() => window.location.pathname === href);
-    document.querySelector('main')?.style.setProperty('padding-bottom', '11rem');
+    document.querySelector('main')?.style.setProperty('padding-bottom', '12.5rem');
     await sleep(550);
   }
 
@@ -174,7 +182,7 @@ export function SandboxCursorTour() {
     });
     await clickEl(link, 650);
     await waitFor(() => window.location.pathname === href);
-    document.querySelector('main')?.style.setProperty('padding-bottom', '11rem');
+    document.querySelector('main')?.style.setProperty('padding-bottom', '12.5rem');
     await sleep(550);
   }
 
@@ -191,9 +199,9 @@ export function SandboxCursorTour() {
     }, 18000);
     await moveTo(found.select);
     setRipple((value) => value + 1);
-    await sleep(260);
+    await sleep(900);
     setNativeValue(found.select, found.value);
-    await sleep(650);
+    await sleep(900);
     setHighlight(null);
   }
 
@@ -204,6 +212,8 @@ export function SandboxCursorTour() {
       return inputs[0] ?? null;
     }, 18000);
     await typeInto(input, text, 30);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
     await sleep(650);
   }
 
@@ -251,7 +261,8 @@ export function SandboxCursorTour() {
     await waitFor(() => window.location.pathname.startsWith(`${listPath}/`)
       && window.location.pathname !== `${listPath}/new`
       && window.location.pathname !== `${listPath}/trash`);
-    await sleep(850);
+    document.querySelector('main')?.scrollTo({ top: 0, behavior: 'auto' });
+    await sleep(1400);
     const cancel = await waitFor(() => {
       const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(`main a[href="${listPath}"]`));
       return links.find((item) => {
@@ -439,21 +450,32 @@ export function SandboxCursorTour() {
       await sleep(700);
 
       say('First, create an organization. It isolates projects, test runs, defects, and team members.', `1/11 · ${tx('Organization')}`);
-      await navTo('/projects');
       const startState = await waitFor(() => {
-        const create = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href="/organizations/new"]'))
+        const create = Array.from(document.querySelectorAll<HTMLElement>('a[href="/organizations/new"], button, a'))
+          .find((el) => isVisible(el) && (
+            el.getAttribute('href') === '/organizations/new'
+            || el.textContent?.trim() === tx('Create Organization')
+            || el.textContent?.trim() === 'Create Organization'
+          ));
+        if (create) return { create };
+        const quickLink = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href="/requirements/new"], main a[href="/test-cases/new"]'))
           .find(isVisible);
-        if (create) return 'empty';
-        const newProject = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href="/projects/new"]'))
-          .find(isVisible);
-        return newProject ? 'has-org' : null;
+        const reset = Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
+          .find((button) => isVisible(button) && (
+            button.textContent?.includes(tx('Reset sandbox'))
+            || button.textContent?.includes('Reset sandbox')
+          ));
+        return quickLink || reset ? { create: null } : null;
       }, 18000);
-      if (startState === 'has-org') {
+      if (!startState.create) {
         say('This sandbox already has an organization. Reset the sandbox from the header, then watch the guided demo again from an empty sandbox.', '');
         setFinished(true);
         return;
       }
-      await clickMainLink('/organizations/new');
+      await clickEl(startState.create, 650);
+      await waitFor(() => window.location.pathname === '/organizations/new');
+      document.querySelector('main')?.style.setProperty('padding-bottom', '12.5rem');
+      await sleep(550);
       let form = await waitForm();
       await typeInto(textInputs(form)[0], organizationName, 24);
       await sleep(650);
@@ -575,7 +597,7 @@ export function SandboxCursorTour() {
       await clickCheckboxByText([suiteName]);
       await clickCheckboxByText([caseTitle, caseKey]);
       form = await waitForm();
-      if (textInputs(form)[1]) await typeInto(textInputs(form)[1], 'Sandbox User', 24);
+      if (textInputs(form)[1]) await typeInto(textInputs(form)[1], 'Demo Tester', 24);
       if (textInputs(form)[2]) await typeInto(textInputs(form)[2], 'Chrome, Windows', 24);
       if (textAreas(form)[0]) await typeInto(textAreas(form)[0], 'Verify saved-card checkout against the 3 second requirement.', 11);
       await submitForm('/test-runs/', true);
@@ -634,7 +656,7 @@ export function SandboxCursorTour() {
       await chooseNativeOption(projectName);
       await sleep(1000);
 
-      say('AI Assistant can generate test cases and summaries from a requirement.', `11/11 · ${tx('Insights')}`);
+      say('AI Assistant can generate test cases and summaries from a requirement. In this sandbox, AI actions are disabled, so the tour fills a prompt without sending it.', `11/11 · ${tx('Insights')}`);
       await navTo('/ai-assistant');
       await chooseNativeOption(projectName);
       await chooseNativeOption([reqTitle, reqKey]);
@@ -645,7 +667,8 @@ export function SandboxCursorTour() {
           || button.textContent?.includes('Summarize open defects')) ?? null;
       }, 18000).catch(() => null);
       if (promptChip) await clickEl(promptChip, 700);
-      await sleep(900);
+      await sleep(500);
+      await sleep(1400);
 
       say('Audit Log records who created or changed each item.', `11/11 · ${tx('Insights')}`);
       await navTo('/audit-log');
@@ -675,13 +698,13 @@ export function SandboxCursorTour() {
       <div className="fixed inset-0 z-[9990]" aria-hidden />
       {highlight && (
         <div
-          className="pointer-events-none fixed z-[9995] rounded-xl border-2 border-[#667eea] shadow-[0_0_0_4px_rgba(102,126,234,0.22)] transition-all duration-300"
+          className="pointer-events-none fixed z-[9995] rounded-xl border-2 border-[#667eea] shadow-[0_0_0_4px_rgba(102,126,234,0.22)] transition-none"
           style={{ left: highlight.x, top: highlight.y, width: highlight.w, height: highlight.h }}
           aria-hidden
         />
       )}
       <div
-        className="pointer-events-none fixed z-[9999] transition-all duration-700 ease-out"
+        className="pointer-events-none fixed z-[9999] transition-[left,top] duration-700 ease-out"
         style={{ left: pos.x, top: pos.y }}
         aria-hidden
       >
@@ -693,7 +716,7 @@ export function SandboxCursorTour() {
         )}
         <MousePointer2 style={{ marginLeft: -3, marginTop: -2 }} className="h-7 w-7 fill-white text-slate-900 drop-shadow-[0_2px_5px_rgba(0,0,0,0.45)]" />
       </div>
-      <div className="fixed bottom-4 left-4 lg:left-[15.5rem] z-[9998] w-[min(28rem,calc(100vw-2rem))]">
+      <div className="pointer-events-none fixed bottom-4 left-4 md:left-[15.5rem] z-[9998] w-[min(24rem,calc(100vw-2rem))] md:w-[min(24rem,calc(100vw-17rem))]">
         <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0a0d1c]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
           <div className="min-w-0 flex-1">
             {section && (
@@ -704,7 +727,7 @@ export function SandboxCursorTour() {
           <button
             type="button"
             onClick={stop}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/20 px-3 py-2 text-[0.8125rem] font-medium text-white transition-colors hover:bg-white/10"
+            className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/20 px-3 py-2 text-[0.8125rem] font-medium text-white transition-colors hover:bg-white/10"
           >
             <X className="h-4 w-4" />
             {finished ? tx('Close') : tx('Stop demo')}

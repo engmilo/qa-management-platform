@@ -57,10 +57,12 @@ export function FormSelect({
       const viewportH = window.visualViewport?.height ?? window.innerHeight;
       const itemCount = options.length + (placeholder !== undefined ? 1 : 0);
       const menuH = itemCount * 29 + 8;
+      const mainTop = ref.current.closest('main')?.getBoundingClientRect().top ?? 0;
+      const spaceAbove = rect.top - mainTop;
       const spaceBelow = viewportH - rect.bottom;
-      const up = spaceBelow < menuH + 8 && rect.top > spaceBelow;
+      const up = spaceBelow < menuH + 8 && spaceAbove > spaceBelow;
       setDropUp(up);
-      setMenuMaxH(Math.max(120, Math.min(menuH, (up ? rect.top : spaceBelow) - 8)));
+      setMenuMaxH(Math.max(120, Math.min(menuH, (up ? spaceAbove : spaceBelow) - 8)));
     }
     setOpen((v) => !v);
   };
