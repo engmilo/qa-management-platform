@@ -7,6 +7,12 @@ import { Building2, History} from 'lucide-react';
 
 type AuditRow = { id: string; action: string; entity_type: string; entity_name: string | null; user_email: string | null; created_at: string; details: Record<string, unknown> | null; };
 
+function actorLabel(email: string | null | undefined): string {
+  if (!email) return '—';
+  if (email.startsWith('sandbox+') || email.endsWith('@anonmilo.org')) return 'Sandbox User';
+  return email;
+}
+
 function labelFor(action: string): string {
   // Test Suites - already logged today
   if (action === 'test_suite.move_to_trash') return 'Moved to Trash';
@@ -124,11 +130,11 @@ export default function AuditLogPage() {
                         <div className="flex flex-wrap gap-2 items-center mt-4"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Filter by Item...')} className="flex-1 min-w-[11.25rem] bg-white dark:bg-[#101622] text-slate-900 dark:text-white placeholder:text-slate-400 border border-[#b6c2cf] dark:border-[#28374d] rounded px-3 py-1.5 text-xs font-normal" /><select value={filterAction} onChange={(e) => setFilterAction(e.target.value)} className="compact-select bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal"><option value="all">{tx('All Actions')}</option><option value="created">{tx('Created')}</option><option value="deleted">{tx('Deleted')}</option><option value="deleted_forever">{tx('Deleted forever')}</option><option value="moved_to_trash">{tx('Moved to Trash')}</option><option value="restored">{tx('Restored from Trash')}</option><option value="updated">{tx('Updated')}</option></select><select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="compact-select bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal"><option value="all">{tx('All Types')}</option><option value="project">{tx('Project')}</option><option value="requirement">{tx('Requirement')}</option><option value="test_plan">{tx('Test Plan')}</option><option value="test_suite">{tx('Test Suite')}</option><option value="test_case">{tx('Test Case')}</option><option value="test_run">{tx('Test Run')}</option><option value="defect">{tx('Defect')}</option><option value="milestone">{tx('Milestone')}</option></select>
         <select value={filterBy} onChange={(e) => setFilterBy(e.target.value)} className="compact-select bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded px-2 py-1.5 text-xs font-normal">
           <option value="all">{tx('All Users')}</option>
-          {distinctUsers.map((u: string) => (<option key={u} value={u}>{u}</option>))}
+          {distinctUsers.map((u: string) => (<option key={u} value={u}>{tx(actorLabel(u))}</option>))}
         </select>{hasFilter && <button onClick={() => { setFilterAction('all'); setFilterType('all'); setSearch(''); setFilterBy('all'); }} className="text-xs font-normal bg-white dark:bg-[#101622] text-slate-900 dark:text-white border border-[#b6c2cf] dark:border-[#28374d] rounded-xl px-3 py-1.5">{tx('Clear')}</button>}</div>
       <div className="overflow-x-auto mt-4"><table className="min-w-[40rem] w-full text-xs">
                           <thead><tr className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-700"><th className="py-2 pr-4 font-medium">{tx('Date')}</th><th className="py-2 pr-4 font-medium">{tx('Action')}</th><th className="py-2 pr-4 font-medium">{tx('Type')}</th><th className="py-2 pr-4 font-medium">{tx('Item')}</th><th className="py-2 pr-4 font-medium">{tx('By')}</th></tr></thead>
-                          <tbody>{filtered.map((row) => (<tr key={row.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleString(locale === 'fi' ? 'fi-FI' : 'en-US')}</td><td className="py-2 pr-4">{tx(labelFor(row.action))}</td><td className="py-2 pr-4">{tx(typeLabel(row.entity_type))}</td><td className="py-2 pr-4">{row.entity_name ?? '—'}</td><td className="py-2 pr-4">{row.user_email ?? '—'}</td></tr>))}</tbody>
+                          <tbody>{filtered.map((row) => (<tr key={row.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleString(locale === 'fi' ? 'fi-FI' : 'en-US')}</td><td className="py-2 pr-4">{tx(labelFor(row.action))}</td><td className="py-2 pr-4">{tx(typeLabel(row.entity_type))}</td><td className="py-2 pr-4">{row.entity_name ?? '—'}</td><td className="py-2 pr-4">{tx(actorLabel(row.user_email))}</td></tr>))}</tbody>
                         </table></div>
                       </>
                     )}

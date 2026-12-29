@@ -205,9 +205,7 @@ const generate = async (sampleOnly = false) => {
     if (!toCreate.length) { setGenError('Tick at least one case.'); return; }
     setGenCreating(true);
     try {
-      let created = 0;
-      const createdIds: string[] = [];
-      for (const c of toCreate) {
+      const createdResults = await Promise.all(toCreate.map(async (c) => {
         const res = await fetch('/api/test-cases', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -221,9 +219,10 @@ const generate = async (sampleOnly = false) => {
         });
         const d = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(d.error || `${tx('Could not create')} ${c.suggestedCaseKey}`);
-        if (d.testCase?.id) createdIds.push(String(d.testCase.id));
-        created++;
-      }
+        return d.testCase?.id ? String(d.testCase.id) : null;
+      }));
+      const created = createdResults.length;
+      const createdIds = createdResults.filter((id): id is string => Boolean(id));
       let addedToSuite = 0;
       let suiteId = genSuiteId;
       let suiteName = suites.find((s) => s.id === genSuiteId)?.name;
@@ -243,14 +242,14 @@ const generate = async (sampleOnly = false) => {
         }
       }
       if (suiteId) {
-        for (const testCaseId of createdIds) {
+        await Promise.all(createdIds.map(async (testCaseId) => {
           const suiteRes = await fetch(`/api/test-suites/${suiteId}/cases`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ testCaseId }),
           });
           if (!suiteRes.ok) throw new Error(tx('Cases created, but could not add them to the selected suite.'));
-          addedToSuite++;
-        }
+        }));
+        addedToSuite = createdIds.length;
       }
       setGenMsg(suiteName
         ? `${created} ${tx('test case(s) created and')} ${addedToSuite} ${tx('added to suite')} ${suiteName}.`
