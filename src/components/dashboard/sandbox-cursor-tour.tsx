@@ -740,18 +740,18 @@ export function SandboxCursorTour() {
       await chooseNativeOption(projectName);
       await sleep(1000);
 
-      say('AI Coverage Copilot generates grouped Happy, Negative, Edge, and Security cases from the requirement, shows coverage gaps, then approves selected cases into the suite.', `11/11 · ${tx('AI Copilot')}`);
+      say('AI Coverage Copilot loads a sample set of grouped Happy, Negative, Edge, and Security cases from the requirement, shows coverage gaps, then approves selected cases into the suite.', `11/11 · ${tx('AI Copilot')}`);
       await navTo('/ai-assistant');
       await chooseNativeOption(projectName);
       await chooseNativeOption([reqTitle, reqKey]);
-      const generateButton = await waitFor(() => {
+      const sampleButton = await waitFor(() => {
         const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
         return buttons.find((button) => {
           const label = button.textContent?.trim() ?? '';
-          return label === tx('Generate') || label === 'Generate';
+          return label === tx('Load sample') || label === 'Load sample';
         }) ?? null;
       }, 18000);
-      await clickEl(generateButton, 1200);
+      await clickEl(sampleButton, 1200);
       await waitFor(() => document.body.textContent?.includes(tx('Coverage Copilot')) || document.body.textContent?.includes('Coverage Copilot'), 60000);
       await sleep(1200);
       await chooseNativeOption(suiteName).catch(() => null);
@@ -836,7 +836,7 @@ export function SandboxCursorTour() {
           </div>
           <div className="pointer-events-auto mt-3 flex flex-wrap gap-1.5">
             {[
-              ['AI Copilot', '/ai-assistant', 'AI Coverage Copilot: pick project and requirement, Generate grouped cases, review gaps, approve selected into suite.'],
+              ['AI Copilot', '/ai-assistant', 'AI Coverage Copilot: pick project and requirement, load sample cases, review gaps, approve selected into suite.'],
               ['Traceability', '/traceability', 'Traceability links requirement to test cases, executions, and defects.'],
               ['Reports', '/reports', 'Reports summarize coverage, test runs, and defects.'],
               ['Defects', '/defects', 'Defects linked to failed executions and test cases.'],

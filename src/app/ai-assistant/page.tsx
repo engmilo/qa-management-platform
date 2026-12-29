@@ -5,6 +5,8 @@ import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { Send, Sparkles, Trash2 } from 'lucide-react';
 import { AutoGrowTextarea } from '@/components/ui/auto-grow-textarea';
+import { createBrowserClient } from '@supabase/ssr';
+import { isDemoEmail, isSandboxEmail } from '@/lib/demo-account';
 
 type Msg = { role: 'user' | 'assistant'; text: string };
 type Project = { id: string; name: string };
@@ -81,6 +83,14 @@ export default function AIAssistantPage() {
   const [suites, setSuites] = useState<Suite[]>([]);
   const [genSuiteId, setGenSuiteId] = useState('');
   const [genNewSuiteName, setGenNewSuiteName] = useState('AI Coverage Suite');
+  const [isSandbox, setIsSandbox] = useState(false);
+
+  useEffect(() => {
+    const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+    supabase.auth.getUser().then(({ data }) => {
+      setIsSandbox(isSandboxEmail(data.user?.email) || isDemoEmail(data.user?.email));
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).then((d) => { const list = normProjects(d); setProjects(list); if (list.length) setGenProjectId(list[0].id); }).catch(() => {});
@@ -293,8 +303,8 @@ const generate = async (sampleOnly = false) => {
                     {filteredReqs.map((r) => (<option key={r.id} value={r.id}>{r.label}</option>))}
                   </select>
                 </div>
-                <button onClick={() => generate()} disabled={genLoading || !genProjectId || !genReqId} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? tx('Generating...') : tx('Generate')}</button>
                 <button onClick={() => generate(true)} disabled={genLoading || !genProjectId || !genReqId} className="bg-white hover:bg-slate-50 dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] disabled:opacity-50 text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center">{tx('Load sample')}</button>
+                <button onClick={() => generate()} disabled={isSandbox || genLoading || !genProjectId || !genReqId} title={isSandbox ? tx('Use Load sample in the sandbox') : undefined} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? tx('Generating...') : tx('Generate')}</button>
               </div>
               {genError && (<p className="text-xs text-red-600 dark:text-red-400 mt-2">{genError}</p>)}
               {genMsg && (<p className="text-xs text-green-700 dark:text-green-400 mt-2">{genMsg}</p>)}

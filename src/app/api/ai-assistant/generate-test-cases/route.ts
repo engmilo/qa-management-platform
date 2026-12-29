@@ -184,7 +184,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => ({}));
-    const sampleOnly = body.sampleOnly === true;
+    const sampleOnly = sandbox || body.sampleOnly === true;
     let sandboxRateLimited = false;
     let sandboxBudgetExceeded = false;
     if (!sampleOnly) {
