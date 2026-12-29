@@ -1284,3 +1284,24 @@ html:not(.dark) .qmp .qmp-btn-primary {
     display: none !important;
   }
 }
+
+
+/* Landing anchor framing */
+@media (min-width: 1024px) {
+  .qmp-features {
+    box-sizing: border-box;
+    min-height: calc(100svh - 4rem);
+    display: flex;
+    align-items: center;
+  }
+  .qmp-how {
+    box-sizing: border-box;
+    min-height: calc(100svh - 4rem - 8.125rem);
+    display: flex;
+    align-items: center;
+  }
+  .qmp-features > .qmp-container,
+  .qmp-how > .qmp-container {
+    width: 100%;
+  }
+}

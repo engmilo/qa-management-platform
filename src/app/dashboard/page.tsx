@@ -101,13 +101,17 @@ export default function DashboardPage() {
                 </div>
               </div>
               <SandboxDemoFlow />
-              <div className="qmp-card p-8 text-center">
-                <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]">
-                  <Building2 className="h-5 w-5" />
+              <div className="qmp-card p-4 sm:p-5">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border)] flex items-center justify-center shrink-0">
+                    <Building2 className="w-5 h-5 text-[var(--app-accent-text)]" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-[0.9375rem] font-semibold text-[var(--app-text)]">{tx('Create your organization to start')}</h2>
+                    <p className="mt-1 text-[0.8125rem] leading-relaxed text-[var(--app-muted)]">{tx('An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.')}</p>
+                    <p className="mt-3 text-[0.8125rem] text-[var(--app-muted)]">{tx('Use the Create Organization button in the top right header to get started.')}</p>
+                  </div>
                 </div>
-                <h2 className="text-[0.9375rem] font-semibold text-[var(--app-text)]">{tx('Create your organization to start')}</h2>
-                <p className="mx-auto mt-2 max-w-lg text-[0.8125rem] leading-relaxed text-[var(--app-muted)]">{tx('An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.')}</p>
-                <p className="mt-4 text-[0.8125rem] text-[var(--app-muted)]">{tx('Use the Create Organization button in the top right header to get started.')}</p>
               </div>
             </div>
           </main>
