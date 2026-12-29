@@ -6,9 +6,10 @@ import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import { BrandMark } from '@/components/landing/BrandMark';
 import { LanguageSelectorLanding } from '@/components/ui/language-selector';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 /**
- * Shared dark auth chrome for /login, /auth/login, /auth/signup and
+ * Shared auth chrome for /login, /auth/login, /auth/signup and
  * /auth/forgot-password: animated backdrop, top bar (brand, back to home,
  * language) and the centred card slot with the copyright note underneath.
  */
@@ -50,6 +51,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
               <ArrowLeft aria-hidden="true" />
               <span>{t('auth.login.backHome')}</span>
             </Link>
+            <ThemeToggle />
             <LanguageSelectorLanding />
           </div>
         </div>
