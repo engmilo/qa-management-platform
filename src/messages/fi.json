@@ -86,11 +86,11 @@
     "resetLinkSent": "Palautuslinkki lähetetty! Tarkista vastaanotetut viestit ja roskapostikansio.",
     "sendResetLink": "Lähetä palautuslinkki",
     "sending": "Lähetetään...",
-    "checkSpam": "Ei löydy sähköpostia? Tarkista roskapostikansio — palautusviestit saattavat joutua sinne.",
+    "checkSpam": "Ei löydy sähköpostia? Tarkista roskapostikansio; palautusviestit saattavat joutua sinne.",
     "rememberPassword": "Muistatko salasanasi?",
     "returnToSignIn": "Palaa kirjautumiseen",
     "resetLinkSentTo": "Palautuslinkki lähetetty osoitteeseen ",
-    "checkInboxSpam": "Tarkista vastaanotetut viestit ja roskapostikansio — palautusviestit saattavat joutua sinne. Jos löydät sen sieltä, valitse Ei roskapostia.",
+    "checkInboxSpam": "Tarkista vastaanotetut viestit ja roskapostikansio; palautusviestit saattavat joutua sinne. Jos löydät sen sieltä, valitse Ei roskapostia.",
     "login": {
       "welcome": "Tervetuloa takaisin",
       "title": "Kirjaudu työtilaan",
@@ -409,8 +409,8 @@
       "ctaDemo": "Kokeile sandbox-demoa",
       "ctaSecondary": "Katso, miten se toimii",
       "preview": {
-        "project": "Verkkokauppa",
-        "runTitle": "Sprintti 12 — Regressio",
+        "project": "Näyte: Verkkokauppa",
+        "runTitle": "Sprintti 12, regressio",
         "caseCount": "{n} testitapausta",
         "progress": "{done}/{total} suoritettu",
         "passed": "Hyväksytty",
@@ -458,7 +458,8 @@
     "footer": {
       "rights": "© 2026 QMP. Kaikki oikeudet pidätetään.",
       "privacy": "Tietosuojakäytäntö",
-      "terms": "Käyttöehdot"
+      "terms": "Käyttöehdot",
+      "stack": "Teknologiat: Next.js, TypeScript, Supabase ja Playwright"
     }
   },
   "ui": {

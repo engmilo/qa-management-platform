@@ -21,7 +21,7 @@ export function Hero({ t }: { t: TranslateFn }) {
           <span className="qmp-hero-title-accent">{t('landing.hero.titleAccent')}</span>
         </h1>
         <p className="qmp-hero-desc">
-          {t('landing.hero.problem')} {t('landing.hero.description')} {t('landing.hero.preview.caseCount', { n: 24 })}, {t('landing.hero.preview.progress', { done: 19, total: 24 })}
+          {t('landing.hero.problem')} {t('landing.hero.description')}
         </p>
 
         <div className="qmp-hero-actions">
@@ -45,7 +45,7 @@ export function Hero({ t }: { t: TranslateFn }) {
       </div>
 
       <div className="qmp-container">
-        {/* Static look at a test run — decorative, the copy above carries the meaning. */}
+        {/* Static sample look at a test run: decorative, the copy above carries the meaning. */}
         <div className="qmp-preview" aria-hidden="true">
           <div className="qmp-preview-head">
             <div className="qmp-preview-title-row">

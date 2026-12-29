@@ -121,7 +121,7 @@ export default function ResetPasswordPage() {
     });
     setResendLoading(false);
     if (error) setResendMessage(error.message);
-    else setResendMessage('Reset link sent. Check your inbox and Spam / Junk folder — reset emails sometimes land in Spam. If you find it there, click Not Spam.');
+    else setResendMessage('Reset link sent. Check your inbox and Spam / Junk folder; reset emails sometimes land in Spam. If you find it there, click Not Spam.');
   };
 
   return (
@@ -167,7 +167,7 @@ export default function ResetPasswordPage() {
                 {resendLoading ? 'Sending...' : 'Send new reset link'}
               </button>
               <p className="text-xs text-slate-500 dark:text-slate-400 text-center leading-relaxed">
-                Can&apos;t find the email? Check your <b>Spam / Junk</b> folder — reset emails sometimes land there.
+                Can&apos;t find the email? Check your <b>Spam / Junk</b> folder; reset emails sometimes land there.
               </p>
             </form>
             <div className="mt-5 text-center">

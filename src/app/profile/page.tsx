@@ -1,5 +1,5 @@
 'use client';
-import { isDemoEmail } from '@/lib/demo-account';
+import { isDemoEmail, isSandboxEmail } from '@/lib/demo-account';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
@@ -40,7 +40,7 @@ export default function ProfilePage() {
         return;
       }
       setEmail(user.email ?? '');
-      const name = isDemoEmail(user.email) ? 'Demo Viewer' : String(user.user_metadata?.full_name || user.user_metadata?.name || '');
+      const name = isSandboxEmail(user.email) ? 'Sandbox User' : isDemoEmail(user.email) ? 'Demo Viewer' : String(user.user_metadata?.full_name || user.user_metadata?.name || '');
       setFullName(name);
       setInitialFullName(name);
       setCreatedAt(user.created_at ? new Date(user.created_at).toLocaleDateString(locale === 'fi' ? 'fi-FI' : 'en-US') : '');
@@ -57,7 +57,7 @@ export default function ProfilePage() {
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
     );
-    if (isDemoEmail(email)) { setSaving(false); setError('Profile editing is restricted for demo accounts. Create a real account to edit your profile.'); return; }
+    if (isDemoEmail(email)) { setSaving(false); setError(locale === 'fi' ? 'Profiilin muokkaus on rajoitettu demokäyttäjille.' : 'Profile editing is restricted for demo accounts.'); return; }
     const { error } = await supabase.auth.updateUser({ data: { full_name: fullName } });
     setSaving(false);
     if (error) {
@@ -136,6 +136,14 @@ export default function ProfilePage() {
                         disabled={isDemoEmail(email)}
                         className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded font-normal px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#276fbf]"
                       />
+                      {isDemoEmail(email) && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                          {locale === 'fi' ? 'Profiilin muokkaus on rajoitettu demokäyttäjille.' : 'Profile editing is restricted for demo accounts.'}{' '}
+                          <Link href="/auth/signup" className="text-[#276fbf] dark:text-[#4da3ff] hover:underline">
+                            {locale === 'fi' ? 'Luo oikea tili' : 'Create a real account'}
+                          </Link>
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="block text-xs font-normal text-slate-700 dark:text-slate-300 mb-1.5">

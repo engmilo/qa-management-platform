@@ -84,11 +84,11 @@
     "resetLinkSent": "Reset link sent! Check your inbox and Spam / Junk folder.",
     "sendResetLink": "Send Reset Link",
     "sending": "Sending...",
-    "checkSpam": "Can't find the email? Check your Spam / Junk folder — reset emails sometimes land there.",
+    "checkSpam": "Can't find the email? Check your Spam / Junk folder; reset emails sometimes land there.",
     "rememberPassword": "Remember your password?",
     "returnToSignIn": "Return to sign in",
     "resetLinkSentTo": "Reset link sent to ",
-    "checkInboxSpam": "Can't find the email? Check your Spam / Junk folder — reset emails sometimes land there. If you find it there, click Not Spam.",
+    "checkInboxSpam": "Can't find the email? Check your Spam / Junk folder; reset emails sometimes land there. If you find it there, click Not Spam.",
     "email": "Email",
     "password": "Password",
     "login": {
@@ -424,8 +424,8 @@
       "ctaDemo": "Try live sandbox demo",
       "ctaSecondary": "See how it works",
       "preview": {
-        "project": "Online store",
-        "runTitle": "Sprint 12 — Regression",
+        "project": "Sample: Online store",
+        "runTitle": "Sprint 12 regression",
         "caseCount": "{n} test cases",
         "progress": "{done} of {total} executed",
         "passed": "Passed",
@@ -458,7 +458,8 @@
     "footer": {
       "rights": "© 2026 QMP. All rights reserved.",
       "privacy": "Privacy Policy",
-      "terms": "Terms of Service"
+      "terms": "Terms of Service",
+      "stack": "Built with Next.js, TypeScript, Supabase and Playwright"
     }
   },
   "ui": {
