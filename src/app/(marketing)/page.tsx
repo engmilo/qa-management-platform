@@ -3,11 +3,11 @@ import { LandingPage } from '@/components/landing/LandingPage';
 import './landing.css';
 
 export const metadata: Metadata = {
-  title: 'QMP — QA Management for Small Teams',
+  title: 'QMP - QA Management for Small Teams',
   description:
     'QA management platform: test cases, test runs, defect tracking, traceability from requirements to code, and AI Coverage Copilot. Try the private sandbox demo instantly.',
   openGraph: {
-    title: 'QMP — QA Management for Small Teams',
+    title: 'QMP - QA Management for Small Teams',
     description:
       'QA management platform: test cases, test runs, defect tracking, traceability from requirements to code, and AI Coverage Copilot. Try the private sandbox demo instantly.',
     images: [
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'QMP — QA Management for Small Teams',
+    title: 'QMP - QA Management for Small Teams',
     description:
       'QA management platform: test cases, test runs, defect tracking, traceability from requirements to code, and AI Coverage Copilot. Try the private sandbox demo instantly.',
     images: [
