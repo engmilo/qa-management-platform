@@ -3,9 +3,30 @@ import { LandingPage } from '@/components/landing/LandingPage';
 import './landing.css';
 
 export const metadata: Metadata = {
-  title: 'QMP — Simple QA Management for Small Teams',
+  title: 'QMP — QA Management for Small Teams',
   description:
-    'A simple place for small QA teams to create projects, write test cases, run tests and track defects.',
+    'QA management platform: test cases, test runs, defect tracking, traceability from requirements to code, and AI Coverage Copilot. Try the private sandbox demo instantly.',
+  openGraph: {
+    title: 'QMP — QA Management for Small Teams',
+    description:
+      'QA management platform: test cases, test runs, defect tracking, traceability from requirements to code, and AI Coverage Copilot. Try the private sandbox demo instantly.',
+    images: [
+      {
+        url: 'https://qa-management-platform.vercel.app/og-image.png',
+        width: 1200,
+        height: 628,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'QMP — QA Management for Small Teams',
+    description:
+      'QA management platform: test cases, test runs, defect tracking, traceability from requirements to code, and AI Coverage Copilot. Try the private sandbox demo instantly.',
+    images: [
+      'https://qa-management-platform.vercel.app/twitter-image.png',
+    ],
+  },
 };
 
 export default function Home() {

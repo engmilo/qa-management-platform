@@ -57,7 +57,7 @@ export default function ProfilePage() {
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
     );
-    if (isDemoEmail(email)) { setSaving(false); setError('Profile editing is disabled for the demo sandbox account.'); return; }
+    if (isDemoEmail(email)) { setSaving(false); setError('Profile editing is restricted for demo accounts. Create a real account to edit your profile.'); return; }
     const { error } = await supabase.auth.updateUser({ data: { full_name: fullName } });
     setSaving(false);
     if (error) {

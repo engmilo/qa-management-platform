@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     'unknown';
 
   try {
-    const rl = await checkRateLimit(`sandbox-login:${ip}`, 30, 60 * 60 * 1000);
+    const rl = await checkRateLimit(`sandbox-login:${ip}`, 60, 60 * 60 * 1000);
     if (!rl.allowed) {
       return NextResponse.json(
         { error: 'Too many sandbox demo attempts. Please try again later.' },

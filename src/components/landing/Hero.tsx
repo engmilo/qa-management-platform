@@ -2,6 +2,8 @@ import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { TranslateFn } from '@/lib/i18n';
 import { DemoLoginButton } from '@/components/auth/DemoLoginButton';
 
+const PROBLEM_STATEMENT = 'Most QA teams juggle test cases in spreadsheets, lose traceability, and struggle with manual workflows.';
+
 const PREVIEW_ROWS = [
   { id: 'TC-001', titleKey: 'landing.hero.preview.tc1', status: 'passed', statusKey: 'landing.hero.preview.passed' },
   { id: 'TC-003', titleKey: 'landing.hero.preview.tc3', status: 'failed', statusKey: 'landing.hero.preview.failed' },
@@ -19,7 +21,9 @@ export function Hero({ t }: { t: TranslateFn }) {
           {t('landing.hero.title')}{' '}
           <span className="qmp-hero-title-accent">{t('landing.hero.titleAccent')}</span>
         </h1>
-        <p className="qmp-hero-desc">{t('landing.hero.description')}</p>
+        <p className="qmp-hero-desc">
+          {PROBLEM_STATEMENT} {t('landing.hero.description')} — {t('landing.hero.preview.caseCount', { n: 24 })}, {t('landing.hero.preview.progress', { done: 19, total: 24 })} executed
+        </p>
 
         <div className="qmp-hero-actions">
           <DemoLoginButton
