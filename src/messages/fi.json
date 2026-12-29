@@ -403,6 +403,7 @@
       "title": "Yksinkertainen QA-hallinta",
       "titleAccent": "pienille tiimeille",
       "description": "Luo projekteja, kirjoita testitapauksia, suorita testejä ja kirjaa virheitä. QMP pitää tiimisi QA-työn yhdessä selkeässä paikassa.",
+      "problem": "Useimmat QA-tiimit pyörittävät testitapauksia laskentataulukoissa, menettävät jäljitettävyyden ja kamppailevat manuaalisten työtapojen kanssa.",
       "ctaPrimary": "Luo tili",
       "ctaDemo": "Kokeile sandbox-demoa",
       "ctaSecondary": "Katso, miten se toimii",
@@ -432,7 +433,9 @@
       "defectsTitle": "Virheet",
       "defectsDesc": "Kirjaa virheet epäonnistuneista testeistä vakavuuden, prioriteetin ja toistamisohjeiden kera.",
       "reportsTitle": "Raportit",
-      "reportsDesc": "Näe vaatimusten kattavuus, avoimet virheet ja viimeisimmät ajot projektikohtaisesti."
+      "reportsDesc": "Näe vaatimusten kattavuus, avoimet virheet ja viimeisimmät ajot projektikohtaisesti.",
+      "aiTitle": "AI Coverage Copilot",
+      "aiDesc": "Luo vaatimuksista ryhmiteltyjä Happy-, Negative-, Edge- ja Security-testitapauksia. Näytä kattavuusaukot ja hyväksy valitut tapaukset testikokonaisuuteesi."
     },
     "howItWorks": {
       "title": "Näin se toimii",
@@ -455,6 +458,8 @@
     }
   },
   "ui": {
+    "This sandbox starts empty and is yours alone. Watch a guided demo: a cursor creates an organization, project, milestone, requirement, test plan, test suite, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.": "Tämä hiekkalaatikko alkaa tyhjänä ja on vain sinun käytössäsi. Katso ohjattu demo: kursori luo organisaation, projektin, välitavoitteen, vaatimuksen, testisuunnitelman, testikokonaisuuden, testitapauksen, testiajon ja virheen oikeassa käyttöliittymässä. Voit myös tutustua itse ja nollata milloin tahansa yläpalkista.",
+    "Watch the guided demo, or use the Create Organization button in the top right header.": "Katso ohjattu demo tai käytä oikean yläkulman Luo organisaatio -painiketta.",
     "OVERVIEW": "YLEISKATSAUS",
     "WORKSPACE": "TYÖTILA",
     "TEST DESIGN": "TESTIEN SUUNNITTELU",

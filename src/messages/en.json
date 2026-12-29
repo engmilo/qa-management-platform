@@ -417,6 +417,7 @@
       "title": "Simple QA management for",
       "titleAccent": "small teams",
       "description": "Create projects, write test cases, run tests, and track defects. QMP keeps your team's QA work in one straightforward place.",
+      "problem": "Most QA teams juggle test cases in spreadsheets, lose traceability, and struggle with manual workflows.",
       "ctaPrimary": "Create an account",
       "ctaDemo": "Try live sandbox demo",
       "ctaSecondary": "See how it works",
@@ -435,18 +436,6 @@
         "tc5": "Reset password from email link",
         "tc6": "Invite a team member"
       }
-    },
-    "features": {
-      "title": "What you can do",
-      "subtitle": "Plan your testing, run it, and follow up on the results.",
-      "testCasesTitle": "Test cases",
-      "testCasesDesc": "Write test cases with clear steps, priorities and linked requirements. Keep them organized in plans and suites.",
-      "testRunsTitle": "Test runs",
-      "testRunsDesc": "Work through a run step by step and record Passed, Failed or Blocked. Everyone sees the same progress.",
-      "defectsTitle": "Defects",
-      "defectsDesc": "Log defects from failed tests with severity, priority and the steps to reproduce.",
-      "reportsTitle": "Reports",
-      "reportsDesc": "See requirement coverage, open defects and recent runs for each project."
     },
     "howItWorks": {
       "title": "How it works",
@@ -469,6 +458,8 @@
     }
   },
   "ui": {
+    "This sandbox starts empty and is yours alone. Watch a guided demo: a cursor creates an organization, project, milestone, requirement, test plan, test suite, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.": "This sandbox starts empty and is yours alone. Watch a guided demo: a cursor creates an organization, project, milestone, requirement, test plan, test suite, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.",
+    "Watch the guided demo, or use the Create Organization button in the top right header.": "Watch the guided demo, or use the Create Organization button in the top right header.",
     "OVERVIEW": "OVERVIEW",
     "WORKSPACE": "WORKSPACE",
     "TEST DESIGN": "TEST DESIGN",

@@ -1216,3 +1216,71 @@ html:has(.qmp) body {
   .qmp .qmp-footer-links a,
   .qmp .qmp-footer-rights { font-size: 0.6875rem !important; }
 }
+
+
+/* Landing light theme and P2 grid balance */
+.qmp-features-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.qmp-feature {
+  grid-column: span 2;
+}
+.qmp-feature:nth-child(4),
+.qmp-feature:nth-child(5) {
+  grid-column: span 3;
+}
+.qmp-steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html:not(.dark) .qmp {
+  --bg: #f7f8fc;
+  --surface: #ffffff;
+  --ink: #111827;
+  --ink-2: #475569;
+  --ink-3: #64748b;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #4338ca;
+  --line: rgba(15, 23, 42, 0.10);
+  --line-strong: rgba(15, 23, 42, 0.18);
+}
+html:not(.dark):has(.qmp) {
+  background: #f7f8fc;
+}
+html:not(.dark) .qmp .qmp-nav {
+  background: rgba(247, 248, 252, 0.9);
+}
+html:not(.dark) .qmp .qmp-nav-link:hover,
+html:not(.dark) .qmp .qmp-nav-signin:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+html:not(.dark) .qmp .qmp-link {
+  text-decoration-color: rgba(15, 23, 42, 0.32);
+}
+html:not(.dark) .qmp .qmp-btn-primary {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+@media (max-width: 900px) {
+  .qmp-features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qmp-feature,
+  .qmp-feature:nth-child(4),
+  .qmp-feature:nth-child(5) {
+    grid-column: auto;
+  }
+  .qmp-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .qmp-features-grid,
+  .qmp-steps {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 389px) {
+  .qmp .qmp-nav-signin {
+    display: none !important;
+  }
+}

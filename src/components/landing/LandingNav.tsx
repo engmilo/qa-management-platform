@@ -1,4 +1,5 @@
 import { LanguageSelectorLanding } from '@/components/ui/language-selector';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import type { TranslateFn } from '@/lib/i18n';
 import { BrandMark } from './BrandMark';
 
@@ -30,6 +31,7 @@ export function LandingNav({ t }: { t: TranslateFn }) {
         </nav>
 
         <div className="qmp-nav-actions">
+          <ThemeToggle />
           <LanguageSelectorLanding />
           <a href="/login" className="qmp-nav-signin">
             {t('common.signIn')}
