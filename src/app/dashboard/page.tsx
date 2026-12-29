@@ -107,7 +107,7 @@ export default function DashboardPage() {
                 </div>
                 <h2 className="text-[0.9375rem] font-semibold text-[var(--app-text)]">{tx('Create your organization to start')}</h2>
                 <p className="mx-auto mt-2 max-w-lg text-[0.8125rem] leading-relaxed text-[var(--app-muted)]">{tx('An organization is your workspace. It isolates your projects, repositories, test runs, defects, and team members from other users. Each organization has its own projects, its own members, and its own settings. Create one with any name, then return to your first project.')}</p>
-                <p className="mt-4 text-[0.8125rem] font-medium text-[var(--app-accent-text)]">{tx('Watch the guided demo, or use the Create Organization button in the top right header.')}</p>
+                <p className="mt-4 text-[0.8125rem] text-[var(--app-muted)]">{tx('Use the Create Organization button in the top right header to get started.')}</p>
               </div>
             </div>
           </main>

@@ -459,7 +459,7 @@
   },
   "ui": {
     "This sandbox starts empty and is yours alone. Watch a guided demo: a cursor creates an organization, project, milestone, requirement, test plan, test suite, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.": "This sandbox starts empty and is yours alone. Watch a guided demo: a cursor creates an organization, project, milestone, requirement, test plan, test suite, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.",
-    "Watch the guided demo, or use the Create Organization button in the top right header.": "Watch the guided demo, or use the Create Organization button in the top right header.",
+    "Use the Create Organization button in the top right header to get started.": "Use the Create Organization button in the top right header to get started.",
     "OVERVIEW": "OVERVIEW",
     "WORKSPACE": "WORKSPACE",
     "TEST DESIGN": "TEST DESIGN",

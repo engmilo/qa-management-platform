@@ -26,17 +26,17 @@ export function SandboxDemoFlow() {
 
   return (
     <section className="qmp-card p-4 sm:p-5 mb-5">
-      <div className="flex flex-wrap items-start gap-3">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
         <div className="w-9 h-9 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border)] flex items-center justify-center shrink-0">
           <Sparkles className="w-5 h-5 text-[var(--app-accent-text)]" />
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0">
           <h2 className="text-[0.9375rem] font-semibold text-[var(--app-text)]">{tx('Private sandbox demo')}</h2>
-          <p className="text-[0.8125rem] text-[var(--app-muted)] mt-1 max-w-2xl">
+          <p className="text-[0.8125rem] leading-relaxed text-[var(--app-muted)] mt-1">
             {tx('This sandbox starts empty and is yours alone. Watch a guided demo: a cursor creates an organization, project, milestone, requirement, test plan, test suite, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.')}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2 shrink-0">
+        <div className="col-span-2 flex flex-wrap gap-2 sm:col-start-2">
           <button
             type="button"
             onClick={(event) => window.dispatchEvent(new CustomEvent(SANDBOX_TOUR_EVENT, {

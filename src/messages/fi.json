@@ -459,7 +459,7 @@
   },
   "ui": {
     "This sandbox starts empty and is yours alone. Watch a guided demo: a cursor creates an organization, project, milestone, requirement, test plan, test suite, test case, test run, and defect in the real UI. Or explore on your own and reset anytime from the header.": "Tämä hiekkalaatikko alkaa tyhjänä ja on vain sinun käytössäsi. Katso ohjattu demo: kursori luo organisaation, projektin, välitavoitteen, vaatimuksen, testisuunnitelman, testikokonaisuuden, testitapauksen, testiajon ja virheen oikeassa käyttöliittymässä. Voit myös tutustua itse ja nollata milloin tahansa yläpalkista.",
-    "Watch the guided demo, or use the Create Organization button in the top right header.": "Katso ohjattu demo tai käytä oikean yläkulman Luo organisaatio -painiketta.",
+    "Use the Create Organization button in the top right header to get started.": "Käytä oikean yläkulman Luo organisaatio -painiketta aloittaaksesi.",
     "OVERVIEW": "YLEISKATSAUS",
     "WORKSPACE": "TYÖTILA",
     "TEST DESIGN": "TESTIEN SUUNNITTELU",
