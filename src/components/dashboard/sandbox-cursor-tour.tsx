@@ -231,7 +231,7 @@ export function SandboxCursorTour() {
     await sleep(300);
     const rect = select.getBoundingClientRect();
     const styles = getComputedStyle(select);
-    const menuHeight = Math.min(select.options.length * 36 + 8, 260);
+    const menuHeight = Math.min(select.options.length * 29 + 8, 260);
     const menuTop = rect.bottom + menuHeight > window.innerHeight - 16
       ? Math.max(76, rect.top - menuHeight - 4)
       : rect.bottom + 4;
@@ -255,19 +255,19 @@ export function SandboxCursorTour() {
     Array.from(select.options).forEach((itemOption) => {
       const li = document.createElement('li');
       li.textContent = itemOption.textContent;
-      li.style.padding = '8px 10px';
+      li.style.padding = '6px 10px';
       li.style.borderRadius = '6px';
       li.style.fontSize = '13px';
-      li.style.lineHeight = '18px';
+      li.style.lineHeight = '16px';
       li.style.whiteSpace = 'normal';
       li.style.wordBreak = 'break-word';
       if (itemOption === option) li.style.background = 'rgba(102,126,234,0.18)';
       menu.appendChild(li);
     });
     document.body.appendChild(menu);
-    await sleep(650);
     const item = menu.children[optionIndex] as HTMLElement;
-    menu.scrollTop = Math.max(0, item.offsetTop - 72);
+    menu.scrollTop = Math.max(0, item.offsetTop - 58);
+    await sleep(650);
     await sleep(300);
     await clickEl(item, 450);
     setNativeValue(select, option.value);
