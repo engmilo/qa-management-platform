@@ -229,42 +229,68 @@ export function SandboxCursorTour() {
     await moveTo(select);
     setRipple((value) => value + 1);
     await sleep(300);
+
     const rect = select.getBoundingClientRect();
     const styles = getComputedStyle(select);
-    const menuHeight = Math.min(select.options.length * 29 + 8, 260);
-    const menuTop = rect.bottom + menuHeight > window.innerHeight - 16
-      ? Math.max(76, rect.top - menuHeight - 4)
-      : rect.bottom + 4;
     const menu = document.createElement('ul');
     menu.className = 'qmp-menu';
     menu.style.position = 'fixed';
-    menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8))}px`;
-    menu.style.top = `${menuTop}px`;
-    menu.style.width = `${rect.width}px`;
+    menu.style.left = '0px';
+    menu.style.top = '0px';
+    menu.style.visibility = 'hidden';
+    menu.style.width = 'max-content';
+    menu.style.minWidth = `${rect.width}px`;
+    menu.style.maxWidth = `${Math.min(384, window.innerWidth - 16)}px`;
     menu.style.maxHeight = '260px';
     menu.style.overflowY = 'auto';
+    menu.style.overflowX = 'hidden';
     menu.style.zIndex = '9998';
     menu.style.background = 'var(--app-surface)';
     menu.style.color = 'var(--app-text)';
     menu.style.border = '1px solid var(--app-border-strong)';
-    menu.style.borderRadius = '8px';
-    menu.style.boxShadow = '0 12px 32px rgba(0,0,0,0.35)';
-    menu.style.padding = '4px';
+    menu.style.borderRadius = '12px';
+    menu.style.boxShadow = 'var(--app-shadow-lg)';
+    menu.style.padding = '6px';
     menu.style.margin = '0';
     menu.style.listStyle = 'none';
+    menu.style.boxSizing = 'border-box';
+
     Array.from(select.options).forEach((itemOption) => {
       const li = document.createElement('li');
       li.textContent = itemOption.textContent;
+      li.title = itemOption.textContent ?? '';
       li.style.padding = '6px 10px';
-      li.style.borderRadius = '6px';
+      li.style.borderRadius = '8px';
       li.style.fontSize = styles.fontSize;
       li.style.lineHeight = '16px';
-      li.style.whiteSpace = 'normal';
-      li.style.wordBreak = 'break-word';
-      if (itemOption === option) li.style.background = 'rgba(102,126,234,0.18)';
+      li.style.whiteSpace = 'nowrap';
+      li.style.overflow = 'hidden';
+      li.style.textOverflow = 'ellipsis';
+      if (itemOption === option) {
+        li.style.background = 'var(--app-accent-soft)';
+        li.style.color = 'var(--app-accent-text)';
+        li.style.fontWeight = '600';
+      } else if (itemOption.selected) {
+        li.style.background = 'var(--app-hover)';
+      }
       menu.appendChild(li);
     });
+
     document.body.appendChild(menu);
+
+    const safeBottom = window.innerHeight - 132;
+    const spaceBelow = Math.max(120, safeBottom - rect.bottom - 4);
+    const spaceAbove = Math.max(120, rect.top - 80);
+    const estimatedHeight = Math.min(select.options.length * 28 + 12, 260);
+    const opensUp = rect.bottom + 4 + estimatedHeight > safeBottom && spaceAbove > spaceBelow;
+    menu.style.maxHeight = `${Math.min(260, opensUp ? spaceAbove : spaceBelow)}px`;
+
+    const menuWidth = menu.offsetWidth;
+    const menuHeight = menu.offsetHeight;
+    menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - menuWidth - 8))}px`;
+    menu.style.top = `${opensUp ? Math.max(76, rect.top - menuHeight - 4) : rect.bottom + 4}px`;
+    menu.style.visibility = 'visible';
+
     const item = menu.children[optionIndex] as HTMLElement;
     menu.scrollTop = Math.max(0, item.offsetTop - 58);
     await sleep(650);
