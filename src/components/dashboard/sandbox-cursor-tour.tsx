@@ -244,9 +244,9 @@ export function SandboxCursorTour() {
     menu.style.maxHeight = '260px';
     menu.style.overflowY = 'auto';
     menu.style.zIndex = '9998';
-    menu.style.background = styles.backgroundColor;
-    menu.style.color = styles.color;
-    menu.style.border = `1px solid ${styles.borderColor}`;
+    menu.style.background = 'var(--app-surface)';
+    menu.style.color = 'var(--app-text)';
+    menu.style.border = '1px solid var(--app-border-strong)';
     menu.style.borderRadius = '8px';
     menu.style.boxShadow = '0 12px 32px rgba(0,0,0,0.35)';
     menu.style.padding = '4px';
@@ -257,7 +257,7 @@ export function SandboxCursorTour() {
       li.textContent = itemOption.textContent;
       li.style.padding = '6px 10px';
       li.style.borderRadius = '6px';
-      li.style.fontSize = '13px';
+      li.style.fontSize = styles.fontSize;
       li.style.lineHeight = '16px';
       li.style.whiteSpace = 'normal';
       li.style.wordBreak = 'break-word';
