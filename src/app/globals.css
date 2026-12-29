@@ -332,3 +332,151 @@ html:not(.dark) select option:checked {
   color: #ffffff !important;
 }
 /* QMP FINAL SELECT PICKER FIX END */
+
+/* QMP COMPACT SELECT FIX - handle compact-select class used in AI Assistant and filters */
+select.compact-select,
+select.qmp-ai-select {
+  appearance: base-select !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 0.5rem !important;
+  padding: 0.25rem 0.5rem !important;
+  opacity: 1 !important;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.10) !important;
+}
+
+html:not(.dark) select.compact-select,
+html:not(.dark) select.qmp-ai-select {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.dark select.compact-select,
+.dark select.qmp-ai-select {
+  background-color: #1f2937 !important;
+  color: #f8fafc !important;
+  border-color: #374151 !important;
+}
+
+select.compact-select option,
+select.qmp-ai-select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  padding: 0.5rem 0.625rem !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+}
+
+select.compact-select option:hover,
+select.compact-select option:focus,
+select.qmp-ai-select option:hover,
+select.qmp-ai-select option:focus {
+  background-color: #eef2ff !important;
+  color: #0f172a !important;
+}
+
+select.compact-select option:checked,
+select.qmp-ai-select option:checked {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+html:not(.dark) select.compact-select option,
+html:not(.dark) select.qmp-ai-select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html:not(.dark) select.compact-select option:hover,
+html:not(.dark) select.compact-select option:focus,
+html:not(.dark) select.qmp-ai-select option:hover,
+html:not(.dark) select.qmp-ai-select option:focus {
+  background-color: #eef2ff !important;
+  color: #0f172a !important;
+}
+
+html:not(.dark) select.compact-select option:checked,
+html:not(.dark) select.qmp-ai-select option:checked {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+.dark select.compact-select option,
+.dark select.qmp-ai-select option {
+  background-color: #1f2937 !important;
+  color: #f8fafc !important;
+}
+
+.dark select.compact-select option:hover,
+.dark select.compact-select option:focus,
+.dark select.qmp-ai-select option:hover,
+.dark select.qmp-ai-select option:focus {
+  background-color: #374151 !important;
+  color: #f8fafc !important;
+}
+
+.dark select.compact-select option:checked,
+.dark select.qmp-ai-select option:checked {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+/* QMP COMPACT SELECT FIX END */
+
+/* QMP MENU COMPONENT ENSURE OPAQUE BACKGROUNDS */
+.qmp-menu {
+  background-color: var(--app-surface) !important;
+  background-image: none !important;
+  z-index: 1000 !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 0.875rem !important;
+  box-shadow: var(--app-shadow-lg) !important;
+  padding: 0.375rem !important;
+  border-color: var(--app-border-strong) !important;
+}
+
+.dark .qmp-menu {
+  --app-surface: #10142a !important;
+  background-color: #10142a !important;
+}
+
+/* Ensure qmp-ai-select trigger button also has opaque background */
+select.qmp-ai-select + button,
+select.compact-select + button {
+  background-color: var(--app-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 0.5rem !important;
+}
+
+/* Ensure menu items inside custom dropdowns are opaque */
+.qmp-menu-item {
+  background-color: var(--app-surface) !important;
+  background-image: none !important;
+  color: var(--app-text-2) !important;
+}
+
+.dark .qmp-menu-item {
+  color: var(--app-text-2) !important;
+}
+
+.qmp-menu-item:hover {
+  background-color: var(--app-hover) !important;
+  color: var(--app-text) !important;
+}
+
+/* Prevent option text from overlapping - ensure single-line */
+select.compact-select option,
+select.qmp-ai-select option,
+select option {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Set sensible minimum width for menu */
+select[multiple] {
+  height: auto !important;
+}
+/* QMP MENU COMPONENT ENSURE OPAQUE BACKGROUNDS END */
