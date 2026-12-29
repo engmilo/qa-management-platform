@@ -63,7 +63,7 @@ export function SandboxCursorTour() {
   }
 
   async function sleep(ms: number) {
-    const end = Date.now() + ms * 1.9; // tour pacing: deliberately unhurried
+    const end = Date.now() + ms * 0.62; // tour pacing: concise guided demo
     while (Date.now() < end) {
       if (cancelledRef.current) throw new TourCancelled();
       await new Promise((resolve) => setTimeout(resolve, Math.min(60, end - Date.now())));
@@ -109,7 +109,7 @@ export function SandboxCursorTour() {
     setHighlight(null);
     posRef.current = target;
     setPos(target);
-    await sleep(distance > 420 ? 720 : distance > 140 ? 540 : 340);
+    await sleep(distance > 420 ? 700 : distance > 140 ? 600 : 540);
     rect = el.getBoundingClientRect();
     setHighlight({ x: rect.left - 4, y: rect.top - 4, w: rect.width + 8, h: rect.height + 8 });
   }
@@ -803,7 +803,7 @@ export function SandboxCursorTour() {
       )}
       {!chapterMode && (
       <div
-        className="pointer-events-none fixed z-[9999] transition-[left,top] duration-700 ease-out"
+        className="pointer-events-none fixed z-[9999] transition-[left,top] duration-300 ease-out"
         style={{ left: pos.x, top: pos.y }}
         aria-hidden
       >
