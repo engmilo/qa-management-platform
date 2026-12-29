@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { TranslateFn } from '@/lib/i18n';
 
 const STEPS = [

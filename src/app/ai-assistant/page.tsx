@@ -1,3 +1,5 @@
+"use client";
+
 import { Search } from 'lucide-react';
 import type { TranslateFn } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
@@ -7,7 +9,6 @@ import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
-import { useTranslation } from '@/lib/i18n';
 
 export default function AIAssistantPage() {
   const { tx, locale } = useTranslation();
