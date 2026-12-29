@@ -19,7 +19,7 @@ export function Features({ t }: { t: TranslateFn }) {
           </h2>
           <p className="qmp-section-desc">{t('landing.features.subtitle')}</p>
           <p className="qmp-features-shortcuts text-xs text-[var(--app-muted)] mt-2">
-            Keyboard: ⌘/Ctrl+K • / • Esc • Enter • Arrow • Tab • Shift+Enter
+            {t('landing.features.shortcuts')}
           </p>
         </div>
 

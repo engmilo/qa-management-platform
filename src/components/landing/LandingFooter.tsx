@@ -11,6 +11,7 @@ export function LandingFooter({ t }: { t: TranslateFn }) {
         </a>
 
         <nav className="qmp-footer-links" aria-label={t('landing.nav.menuLabel')}>
+          <a href="#top">{t('landing.nav.home')}</a>
           <a href="#features">{t('landing.nav.features')}</a>
           <a href="#how-it-works">{t('landing.nav.howItWorks')}</a>
           <a href="/login">{t('common.signIn')}</a>
@@ -18,7 +19,7 @@ export function LandingFooter({ t }: { t: TranslateFn }) {
 
         <p className="qmp-footer-rights">{t('landing.footer.rights')}</p>
       </div>
-    <div className="flex flex-wrap justify-center gap-4 py-3 text-sm"><a href="/privacy" className="underline opacity-80 hover:opacity-100">Privacy Policy</a><a href="/terms" className="underline opacity-80 hover:opacity-100">Terms of Service</a></div>
+    <div className="flex flex-wrap justify-center gap-4 py-3 text-sm"><a href="/privacy" className="underline opacity-80 hover:opacity-100">{t('landing.footer.privacy')}</a><a href="/terms" className="underline opacity-80 hover:opacity-100">{t('landing.footer.terms')}</a></div>
 </footer>
   );
 }

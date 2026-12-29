@@ -393,6 +393,7 @@
     "title": "QA Management Platform",
     "nav": {
       "brandTag": "QA Management Platform",
+      "home": "Etusivu",
       "features": "Ominaisuudet",
       "howItWorks": "Näin se toimii",
       "skip": "Siirry sisältöön",
@@ -426,6 +427,7 @@
     "features": {
       "title": "Mitä voit tehdä",
       "subtitle": "Suunnittele testaus, suorita se ja seuraa tuloksia.",
+      "shortcuts": "Näppäimistö: ⌘/Ctrl+K • / • Esc • Enter • Nuolinäppäimet • Tab • Shift+Enter",
       "testCasesTitle": "Testitapaukset",
       "testCasesDesc": "Kirjoita testitapauksia, joissa on selkeät askeleet, prioriteetti ja linkitetyt vaatimukset. Järjestä ne suunnitelmiksi ja kokonaisuuksiksi.",
       "testRunsTitle": "Testiajot",
@@ -454,7 +456,9 @@
       "exportCsvDesc": "Lataa testitapaukset CSV-muodossa varmuuskopiointia tai siirtoa varten."
     },
     "footer": {
-      "rights": "© 2026 QMP. Kaikki oikeudet pidätetään."
+      "rights": "© 2026 QMP. Kaikki oikeudet pidätetään.",
+      "privacy": "Tietosuojakäytäntö",
+      "terms": "Käyttöehdot"
     }
   },
   "ui": {

@@ -393,6 +393,7 @@
     "title": "QA Management Platform",
     "nav": {
       "brandTag": "QA Management Platform",
+      "home": "Home",
       "features": "Features",
       "howItWorks": "How it works",
       "skip": "Skip to content",
@@ -402,6 +403,7 @@
     "features": {
       "title": "What you can do",
       "subtitle": "Plan your testing, run it, and follow up on the results.",
+      "shortcuts": "Keyboard: ⌘/Ctrl+K • / • Esc • Enter • Arrow • Tab • Shift+Enter",
       "testCasesTitle": "Test cases",
       "testCasesDesc": "Write test cases with clear steps, priorities and linked requirements. Keep them organized in plans and suites.",
       "testRunsTitle": "Test runs",
@@ -454,7 +456,9 @@
       "exportCsvDesc": "Download test cases as CSV for backup or migration."
     },
     "footer": {
-      "rights": "© 2026 QMP. All rights reserved."
+      "rights": "© 2026 QMP. All rights reserved.",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service"
     }
   },
   "ui": {
