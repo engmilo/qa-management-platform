@@ -141,7 +141,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <SandboxDemoFlow />
+            <SandboxDemoFlow variant="compact" />
 
             {/* Stat cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5 items-stretch">
