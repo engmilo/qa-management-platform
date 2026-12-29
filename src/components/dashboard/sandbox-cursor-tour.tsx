@@ -63,7 +63,7 @@ export function SandboxCursorTour() {
   }
 
   async function sleep(ms: number) {
-    const end = Date.now() + ms * 0.62; // tour pacing: concise guided demo
+    const end = Date.now() + ms * 0.56; // tour pacing: concise guided demo
     while (Date.now() < end) {
       if (cancelledRef.current) throw new TourCancelled();
       await new Promise((resolve) => setTimeout(resolve, Math.min(60, end - Date.now())));
@@ -331,36 +331,6 @@ export function SandboxCursorTour() {
     await clickEl(label, 520);
   }
 
-  async function openCreatedAndCancel(listPath: string, texts: string[], sectionLabel: string) {
-    say('Open the newly created item, check it, then Cancel back to the list.', sectionLabel);
-    const link = await waitFor(() => {
-      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(`main a[href^="${listPath}/"]`));
-      return links.find((item) => {
-        const href = item.getAttribute('href') ?? '';
-        if (href.endsWith('/new') || href.endsWith('/trash')) return false;
-        const rowText = item.closest('tr')?.textContent ?? '';
-        const text = `${item.textContent ?? ''} ${rowText}`;
-        return isVisible(item) && texts.some((needle) => text.includes(needle));
-      }) ?? null;
-    }, 18000);
-    await clickEl(link, 700);
-    await waitFor(() => window.location.pathname.startsWith(`${listPath}/`)
-      && window.location.pathname !== `${listPath}/new`
-      && window.location.pathname !== `${listPath}/trash`);
-    document.querySelector('main')?.scrollTo({ top: 0, behavior: 'auto' });
-    await sleep(1400);
-    const cancel = await waitFor(() => {
-      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(`main a[href="${listPath}"]`));
-      return links.find((item) => {
-        const text = item.textContent?.trim() ?? '';
-        return isVisible(item) && (text === tx('Cancel') || text === 'Cancel' || text === 'Peruuta');
-      }) ?? null;
-    }, 18000);
-    await clickEl(cancel, 650);
-    await waitFor(() => window.location.pathname === listPath);
-    await sleep(600);
-  }
-
   async function linkCaseToSuite(suiteName: string, caseKey: string, caseTitle: string) {
     say('Now link the test case into the suite, save, then Cancel back to the list.', `7/11 · ${tx('Test Case')}`);
     await navTo('/test-suites');
@@ -575,10 +545,6 @@ export function SandboxCursorTour() {
       await sleep(650);
       await submitForm('/dashboard');
 
-      say('Open Organization Settings to check the created organization, then return to Projects.', `1/11 · ${tx('Organization')}`);
-      await navTo('/settings');
-      await waitFor(() => document.body.textContent?.includes(organizationName), 18000);
-      await sleep(900);
       await navTo('/projects');
 
       say('Now create a project inside that organization.', `2/11 · ${tx('Project')}`);
@@ -590,7 +556,6 @@ export function SandboxCursorTour() {
       await typeInto(textInputs(form)[1], projectName, 26);
       await typeInto(textAreas(form)[0], 'Demo project created by the guided sandbox tour.', 11);
       await submitForm('/projects');
-      await openCreatedAndCancel('/projects', [projectName], `2/11 · ${tx('Project')}`);
 
       say('Add a milestone with start and due dates.', `3/11 · ${tx('Milestone')}`);
       await navTo('/milestones');
@@ -604,7 +569,6 @@ export function SandboxCursorTour() {
       await chooseDate(1, dateAfter(14));
       await typeInto(textAreas(form)[0], 'Saved-card checkout release milestone.', 11);
       await submitForm('/milestones');
-      await openCreatedAndCancel('/milestones', [milestoneName], `3/11 · ${tx('Milestone')}`);
 
       say('Next, a requirement for this project.', `4/11 · ${tx('Requirement')}`);
       await navTo('/requirements');
@@ -619,7 +583,6 @@ export function SandboxCursorTour() {
       await chooseFormOption(2, tx('High'));
       await chooseFormOption(3, tx('Approved'));
       await submitForm('/requirements');
-      await openCreatedAndCancel('/requirements', [reqKey, reqTitle], `4/11 · ${tx('Requirement')}`);
 
       say('A test plan groups the testing effort and links to the milestone.', `5/11 · ${tx('Test Plan')}`);
       await navTo('/test-plans');
@@ -634,7 +597,6 @@ export function SandboxCursorTour() {
       await chooseDate(0, dateAfter(0));
       await chooseDate(1, dateAfter(10));
       await submitForm('/test-plans');
-      await openCreatedAndCancel('/test-plans', [planName], `5/11 · ${tx('Test Plan')}`);
 
       say('A test suite groups related cases inside the plan.', `6/11 · ${tx('Test Suite')}`);
       await navTo('/test-suites');
@@ -646,7 +608,6 @@ export function SandboxCursorTour() {
       await typeInto(textInputs(form)[0], suiteName, 24);
       await typeInto(textAreas(form)[0], 'Saved-card checkout cases for the demo release.', 11);
       await submitForm('/test-suites');
-      await openCreatedAndCancel('/test-suites', [suiteName], `6/11 · ${tx('Test Suite')}`);
 
       say('Now a test case, linked to the plan, the requirement, and then the suite.', `7/11 · ${tx('Test Case')}`);
       await navTo('/test-cases');
@@ -681,7 +642,6 @@ export function SandboxCursorTour() {
       await chooseFormOption(5, tx('Approved'));
       await clickCheckboxByText([reqTitle, reqKey]);
       await submitForm('/test-cases');
-      await openCreatedAndCancel('/test-cases', [caseKey, caseTitle], `7/11 · ${tx('Test Case')}`);
       await linkCaseToSuite(suiteName, caseKey, caseTitle);
 
       say('Create a test run from the plan and pick the suite and the case.', `8/11 · ${tx('Test Run')}`);
@@ -728,7 +688,6 @@ export function SandboxCursorTour() {
       await typeInto(textAreas(form)[2], 'Confirmation appears within 3 seconds.', 14);
       await typeInto(textAreas(form)[3], 'Confirmation took 6.2 seconds.', 14);
       await submitForm('/defects');
-      await openCreatedAndCancel('/defects', ['Saved-card checkout spinner exceeds 3 seconds'], `9/11 · ${tx('Defect')}`);
 
       say('Traceability links the requirement to its test case and defect.', `10/11 · ${tx('Traceability')}`);
       await navTo('/traceability');
