@@ -5,6 +5,7 @@ const STEPS = [
   { titleKey: 'landing.howItWorks.step1Title', descKey: 'landing.howItWorks.step1Desc' },
   { titleKey: 'landing.howItWorks.step2Title', descKey: 'landing.howItWorks.step2Desc' },
   { titleKey: 'landing.howItWorks.step3Title', descKey: 'landing.howItWorks.step3Desc' },
+  { titleKey: 'landing.howItWorks.step4Title', descKey: 'landing.howItWorks.step4Desc' },
 ];
 
 export function HowItWorks({ t }: { t: TranslateFn }) {
@@ -28,6 +29,15 @@ export function HowItWorks({ t }: { t: TranslateFn }) {
             </li>
           ))}
         </ol>
+        <p className="qmp-how-cta mt-4">
+          <a href="/api/test-cases/export" className="qmp-btn qmp-btn-secondary qmp-btn-sm">
+            {t('landing.howItWorks.exportCsv')}
+            <ArrowDown className="w-3.5 h-3.5" />
+          </a>
+          <span className="text-xs text-[var(--app-muted)] ml-2">
+            {t('landing.howItWorks.exportCsvDesc')}
+          </span>
+        </p>
 
         <div className="qmp-how-cta">
           <a href="/auth/signup" className="qmp-btn qmp-btn-primary qmp-btn-lg">

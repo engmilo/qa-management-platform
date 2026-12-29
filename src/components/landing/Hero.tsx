@@ -24,6 +24,9 @@ export function Hero({ t }: { t: TranslateFn }) {
         <p className="qmp-hero-desc">
           {PROBLEM_STATEMENT} {t('landing.hero.description')} — {t('landing.hero.preview.caseCount', { n: 24 })}, {t('landing.hero.preview.progress', { done: 19, total: 24 })} executed
         </p>
+        <p className="qmp-hero-theme-notice text-xs text-[var(--app-muted)] mt-2">
+          {dark ? (t('landing.nav.darkMode')) : (t('landing.nav.lightMode'))}
+        </p>
 
         <div className="qmp-hero-actions">
           <DemoLoginButton

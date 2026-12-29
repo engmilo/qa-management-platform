@@ -399,6 +399,20 @@
       "switchLanguage": "Switch language",
       "menuLabel": "Main navigation"
     },
+    "features": {
+      "title": "What you can do",
+      "subtitle": "Plan your testing, run it, and follow up on the results.",
+      "testCasesTitle": "Test cases",
+      "testCasesDesc": "Write test cases with clear steps, priorities and linked requirements. Keep them organized in plans and suites.",
+      "testRunsTitle": "Test runs",
+      "testRunsDesc": "Work through a run step by step and record Passed, Failed or Blocked. Everyone sees the same progress.",
+      "defectsTitle": "Defects",
+      "defectsDesc": "Log defects from failed tests with severity, priority and the steps to reproduce.",
+      "reportsTitle": "Reports",
+      "reportsDesc": "See requirement coverage, open defects and recent runs for each project.",
+      "aiTitle": "AI Coverage Copilot",
+      "aiDesc": "Generate grouped Happy, Negative, Edge, and Security test cases from requirements. Show coverage gaps. Approve selected cases into your test suite."
+    },
     "hero": {
       "title": "Simple QA management for",
       "titleAccent": "small teams",
@@ -442,9 +456,13 @@
       "step2Desc": "Create an organization for your team, invite members, and add your first project.",
       "step3Title": "Add tests and start a run",
       "step3Desc": "Write test cases, add them to a test run, and record the results as you go.",
+      "step4Title": "Export and import",
+      "step4Desc": "Export test cases as CSV or import from a spreadsheet.",
       "ctaPrimary": "Create an account",
       "ctaPrompt": "Already have an account?",
-      "ctaSignIn": "Sign in"
+      "ctaSignIn": "Sign in",
+      "exportCsv": "Export CSV",
+      "exportCsvDesc": "Download test cases as CSV for backup or migration."
     },
     "footer": {
       "rights": "© 2026 QMP. All rights reserved."

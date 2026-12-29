@@ -1,4 +1,4 @@
-import { BarChart3, Bug, ListChecks, PlayCircle, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bug, ListChecks, PlayCircle, Sparkles, type LucideIcon } from 'lucide-react';
 import type { TranslateFn } from '@/lib/i18n';
 
 const FEATURES: { icon: LucideIcon; titleKey: string; descKey: string }[] = [
@@ -6,6 +6,7 @@ const FEATURES: { icon: LucideIcon; titleKey: string; descKey: string }[] = [
   { icon: PlayCircle, titleKey: 'landing.features.testRunsTitle', descKey: 'landing.features.testRunsDesc' },
   { icon: Bug, titleKey: 'landing.features.defectsTitle', descKey: 'landing.features.defectsDesc' },
   { icon: BarChart3, titleKey: 'landing.features.reportsTitle', descKey: 'landing.features.reportsDesc' },
+  { icon: Sparkles, titleKey: 'landing.features.aiTitle', descKey: 'landing.features.aiDesc' },
 ];
 
 export function Features({ t }: { t: TranslateFn }) {
@@ -17,6 +18,9 @@ export function Features({ t }: { t: TranslateFn }) {
             {t('landing.features.title')}
           </h2>
           <p className="qmp-section-desc">{t('landing.features.subtitle')}</p>
+          <p className="qmp-features-shortcuts text-xs text-[var(--app-muted)] mt-2">
+            Keyboard: ⌘/Ctrl+K • / • Esc • Enter • Arrow • Tab • Shift+Enter
+          </p>
         </div>
 
         <ul className="qmp-features-grid">
