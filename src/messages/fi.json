@@ -458,8 +458,7 @@
     "footer": {
       "rights": "© 2026 QMP. Kaikki oikeudet pidätetään.",
       "privacy": "Tietosuojakäytäntö",
-      "terms": "Käyttöehdot",
-      "stack": "Teknologiat: Next.js, TypeScript, Supabase ja Playwright"
+      "terms": "Käyttöehdot"
     }
   },
   "ui": {

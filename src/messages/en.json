@@ -458,8 +458,7 @@
     "footer": {
       "rights": "© 2026 QMP. All rights reserved.",
       "privacy": "Privacy Policy",
-      "terms": "Terms of Service",
-      "stack": "Built with Next.js, TypeScript, Supabase and Playwright"
+      "terms": "Terms of Service"
     }
   },
   "ui": {

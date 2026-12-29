@@ -78,6 +78,11 @@ export default function ProfilePage() {
     if (!parts.length) return email ? email.slice(0, 2).toUpperCase() : 'U';
     return (parts[0][0] + (parts[1]?.[0] || parts[0][1] || '')).toUpperCase();
   })();
+  const displayEmail = isSandboxEmail(email)
+    ? (locale === 'fi' ? 'Yksityinen hiekkalaatikkodemo' : 'Private sandbox demo')
+    : isDemoEmail(email)
+      ? (locale === 'fi' ? 'Demotili' : 'Demo account')
+      : email;
 
   return (
     <div className="qmp-app flex h-screen bg-[#f5f7f9] dark:bg-[#101622] text-slate-800 dark:text-slate-100">
@@ -107,7 +112,7 @@ export default function ProfilePage() {
                     </span>
                     <div>
                       <p className="text-sm font-normal text-slate-900 dark:text-white">{fullName || tx('No name set')}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{email}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{displayEmail}</p>
                       {createdAt && (
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{tx('Member since')} {createdAt}</p>
                       )}
@@ -134,7 +139,7 @@ export default function ProfilePage() {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         disabled={isDemoEmail(email)}
-                        className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded font-normal px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#276fbf]"
+                        className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#101622] rounded font-normal px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#276fbf] disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed dark:disabled:bg-slate-800/50 dark:disabled:text-slate-400"
                       />
                       {isDemoEmail(email) && (
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -150,7 +155,7 @@ export default function ProfilePage() {
                         {tx('EMAIL ADDRESS')}
                       </label>
                       <input
-                        value={email}
+                        value={displayEmail}
                         disabled
                         className="w-full border border-[#d8dee4] dark:border-[#28374d] bg-slate-50 dark:bg-slate-800/50 rounded font-normal px-3 py-2 text-sm text-slate-500 dark:text-slate-400 cursor-not-allowed"
                       />
@@ -163,8 +168,8 @@ export default function ProfilePage() {
                 <div className="mt-6 flex items-center gap-3 w-full">
                   <button
                     type="submit"
-                    disabled={saving}
-                    className="qmp-btn qmp-btn-primary flex-1"
+                    disabled={saving || isDemoEmail(email)}
+                    className="qmp-btn qmp-btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {saving ? tx('Saving...') : tx('Save Changes')}
                   </button>

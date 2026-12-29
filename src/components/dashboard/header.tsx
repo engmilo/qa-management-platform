@@ -170,7 +170,7 @@ export function Header() {
             <div role="menu" className="qmp-menu absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-[16rem] sm:w-60 z-50">
               <div className="px-2.5 py-2 mb-1 border-b border-[var(--app-border)]">
                 <p className="text-[0.8125rem] font-medium text-[var(--app-text)] truncate">{fullName}</p>
-                {email && <p className="text-[0.71875rem] text-[var(--app-muted)] truncate mt-0.5 break-all">{email}</p>}
+                {email && <p className="text-[0.71875rem] text-[var(--app-muted)] truncate mt-0.5 break-all">{isSandboxEmail(email) ? tx('Sandbox demo') : isDemoEmail(email) ? tx('Read-only demo') : email}</p>}
               </div>
               <button type="button" role="menuitem" onClick={goToProfile} className="qmp-menu-item">
                 <User className="w-4 h-4 shrink-0" /> {tx('My Profile')}
