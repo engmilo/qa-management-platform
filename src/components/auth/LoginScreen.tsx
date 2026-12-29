@@ -152,7 +152,7 @@ export function LoginScreen() {
 
         <DemoLoginButton
           label={t('landing.hero.ctaDemo')}
-          className="qauth-submit"
+          className="qauth-submit qauth-demo-submit"
           style={{
             marginTop: 12,
             background: 'rgba(255,255,255,0.06)',
