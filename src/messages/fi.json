@@ -442,9 +442,13 @@
       "step2Desc": "Luo organisaatio tiimillesi, kutsu jäseniä ja lisää ensimmäinen projekti.",
       "step3Title": "Lisää testit ja aloita ajo",
       "step3Desc": "Kirjoita testitapauksia, lisää ne testiajoon ja kirjaa tulokset sitä mukaa kun etenet.",
+      "step4Title": "Vie ja tuo",
+      "step4Desc": "Vie testitapaukset CSV-muodossa tai tuo ne laskentataulukosta.",
       "ctaPrimary": "Luo tili",
       "ctaPrompt": "Onko sinulla jo tili?",
-      "ctaSignIn": "Kirjaudu sisään"
+      "ctaSignIn": "Kirjaudu sisään",
+      "exportCsv": "Vie CSV-tiedosto",
+      "exportCsvDesc": "Lataa testitapaukset CSV-muodossa varmuuskopiointia tai siirtoa varten."
     },
     "footer": {
       "rights": "© 2026 QMP. Kaikki oikeudet pidätetään."
