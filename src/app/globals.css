@@ -459,8 +459,8 @@ html:not(.dark) .qmp-menu {
 }
 
 /* Ensure qmp-ai-select trigger button also has opaque background */
-select.qmp-ai-select + button,
-select.compact-select + button {
+select.qmp-ai-select + button:not(.qmp-btn-primary),
+select.compact-select + button:not(.qmp-btn-primary) {
   background-color: var(--app-surface) !important;
   background-image: none !important;
   border: 1px solid var(--app-border) !important;
