@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
-import { Building2, ChevronDown, User, LogOut, Moon, Sun, Menu, RotateCcw } from 'lucide-react';
+import { Building2, ChevronDown, User, LogOut, Moon, Sun, Menu, RotateCcw, Globe, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { isDemoEmail, isSandboxEmail } from '@/lib/demo-account';
 
@@ -25,6 +25,7 @@ export function Header() {
   const [orgName, setOrgName] = useState<string | null>(null);
   const [orgLoading, setOrgLoading] = useState(true);
   const [orgRole, setOrgRole] = useState<string | null>(null);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const saved = typeof window !== 'undefined' ? localStorage.getItem('qa_theme') : null;
@@ -94,6 +95,12 @@ export function Header() {
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
   }, []);
+  useEffect(() => {
+    if (!mobileSearchOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileSearchOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mobileSearchOpen]);
   const handleSignOut = async () => {
     if (signingOut) return;
     setSigningOut(true); setOpen(false);
@@ -129,10 +136,34 @@ export function Header() {
         <button type="button" aria-label={tx('Toggle sidebar')} onClick={() => window.dispatchEvent(new CustomEvent('qa:toggle-sidebar'))} className="qmp-icon-btn -ml-1 shrink-0 w-10">
           <Menu className="w-5 h-5" />
         </button>
-        {orgName ? <HeaderSearch /> : <div className="flex-1" />}
+        {orgName ? (
+          <>
+            {/* Desktop: full search bar */}
+            <div className="hidden sm:block flex-1 min-w-0 max-w-md">
+              <HeaderSearch />
+            </div>
+            {/* Mobile: search icon toggles inline search */}
+            <div className="sm:hidden flex-1 min-w-0">
+              {mobileSearchOpen ? (
+                <div className="flex items-center gap-1">
+                  <div className="flex-1 min-w-0">
+                    <HeaderSearch />
+                  </div>
+                  <button type="button" onClick={() => setMobileSearchOpen(false)} aria-label={tx('Close search')} className="qmp-icon-btn w-8 h-8 shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setMobileSearchOpen(true)} aria-label={tx('Search')} className="qmp-icon-btn w-10">
+                  <Search className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+          </>
+        ) : <div className="flex-1" />}
         <div className="hidden lg:block w-2 shrink-0" />
       </div>
-      {/* Right: workspace, language, primary action, theme, account */}
+      {/* Right: workspace, primary action, theme, account */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {orgLoading ? null : orgName ? (
           <Link href="/settings" className="qmp-pill inline-flex max-w-[7.5rem] sm:max-w-none" title={orgName}>
@@ -145,7 +176,6 @@ export function Header() {
             <span className="truncate">{tx('Create Organization')}</span>
           </Link>
         ) : null}
-        <HeaderLanguage />
         {orgRole === 'viewer' && (
           <span className="qmp-pill hidden sm:inline-flex">{tx('Read-only demo')}</span>
         )}
@@ -171,6 +201,14 @@ export function Header() {
               <div className="px-2.5 py-2 mb-1 border-b border-[var(--app-border)]">
                 <p className="text-[0.8125rem] font-medium text-[var(--app-text)] truncate">{fullName}</p>
                 {email && <p className="text-[0.71875rem] text-[var(--app-muted)] truncate mt-0.5 break-all">{isSandboxEmail(email) ? tx('Sandbox demo') : isDemoEmail(email) ? tx('Read-only demo') : email}</p>}
+              </div>
+              {/* Language selector moved into account menu */}
+              <div className="px-2.5 py-1.5 border-b border-[var(--app-border)]">
+                <div className="flex items-center gap-2 text-[0.8125rem] text-[var(--app-text-2)]">
+                  <Globe className="w-4 h-4 shrink-0" />
+                  <span className="flex-1">{tx('Language')}</span>
+                  <span className="-mr-1"><HeaderLanguage compact /></span>
+                </div>
               </div>
               <button type="button" role="menuitem" onClick={goToProfile} className="qmp-menu-item">
                 <User className="w-4 h-4 shrink-0" /> {tx('My Profile')}
