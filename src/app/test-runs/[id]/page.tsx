@@ -97,9 +97,9 @@ export default function TestRunDetailPage() {
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'Save failed');
+      await load();
       setStepMsg((p) => ({ ...p, [execId]: 'Saved.' }));
       setTimeout(() => { setStepMsg((p) => { const n = { ...p }; delete n[execId]; return n; }); }, 4000);
-      await load();
     } catch (e: unknown) {
       setStepMsg((p) => ({ ...p, [execId]: e instanceof Error ? e.message : tx('Save failed') }));
     } finally { setSavingSteps((p) => ({ ...p, [execId]: false })); }

@@ -483,7 +483,13 @@ export function SandboxCursorTour() {
         button.textContent?.includes(caseKey) && !button.textContent?.includes('▼')) ?? null;
     }, 18000);
     await clickEl(save, 900);
-    await sleep(750);
+    await waitFor(() => {
+      if (!save.isConnected) return true;
+      if (save.disabled) return null;
+      const savedVisible = Array.from(document.querySelectorAll<HTMLElement>('main div'))
+        .some((el) => isVisible(el) && (el.textContent?.trim() === 'Saved.' || el.textContent?.trim() === tx('Saved.')));
+      return savedVisible ? true : null;
+    }, 18000);
 
     const hideSteps = await waitFor(() => {
       const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('main button')).filter(isVisible);
