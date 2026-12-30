@@ -37,6 +37,7 @@ function NewOrganizationPageForm() {
       const result = await response.json();
       if (!response.ok) {
         setError(result.error || 'Could not create the organization.');
+        setLoading(false);
         return;
       }
       window.dispatchEvent(new CustomEvent('qmp:organization-changed'));
@@ -44,7 +45,6 @@ function NewOrganizationPageForm() {
       router.refresh();
     } catch {
       setError('Could not reach the server. Check your connection and try again.');
-    } finally {
       setLoading(false);
     }
   };
@@ -121,7 +121,7 @@ function NewOrganizationPageForm() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="qmp-btn qmp-btn-primary"
+                  className="qmp-btn qmp-btn-primary min-w-44 justify-center whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {loading ? tx('Creating...') : tx('Create Organization')}
