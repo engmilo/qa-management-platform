@@ -31,19 +31,9 @@ export function SandboxDemoFlow({ variant = 'full' }: { variant?: 'full' | 'comp
           <Sparkles className="w-4 h-4 text-[var(--app-accent-text)] shrink-0" />
           <p className="text-[0.8125rem] text-[var(--app-muted)] min-w-0">
             <span className="font-semibold text-[var(--app-text)]">{tx('Sandbox demo')}</span>{' '}
-            {tx('Explore the data, watch the guided demo, or reset from the header.')}
+            {tx('Explore the data or reset from the header.')}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={(event) => window.dispatchEvent(new CustomEvent(SANDBOX_TOUR_EVENT, {
-            detail: { x: event.clientX, y: event.clientY },
-          }))}
-          className="qmp-btn qmp-btn-secondary shrink-0"
-        >
-          <Play className="w-4 h-4" />
-          {tx('Watch guided demo')}
-        </button>
       </section>
     );
   }
