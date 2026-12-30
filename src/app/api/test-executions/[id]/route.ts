@@ -53,7 +53,7 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
 
   if (hasSteps) {
     const { data: stepRows } = await supabase
-      .from('execution_steps')
+      .from('test_execution_steps')
       .select('step_number, status')
       .eq('test_execution_id', executionId)
       .order('step_number', { ascending: true });
