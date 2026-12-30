@@ -1606,12 +1606,24 @@ html.dark .qmp-app {
   }
 }
 
-/* AI select explicit trigger: mobile base-select only */
-.qmp-app select.qmp-ai-select > button { display: none; }
-@media (max-width: 639px) {
-  @supports (appearance: base-select) {
-    .qmp-app select.qmp-ai-select > button { display: block; }
-  }
+/* AI select explicit trigger label */
+.qmp-app select.qmp-ai-select > button {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 1.25rem);
+  overflow: hidden;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.qmp-app select.qmp-ai-select > button > span {
+  min-width: 0;
 }
 
 /* DASHBOARD POLISH - desktop only; mobile and tablet unchanged */
