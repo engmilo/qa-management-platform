@@ -765,8 +765,6 @@ html.dark .qmp-app {
 .dark .qmp-app .dark\:bg-\[\#1e2a3d\] {
   background-color: var(--app-surface);
 }
-.qmp-app .bg-qa-cardBg,
-.dark .qmp-app .dark\:bg-qa-cardBgDark {
   background-color: var(--app-surface);
 }
 .qmp-app .bg-\[\#f8fafc\],
@@ -902,12 +900,10 @@ html.dark .qmp-app {
 /* Borders */
 .qmp-app .border-\[\#d8dee4\],
 .qmp-app .border-\[\#b6c2cf\],
-.qmp-app .border-qa-border,
-.qmp-app .border-qa-borderInput,
+
 .qmp-app .border-\[\#d2e3f5\],
 .qmp-app .border-slate-300,
 .qmp-app .border-gray-300,
-.dark .qmp-app .dark\:border-qa-borderDark,
 .dark .qmp-app .dark\:border-\[\#233f5d\] {
   border-color: var(--app-border-strong);
 }
@@ -936,7 +932,6 @@ html.dark .qmp-app {
   border-color: transparent;
 }
 .qmp-app .border-\[\#667eea\],
-.qmp-app .border-qa-primary {
   border-color: var(--app-accent);
 }
 .qmp-app .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
@@ -1036,8 +1031,6 @@ html.dark .qmp-app {
 .qmp-app .bg-\[\#5a6fd6\],
 .qmp-app .bg-\[\#3B82F6\],
 .qmp-app .bg-\[\#2563EB\],
-.qmp-app .bg-qa-primary,
-.qmp-app .bg-qa-blue,
 .qmp-app .bg-blue-500,
 .qmp-app .bg-blue-600,
 .qmp-app .bg-blue-700,
@@ -1052,7 +1045,6 @@ html.dark .qmp-app {
 }
 .qmp-app .hover\:bg-\[\#5a6fd6\]:hover,
 .qmp-app .hover\:bg-\[\#667eea\]:hover,
-.qmp-app .hover\:bg-qa-primaryHover:hover,
 .qmp-app .hover\:bg-blue-500:hover,
 .qmp-app .hover\:bg-blue-600:hover,
 .qmp-app .hover\:bg-blue-700:hover {
@@ -1074,7 +1066,6 @@ html.dark .qmp-app {
   background-color: var(--app-danger-hover);
   border-color: var(--app-danger-hover);
 }
-.qmp-app .bg-qa-primaryActive {
   background-color: var(--app-accent-hover);
 }
 .qmp-app .bg-green-500,
@@ -1092,7 +1083,6 @@ html.dark .qmp-app {
 .qmp-app .hover\:bg-slate-50:hover,
 .qmp-app .hover\:bg-slate-100:hover,
 .qmp-app .hover\:bg-\[\#e2e8f0\]:hover,
-.qmp-app .hover\:bg-qa-cardBg:hover,
 .qmp-app .hover\:bg-\[\#f5f7f9\]:hover,
 .dark .qmp-app .dark\:hover\:bg-\[\#28374d\]:hover,
 .dark .qmp-app .dark\:hover\:bg-\[\#28374d\]\/70:hover,
@@ -1121,7 +1111,6 @@ html.dark .qmp-app {
   background-color: var(--app-warning);
 }
 .qmp-app .hover\:text-\[\#5a6fd6\]:hover,
-.qmp-app .hover\:text-qa-textTitle:hover,
 .qmp-app .hover\:text-slate-900:hover,
 .dark .qmp-app .dark\:hover\:text-white:hover {
   color: var(--app-text);
@@ -1131,17 +1120,14 @@ html.dark .qmp-app {
 .qmp-app .focus\:border-\[\#276fbf\]:focus,
 .qmp-app .focus\:border-\[\#667eea\]:focus,
 .qmp-app .focus\:border-blue-500:focus,
-.qmp-app .focus\:border-qa-primary:focus {
   border-color: var(--app-accent);
 }
 .qmp-app .focus\:ring-\[\#276fbf\]:focus,
 .qmp-app .focus\:ring-\[\#667eea\]:focus,
 .qmp-app .focus\:ring-\[\#667eea\]\/40:focus,
 .qmp-app .focus\:ring-blue-500:focus,
-.qmp-app .focus\:ring-qa-primary:focus {
   --tw-ring-color: var(--app-accent-ring);
 }
-.qmp-app .focus\:ring-qa-primary:focus {
   --tw-ring-color: var(--app-accent-ring);
   --tw-ring-offset-color: var(--app-surface);
 }
@@ -1362,18 +1348,14 @@ html.dark .qmp-app {
 /* Legacy primary and accent colors */
 .qmp-app .bg-\[\#667eea\],
 .qmp-app .bg-primary,
-.qmp-app .bg-qa-primary,
 .qmp-app .bg-\[\#48a43f\],
-.qmp-app .bg-qa-blue,
 .qmp-app .bg-\[\#3B82F6\] {
   background-color: #6065f0;
   background-image: linear-gradient(135deg, #6065f0, #7a5af8);
 }
 .qmp-app .hover\:bg-\[\#5a6fd6\]:hover,
 .qmp-app .hover\:bg-primary\/90:hover,
-.qmp-app .hover\:bg-qa-primaryHover:hover,
 .qmp-app .hover\:bg-\[\#3d8c36\]:hover,
-.qmp-app .hover\:bg-qa-blueHover:hover,
 .qmp-app .hover\:bg-\[\#2563EB\]:hover {
   background-color: #6a6ff5;
   background-image: linear-gradient(135deg, #6a6ff5, #8466ff);
@@ -1384,13 +1366,11 @@ html.dark .qmp-app {
 }
 .qmp-app .text-\[\#667eea\],
 .qmp-app .text-primary,
-.qmp-app .text-qa-primary,
 .qmp-app .text-\[\#276fbf\] { color: var(--app-accent-text); }
 .dark .qmp-app .dark\:text-\[\#a5b4fc\] { color: var(--app-accent-text); }
 .qmp-app .focus\:border-\[\#276fbf\]:focus { border-color: var(--app-focus-border); }
 .qmp-app .focus\:ring-\[\#276fbf\]:focus,
 .qmp-app .focus\:ring-primary:focus,
-.qmp-app .focus\:ring-qa-primary:focus,
 .qmp-app .focus\:ring-slate-300:focus { --tw-ring-color: var(--app-accent-ring); }
 .qmp-app .shadow-\[\#667eea\]\/20 { --tw-shadow-color: rgba(96, 101, 240, 0.32); }
 

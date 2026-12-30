@@ -2,30 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ==========================================
-   QA Platform Design Tokens - UI Consistency
-   ========================================== */
+/* Design tokens consolidated to --app-* in app.css */
 :root {
-  --qa-primary: #5b5cf0;
-  --qa-primary-hover: #4c4de0;
-  --qa-secondary: #eef0ff;
-  --qa-border: #e4e7ef;
-  --qa-border-dark: #1e2739;
-  --qa-muted: #64748b;
-  --qa-muted-foreground: #64748b;
-  --qa-light-bg: #f6f7fb;
-  --qa-card-bg: #ffffff;
-  --qa-card-bg-dark: #111725;
   color-scheme: light;
-}
-
-html {
-  --qa-primary: #5b5cf0;
-  --qa-primary-hover: #4c4de0;
-  --qa-secondary: #eef0ff;
-  --qa-border: #e4e7ef;
-  --qa-border-dark: #1e2739;
-  --qa-muted: #64748b;
 }
 
 .dark {
