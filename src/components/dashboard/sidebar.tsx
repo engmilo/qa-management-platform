@@ -153,8 +153,8 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className={`qmp-sidebar qmp-sidebar-desktop hidden lg:flex ${collapsed ? 'w-16' : 'w-64'} shrink-0 h-screen flex-col overflow-hidden transition-[width] duration-200`}>
-        <div className={`qmp-sidebar-head h-[3.75rem] shrink-0 flex items-center border-b border-[var(--app-border)] ${collapsed ? 'px-2 justify-center' : 'px-4'}`}>
+      <aside className={`qmp-sidebar qmp-sidebar-desktop hidden lg:flex shrink-0 h-screen flex-col overflow-hidden transition-[width] duration-200`} style={{ width: collapsed ? 'var(--app-sidebar-collapsed-width, 3.75rem)' : 'var(--app-sidebar-width, 15rem)' }}>
+        <div className={`qmp-sidebar-head h-12 shrink-0 flex items-center border-b border-[var(--app-border)] ${collapsed ? 'px-2 justify-center' : 'px-3'}`}>
           <SidebarLogo collapsed={collapsed} />
         </div>
         <NavContent collapsed={collapsed} />
@@ -163,7 +163,7 @@ export function Sidebar() {
       {/* Mobile drawer */}
       {open && <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[0.125rem] lg:hidden" />}
       <aside ref={(el) => { if (el) (el as HTMLElement & { inert: boolean }).inert = !open; }} className={`qmp-sidebar fixed inset-y-0 left-0 z-50 w-[17.5rem] max-w-[calc(100vw-1rem)] flex flex-col transition-transform duration-200 lg:hidden ${open ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="h-[3.75rem] shrink-0 flex items-center px-4 border-b border-[var(--app-border)]">
+        <div className="h-12 shrink-0 flex items-center px-3 border-b border-[var(--app-border)]">
           <SidebarLogo />
           <button type="button" aria-label={tx('Close menu')} onClick={() => setOpen(false)} className="qmp-icon-btn ml-auto w-10">
             <X className="w-5 h-5" />
