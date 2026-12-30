@@ -257,22 +257,85 @@ export function DateField({
   const [view, setView] = useState(() => parsed
     ? { year: parsed.year, month: parsed.month }
     : { year: today.getFullYear(), month: today.getMonth() });
+  const [focusDay, setFocusDay] = useState<number | null>(null);
+
+  function daysInMonthView(y: number, m: number) {
+    return new Date(y, m + 1, 0).getDate();
+  }
+
+  function moveFocus(delta: number) {
+    const days = daysInMonthView(view.year, view.month);
+    const current = focusDay ?? parsed?.day ?? today.getDate();
+    let next = current + delta;
+    if (next < 1) {
+      // Move to previous month
+      const prev = new Date(view.year, view.month, 0);
+      setView({ year: prev.getFullYear(), month: prev.getMonth() });
+      setFocusDay(daysInMonthView(prev.getFullYear(), prev.getMonth()));
+    } else if (next > days) {
+      // Move to next month
+      const nextM = new Date(view.year, view.month + 1, 1);
+      setView({ year: nextM.getFullYear(), month: nextM.getMonth() });
+      setFocusDay(1);
+    } else {
+      setFocusDay(next);
+    }
+  }
 
   function closeCalendar() {
     setOpen(false);
     setAnchor(null);
+    setFocusDay(null);
     triggerRef.current?.focus();
+  }
+
+  function selectDate(day: number) {
+    const dateValue = formatDateValue(view.year, view.month, day);
+    onChange(dateValue);
+    closeCalendar();
   }
 
   useEffect(() => {
     if (!open) return;
     panelRef.current?.focus();
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') closeCalendar();
+      switch (e.key) {
+        case 'Escape':
+          e.preventDefault();
+          closeCalendar();
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          moveFocus(-1);
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          moveFocus(1);
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          moveFocus(-7);
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          moveFocus(7);
+          break;
+        case 'Enter':
+        case ' ':
+          e.preventDefault();
+          if (focusDay !== null) {
+            selectDate(focusDay);
+          }
+          break;
+        case 'Tab':
+          // Let Tab close the panel and move focus naturally
+          closeCalendar();
+          break;
+      }
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, focusDay, view]);
 
   useLayoutEffect(() => {
     if (!open || !anchor) return;
@@ -414,26 +477,31 @@ export function DateField({
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="grid grid-cols-7">
+            <div role="row" className="grid grid-cols-7">
               {weekdayNames.map((name) => (
-                <div key={name} className="py-1 text-center text-xs font-medium capitalize text-[var(--app-muted)]">{name}</div>
+                <div key={name} role="columnheader" className="py-1 text-center text-xs font-medium capitalize text-[var(--app-muted)]">{name}</div>
               ))}
             </div>
-            <div className="grid grid-cols-7">
+            <div role="grid" aria-label={tx('Date picker calendar')} className="grid grid-cols-7">
               {cells.map((day, i) => {
-                if (!day) return <span key={`empty-${i}`} />;
+                if (!day) return <span key={`empty-${i}`} role="gridcell" aria-disabled="true" />;
                 const dateValue = formatDateValue(view.year, view.month, day);
                 const selected = dateValue === value;
                 const isToday = dateValue === todayValue;
+                const isFocused = focusDay === day;
                 return (
                   <button
                     key={dateValue}
                     data-date-value={dateValue}
                     type="button"
-                    aria-pressed={selected}
+                    role="gridcell"
+                    aria-selected={selected}
+                    aria-current={isToday ? 'date' : undefined}
                     aria-label={new Date(view.year, view.month, day).toLocaleDateString(localeTag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-                    onClick={() => { onChange(dateValue); closeCalendar(); }}
-                    className={`h-10 w-full rounded-full text-sm ${selected ? 'bg-[var(--app-accent)] font-semibold text-white' : 'hover:bg-[var(--app-hover)]'} ${isToday && !selected ? 'ring-1 ring-inset ring-[var(--app-accent)]' : ''}`}
+                    onFocus={() => setFocusDay(day)}
+                    onClick={() => selectDate(day)}
+                    tabIndex={isFocused || (!focusDay && selected) ? 0 : -1}
+                    className={`h-10 w-full rounded-full text-sm ${selected ? 'bg-[var(--app-accent)] font-semibold text-white' : isFocused ? 'bg-[var(--app-hover-strong)] ring-2 ring-inset ring-[var(--app-accent)]' : 'hover:bg-[var(--app-hover)]'} ${isToday && !selected && !isFocused ? 'ring-1 ring-inset ring-[var(--app-accent)]' : ''}`}
                   >
                     {day}
                   </button>
