@@ -3,7 +3,8 @@ import { useOrgRole } from '@/lib/use-org-role';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
-import { ListChecks, Plus} from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ListChecks, Plus, FileSearch } from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -199,7 +200,7 @@ export default function TestCasesPage() {
                     </tr>
                     );
                   })}
-                  {filtered.length === 0 && !loading && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">{tx('No test cases found.')}</td></tr>}
+                  {filtered.length === 0 && !loading && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500"><EmptyState icon={FileSearch} title="No test cases found" description="Create your first test case to start testing." actionLabel="+ New Test Case" actionHref="/test-cases/new" canAction={canWrite} className="!p-4 !shadow-none !border-0" /></td></tr>}
                   {loading && filtered.length === 0 && <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">{tx('Loading...')}</td></tr>}
                 </tbody>
               </table>

@@ -3,7 +3,8 @@ import { useOrgRole } from '@/lib/use-org-role';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
-import { PlayCircle } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { PlayCircle, Play } from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -134,7 +135,7 @@ export default function TestRunsPage() {
                   ))}
                   {filtered.length === 0 && !loading && (
                     <tr>
-                      <td colSpan={3} className="px-4 py-6 text-center text-slate-500">{tx('No runs found.')}</td>
+                      <td colSpan={3} className="px-4 py-6 text-center text-slate-500"><EmptyState icon={Play} title="No test runs found" description="Create your first test run to start executing." actionLabel="+ New Test Run" actionHref="/test-runs/new" canAction={canWrite} className="!p-4 !shadow-none !border-0" /></td>
                     </tr>
                   )}
                   {loading && (

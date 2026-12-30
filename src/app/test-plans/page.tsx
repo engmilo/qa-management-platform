@@ -3,7 +3,9 @@ import { useOrgRole } from '@/lib/use-org-role';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
-import { ClipboardList } from 'lucide-react';
+import { ListPageSkeleton } from '@/components/ui/loading-skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ClipboardList, ClipboardX } from 'lucide-react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -115,7 +117,7 @@ export default function TestPlansPage() {
                   ))}
                   {filtered.length === 0 && !loading && (
                     <tr>
-                      <td colSpan={2} className="px-4 py-6 text-center text-slate-500">{tx('No test plans found.')}</td>
+                      <td colSpan={2} className="px-4 py-6 text-center text-slate-500"><EmptyState icon={ClipboardX} title="No test plans found" description="Create your first test plan to organize test runs." actionLabel="+ New Test Plan" actionHref="/test-plans/new" canAction={canWrite} className="!p-4 !shadow-none !border-0" /></td>
                     </tr>
                   )}
                   {loading && (

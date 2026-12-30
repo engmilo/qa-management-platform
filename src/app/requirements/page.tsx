@@ -2,7 +2,9 @@
 import { useOrgRole } from '@/lib/use-org-role';
 import { StatusBadge, getRequirementTypeTone, getPriorityTone, getRequirementStatusTone, formatBadgeLabel } from '@/components/ui/status-badge';
 import { useTranslation } from '@/lib/i18n';
-import { FileText } from 'lucide-react';
+import { ListPageSkeleton } from '@/components/ui/loading-skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import { FileText, FileX2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
@@ -136,7 +138,7 @@ export default function RequirementsPage() {
                       <td className="px-4 py-3"><StatusBadge tone={getRequirementStatusTone(r.status)}>{formatBadgeLabel(r.status)}</StatusBadge></td>
                     </tr>
                   ))}
-                  {filtered.length === 0 && !loading && <tr><td colSpan={6} className="px-4 py-6 text-center text-slate-500">{tx('No requirements found.')}</td></tr>}
+                  {filtered.length === 0 && !loading && <tr><td colSpan={6} className="px-4 py-6 text-center text-slate-500"><EmptyState icon={FileX2} title="No requirements found" description="Create your first requirement to start tracking." actionLabel="+ New Requirement" actionHref="/requirements/new" canAction={canWrite} className="!p-4 !shadow-none !border-0" /></td></tr>}
                 </tbody>
               </table>
             </div>

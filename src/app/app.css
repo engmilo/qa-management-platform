@@ -76,6 +76,19 @@
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   background-image: radial-gradient(56.25rem 32.5rem at 88% -12%, rgba(96, 101, 240, 0.12), transparent 62%), radial-gradient(47.5rem 30rem at -12% 110%, rgba(122, 90, 248, 0.08), transparent 60%);
+}
+
+/* Dashboard stat cards: equal height within each row */
+.dashboard-stat-grid {
+  grid-auto-rows: 1fr;
+}
+.dashboard-stat-grid > * {
+  display: flex;
+  flex-direction: column;
+}
+.dashboard-stat-grid .qmp-stat-foot {
+  margin-top: auto;
+}
 
 }
 

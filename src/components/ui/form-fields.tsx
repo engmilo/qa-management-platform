@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 
 import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
@@ -24,6 +24,11 @@ export function FormField({ label, children, labelClassName }: { label: string; 
   );
 }
 
+/* =========================================================================
+   FormSelect — accessible custom select
+   Supports: ArrowUp/Down, Home/End, Enter/Space to select, Escape to close,
+   Tab to move away. ARIA: listbox, option, aria-selected, aria-activedescendant.
+   ========================================================================= */
 export function FormSelect({
   label,
   value,
@@ -41,23 +46,110 @@ export function FormSelect({
   const [open, setOpen] = useState(false);
   const [dropUp, setDropUp] = useState(false);
   const [menuMaxH, setMenuMaxH] = useState(420);
-  const ref = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
+
+  const allOptions = [
+    ...(placeholder !== undefined ? [{ value: '', label: placeholder }] : []),
+    ...options,
+  ];
+
+  const selected = options.find((o) => o.value === value);
+  const display = tx(selected ? selected.label : (placeholder ?? 'Select'));
+
+  // Close on outside click
   useEffect(() => {
     function onClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
     }
     document.addEventListener('mousedown', onClick);
     return () => document.removeEventListener('mousedown', onClick);
   }, []);
-  const selected = options.find((o) => o.value === value);
-  const display = tx(selected ? selected.label : (placeholder ?? 'Select'));
+
+  // Focus management: when opening, set active to current selection
+  useEffect(() => {
+    if (open) {
+      const idx = allOptions.findIndex((o) => o.value === value);
+      setActiveIndex(idx >= 0 ? idx : 0);
+    } else {
+      setActiveIndex(-1);
+    }
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Scroll active option into view
+  useEffect(() => {
+    if (open && activeIndex >= 0 && optionRefs.current[activeIndex]) {
+      optionRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeIndex, open]);
+
+  const selectOption = useCallback((idx: number) => {
+    const opt = allOptions[idx];
+    if (opt) {
+      onChange(opt.value);
+    }
+    setOpen(false);
+    triggerRef.current?.focus();
+  }, [allOptions, onChange]);
+
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (!open) {
+      // Open on Enter, Space, or arrow keys when closed
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setOpen(true);
+      }
+      return;
+    }
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setActiveIndex((prev) => (prev < allOptions.length - 1 ? prev + 1 : 0));
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        setActiveIndex((prev) => (prev > 0 ? prev - 1 : allOptions.length - 1));
+        break;
+      case 'Home':
+        e.preventDefault();
+        setActiveIndex(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        setActiveIndex(allOptions.length - 1);
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        if (activeIndex >= 0) {
+          selectOption(activeIndex);
+        }
+        break;
+      case 'Escape':
+        e.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+        break;
+      case 'Tab':
+        // Let Tab close the menu naturally
+        setOpen(false);
+        break;
+    }
+  }, [open, activeIndex, allOptions.length, selectOption]);
+
   const toggle = () => {
-    if (!open && ref.current) {
-      const rect = ref.current.getBoundingClientRect();
+    if (!open && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
       const viewportH = window.visualViewport?.height ?? window.innerHeight;
-      const itemCount = options.length + (placeholder !== undefined ? 1 : 0);
+      const itemCount = allOptions.length;
       const menuH = itemCount * 29 + 8;
-      const mainTop = ref.current.closest('main')?.getBoundingClientRect().top ?? 0;
+      const mainTop = containerRef.current.closest('main')?.getBoundingClientRect().top ?? 0;
       const spaceAbove = rect.top - mainTop;
       const spaceBelow = viewportH - rect.bottom;
       const up = spaceBelow < menuH + 8 && spaceAbove > spaceBelow;
@@ -66,20 +158,57 @@ export function FormSelect({
     }
     setOpen((v) => !v);
   };
+
+  const listId = `form-select-${label.replace(/\s+/g, '-').toLowerCase()}`;
+
   return (
     <FormField label={label}>
-      <div ref={ref} className="relative">
-        <button type="button" onClick={toggle} className={`${inputCls} flex items-center justify-between text-left pr-10 cursor-pointer`}>
+      <div ref={containerRef} className="relative">
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={toggle}
+          onKeyDown={handleKeyDown}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-label={tx(label)}
+          className={`${inputCls} flex items-center justify-between text-left pr-10 cursor-pointer`}
+        >
           <span className="truncate max-sm:min-w-0" title={display}>{display}</span>
           <ChevronDown className="w-4 h-4 text-[var(--app-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </button>
         {open && (
-          <ul style={{ maxHeight: menuMaxH }} className={`qmp-menu absolute z-50 left-0 right-0 ${dropUp ? 'bottom-full mb-1' : 'top-full mt-1'} overflow-y-auto p-1`}>
-            {placeholder !== undefined && (
-              <li onClick={() => { onChange(''); setOpen(false); }} className="px-2.5 py-1.5 leading-[1.25] text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-muted)] hover:bg-[var(--app-hover)]">{tx(placeholder)}</li>
-            )}
-            {options.map((o) => (
-              <li key={`${o.value}-${o.label}`} onClick={() => { onChange(o.value); setOpen(false); }} className={o.value === value ? "px-2.5 py-1.5 leading-[1.25] text-[0.8125rem] rounded-lg cursor-pointer bg-[var(--app-accent-soft)] text-[var(--app-accent-text)] font-medium" : "px-2.5 py-1.5 leading-[1.25] text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-text)] hover:bg-[var(--app-hover)]"}>{tx(o.label)}</li>
+          <ul
+            id={listId}
+            ref={listRef}
+            role="listbox"
+            aria-label={tx(label)}
+            aria-activedescendant={activeIndex >= 0 ? `${listId}-opt-${activeIndex}` : undefined}
+            tabIndex={-1}
+            style={{ maxHeight: menuMaxH }}
+            onKeyDown={handleKeyDown}
+            className={`qmp-menu absolute z-50 left-0 right-0 ${dropUp ? 'bottom-full mb-1' : 'top-full mt-1'} overflow-y-auto p-1 outline-none`}
+          >
+            {allOptions.map((o, i) => (
+              <li
+                key={`${o.value}-${o.label}`}
+                ref={(el) => { optionRefs.current[i] = el; }}
+                id={`${listId}-opt-${i}`}
+                role="option"
+                aria-selected={o.value === value}
+                onClick={() => selectOption(i)}
+                onMouseEnter={() => setActiveIndex(i)}
+                className={
+                  o.value === value
+                    ? "px-2.5 py-1.5 leading-[1.25] text-[0.8125rem] rounded-lg cursor-pointer bg-[var(--app-accent-soft)] text-[var(--app-accent-text)] font-medium"
+                    : activeIndex === i
+                      ? "px-2.5 py-1.5 leading-[1.25] text-[0.8125rem] rounded-lg cursor-pointer bg-[var(--app-hover)] text-[var(--app-text)]"
+                      : "px-2.5 py-1.5 leading-[1.25] text-[0.8125rem] rounded-lg cursor-pointer text-[var(--app-text)] hover:bg-[var(--app-hover)]"
+                }
+              >
+                {tx(o.label)}
+              </li>
             ))}
           </ul>
         )}

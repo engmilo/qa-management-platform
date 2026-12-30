@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
 import { useOrgRole } from '@/lib/use-org-role';
-import { Search, FolderKanban } from 'lucide-react';
+import { ListPageSkeleton } from '@/components/ui/loading-skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Search, FolderKanban, FolderOpen } from 'lucide-react';
 
 type Project = {
   id: string;
@@ -119,13 +121,20 @@ export default function ProjectsPage() {
               </div>
             )}
             {orgLoading && (
-              <div className="qmp-card p-8 text-center mt-4 text-[0.8125rem] text-slate-500 dark:text-slate-400">{tx('Loading...')}</div>
+              <div className="mt-4">
+                <ListPageSkeleton rows={3} />
+              </div>
             )}
             {!orgLoading && !hasOrg && (
-              <div className="qmp-card p-8 text-center mt-4">
-                <h2 className="text-[0.9375rem] font-semibold text-slate-900 dark:text-white">{tx('Create your organization to start')}</h2>
-                <p className="mt-2 text-[0.8125rem] text-slate-500 dark:text-slate-400">{tx('Create an organization first. Then + New Project will appear here.')}</p>
-              </div>
+              <EmptyState
+                icon={FolderOpen}
+                title="Create your organization to start"
+                description="Create an organization first. Then + New Project will appear here."
+                actionLabel="Create Organization"
+                actionHref="/organizations/new"
+                canAction={true}
+                className="mt-4"
+              />
             )}
             {hasOrg && (
             <>
