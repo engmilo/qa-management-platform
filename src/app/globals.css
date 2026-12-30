@@ -445,6 +445,18 @@ html:not(.dark) select.qmp-ai-select option:checked {
   --app-surface: #10142a !important;
   background-color: #10142a !important;
 }
+html:not(.dark) .qmp-menu {
+  --app-surface: #ffffff !important;
+  --app-text: #0f172a !important;
+  --app-text-2: #3b4658 !important;
+  --app-hover: #e9edf8 !important;
+  --app-border: #dbe1ee !important;
+  --app-border-strong: #c3cde0 !important;
+  --app-accent-soft: #e8eaff !important;
+  --app-accent-text: #4f54d8 !important;
+  --app-shadow-lg: 0 1.75rem 4rem -1.5rem rgba(16, 24, 40, 0.30), 0 0.5rem 1.25rem -0.5rem rgba(16, 24, 40, 0.12) !important;
+  background-color: #ffffff !important;
+}
 
 /* Ensure qmp-ai-select trigger button also has opaque background */
 select.qmp-ai-select + button,
