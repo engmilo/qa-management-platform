@@ -320,6 +320,14 @@ html.dark .qmp-app {
   opacity: 0.55;
   cursor: not-allowed;
 }
+/* Keep disabled/loading primary button labels readable while still looking muted. */
+.qmp-app .qmp-btn-primary:disabled,
+.qmp-app button[class~="bg-[#667eea]"]:disabled,
+.qmp-app button[class~="bg-[#5a6fd6]"]:disabled {
+  opacity: 1;
+  color: rgba(255, 255, 255, 0.85);
+  filter: saturate(0.55);
+}
 /* Keep Tailwind responsive display utilities working on component classes */
 .qmp-btn.hidden,
 .qmp-pill.hidden,
