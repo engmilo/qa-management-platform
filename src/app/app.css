@@ -74,8 +74,6 @@
   margin-top: auto;
 }
 
-}
-
 html.dark .qmp-app {
   --app-bg: #070912;
   --app-surface: #10142a;
@@ -749,8 +747,6 @@ html.dark .qmp-app {
 .dark .qmp-app .dark\:bg-\[\#1e2a3d\] {
   background-color: var(--app-surface);
 }
-  background-color: var(--app-surface);
-}
 .qmp-app .bg-\[\#f8fafc\],
 .qmp-app .bg-slate-50,
 .qmp-app .bg-slate-50\/50,
@@ -915,7 +911,7 @@ html.dark .qmp-app {
 .qmp-app .border-transparent {
   border-color: transparent;
 }
-.qmp-app .border-\[\#667eea\],
+.qmp-app .border-\[\#667eea\] {
   border-color: var(--app-accent);
 }
 .qmp-app .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
@@ -1050,8 +1046,6 @@ html.dark .qmp-app {
   background-color: var(--app-danger-hover);
   border-color: var(--app-danger-hover);
 }
-  background-color: var(--app-accent-hover);
-}
 .qmp-app .bg-green-500,
 .qmp-app .bg-\[\#22c55e\] {
   background-color: var(--app-success);
@@ -1103,17 +1097,14 @@ html.dark .qmp-app {
 /* Focus rings */
 .qmp-app .focus\:border-\[\#276fbf\]:focus,
 .qmp-app .focus\:border-\[\#667eea\]:focus,
-.qmp-app .focus\:border-blue-500:focus,
+.qmp-app .focus\:border-blue-500:focus {
   border-color: var(--app-accent);
 }
 .qmp-app .focus\:ring-\[\#276fbf\]:focus,
 .qmp-app .focus\:ring-\[\#667eea\]:focus,
 .qmp-app .focus\:ring-\[\#667eea\]\/40:focus,
-.qmp-app .focus\:ring-blue-500:focus,
+.qmp-app .focus\:ring-blue-500:focus {
   --tw-ring-color: var(--app-accent-ring);
-}
-  --tw-ring-color: var(--app-accent-ring);
-  --tw-ring-offset-color: var(--app-surface);
 }
 
 /* Placeholders */
