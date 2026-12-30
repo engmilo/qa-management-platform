@@ -72,6 +72,7 @@ export default function AIAssistantPage() {
   const [requirements, setRequirements] = useState<Requirement[]>([]);
   const [genProjectId, setGenProjectId] = useState('');
   const [genReqId, setGenReqId] = useState('');
+  const [genDataLoading, setGenDataLoading] = useState(true);
   const [genCases, setGenCases] = useState<GenCase[]>([]);
   const [genSelected, setGenSelected] = useState<string[]>([]);
   const [genLoading, setGenLoading] = useState(false);
@@ -93,8 +94,7 @@ export default function AIAssistantPage() {
   }, []);
 
   useEffect(() => {
-    fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).then((d) => { const list = normProjects(d); setProjects(list); if (list.length) setGenProjectId(list[0].id); }).catch(() => {});
-    fetch('/api/requirements', { cache: 'no-store' }).then((r) => r.json()).then((d) => setRequirements(normReqs(d))).catch(() => {});
+    Promise.allSettled([fetch('/api/projects', { cache: 'no-store' }).then((r) => r.json()).then((d) => { const list = normProjects(d); setProjects(list); if (list.length) setGenProjectId(list[0].id); }).catch(() => {}), fetch('/api/requirements', { cache: 'no-store' }).then((r) => r.json()).then((d) => setRequirements(normReqs(d))).catch(() => {})]).finally(() => setGenDataLoading(false));
   }, []);
 
   const filteredReqs = useMemo(() => genProjectId ? requirements.filter((r) => !r.project_id || r.project_id === genProjectId) : requirements, [genProjectId, requirements]);
@@ -289,21 +289,21 @@ const generate = async (sampleOnly = false) => {
               <div className="flex flex-wrap gap-2 items-end">
                 <div className="min-w-0 flex-[0.9] sm:flex-none">
                   <label className="block text-xs font-normal mb-1">{tx('Project')}</label>
-                  <select value={genProjectId} onChange={(e) => setGenProjectId(e.target.value)} className="min-w-0 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[11.25rem] max-w-full truncate qmp-ai-select compact-select">
-                    <button type="button" className="min-w-0 max-w-full overflow-hidden text-left"><span className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{projects.find((p) => p.id === genProjectId)?.name ?? ''}</span></button>
+                  <select value={genProjectId} onChange={(e) => setGenProjectId(e.target.value)} disabled={genDataLoading} className="min-w-0 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[11.25rem] max-w-full truncate qmp-ai-select compact-select">
+                    <button type="button" className="min-w-0 max-w-full overflow-hidden text-left"><span className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{projects.find((p) => p.id === genProjectId)?.name ?? (genDataLoading ? tx('Loading...') : '')}</span></button>
                     {projects.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
                   </select>
                 </div>
                 <div className="min-w-0 flex-[1.25] sm:flex-none">
                   <label className="block text-xs font-normal mb-1">{tx('Requirement')}</label>
-                  <select value={genReqId} onChange={(e) => setGenReqId(e.target.value)} className="min-w-0 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[16.25rem] max-w-full truncate qmp-ai-select compact-select">
-                    <button type="button" className="min-w-0 max-w-full overflow-hidden text-left"><span className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{filteredReqs.find((r) => r.id === genReqId)?.label ?? tx('No requirements for this project')}</span></button>
-                    {filteredReqs.length === 0 && (<option value="">{tx('No requirements for this project')}</option>)}
+                  <select value={genReqId} onChange={(e) => setGenReqId(e.target.value)} disabled={genDataLoading} className="min-w-0 border border-[#d8dee4] dark:border-[#28374d] bg-white dark:bg-[#1f2c3f] text-slate-900 dark:text-white rounded px-2 py-2 text-xs w-full sm:w-[16.25rem] max-w-full truncate qmp-ai-select compact-select">
+                    <button type="button" className="min-w-0 max-w-full overflow-hidden text-left"><span className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{filteredReqs.find((r) => r.id === genReqId)?.label ?? (genDataLoading ? tx('Loading...') : tx('No requirements for this project'))}</span></button>
+                    {filteredReqs.length === 0 && (<option value="">{genDataLoading ? tx('Loading...') : tx('No requirements for this project')}</option>)}
                     {filteredReqs.map((r) => (<option key={r.id} value={r.id}>{r.label}</option>))}
                   </select>
                 </div>
-                <button onClick={() => generate(true)} disabled={genLoading || !genProjectId || !genReqId} className="bg-white hover:bg-slate-50 dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] disabled:opacity-50 text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center">{tx('Load sample')}</button>
-                <button onClick={() => generate()} disabled={isSandbox || genLoading || !genProjectId || !genReqId} title={isSandbox ? tx('Use Load sample in the sandbox') : undefined} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 min-w-36 justify-center whitespace-nowrap lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? tx('Generating...') : tx('Generate')}</button>
+                <button onClick={() => generate(true)} disabled={genDataLoading || genLoading || !genProjectId || !genReqId} className="bg-white hover:bg-slate-50 dark:bg-[#1f2c3f] text-slate-700 dark:text-slate-200 border border-[#d8dee4] dark:border-[#28374d] disabled:opacity-50 text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center">{tx('Load sample')}</button>
+                <button onClick={() => generate()} disabled={genDataLoading || isSandbox || genLoading || !genProjectId || !genReqId} title={isSandbox ? tx('Use Load sample in the sandbox') : undefined} className="bg-[#667eea] hover:bg-[#667eea] disabled:opacity-50 text-white text-xs font-normal px-3 py-2 rounded-xl inline-flex items-center gap-1 min-w-36 justify-center whitespace-nowrap lg:text-[0.8125rem] lg:leading-5 lg:tracking-normal max-sm:basis-full max-sm:justify-center"><Sparkles className="w-3.5 h-3.5" /> {genLoading ? tx('Generating...') : tx('Generate')}</button>
               </div>
               {genError && (<p className="text-xs text-red-600 dark:text-red-400 mt-2">{genError}</p>)}
               {genMsg && (<p className="text-xs text-green-700 dark:text-green-400 mt-2">{genMsg}</p>)}
