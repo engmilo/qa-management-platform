@@ -3,6 +3,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { validateApiKey } from '@/lib/api-key-auth';
 import { createServiceSupabaseClient } from '@/lib/supabase/service-client';
+import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 interface TestCaseRow {
@@ -99,21 +100,26 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!serviceSupabase) return NextResponse.json({ error: 'Server missing Supabase config' }, { status: 503 });
     db = serviceSupabase;
     organizationId = auth.organization_id;
-    const { data: suite } = await db.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).single();
+    const { data: suite, error: suiteErr } = await db.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).maybeSingle();
+    if (suiteErr) return NextResponse.json({ error: 'Could not validate suite access.' }, { status: 500 });
     if (!suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
   } else {
     const supabase = await getSupabase();
     db = supabase;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
-    const { data: suite } = await db.from('test_suites').select('id').eq('id', id).single();
+    const { data: suite, error: suiteErr } = await db.from('test_suites').select('id, organization_id').eq('id', id).is('deleted_at', null).maybeSingle();
+    if (suiteErr) return NextResponse.json({ error: 'Could not validate suite access.' }, { status: 500 });
     if (!suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
+    try { await requireOrgPermission(supabase, user.id, suite.organization_id, 'canEditTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   }
   let testCaseQuery = db.from('test_cases').select('id').eq('id', testCaseId);
   if (organizationId) testCaseQuery = testCaseQuery.eq('organization_id', organizationId);
-  const { data: testCase } = await testCaseQuery.single();
+  const { data: testCase, error: tcErr } = await testCaseQuery.maybeSingle();
+  if (tcErr) return NextResponse.json({ error: 'Could not validate test case.' }, { status: 500 });
   if (!testCase) return NextResponse.json({ error: 'Test case not found' }, { status: 404 });
-  const { data: existing } = await db.from('test_suite_cases').select('test_suite_id').eq('test_suite_id', id).eq('test_case_id', testCaseId).maybeSingle();
+  const { data: existing, error: linkErr } = await db.from('test_suite_cases').select('test_suite_id').eq('test_suite_id', id).eq('test_case_id', testCaseId).maybeSingle();
+  if (linkErr) return NextResponse.json({ error: 'Could not check existing link.' }, { status: 500 });
   if (existing) return NextResponse.json({ added: false, already: true });
   const { error } = await db.from('test_suite_cases').insert({ test_suite_id: id, test_case_id: testCaseId });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
@@ -123,6 +129,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   let db: SupabaseClient;
+  let organizationId: string | null = null;
   const url = new URL(req.url);
   const testCaseId = String(url.searchParams.get('testCaseId') ?? '').trim();
   if (!testCaseId) return NextResponse.json({ error: 'testCaseId is required' }, { status: 400 });
@@ -144,15 +151,22 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     const serviceSupabase = createServiceSupabaseClient();
     if (!serviceSupabase) return NextResponse.json({ error: 'Server missing Supabase config' }, { status: 503 });
     db = serviceSupabase;
-    const { data: suite } = await db.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).single();
+    organizationId = auth.organization_id;
+    const { data: suite, error: suiteErr } = await db.from('test_suites').select('id').eq('id', id).eq('organization_id', auth.organization_id).maybeSingle();
+    if (suiteErr) return NextResponse.json({ error: 'Could not validate suite access.' }, { status: 500 });
     if (!suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
   } else {
     const supabase = await getSupabase();
     db = supabase;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+    const { data: suite, error: suiteErr } = await db.from('test_suites').select('id, organization_id').eq('id', id).is('deleted_at', null).maybeSingle();
+    if (suiteErr) return NextResponse.json({ error: 'Could not validate suite access.' }, { status: 500 });
+    if (!suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
+    try { await requireOrgPermission(supabase, user.id, suite.organization_id, 'canEditTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   }
-  const { error } = await db.from('test_suite_cases').delete().eq('test_suite_id', id).eq('test_case_id', testCaseId);
+  const { data: deletedRows, error } = await db.from('test_suite_cases').delete().eq('test_suite_id', id).eq('test_case_id', testCaseId).select('id');
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!deletedRows || deletedRows.length === 0) return NextResponse.json({ error: 'Case not found in this suite' }, { status: 404 });
   return NextResponse.json({ deleted: true });
 }

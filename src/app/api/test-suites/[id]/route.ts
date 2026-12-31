@@ -8,6 +8,7 @@ import { cookies } from 'next/headers';
 import { validateApiKey } from '@/lib/api-key-auth';
 import { logAudit } from '@/lib/audit-log';
 import { createServiceSupabaseClient } from '@/lib/supabase/service-client';
+import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
 
 async function getSupabase() {
   const cookieStore = await cookies();
@@ -55,37 +56,41 @@ async function updateSuite(req: Request, id: string) {
       if (planError) return NextResponse.json({ error: 'Could not validate target test plan.' }, { status: 500 });
       if (!plan) return NextResponse.json({ error: 'Select a test plan from this organization.' }, { status: 400 });
     }
-    const { data, error } = await serviceSupabase.from('test_suites').update(patch).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null).select('*').single();
+    const { data, error } = await serviceSupabase.from('test_suites').update(patch).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null).select('id').maybeSingle();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ testSuite: data });
+    if (!data) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
+    const { data: fullData, error: fetchError } = await serviceSupabase.from('test_suites').select('*').eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null).single();
+    if (fetchError) return NextResponse.json({ error: 'Suite not found after update' }, { status: 404 });
+    return NextResponse.json({ testSuite: fullData });
   }
   const supabase = await getSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+  // Fetch suite to get organization_id for permission check
+  const { data: suiteRow, error: suiteError } = await supabase.from('test_suites').select('organization_id').eq('id', id).is('deleted_at', null).maybeSingle();
+  if (suiteError) return NextResponse.json({ error: 'Could not validate suite access.' }, { status: 500 });
+  if (!suiteRow) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
+  try { await requireOrgPermission(supabase, user.id, suiteRow.organization_id, 'canEditTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (typeof body.name === 'string') patch.name = body.name;
   if (typeof body.description === 'string' || body.description === null) patch.description = body.description;
   if ('testPlanId' in body) patch.test_plan_id = typeof body.testPlanId === 'string' && body.testPlanId ? body.testPlanId : null;
   if (patch.test_plan_id) {
-    const { data: suiteRow, error: suiteError } = await supabase
-      .from('test_suites')
-      .select('organization_id')
-      .eq('id', id)
-      .maybeSingle();
-    if (suiteError) return NextResponse.json({ error: 'Could not validate target test plan.' }, { status: 500 });
-    if (!suiteRow) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
     const { data: plan, error: planError } = await supabase
       .from('test_plans')
       .select('id')
       .eq('id', patch.test_plan_id as string)
-      .eq('organization_id', (suiteRow as { organization_id: string }).organization_id)
+      .eq('organization_id', suiteRow.organization_id)
       .maybeSingle();
     if (planError) return NextResponse.json({ error: 'Could not validate target test plan.' }, { status: 500 });
     if (!plan) return NextResponse.json({ error: 'Select a test plan from this organization.' }, { status: 400 });
   }
-  const { data, error } = await supabase.from('test_suites').update(patch).eq('id', id).is('deleted_at', null).select('*').single();
+  const { data, error } = await supabase.from('test_suites').update(patch).eq('id', id).is('deleted_at', null).select('id').maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ testSuite: data });
+  if (!data) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
+  const { data: fullData, error: fetchError } = await supabase.from('test_suites').select('*').eq('id', id).is('deleted_at', null).single();
+  if (fetchError) return NextResponse.json({ error: 'Suite not found after update' }, { status: 404 });
+  return NextResponse.json({ testSuite: fullData });
 }
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -161,13 +166,15 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     const { data: suiteRow } = await serviceSupabase.from('test_suites').select('id, name, organization_id').eq('id', id).eq('organization_id', auth.organization_id).maybeSingle();
     if (!suiteRow) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
     if (permanent) {
-      const { error } = await serviceSupabase.from('test_suites').delete().eq('id', id).eq('organization_id', auth.organization_id);
+      const { data: deletedRows, error } = await serviceSupabase.from('test_suites').delete().eq('id', id).eq('organization_id', auth.organization_id).select('id');
       if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (!deletedRows || deletedRows.length === 0) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
       await logAudit(serviceSupabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? auth.organization_id, userId: null, userEmail: 'api-key', action: 'test_suite.delete_forever', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: true } });
       return NextResponse.json({ deleted: true, permanent: true });
     }
-    const { error } = await serviceSupabase.from('test_suites').update({ deleted_at: now, updated_at: now }).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null);
+    const { data: updatedRows, error } = await serviceSupabase.from('test_suites').update({ deleted_at: now, updated_at: now }).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null).select('id');
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (!updatedRows || updatedRows.length === 0) return NextResponse.json({ error: 'Suite not found or already in trash' }, { status: 404 });
     await logAudit(serviceSupabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? auth.organization_id, userId: null, userEmail: 'api-key', action: 'test_suite.move_to_trash', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: false } });
     return NextResponse.json({ deleted: true, trashed: true });
   }
@@ -175,14 +182,18 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
   const { data: suiteRow } = await supabase.from('test_suites').select('id, name, organization_id').eq('id', id).maybeSingle();
+  if (!suiteRow) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
+  try { await requireOrgPermission(supabase, user.id, suiteRow.organization_id, 'canEditTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   if (permanent) {
-    const { error } = await supabase.from('test_suites').delete().eq('id', id);
+    const { data: deletedRows, error } = await supabase.from('test_suites').delete().eq('id', id).select('id');
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (!deletedRows || deletedRows.length === 0) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
     await logAudit(supabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? null, userId: user?.id ?? null, userEmail: user?.email ?? null, action: 'test_suite.delete_forever', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: true } });
     return NextResponse.json({ deleted: true, permanent: true });
   }
-  const { error } = await supabase.from('test_suites').update({ deleted_at: now, updated_at: now }).eq('id', id).is('deleted_at', null);
+  const { data: updatedRows, error } = await supabase.from('test_suites').update({ deleted_at: now, updated_at: now }).eq('id', id).is('deleted_at', null).select('id');
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!updatedRows || updatedRows.length === 0) return NextResponse.json({ error: 'Suite not found or already in trash' }, { status: 404 });
   await logAudit(supabase, { organizationId: (suiteRow as { organization_id?: string } | null)?.organization_id ?? null, userId: user?.id ?? null, userEmail: user?.email ?? null, action: 'test_suite.move_to_trash', entityType: 'test_suite', entityId: id, entityName: (suiteRow as { name?: string } | null)?.name ?? null, details: { permanent: false } });
   return NextResponse.json({ deleted: true, trashed: true });
 }
