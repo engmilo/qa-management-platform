@@ -127,7 +127,7 @@ export async function PATCH(req: NextRequest, { params: paramsPromise }: { param
     .from('test_executions')
     .update({ status: overall, executed_at: new Date().toISOString() })
     .eq('id', params.id);
-  if (updErr) return NextResponse.json({ error: updErr.message }, { status: 400 });
+  if (updErr) return NextResponse.json({ error: updErr.message }, { status: 500 });
 
   // AUTO-COMPLETE RUN
   // If this execution is still not_run, run is not done yet, skip.
@@ -135,28 +135,31 @@ export async function PATCH(req: NextRequest, { params: paramsPromise }: { param
   // mark the run completed automatically.
   let autoCompleted = false;
   if (overall !== 'not_run' && exec.test_run_id) {
-    const { data: allExecs } = await supabase
+    const { data: allExecs, error: allExecsErr } = await supabase
       .from('test_executions')
       .select('status')
       .eq('test_run_id', exec.test_run_id);
+    if (allExecsErr) return NextResponse.json({ error: 'Failed to fetch executions for auto-complete check.' }, { status: 500 });
 
     const allDecided =
       (allExecs ?? []).length > 0 &&
       (allExecs ?? []).every((e: { status: string }) => e.status !== 'not_run');
 
     if (allDecided) {
-      const { data: run } = await supabase
+      const { data: run, error: runReadErr } = await supabase
         .from('test_runs')
         .select('id, status')
         .eq('id', exec.test_run_id)
         .maybeSingle();
+      if (runReadErr) return NextResponse.json({ error: 'Failed to fetch test run for auto-complete.' }, { status: 500 });
 
       if (run && run.status !== 'completed') {
         const { error: runErr } = await supabase
           .from('test_runs')
           .update({ status: 'completed', completed_at: new Date().toISOString() })
           .eq('id', exec.test_run_id);
-        if (!runErr) autoCompleted = true;
+        if (runErr) return NextResponse.json({ error: 'Failed to auto-complete test run.' }, { status: 500 });
+        autoCompleted = true;
       }
     }
   }
