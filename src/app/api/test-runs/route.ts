@@ -52,33 +52,50 @@ export async function POST(request: NextRequest) {
     configuration: typeof body.configuration === 'string' ? body.configuration.trim() || null : null,
   }).select().single();
   if (runError || !run) return NextResponse.json({ error: runError?.message || 'Could not create the test run.' }, { status: 400 });
-  await logAudit(supabase, { organizationId: projectRow.organization_id, userId: user.id, userEmail: user.email, action: 'test_run.create', entityType: 'test_run', entityId: run.id, entityName: run.name, details: { project_id: projectRow.id, test_plan_id: testPlanId } });
 
   // Resolve cases: UNION of explicit caseIds + suiteIds, deduplicated
   let caseIds: string[] = [];
   const rawCaseIds = Array.isArray(body.caseIds) ? body.caseIds.filter((x): x is string => typeof x === 'string') : [];
   const rawSuiteIds = Array.isArray(body.suiteIds) ? body.suiteIds.filter((x): x is string => typeof x === 'string') : [];
   if (rawCaseIds.length) {
-    const { data: cases } = await supabase.from('test_cases').select('id').eq('project_id', projectRow.id).in('id', rawCaseIds);
+    const { data: cases, error: casesError } = await supabase.from('test_cases').select('id').eq('project_id', projectRow.id).in('id', rawCaseIds);
+    if (casesError) {
+      const { error: rollbackErr } = await supabase.from('test_runs').delete().eq('id', run.id);
+      if (rollbackErr) console.error('Failed to roll back test run after case resolution failure:', rollbackErr.message);
+      return NextResponse.json({ error: 'Could not resolve test cases.' }, { status: 500 });
+    }
     caseIds.push(...(cases ?? []).map((c: { id: string }) => c.id));
   }
   if (rawSuiteIds.length) {
-    const { data: links } = await supabase.from('test_suite_cases').select('test_case_id').in('test_suite_id', rawSuiteIds);
+    const { data: links, error: linksError } = await supabase.from('test_suite_cases').select('test_case_id').in('test_suite_id', rawSuiteIds);
+    if (linksError) {
+      const { error: rollbackErr } = await supabase.from('test_runs').delete().eq('id', run.id);
+      if (rollbackErr) console.error('Failed to roll back test run after suite resolution failure:', rollbackErr.message);
+      return NextResponse.json({ error: 'Could not resolve test suites.' }, { status: 500 });
+    }
     const suiteCaseIds = [...new Set((links ?? []).map((l: { test_case_id: string }) => l.test_case_id))];
     if (suiteCaseIds.length) {
-      const { data: cases } = await supabase.from('test_cases').select('id').eq('project_id', projectRow.id).in('id', suiteCaseIds);
+      const { data: cases, error: casesError } = await supabase.from('test_cases').select('id').eq('project_id', projectRow.id).in('id', suiteCaseIds);
+      if (casesError) {
+        const { error: rollbackErr } = await supabase.from('test_runs').delete().eq('id', run.id);
+        if (rollbackErr) console.error('Failed to roll back test run after suite case resolution failure:', rollbackErr.message);
+        return NextResponse.json({ error: 'Could not resolve test cases from suites.' }, { status: 500 });
+      }
       caseIds.push(...(cases ?? []).map((c: { id: string }) => c.id));
     }
   }
   caseIds = [...new Set(caseIds)];
   if (!caseIds.length) {
     // Keep the empty run — UI shows "No cases" and user can add cases later via re-create. Do not fail.
+    await logAudit(supabase, { organizationId: projectRow.organization_id, userId: user.id, userEmail: user.email, action: 'test_run.create', entityType: 'test_run', entityId: run.id, entityName: run.name, details: { project_id: projectRow.id, test_plan_id: testPlanId, case_count: 0 } });
     return NextResponse.json({ testRun: run, testCaseCount: 0 }, { status: 201 });
   }
   const { error: executionError } = await supabase.from('test_executions').insert(caseIds.map((id) => ({ test_run_id: run.id, test_case_id: id, organization_id: projectRow.organization_id, tester_id: assignedTo, status: 'not_run' as const })));
   if (executionError) {
-    await supabase.from('test_runs').delete().eq('id', run.id);
+    const { error: rollbackErr } = await supabase.from('test_runs').delete().eq('id', run.id);
+    if (rollbackErr) console.error('Failed to roll back test run after execution insert failure:', rollbackErr.message);
     return NextResponse.json({ error: 'Could not initialize test executions for this run.' }, { status: 500 });
   }
+  await logAudit(supabase, { organizationId: projectRow.organization_id, userId: user.id, userEmail: user.email, action: 'test_run.create', entityType: 'test_run', entityId: run.id, entityName: run.name, details: { project_id: projectRow.id, test_plan_id: testPlanId, case_count: caseIds.length } });
   return NextResponse.json({ testRun: run, testCaseCount: caseIds.length }, { status: 201 });
 }

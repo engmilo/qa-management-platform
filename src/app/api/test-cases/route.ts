@@ -111,7 +111,8 @@ export async function POST(request: NextRequest) {
       requirementIds.map((requirementId) => ({ test_case_id: testCase.id, requirement_id: requirementId }))
     );
     if (linkError) {
-      await supabase.from('test_cases').delete().eq('id', testCase.id);
+      const { error: rollbackErr } = await supabase.from('test_cases').delete().eq('id', testCase.id);
+      if (rollbackErr) console.error('Failed to roll back test case after requirement link failure:', rollbackErr.message);
       return NextResponse.json({ error: 'Could not link the selected requirements to this test case.' }, { status: 400 });
     }
   }
