@@ -16,8 +16,13 @@ export async function GET(req: NextRequest, { params: paramsPromise }: { params:
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Requirement not found.' }, { status: 404 });
   const { data, error } = await supabase.from('requirements').select('*').eq('id', params.id).maybeSingle();
-  if (error) return NextResponse.json({ error: 'Requirement not found. DB: ' + error.message }, { status: 404 });
+  if (error) {
+    console.error('Could not load requirement:', error.message);
+    return NextResponse.json({ error: 'Could not load requirement.' }, { status: 500 });
+  }
   if (!data) return NextResponse.json({ error: 'Requirement not found.' }, { status: 404 });
+  const requirementRow = data as RequirementRow;
+  try { await requireOrgPermission(supabase, user.id, requirementRow.organization_id, 'canViewReports'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   return NextResponse.json({ requirement: data });
 }
 
@@ -29,10 +34,14 @@ export async function PATCH(req: NextRequest, { params: paramsPromise }: { param
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Requirement not found.' }, { status: 404 });
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 }); }
-  const { data: existing } = await supabase.from('requirements').select('id, organization_id').eq('id', params.id).maybeSingle();
+  const { data: existing, error: existingError } = await supabase.from('requirements').select('id, organization_id').eq('id', params.id).maybeSingle();
+  if (existingError) {
+    console.error('Could not load requirement for update:', existingError.message);
+    return NextResponse.json({ error: 'Could not load requirement.' }, { status: 500 });
+  }
   if (!existing) return NextResponse.json({ error: 'Requirement not found.' }, { status: 404 });
   const existingRow = existing as RequirementRow;
-  try { await requireOrgPermission(supabase, user.id, existingRow.organization_id, 'canCreateTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  try { await requireOrgPermission(supabase, user.id, existingRow.organization_id, 'canEditRequirement'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const patch: Record<string, unknown> = {};
   if (typeof body.title === 'string' && body.title.trim()) patch.title = body.title.trim();
   if (typeof body.description === 'string') patch.description = body.description.trim() || null;
@@ -55,7 +64,10 @@ export async function PATCH(req: NextRequest, { params: paramsPromise }: { param
     if (!targetProject) return NextResponse.json({ error: 'Select a project from this organization.' }, { status: 400 });
   }
   const { data, error } = await supabase.from('requirements').update(patch).eq('id', params.id).select('*').single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    console.error('Could not update requirement:', error.message);
+    return NextResponse.json({ error: 'Could not update requirement.' }, { status: 500 });
+  }
   return NextResponse.json({ requirement: data });
 }
 
