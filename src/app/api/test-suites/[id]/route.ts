@@ -45,6 +45,16 @@ async function updateSuite(req: Request, id: string) {
     if ('testPlanId' in body) patch.test_plan_id = typeof body.testPlanId === 'string' && body.testPlanId ? body.testPlanId : null;
     const serviceSupabase = createServiceSupabaseClient();
     if (!serviceSupabase) return NextResponse.json({ error: 'Server missing Supabase config' }, { status: 503 });
+    if (patch.test_plan_id) {
+      const { data: plan, error: planError } = await serviceSupabase
+        .from('test_plans')
+        .select('id')
+        .eq('id', patch.test_plan_id as string)
+        .eq('organization_id', auth.organization_id)
+        .maybeSingle();
+      if (planError) return NextResponse.json({ error: 'Could not validate target test plan.' }, { status: 500 });
+      if (!plan) return NextResponse.json({ error: 'Select a test plan from this organization.' }, { status: 400 });
+    }
     const { data, error } = await serviceSupabase.from('test_suites').update(patch).eq('id', id).eq('organization_id', auth.organization_id).is('deleted_at', null).select('*').single();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ testSuite: data });
@@ -56,6 +66,23 @@ async function updateSuite(req: Request, id: string) {
   if (typeof body.name === 'string') patch.name = body.name;
   if (typeof body.description === 'string' || body.description === null) patch.description = body.description;
   if ('testPlanId' in body) patch.test_plan_id = typeof body.testPlanId === 'string' && body.testPlanId ? body.testPlanId : null;
+  if (patch.test_plan_id) {
+    const { data: suiteRow, error: suiteError } = await supabase
+      .from('test_suites')
+      .select('organization_id')
+      .eq('id', id)
+      .maybeSingle();
+    if (suiteError) return NextResponse.json({ error: 'Could not validate target test plan.' }, { status: 500 });
+    if (!suiteRow) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
+    const { data: plan, error: planError } = await supabase
+      .from('test_plans')
+      .select('id')
+      .eq('id', patch.test_plan_id as string)
+      .eq('organization_id', (suiteRow as { organization_id: string }).organization_id)
+      .maybeSingle();
+    if (planError) return NextResponse.json({ error: 'Could not validate target test plan.' }, { status: 500 });
+    if (!plan) return NextResponse.json({ error: 'Select a test plan from this organization.' }, { status: 400 });
+  }
   const { data, error } = await supabase.from('test_suites').update(patch).eq('id', id).is('deleted_at', null).select('*').single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ testSuite: data });

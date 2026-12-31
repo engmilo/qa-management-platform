@@ -41,6 +41,19 @@ export async function PATCH(req: NextRequest, { params: paramsPromise }: { param
   if (typeof body.type === 'string') patch.type = body.type;
   if (typeof body.project_id === 'string' && body.project_id && UUID_RE.test(body.project_id)) patch.project_id = body.project_id;
   if (!Object.keys(patch).length) return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 });
+  if (patch.project_id) {
+    const { data: targetProject, error: targetProjectError } = await supabase
+      .from('projects')
+      .select('id')
+      .eq('id', patch.project_id as string)
+      .eq('organization_id', existingRow.organization_id)
+      .maybeSingle();
+    if (targetProjectError) {
+      console.error('Could not validate target project:', targetProjectError.message);
+      return NextResponse.json({ error: 'Could not validate target project.' }, { status: 500 });
+    }
+    if (!targetProject) return NextResponse.json({ error: 'Select a project from this organization.' }, { status: 400 });
+  }
   const { data, error } = await supabase.from('requirements').update(patch).eq('id', params.id).select('*').single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ requirement: data });

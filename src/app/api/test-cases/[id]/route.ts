@@ -86,6 +86,21 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
   if (typeof incomingProjectId === 'string' && UUID_RE.test(incomingProjectId)) patch.project_id = incomingProjectId;
   if (typeof body.comment === 'string') patch.comment = body.comment;
 
+  if (patch.project_id) {
+    const { data: targetProject, error: targetProjectError } = await supabase
+      .from('projects')
+      .select('id')
+      .eq('id', patch.project_id as string)
+      .eq('organization_id', testCaseRow.organization_id)
+      .maybeSingle();
+    if (targetProjectError) {
+      console.error('Could not validate target project:', targetProjectError.message);
+      return NextResponse.json({ error: 'Could not validate target project.' }, { status: 500 });
+    }
+    if (!targetProject) return NextResponse.json({ error: 'Select a project from this organization.' }, { status: 400 });
+  }
+  const effectiveProjectId = (patch.project_id as string | undefined) ?? testCaseRow.project_id ?? null;
+
   if (Object.keys(patch).length) {
     const { error: updErr } = await supabase.from('test_cases').update(patch).eq('id', params.id);
     if (updErr) {
@@ -104,7 +119,7 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
     incomingLinkIds = [...new Set(incomingReqIds.filter((x): x is string => typeof x === 'string'))];
     if (incomingLinkIds.length) {
       // Validate before deleting anything so invalid IDs leave existing links (and steps) untouched.
-      const { data: reqs, error: reqsErr } = await supabase.from('requirements').select('id').eq('project_id', (tc as TestCaseRow).project_id).in('id', incomingLinkIds);
+      const { data: reqs, error: reqsErr } = await supabase.from('requirements').select('id').eq('project_id', effectiveProjectId).eq('organization_id', testCaseRow.organization_id).in('id', incomingLinkIds);
       if (reqsErr) {
         console.error('Could not validate linked requirements:', reqsErr.message);
         return NextResponse.json({ error: 'Could not validate linked requirements.' }, { status: 500 });
