@@ -111,7 +111,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { data: suite, error: suiteErr } = await db.from('test_suites').select('id, organization_id').eq('id', id).is('deleted_at', null).maybeSingle();
     if (suiteErr) return NextResponse.json({ error: 'Could not validate suite access.' }, { status: 500 });
     if (!suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
-    try { await requireOrgPermission(supabase, user.id, suite.organization_id, 'canEditTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+    try { await requireOrgPermission(supabase, user.id, suite.organization_id, 'canEditTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   }
   let testCaseQuery = db.from('test_cases').select('id').eq('id', testCaseId);
   if (organizationId) testCaseQuery = testCaseQuery.eq('organization_id', organizationId);
@@ -163,7 +163,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     const { data: suite, error: suiteErr } = await db.from('test_suites').select('id, organization_id').eq('id', id).is('deleted_at', null).maybeSingle();
     if (suiteErr) return NextResponse.json({ error: 'Could not validate suite access.' }, { status: 500 });
     if (!suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
-    try { await requireOrgPermission(supabase, user.id, suite.organization_id, 'canEditTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+    try { await requireOrgPermission(supabase, user.id, suite.organization_id, 'canDeleteTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   }
   const { data: deletedRows, error } = await db.from('test_suite_cases').delete().eq('test_suite_id', id).eq('test_case_id', testCaseId).select('id');
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

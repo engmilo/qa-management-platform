@@ -70,7 +70,7 @@ async function updateSuite(req: Request, id: string) {
   const { data: suiteRow, error: suiteError } = await supabase.from('test_suites').select('organization_id').eq('id', id).is('deleted_at', null).maybeSingle();
   if (suiteError) return NextResponse.json({ error: 'Could not validate suite access.' }, { status: 500 });
   if (!suiteRow) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
-  try { await requireOrgPermission(supabase, user.id, suiteRow.organization_id, 'canEditTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  try { await requireOrgPermission(supabase, user.id, suiteRow.organization_id, 'canEditTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (typeof body.name === 'string') patch.name = body.name;
   if (typeof body.description === 'string' || body.description === null) patch.description = body.description;
@@ -183,7 +183,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
   const { data: suiteRow } = await supabase.from('test_suites').select('id, name, organization_id').eq('id', id).maybeSingle();
   if (!suiteRow) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
-  try { await requireOrgPermission(supabase, user.id, suiteRow.organization_id, 'canEditTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
+  try { await requireOrgPermission(supabase, user.id, suiteRow.organization_id, 'canDeleteTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   if (permanent) {
     const { data: deletedRows, error } = await supabase.from('test_suites').delete().eq('id', id).select('id');
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
