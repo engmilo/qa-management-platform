@@ -144,10 +144,6 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
   if (!tc) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
   const testCaseRow = tc as TestCaseRow;
   try { await requireOrgPermission(supabase, user.id, testCaseRow.organization_id, 'canDeleteTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
-  await supabase.from('test_case_steps').delete().eq('test_case_id', params.id);
-  await supabase.from('test_case_requirements').delete().eq('test_case_id', params.id);
-  await supabase.from('test_executions').delete().eq('test_case_id', params.id);
-  
   // Trash: soft-delete unless ?permanent=true - same as Projects
   const { searchParams: __sp } = new URL(req.url);
   const __permanent = __sp.get('permanent') === 'true';
@@ -156,6 +152,23 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
     if (__softError) return NextResponse.json({ error: __softError.message }, { status: 400 });
     return NextResponse.json({ deleted: true, trashed: true });
   }
+  // Permanent delete: remove child rows only here, never on trash.
+  const { error: delStepsErr } = await supabase.from('test_case_steps').delete().eq('test_case_id', params.id);
+  if (delStepsErr) {
+    console.error('Could not delete test case steps:', delStepsErr.message);
+    return NextResponse.json({ error: 'Could not permanently delete test case steps.' }, { status: 500 });
+  }
+  const { error: delLinksErr } = await supabase.from('test_case_requirements').delete().eq('test_case_id', params.id);
+  if (delLinksErr) {
+    console.error('Could not delete test case requirement links:', delLinksErr.message);
+    return NextResponse.json({ error: 'Could not permanently delete test case requirement links.' }, { status: 500 });
+  }
+  const { error: delExecsErr } = await supabase.from('test_executions').delete().eq('test_case_id', params.id);
+  if (delExecsErr) {
+    console.error('Could not delete test case executions:', delExecsErr.message);
+    return NextResponse.json({ error: 'Could not permanently delete test case executions.' }, { status: 500 });
+  }
+
 const { data: __existing } = await supabase.from('test_cases').select('*').eq('id', params.id).maybeSingle();
   const { error } = await supabase.from('test_cases').delete().eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
