@@ -165,7 +165,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     if (!suite) return NextResponse.json({ error: 'Suite not found' }, { status: 404 });
     try { await requireOrgPermission(supabase, user.id, suite.organization_id, 'canDeleteTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   }
-  const { data: deletedRows, error } = await db.from('test_suite_cases').delete().eq('test_suite_id', id).eq('test_case_id', testCaseId).select('id');
+  const { data: deletedRows, error } = await db.from('test_suite_cases').delete().eq('test_suite_id', id).eq('test_case_id', testCaseId).select('test_suite_id,test_case_id');
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!deletedRows || deletedRows.length === 0) return NextResponse.json({ error: 'Case not found in this suite' }, { status: 404 });
   return NextResponse.json({ deleted: true });
