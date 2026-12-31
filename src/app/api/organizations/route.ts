@@ -75,14 +75,15 @@ export async function GET() {
     .select('id, name, slug')
     .in('id', organizationIds)
     .order('name', { ascending: true });
-  const organizations = (organizationsRaw ?? []) as Array<{ id: string; name: string; slug: string }> ;
 
-  if (organizationsError || !organizations?.length) {
+  if (organizationsError) {
     return NextResponse.json({ error: 'Could not load your organizations.' }, {
       status: 500,
       headers: { 'Cache-Control': 'no-store' },
     });
   }
+
+  const organizations = (organizationsRaw ?? []) as Array<{ id: string; name: string; slug: string }> ;
 
   const organizationById = new Map(organizations.map((organization) => [organization.id, organization] as const));
   const result = memberships.map((membership) => ({
@@ -215,7 +216,10 @@ export async function POST(request: NextRequest) {
 
   if (membershipError) {
     // Avoid leaving an organization with no administrator if membership setup fails.
-    await admin.from('organizations').delete().eq('id', organization.id);
+    const { error: rollbackError } = await admin.from('organizations').delete().eq('id', organization.id);
+    if (rollbackError) {
+      console.error('[org-create] Rollback failed: could not delete orphan organization', { organizationId: organization.id, error: rollbackError.message });
+    }
     return NextResponse.json({ error: `Could not add you as organization admin: ${membershipError.message}` }, { status: 500 });
   }
 

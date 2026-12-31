@@ -3,6 +3,7 @@ import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import { logAudit } from '@/lib/audit-log';
 
 interface ProfileRow {
   id: string;
@@ -44,28 +45,61 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
     }
   );
 
-  const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { name } = await request.json();
+  if (isDemoUser(user)) {
+    return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
+  }
 
-  if (!name) {
-    return NextResponse.json({ error: 'Name is required' }, { status: 400 });
+  let body: { name?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 });
+  }
+
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  if (!name || name.length > 255) {
+    return NextResponse.json({ error: 'Enter an organization name up to 255 characters.' }, { status: 400 });
+  }
+
+  // Verify caller is org_admin or super_admin in this organization
+  const { data: membership, error: membershipError } = await supabase
+    .from('organization_members')
+    .select('role')
+    .eq('organization_id', params.id)
+    .eq('user_id', user.id)
+    .maybeSingle<OrgMembershipRow>();
+
+  if (membershipError) {
+    return NextResponse.json({ error: 'Could not verify your organization access.' }, { status: 500 });
+  }
+  if (!membership) {
+    return NextResponse.json({ error: 'Organization not found.' }, { status: 404 });
+  }
+  const membershipRow = membership as OrgMembershipRow;
+  if (membershipRow.role !== 'org_admin' && membershipRow.role !== 'super_admin') {
+    return NextResponse.json({ error: 'Only organization admins can rename the organization.' }, { status: 403 });
   }
 
   const { data: org, error: updateError } = await supabase
     .from('organizations')
     .update({ name })
     .eq('id', params.id)
-    .select()
-    .single();
+    .select('id, name, slug')
+    .maybeSingle();
 
   if (updateError) {
-    return NextResponse.json({ error: updateError.message }, { status: 400 });
+    return NextResponse.json({ error: 'Could not update organization.' }, { status: 500 });
+  }
+  if (!org) {
+    return NextResponse.json({ error: 'Organization not found.' }, { status: 404 });
   }
 
+  await logAudit(supabase, { organizationId: org.id, userId: user.id, userEmail: user.email, action: 'organization.update', entityType: 'organization', entityId: org.id, entityName: org.name, details: { name } });
   return NextResponse.json({ organization: org });
 }
 
@@ -159,19 +193,20 @@ export async function POST(request: NextRequest, { params: paramsPromise }: { pa
     return NextResponse.json({ error: 'No registered account was found for that email. The person must register first.' }, { status: 404 });
   }
 
-  const { error: addError } = await admin.from('organization_members').insert({
+  const { data: addedMember, error: addError } = await admin.from('organization_members').insert({
     organization_id: params.id,
     user_id: profile.id,
     role,
-  });
+  }).select('id').maybeSingle();
 
   if (addError?.code === '23505') {
     return NextResponse.json({ error: 'That user is already a member of this organization.' }, { status: 409 });
   }
-  if (addError) {
-    return NextResponse.json({ error: `Could not add the member: ${addError.message}` }, { status: 500 });
+  if (addError || !addedMember) {
+    return NextResponse.json({ error: `Could not add the member: ${addError?.message || 'No row inserted'}` }, { status: 500 });
   }
 
+  await logAudit(admin, { organizationId: params.id, userId: user.id, userEmail: user.email, action: 'organization.member_add', entityType: 'organization_member', entityId: addedMember.id, entityName: email, details: { role, addedUserId: profile.id } });
   return NextResponse.json({ member: { email, role } }, { status: 201 });
 }
 
@@ -347,14 +382,19 @@ const { data: membership, error: membershipError } = await supabase
     return NextResponse.json({ error: 'Organization administrators cannot be deactivated.' }, { status: 403 });
   }
 
-  const { error: deactivateError } = await admin
+  const { data: deletedRows, error: deactivateError } = await admin
     .from('organization_members')
     .delete()
     .eq('organization_id', params.id)
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .select('id');
   if (deactivateError) {
     return NextResponse.json({ error: 'Could not deactivate this organization member.' }, { status: 500 });
   }
+  if (!deletedRows || deletedRows.length === 0) {
+    return NextResponse.json({ error: 'Member not found or already removed.' }, { status: 404 });
+  }
 
+  await logAudit(admin, { organizationId: params.id, userId: user.id, userEmail: user.email, action: 'organization.member_remove', entityType: 'organization_member', entityId: userId, entityName: targetRow.role, details: { removedRole: targetRow.role } });
   return NextResponse.json({ deactivated: true, userId });
 }
