@@ -98,34 +98,79 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
     }
   }
 
+  const incomingReqIds = body.linkedRequirementIds ?? body.requirementIds ?? null;
+  let incomingLinkIds: string[] | null = null;
+  if (Array.isArray(incomingReqIds)) {
+    incomingLinkIds = [...new Set(incomingReqIds.filter((x): x is string => typeof x === 'string'))];
+    if (incomingLinkIds.length) {
+      // Validate before deleting anything so invalid IDs leave existing links (and steps) untouched.
+      const { data: reqs, error: reqsErr } = await supabase.from('requirements').select('id').eq('project_id', (tc as TestCaseRow).project_id).in('id', incomingLinkIds);
+      if (reqsErr) {
+        console.error('Could not validate linked requirements:', reqsErr.message);
+        return NextResponse.json({ error: 'Could not validate linked requirements.' }, { status: 500 });
+      }
+      if ((reqs ?? []).length !== incomingLinkIds.length) return NextResponse.json({ error: 'Choose requirements from the same project.' }, { status: 400 });
+    }
+  }
+
   if (Array.isArray(body.steps)) {
-    await supabase.from('test_case_steps').delete().eq('test_case_id', params.id);
     const steps = (body.steps as StepInput[]).filter((s) => s && (String(s.action ?? '').trim() || String(s.expected ?? s.expectedResult ?? s.expected_result ?? '').trim() || String(s.status ?? '').trim())).map((s, i) => ({
       test_case_id: params.id, step_number: i + 1,
       action: String(s.action ?? '').trim(),
       expected_result: String(s.expected ?? s.expectedResult ?? s.expected_result ?? '').trim(),
       status: ['passed', 'failed', 'not_run', 'blocked', 'retest'].includes(String(s.status ?? '')) ? String(s.status) : 'not_run',
     }));
+    const { data: existingSteps, error: existingStepsErr } = await supabase.from('test_case_steps').select('*').eq('test_case_id', params.id);
+    if (existingStepsErr) {
+      console.error('Could not load existing test case steps before replace:', existingStepsErr.message);
+      return NextResponse.json({ error: 'Could not load existing test case steps.' }, { status: 500 });
+    }
+    const { error: delStepsErr } = await supabase.from('test_case_steps').delete().eq('test_case_id', params.id);
+    if (delStepsErr) {
+      console.error('Could not delete existing test case steps:', delStepsErr.message);
+      return NextResponse.json({ error: 'Could not update test case steps.' }, { status: 500 });
+    }
     if (steps.length) {
+      let insertErr: { message: string } | null = null;
       const { error: sErr } = await supabase.from('test_case_steps').insert(steps);
       if (sErr) {
         const withoutStatus = steps.map(({ /* status */ ...rest }: TestCaseStepRow) => rest);
         const retry = await supabase.from('test_case_steps').insert(withoutStatus);
-        if (retry.error) return NextResponse.json({ error: retry.error.message }, { status: 400 });
+        if (retry.error) insertErr = retry.error;
+      }
+      if (insertErr) {
+        if (existingSteps && existingSteps.length) {
+          const { error: restoreStepsErr } = await supabase.from('test_case_steps').insert(existingSteps);
+          if (restoreStepsErr) console.error('Failed to restore previous test case steps after failed save:', restoreStepsErr.message);
+        }
+        console.error('Could not save test case steps:', insertErr.message);
+        return NextResponse.json({ error: insertErr.message }, { status: 500 });
       }
     }
   }
 
-  const incomingReqIds = body.linkedRequirementIds ?? body.requirementIds ?? null;
-  if (Array.isArray(incomingReqIds)) {
-    const ids = [...new Set(incomingReqIds.filter((x): x is string => typeof x === 'string'))];
-    await supabase.from('test_case_requirements').delete().eq('test_case_id', params.id);
+  if (incomingLinkIds) {
+    const ids = incomingLinkIds;
+    const { data: existingLinks, error: existingLinksErr } = await supabase.from('test_case_requirements').select('test_case_id, requirement_id').eq('test_case_id', params.id);
+    if (existingLinksErr) {
+      console.error('Could not load existing test case requirement links before replace:', existingLinksErr.message);
+      return NextResponse.json({ error: 'Could not load existing requirement links.' }, { status: 500 });
+    }
+    const { error: delLinksErr } = await supabase.from('test_case_requirements').delete().eq('test_case_id', params.id);
+    if (delLinksErr) {
+      console.error('Could not delete existing test case requirement links:', delLinksErr.message);
+      return NextResponse.json({ error: 'Could not update requirement links.' }, { status: 500 });
+    }
     if (ids.length) {
-      const { data: reqs } = await supabase.from('requirements').select('id').eq('project_id', (tc as TestCaseRow).project_id).in('id', ids);
-      if ((reqs ?? []).length !== ids.length) return NextResponse.json({ error: 'Choose requirements from the same project.' }, { status: 400 });
       const { error: lErr } = await supabase.from('test_case_requirements').insert(ids.map((id) => ({ test_case_id: params.id, requirement_id: id })));
-      if (lErr) return NextResponse.json({ error: lErr.message }, { status: 400 });
-      void lErr;
+      if (lErr) {
+        if (existingLinks && existingLinks.length) {
+          const { error: restoreLinksErr } = await supabase.from('test_case_requirements').insert(existingLinks);
+          if (restoreLinksErr) console.error('Failed to restore previous requirement links after failed save:', restoreLinksErr.message);
+        }
+        console.error('Could not save requirement links:', lErr.message);
+        return NextResponse.json({ error: lErr.message }, { status: 500 });
+      }
     }
   }
 
