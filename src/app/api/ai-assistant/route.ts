@@ -97,23 +97,49 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
     }
 
-    // Resolve user's active organization for tenant data isolation
-    const { data: membership } = await supabase
-      .from('organization_members')
-      .select('organization_id, organizations(name)')
-      .eq('user_id', user.id)
-      .limit(1)
-      .maybeSingle();
+    const body = await req.json().catch(() => ({}));
+    const requestedOrgId = typeof body.organizationId === 'string' ? body.organizationId : 
+                           typeof body.organization_id === 'string' ? body.organization_id : null;
 
-    if (!membership?.organization_id) {
-      return NextResponse.json(
-        { error: 'Forbidden: You do not belong to an active organization.' },
-        { status: 403 }
-      );
+    // Resolve organization: use requested org if provided and user belongs to it,
+    // otherwise fall back to first membership
+    let organizationId: string;
+    let orgName: string;
+    if (requestedOrgId) {
+      // Verify user belongs to the requested organization
+      const { data: membership, error: membershipError } = await supabase
+        .from('organization_members')
+        .select('organization_id, organizations(name)')
+        .eq('user_id', user.id)
+        .eq('organization_id', requestedOrgId)
+        .maybeSingle();
+      if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
+      if (!membership?.organization_id) {
+        return NextResponse.json(
+          { error: 'Forbidden: You do not have access to the specified organization.' },
+          { status: 403 }
+        );
+      }
+      organizationId = membership.organization_id;
+      orgName = (membership as MembershipWithOrg).organizations?.[0]?.name || '';
+    } else {
+      // Fallback: use first membership
+      const { data: membership, error: membershipError } = await supabase
+        .from('organization_members')
+        .select('organization_id, organizations(name)')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle();
+      if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
+      if (!membership?.organization_id) {
+        return NextResponse.json(
+          { error: 'Forbidden: You do not belong to an active organization.' },
+          { status: 403 }
+        );
+      }
+      organizationId = membership.organization_id;
+      orgName = (membership as MembershipWithOrg).organizations?.[0]?.name || '';
     }
-
-    const organizationId = membership.organization_id;
-    const orgName = (membership as MembershipWithOrg).organizations?.[0]?.name || '';
 
     const rl = await checkRateLimit(`ai-assistant:${user.id}`, sandbox ? 5 : 30, 60 * 60 * 1000);
     if (!rl.allowed) {
@@ -123,7 +149,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json().catch(() => ({}));
     const rawMessage = (body.message ?? body.prompt ?? '').toString().trim();
 
     if (!rawMessage) {
@@ -139,12 +164,13 @@ export async function POST(req: NextRequest) {
 
     // Summarize defects — isolated strictly to the user's organization
     if (q.includes('defect')) {
-      const { data: defects } = await supabase
+      const { data: defects, error: defectsError } = await supabase
         .from('defects')
         .select('defect_key, summary, status, severity, priority')
         .eq('organization_id', organizationId)
         .order('created_at', { ascending: false })
         .limit(10);
+      if (defectsError) return NextResponse.json({ error: 'Failed to fetch defects.' }, { status: 500 });
 
       const list = (defects ?? []) as DefectRow[];
       const context =
@@ -165,12 +191,13 @@ export async function POST(req: NextRequest) {
 
     // Summarize runs — isolated strictly to the user's organization
     if (q.includes('run') || q.includes('result')) {
-      const { data: runs } = await supabase
+      const { data: runs, error: runsError } = await supabase
         .from('test_runs')
         .select('name, status')
         .eq('organization_id', organizationId)
         .order('created_at', { ascending: false })
         .limit(10);
+      if (runsError) return NextResponse.json({ error: 'Failed to fetch test runs.' }, { status: 500 });
 
       const list = (runs ?? []) as TestRunRow[];
       const context =

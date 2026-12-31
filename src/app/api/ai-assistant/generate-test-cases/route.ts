@@ -163,13 +163,14 @@ export async function POST(req: NextRequest) {
     }
 
     // Resolve user's active organization
-    const { data: membership } = await supabase
+    const { data: membership, error: membershipError } = await supabase
       .from('organization_members')
       .select('organization_id, role')
       .eq('user_id', user.id)
       .limit(1)
       .maybeSingle();
 
+    if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
     if (!membership?.organization_id) {
       return NextResponse.json(
         { error: 'Forbidden: You do not belong to an active organization.' },
@@ -236,7 +237,8 @@ export async function POST(req: NextRequest) {
   case_key: string;
 }
 
-const { data: existing } = await supabase.from('test_cases').select('case_key').eq('project_id', projectId);
+const { data: existing, error: existingError } = await supabase.from('test_cases').select('case_key').eq('project_id', projectId);
+    if (existingError) return NextResponse.json({ error: 'Failed to fetch existing test case keys.' }, { status: 500 });
     let maxNum = 0;
     for (const r of (existing ?? []) as TestCaseKeyRow[]) {
       const m = String(r.case_key || '').match(/(\d+)\s*$/);
