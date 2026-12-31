@@ -33,24 +33,40 @@ export async function GET(request: NextRequest) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { data: memberships } = await supabase
-    .from('organization_members')
-    .select('role')
-    .eq('user_id', user.id);
-  if (!memberships?.length) return NextResponse.json({ error: 'No organization.' }, { status: 403 });
-  if (memberships.every((m) => m.role === 'viewer')) {
-    return NextResponse.json({ error: 'Viewers cannot export test cases.' }, { status: 403 });
-  }
-
   const params = request.nextUrl.searchParams;
   const projectId = params.get('projectId') || params.get('project_id') || '';
   const priority = params.get('priority') || '';
   const type = params.get('type') || params.get('test_type') || '';
   const status = params.get('status') || '';
   const search = params.get('search') || params.get('q') || '';
+  if (!projectId) return NextResponse.json({ error: 'Select a project.' }, { status: 400 });
 
-  let query = supabase.from('test_cases').select('*').order('case_key', { ascending: true });
-  if (projectId) query = query.eq('project_id', projectId);
+  const { data: project, error: projectError } = await supabase
+    .from('projects')
+    .select('id, organization_id')
+    .eq('id', projectId)
+    .maybeSingle();
+  if (projectError) return NextResponse.json({ error: 'Could not load project.' }, { status: 500 });
+  if (!project) return NextResponse.json({ error: 'Select a project you can access.' }, { status: 400 });
+
+  const { data: membership, error: membershipError } = await supabase
+    .from('organization_members')
+    .select('role')
+    .eq('organization_id', project.organization_id)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
+  if (!membership) return NextResponse.json({ error: 'No organization.' }, { status: 403 });
+  if (membership.role === 'viewer') {
+    return NextResponse.json({ error: 'Viewers cannot export test cases.' }, { status: 403 });
+  }
+
+  let query = supabase
+    .from('test_cases')
+    .select('*')
+    .eq('project_id', project.id)
+    .eq('organization_id', project.organization_id)
+    .order('case_key', { ascending: true });
   if (priority && priority !== 'all') query = query.eq('priority', priority.toLowerCase());
   if (type && type !== 'all') query = query.eq('test_type', type.toLowerCase());
   if (status && status !== 'all') query = query.eq('status', status.toLowerCase());
