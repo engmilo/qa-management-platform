@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
+import { isDemoUser, isSandboxUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { createClient } from '@supabase/supabase-js';
 import { logAudit } from '@/lib/audit-log';
@@ -127,7 +127,8 @@ export async function POST(request: NextRequest) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (isDemoUser(user)) {
+  const sandboxUser = isSandboxUser(user);
+  if (isDemoUser(user) && !sandboxUser) {
     return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
   }
 
@@ -246,7 +247,8 @@ export async function PATCH(request: NextRequest) {
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (isDemoUser(user)) {
+  const sandboxUser = isSandboxUser(user);
+  if (isDemoUser(user) && !sandboxUser) {
     return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
   }
 

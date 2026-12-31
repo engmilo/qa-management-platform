@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
+import { isDemoUser, isSandboxUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
@@ -50,7 +50,8 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  if (isDemoUser(user)) {
+  const sandboxUser = isSandboxUser(user);
+  if (isDemoUser(user) && !sandboxUser) {
     return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
   }
 
@@ -317,7 +318,8 @@ export async function DELETE(request: NextRequest, { params: paramsPromise }: { 
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (isDemoUser(user)) {
+  const sandboxUser = isSandboxUser(user);
+  if (isDemoUser(user) && !sandboxUser) {
     return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
   }
 

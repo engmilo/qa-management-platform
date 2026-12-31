@@ -1,4 +1,4 @@
-import { isDemoUser, isSandboxEmail, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
+import { isDemoUser, isSandboxUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { logAudit } from '@/lib/audit-log';
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Use a slug with lowercase letters, numbers, and single hyphens.' }, { status: 400 });
   }
 
-  const sandboxUser = isSandboxEmail(user.email) || user.user_metadata?.sandbox === true;
+  const sandboxUser = isSandboxUser(user);
   const sandboxSlugBase = requestedSlug.startsWith('sandbox-')
     ? requestedSlug
     : `sandbox-${requestedSlug}`;
