@@ -162,29 +162,54 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
     }
 
-    // Resolve user's active organization
-    const { data: membership, error: membershipError } = await supabase
-      .from('organization_members')
-      .select('organization_id, role')
-      .eq('user_id', user.id)
-      .limit(1)
-      .maybeSingle();
+    const body = await req.json().catch(() => ({}));
+    const requestedOrgId = typeof body.organizationId === 'string' ? body.organizationId :
+                           typeof body.organization_id === 'string' ? body.organization_id : null;
 
-    if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
-    if (!membership?.organization_id) {
-      return NextResponse.json(
-        { error: 'Forbidden: You do not belong to an active organization.' },
-        { status: 403 }
-      );
+    // Resolve organization: use requested org if provided and user belongs to it,
+    // otherwise fall back to first membership
+    let organizationId: string;
+    let userRole: string;
+    if (requestedOrgId) {
+      // Verify user belongs to the requested organization
+      const { data: membership, error: membershipError } = await supabase
+        .from('organization_members')
+        .select('organization_id, role')
+        .eq('user_id', user.id)
+        .eq('organization_id', requestedOrgId)
+        .maybeSingle();
+      if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
+      if (!membership?.organization_id) {
+        return NextResponse.json(
+          { error: 'Forbidden: You do not have access to the specified organization.' },
+          { status: 403 }
+        );
+      }
+      organizationId = membership.organization_id;
+      userRole = membership.role;
+    } else {
+      // Fallback: use first membership
+      const { data: membership, error: membershipError } = await supabase
+        .from('organization_members')
+        .select('organization_id, role')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle();
+      if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
+      if (!membership?.organization_id) {
+        return NextResponse.json(
+          { error: 'Forbidden: You do not belong to an active organization.' },
+          { status: 403 }
+        );
+      }
+      organizationId = membership.organization_id;
+      userRole = membership.role;
     }
 
-    const organizationId = membership.organization_id;
-
-    if (membership.role === 'viewer') {
+    if (userRole === 'viewer') {
       return NextResponse.json({ error: 'Viewers cannot generate test cases.' }, { status: 403 });
     }
 
-    const body = await req.json().catch(() => ({}));
     const sampleOnly = sandbox || body.sampleOnly === true;
     let sandboxRateLimited = false;
     let sandboxBudgetExceeded = false;
