@@ -43,11 +43,13 @@ export async function GET(_req: NextRequest, { params: paramsPromise }: { params
   if (error || !run) return NextResponse.json({ error: 'Test run not found.' }, { status: 404 });
   try { await requireOrgPermission(supabase, user.id, run.organization_id, 'canViewReports'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   // FIX: include case_key — was only (id,title)
-  const { data: executionsData } = await supabase.from('test_executions').select('id,test_case_id,status,actual_result,executed_at,test_cases(id,title,case_key)').eq('test_run_id', params.id);
+  const { data: executionsData, error: execsError } = await supabase.from('test_executions').select('id,test_case_id,status,actual_result,executed_at,test_cases(id,title,case_key)').eq('test_run_id', params.id);
+  if (execsError) return NextResponse.json({ error: 'Failed to fetch executions.' }, { status: 500 });
   const list = (executionsData ?? []) as TestExecutionRow[];
   let assignee_name: string | null = null, assignee_email: string | null = null;
   if (run.assigned_to) {
-    const { data: profData } = await (createServiceSupabaseClient() ?? supabase).from('profiles').select('full_name,email').eq('id', run.assigned_to).maybeSingle();
+    const { data: profData, error: profError } = await (createServiceSupabaseClient() ?? supabase).from('profiles').select('full_name,email').eq('id', run.assigned_to).maybeSingle();
+    if (profError) return NextResponse.json({ error: 'Failed to fetch assignee profile.' }, { status: 500 });
     const prof = profData as ProfileRow | null;
     if (prof) { assignee_name = prof.full_name; assignee_email = run.assigned_to === user.id ? prof.email : null; }
   }

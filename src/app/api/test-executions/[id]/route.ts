@@ -22,11 +22,13 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const __segments = new URL(request.url).pathname.split('/').filter(Boolean);
   const __execId = __segments[__segments.length - 1];
-  const { data: __exec } = await supabase.from('test_executions').select('id, test_runs(organization_id)').eq('id', __execId).maybeSingle();
+  const { data: __exec, error: __execError } = await supabase.from('test_executions').select('id, test_runs(organization_id)').eq('id', __execId).maybeSingle();
+  if (__execError) return NextResponse.json({ error: 'Failed to fetch execution for authorization.' }, { status: 500 });
   const __runRaw = (__exec as any)?.test_runs;
   const __run = Array.isArray(__runRaw) ? __runRaw[0] : __runRaw;
   if (!__exec || !__run?.organization_id) return NextResponse.json({ error: 'Execution not found.' }, { status: 404 });
-  const { data: __membership } = await supabase.from('organization_members').select('role').eq('organization_id', __run.organization_id).eq('user_id', user.id).maybeSingle();
+  const { data: __membership, error: __membershipError } = await supabase.from('organization_members').select('role').eq('organization_id', __run.organization_id).eq('user_id', user.id).maybeSingle();
+  if (__membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
   if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
 
   const executionId = params.id;
@@ -42,21 +44,23 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
     .maybeSingle();
   if (execError || !execution) return NextResponse.json({ error: 'Execution not found.' }, { status: 404 });
 
-  const { data: templateSteps } = await supabase
+  const { data: templateSteps, error: templateStepsError } = await supabase
     .from('test_case_steps')
     .select('step_number')
     .eq('test_case_id', execution.test_case_id);
+  if (templateStepsError) return NextResponse.json({ error: 'Failed to fetch test case steps.' }, { status: 500 });
   const hasSteps = (templateSteps?.length ?? 0) > 0;
 
   let finalStatus: string = typeof body.status === 'string' ? body.status : execution.status;
   let statusWasOverridden = false;
 
   if (hasSteps) {
-    const { data: stepRows } = await supabase
+    const { data: stepRows, error: stepRowsError } = await supabase
       .from('test_execution_steps')
       .select('step_number, status')
       .eq('test_execution_id', executionId)
       .order('step_number', { ascending: true });
+    if (stepRowsError) return NextResponse.json({ error: 'Failed to fetch execution steps.' }, { status: 500 });
     const byNumber = new Map<number, string>();
     (stepRows ?? []).forEach((r) => byNumber.set(r.step_number, r.status));
     const allStatuses = (templateSteps ?? []).map((t) => ({ status: byNumber.get(t.step_number) ?? 'not_run' }));

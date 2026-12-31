@@ -47,15 +47,30 @@ export async function GET(_req: NextRequest, { params: paramsPromise }: { params
 
   const { data: exec, error: execErr } = await supabase
     .from('test_executions')
-    .select('*')
+    .select('id, test_case_id, test_runs(organization_id)')
     .eq('id', params.id)
     .maybeSingle();
   if (execErr || !exec) return NextResponse.json({ error: 'Execution not found.' }, { status: 404 });
 
-  const [{ data: caseSteps }, { data: execSteps }] = await Promise.all([
+  const runRaw = (exec as any)?.test_runs;
+  const run = Array.isArray(runRaw) ? runRaw[0] : runRaw;
+  if (!run?.organization_id) return NextResponse.json({ error: 'Execution not found.' }, { status: 404 });
+
+  const { data: membership, error: membershipError } = await supabase
+    .from('organization_members')
+    .select('role')
+    .eq('organization_id', run.organization_id)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
+  if (!membership || membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
+
+  const [{ data: caseSteps, error: caseStepsError }, { data: execSteps, error: execStepsError }] = await Promise.all([
     supabase.from('test_case_steps').select('*').eq('test_case_id', exec.test_case_id).order('step_number'),
     supabase.from('test_execution_steps').select('*').eq('test_execution_id', params.id).order('step_number'),
   ]);
+  if (caseStepsError) return NextResponse.json({ error: 'Failed to fetch test case steps.' }, { status: 500 });
+  if (execStepsError) return NextResponse.json({ error: 'Failed to fetch execution steps.' }, { status: 500 });
 
   const savedByNumber = new Map<number, TestCaseStepRow>((execSteps ?? []).map((s: TestCaseStepRow) => [s.step_number, s]));
   const base = (caseSteps ?? []).length > 0 ? caseSteps : (execSteps ?? []);
@@ -83,25 +98,31 @@ export async function PATCH(req: NextRequest, { params: paramsPromise }: { param
   const supabase = createRouteSupabaseClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const __segments = new URL(req.url).pathname.split('/').filter(Boolean);
-  const __execId = __segments[__segments.length - 2];
-  const { data: __exec } = await supabase.from('test_executions').select('id, test_runs(organization_id)').eq('id', __execId).maybeSingle();
-  const __runRaw = (__exec as any)?.test_runs;
-  const __run = Array.isArray(__runRaw) ? __runRaw[0] : __runRaw;
-  if (!__exec || !__run?.organization_id) return NextResponse.json({ error: 'Execution not found.' }, { status: 404 });
-  const { data: __membership } = await supabase.from('organization_members').select('role').eq('organization_id', __run.organization_id).eq('user_id', user.id).maybeSingle();
-  if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
+
+  // Get the execution with its test_run org for authorization - use params.id directly
+  const { data: exec, error: execErr } = await supabase
+    .from('test_executions')
+    .select('id, test_case_id, test_run_id, test_runs(organization_id)')
+    .eq('id', params.id)
+    .maybeSingle();
+  if (execErr || !exec) return NextResponse.json({ error: 'Execution not found.' }, { status: 404 });
+
+  const runRaw = (exec as any)?.test_runs;
+  const run = Array.isArray(runRaw) ? runRaw[0] : runRaw;
+  if (!run?.organization_id) return NextResponse.json({ error: 'Execution not found.' }, { status: 404 });
+
+  const { data: membership, error: membershipError } = await supabase
+    .from('organization_members')
+    .select('role')
+    .eq('organization_id', run.organization_id)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
+  if (!membership || membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }); }
   if (!Array.isArray(body.steps)) return NextResponse.json({ error: 'steps array required' }, { status: 400 });
-
-  const { data: exec, error: execErr } = await supabase
-    .from('test_executions')
-    .select('id, test_case_id, test_run_id')
-    .eq('id', params.id)
-    .maybeSingle();
-  if (execErr || !exec) return NextResponse.json({ error: 'Execution not found.' }, { status: 404 });
 
   const rows: ExecutionStepRow[] = (body.steps as unknown[]).map((s: unknown) => {
     const step = s as Record<string, unknown>;
