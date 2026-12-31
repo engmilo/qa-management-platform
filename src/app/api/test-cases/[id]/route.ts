@@ -10,6 +10,7 @@ interface TestCaseRow {
 }
 
 interface TestCaseStepRow {
+  id: string;
   test_case_id: string;
   step_number: number;
   action: string;
@@ -129,37 +130,100 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
   }
 
   if (Array.isArray(body.steps)) {
-    const steps = (body.steps as StepInput[]).filter((s) => s && (String(s.action ?? '').trim() || String(s.expected ?? s.expectedResult ?? s.expected_result ?? '').trim() || String(s.status ?? '').trim())).map((s, i) => ({
-      test_case_id: params.id, step_number: i + 1,
-      action: String(s.action ?? '').trim(),
-      expected_result: String(s.expected ?? s.expectedResult ?? s.expected_result ?? '').trim(),
-      status: ['passed', 'failed', 'not_run', 'blocked', 'retest'].includes(String(s.status ?? '')) ? String(s.status) : 'not_run',
-    }));
-    const { data: existingSteps, error: existingStepsErr } = await supabase.from('test_case_steps').select('*').eq('test_case_id', params.id);
+    // Parse incoming steps (no IDs from client — match by position)
+    const incomingSteps = (body.steps as StepInput[])
+      .filter((s) => s && (String(s.action ?? '').trim() || String(s.expected ?? s.expectedResult ?? s.expected_result ?? '').trim() || String(s.status ?? '').trim()))
+      .map((s, i) => ({
+        step_number: i + 1,
+        action: String(s.action ?? '').trim(),
+        expected_result: String(s.expected ?? s.expectedResult ?? s.expected_result ?? '').trim(),
+        status: ['passed', 'failed', 'not_run', 'blocked', 'retest'].includes(String(s.status ?? '')) ? String(s.status) : 'not_run',
+      }));
+
+    // Load existing steps with their IDs
+    const { data: existingSteps, error: existingStepsErr } = await supabase
+      .from('test_case_steps')
+      .select('id, step_number, action, expected_result, status')
+      .eq('test_case_id', params.id)
+      .order('step_number');
     if (existingStepsErr) {
-      console.error('Could not load existing test case steps before replace:', existingStepsErr.message);
+      console.error('Could not load existing test case steps before sync:', existingStepsErr.message);
       return NextResponse.json({ error: 'Could not load existing test case steps.' }, { status: 500 });
     }
-    const { error: delStepsErr } = await supabase.from('test_case_steps').delete().eq('test_case_id', params.id);
-    if (delStepsErr) {
-      console.error('Could not delete existing test case steps:', delStepsErr.message);
-      return NextResponse.json({ error: 'Could not update test case steps.' }, { status: 500 });
-    }
-    if (steps.length) {
-      let insertErr: { message: string } | null = null;
-      const { error: sErr } = await supabase.from('test_case_steps').insert(steps);
-      if (sErr) {
-        const withoutStatus = steps.map(({ /* status */ ...rest }: TestCaseStepRow) => rest);
-        const retry = await supabase.from('test_case_steps').insert(withoutStatus);
-        if (retry.error) insertErr = retry.error;
-      }
-      if (insertErr) {
-        if (existingSteps && existingSteps.length) {
-          const { error: restoreStepsErr } = await supabase.from('test_case_steps').insert(existingSteps);
-          if (restoreStepsErr) console.error('Failed to restore previous test case steps after failed save:', restoreStepsErr.message);
+
+    const existing = (existingSteps ?? []) as TestCaseStepRow[];
+    const incomingCount = incomingSteps.length;
+    const existingCount = existing.length;
+
+    // Sync by position: update in place, insert extras, delete surplus
+    // This preserves step IDs so test_execution_steps.test_case_step_id (ON DELETE SET NULL) stays linked
+    for (let i = 0; i < incomingCount; i++) {
+      const incoming = incomingSteps[i];
+      const targetStepNumber = i + 1;
+
+      if (i < existingCount) {
+        // Update existing step in place (preserves ID)
+        const existingStep = existing[i];
+        if (existingStep.step_number !== targetStepNumber) {
+          // Step number changed (reorder) — update step_number too
+          const { error: upErr } = await supabase
+            .from('test_case_steps')
+            .update({
+              step_number: targetStepNumber,
+              action: incoming.action,
+              expected_result: incoming.expected_result,
+              status: incoming.status,
+            })
+            .eq('id', existingStep.id);
+          if (upErr) {
+            console.error('Failed to update test case step:', upErr.message);
+            return NextResponse.json({ error: 'Could not update test case steps.' }, { status: 500 });
+          }
+        } else {
+          // Same position — update content only
+          const { error: upErr } = await supabase
+            .from('test_case_steps')
+            .update({
+              action: incoming.action,
+              expected_result: incoming.expected_result,
+              status: incoming.status,
+            })
+            .eq('id', existingStep.id);
+          if (upErr) {
+            console.error('Failed to update test case step:', upErr.message);
+            return NextResponse.json({ error: 'Could not update test case steps.' }, { status: 500 });
+          }
         }
-        console.error('Could not save test case steps:', insertErr.message);
-        return NextResponse.json({ error: insertErr.message }, { status: 500 });
+      } else {
+        // Insert new step at the end
+        const { error: insErr } = await supabase
+          .from('test_case_steps')
+          .insert({
+            test_case_id: params.id,
+            step_number: targetStepNumber,
+            action: incoming.action,
+            expected_result: incoming.expected_result,
+            status: incoming.status,
+          });
+        if (insErr) {
+          console.error('Failed to insert test case step:', insErr.message);
+          return NextResponse.json({ error: 'Could not save test case steps.' }, { status: 500 });
+        }
+      }
+    }
+
+    // Delete surplus steps beyond the new count (only if we're reducing step count)
+    if (existingCount > incomingCount) {
+      const surplusIds = existing.slice(incomingCount).map((s) => s.id);
+      if (surplusIds.length) {
+        const { error: delErr } = await supabase
+          .from('test_case_steps')
+          .delete()
+          .in('id', surplusIds);
+        if (delErr) {
+          console.error('Failed to delete surplus test case steps:', delErr.message);
+          return NextResponse.json({ error: 'Could not update test case steps.' }, { status: 500 });
+        }
       }
     }
   }
