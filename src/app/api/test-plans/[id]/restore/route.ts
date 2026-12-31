@@ -14,17 +14,15 @@ export async function POST(req: NextRequest, { params: paramsPromise }: { params
   try { await requireOrgPermission(supabase, user.id, (item as any).organization_id, 'canEditTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const { data: restored, error } = await supabase.from('test_plans').update({ deleted_at: null }).eq('id', params.id).select().single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  try {
-    await logAudit(supabase, {
-      organizationId: (item as any).organization_id,
-      userId: user.id,
-      userEmail: user.email,
-      action: 'test_plan.restore',
-      entityType: 'test_plan',
-      entityId: params.id,
-      entityName: (restored as any)?.title ?? (restored as any)?.name ?? (restored as any)?.summary ?? (item as any)?.title ?? (item as any)?.name ?? (item as any)?.summary ?? '',
-      details: {},
-    });
-  } catch {}
+  await logAudit(supabase, {
+    organizationId: (item as any).organization_id,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'test_plan.restore',
+    entityType: 'test_plan',
+    entityId: params.id,
+    entityName: (restored as any)?.title ?? (restored as any)?.name ?? (restored as any)?.summary ?? (item as any)?.title ?? (item as any)?.name ?? (item as any)?.summary ?? '',
+    details: {},
+  });
   return NextResponse.json({ project: restored, test_plan: restored });
 }

@@ -71,21 +71,19 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
     if (__softError) return NextResponse.json({ error: __softError.message }, { status: 400 });
     return NextResponse.json({ deleted: true, trashed: true });
   }
-const { data: __existing } = await supabase.from('test_plans').select('*').eq('id', params.id).maybeSingle();
+  const { data: __existing } = await supabase.from('test_plans').select('*').eq('id', params.id).maybeSingle();
   const { error } = await supabase.from('test_plans').delete().eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  try {
-    await logAudit(supabase, {
-      organizationId: ( __existing as any)?.organization_id,
-      userId: user.id,
-      userEmail: user.email,
-      action: 'test_plan.delete_permanent',
-      entityType: 'test_plan',
-      entityId: params.id,
-      entityName: (__existing as any)?.title ?? (__existing as any)?.name ?? (__existing as any)?.summary ?? '',
-      details: {},
-    });
-  } catch {}
+  await logAudit(supabase, {
+    organizationId: ( __existing as any)?.organization_id,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'test_plan.delete_permanent',
+    entityType: 'test_plan',
+    entityId: params.id,
+    entityName: (__existing as any)?.title ?? (__existing as any)?.name ?? (__existing as any)?.summary ?? '',
+    details: {},
+  });
   return NextResponse.json({ deleted: true });
 }
 

@@ -78,18 +78,16 @@ export async function POST(req: NextRequest, { params: paramsPromise }: { params
   try { await requireOrgPermission(supabase, user.id, row.organization_id, 'canDeleteProject'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const { data: restored, error } = await supabase.from('releases').update({ deleted_at: null }).eq('id', params.id).select().single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  try {
-    await logAudit(supabase, {
-      organizationId: row.organization_id,
-      userId: user.id,
-      userEmail: user.email,
-      action: 'milestone.restore',
-      entityType: 'milestone',
-      entityId: params.id,
-      entityName: row.version_name ?? '',
-      details: {},
-    });
-  } catch {}
+  await logAudit(supabase, {
+    organizationId: row.organization_id,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'milestone.restore',
+    entityType: 'milestone',
+    entityId: params.id,
+    entityName: row.version_name ?? '',
+    details: {},
+  });
   return NextResponse.json({ milestone: restored, release: restored });
 }
 
@@ -109,35 +107,31 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
   if (permanent) {
     const { error } = await supabase.from('releases').delete().eq('id', params.id);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-    try {
-      await logAudit(supabase, {
-        organizationId: row.organization_id,
-        userId: user.id,
-        userEmail: user.email,
-        action: 'milestone.delete_permanent',
-        entityType: 'milestone',
-        entityId: params.id,
-        entityName: row.version_name ?? '',
-        details: {},
-      });
-    } catch {}
+    await logAudit(supabase, {
+      organizationId: row.organization_id,
+      userId: user.id,
+      userEmail: user.email,
+      action: 'milestone.delete_permanent',
+      entityType: 'milestone',
+      entityId: params.id,
+      entityName: row.version_name ?? '',
+      details: {},
+    });
     return NextResponse.json({ deleted: true });
   }
 
   // Soft delete - move to Trash
   const { error } = await supabase.from('releases').update({ deleted_at: new Date().toISOString() }).eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  try {
-    await logAudit(supabase, {
-      organizationId: row.organization_id,
-      userId: user.id,
-      userEmail: user.email,
-      action: 'milestone.delete',
-      entityType: 'milestone',
-      entityId: params.id,
-      entityName: row.version_name ?? '',
-      details: {},
-    });
-  } catch {}
+  await logAudit(supabase, {
+    organizationId: row.organization_id,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'milestone.delete',
+    entityType: 'milestone',
+    entityId: params.id,
+    entityName: row.version_name ?? '',
+    details: {},
+  });
   return NextResponse.json({ deleted: true, trashed: true });
 }

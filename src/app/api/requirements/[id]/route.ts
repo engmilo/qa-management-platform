@@ -128,17 +128,15 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
   }
   const { error } = await supabase.from('requirements').delete().eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  try {
-    await logAudit(supabase, {
-      organizationId: existingRow.organization_id,
-      userId: user.id,
-      userEmail: user.email,
-      action: 'requirement.delete_permanent',
-      entityType: 'requirement',
-      entityId: params.id,
-      entityName: existingRow.title ?? '',
-      details: {},
-    });
-  } catch {}
+  await logAudit(supabase, {
+    organizationId: existingRow.organization_id,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'requirement.delete_permanent',
+    entityType: 'requirement',
+    entityId: params.id,
+    entityName: existingRow.title ?? '',
+    details: {},
+  });
   return NextResponse.json({ deleted: true });
 }

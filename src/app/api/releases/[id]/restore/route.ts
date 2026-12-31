@@ -36,18 +36,16 @@ export async function POST(req: NextRequest, { params: paramsPromise }: { params
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  try {
-    await logAudit(supabase, {
-      organizationId: (item as any).organization_id,
-      userId: user.id,
-      userEmail: user.email,
-      action: 'milestone.restore',
-      entityType: 'milestone',
-      entityId: params.id,
-      entityName: (item as any).version_name ?? '',
-      details: {},
-    });
-  } catch {}
+  await logAudit(supabase, {
+    organizationId: (item as any).organization_id,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'milestone.restore',
+    entityType: 'milestone',
+    entityId: params.id,
+    entityName: (item as any).version_name ?? '',
+    details: {},
+  });
 
   const mapped = { ...(restored as any), name: (restored as any).version_name, title: (restored as any).version_name };
   return NextResponse.json({ release: mapped, milestone: mapped });

@@ -78,9 +78,11 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
     let q = supabase.from('test_executions').update({ status: execStatus, executed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('test_run_id', params.id);
     if (body.execution_id) q = q.eq('id', String(body.execution_id));
     else q = q.eq('test_case_id', String(body.test_case_id));
-    const { error: updErr } = await q;
-    if (updErr) return NextResponse.json({ error: updErr.message }, { status: 400 });
-    const { data: execsData } = await supabase.from('test_executions').select('id,test_case_id,status,test_cases(id,title,case_key)').eq('test_run_id', params.id);
+    const { data: updatedRows, error: updErr } = await q.select('id');
+    if (updErr) return NextResponse.json({ error: updErr.message }, { status: 500 });
+    if (!updatedRows || updatedRows.length === 0) return NextResponse.json({ error: 'Execution not found in this test run.' }, { status: 404 });
+    const { data: execsData, error: reQueryErr } = await supabase.from('test_executions').select('id,test_case_id,status,test_cases(id,title,case_key)').eq('test_run_id', params.id);
+    if (reQueryErr) return NextResponse.json({ error: 'Failed to fetch updated executions.' }, { status: 500 });
     const execs = (execsData ?? []) as TestExecutionRow[];
     return NextResponse.json({ executions: execs, stats: stats(execs) });
   }
@@ -121,17 +123,15 @@ export async function DELETE(_req: NextRequest, { params: paramsPromise }: { par
 const { data: __existing } = await supabase.from('test_runs').select('*').eq('id', params.id).maybeSingle();
   const { error } = await supabase.from('test_runs').delete().eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  try {
-    await logAudit(supabase, {
-      organizationId: ( __existing as any)?.organization_id,
-      userId: user.id,
-      userEmail: user.email,
-      action: 'test_run.delete_permanent',
-      entityType: 'test_run',
-      entityId: params.id,
-      entityName: (__existing as any)?.title ?? (__existing as any)?.name ?? (__existing as any)?.summary ?? '',
-      details: {},
-    });
-  } catch {}
+  await logAudit(supabase, {
+    organizationId: ( __existing as any)?.organization_id,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'test_run.delete_permanent',
+    entityType: 'test_run',
+    entityId: params.id,
+    entityName: (__existing as any)?.title ?? (__existing as any)?.name ?? (__existing as any)?.summary ?? '',
+    details: {},
+  });
   return NextResponse.json({ deleted: true });
 }

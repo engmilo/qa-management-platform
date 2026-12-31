@@ -71,18 +71,16 @@ export async function POST(req: NextRequest, { params: paramsPromise }: { params
   try { await requireOrgPermission(supabase, user.id, releaseRow.organization_id, 'canEditTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
   const { data: restored, error } = await supabase.from('releases').update({ deleted_at: null }).eq('id', params.id).select().single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  try {
-    await logAudit(supabase, {
-      organizationId: releaseRow.organization_id,
-      userId: user.id,
-      userEmail: user.email,
-      action: 'milestone.restore',
-      entityType: 'milestone',
-      entityId: params.id,
-      entityName: releaseRow.version_name ?? '',
-      details: {},
-    });
-  } catch {}
+  await logAudit(supabase, {
+    organizationId: releaseRow.organization_id,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'milestone.restore',
+    entityType: 'milestone',
+    entityId: params.id,
+    entityName: releaseRow.version_name ?? '',
+    details: {},
+  });
   return NextResponse.json({ release: restored, milestone: restored });
 }
 
@@ -103,35 +101,31 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
     // Delete forever - hard delete
     const { error } = await supabase.from('releases').delete().eq('id', params.id);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-    try {
-      await logAudit(supabase, {
-        organizationId: releaseRow.organization_id,
-        userId: user.id,
-        userEmail: user.email,
-        action: 'milestone.delete_permanent',
-        entityType: 'milestone',
-        entityId: params.id,
-        entityName: releaseRow.version_name ?? '',
-        details: {},
-      });
-    } catch {}
+    await logAudit(supabase, {
+      organizationId: releaseRow.organization_id,
+      userId: user.id,
+      userEmail: user.email,
+      action: 'milestone.delete_permanent',
+      entityType: 'milestone',
+      entityId: params.id,
+      entityName: releaseRow.version_name ?? '',
+      details: {},
+    });
     return NextResponse.json({ deleted: true });
   }
 
   // Soft delete - move to Trash (this is what was missing, 1.04 was hard-deleted)
   const { error } = await supabase.from('releases').update({ deleted_at: new Date().toISOString() }).eq('id', params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  try {
-    await logAudit(supabase, {
-      organizationId: releaseRow.organization_id,
-      userId: user.id,
-      userEmail: user.email,
-      action: 'milestone.delete',
-      entityType: 'milestone',
-      entityId: params.id,
-      entityName: releaseRow.version_name ?? '',
-      details: {},
-    });
-  } catch {}
+  await logAudit(supabase, {
+    organizationId: releaseRow.organization_id,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'milestone.delete',
+    entityType: 'milestone',
+    entityId: params.id,
+    entityName: releaseRow.version_name ?? '',
+    details: {},
+  });
   return NextResponse.json({ deleted: true, trashed: true });
 }
