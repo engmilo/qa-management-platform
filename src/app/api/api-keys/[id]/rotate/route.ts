@@ -130,14 +130,15 @@ export async function POST(
     .maybeSingle();
 
   if (updateError || !updatedOldKey) {
-    console.error('Failed to move old API key to grace', updateError);
-    const { error: deleteError } = await supabase
+    console.error('Failed to move old API key to grace', { oldKeyId: oldKey.id, newKeyId: newKey.id, organizationId: oldKey.organization_id, error: updateError?.message });
+    const { error: deleteError, data: deletedRows } = await supabase
       .from('api_keys')
       .delete()
       .eq('id', newKey.id)
-      .eq('organization_id', oldKey.organization_id);
-    if (deleteError) {
-      await supabase
+      .eq('organization_id', oldKey.organization_id)
+      .select('id');
+    if (deleteError || !deletedRows || deletedRows.length === 0) {
+      const { data: revokedRows, error: revokeError } = await supabase
         .from('api_keys')
         .update({
           status: 'revoked',
@@ -145,9 +146,27 @@ export async function POST(
           revoked_at: new Date().toISOString(),
         })
         .eq('id', newKey.id)
-        .eq('organization_id', oldKey.organization_id);
+        .eq('organization_id', oldKey.organization_id)
+        .select('id');
+      if (revokeError || !revokedRows || revokedRows.length === 0) {
+        console.error('CRITICAL: API key rotation double failure - new key may be live with unshown secret', {
+          oldKeyId: oldKey.id,
+          newKeyId: newKey.id,
+          newKeyPrefix: keyPrefix,
+          newKeyLast4: last4,
+          organizationId: oldKey.organization_id,
+          deleteError: deleteError?.message,
+          revokeError: revokeError?.message,
+        });
+        return NextResponse.json(
+          { error: 'Rotation failed: old key not moved to grace, and new key could not be deleted or revoked. Manual intervention required.' },
+          { status: 500 }
+        );
+      }
+      console.warn('API key rotation: delete failed, but new key revoked as fallback', { newKeyId: newKey.id, organizationId: oldKey.organization_id });
+      return NextResponse.json({ error: 'Could not update old key to grace; new key has been revoked.' }, { status: 500 });
     }
-    return NextResponse.json({ error: 'Could not update old key to grace' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not update old key to grace; new key has been deleted.' }, { status: 500 });
   }
 
   const { error: auditError } = await supabase.from('api_key_audit_log').insert({
@@ -155,13 +174,15 @@ export async function POST(
     user_id: user.id,
     api_key_id: oldKey.id,
     action: 'rotated',
+    old_key_id: oldKey.id,
+    new_key_id: newKey.id,
     details: {
-      old_key_id: oldKey.id,
-      new_key_id: newKey.id,
       grace_ends_at: graceEndsAt,
     },
   });
-  if (auditError) console.error('Failed to write API key rotation audit log', auditError);
+  if (auditError) {
+    console.error('Failed to write API key rotation audit log', { action: 'rotated', organizationId: oldKey.organization_id, oldKeyId: oldKey.id, newKeyId: newKey.id, error: auditError.message });
+  }
 
   return NextResponse.json(
     {
