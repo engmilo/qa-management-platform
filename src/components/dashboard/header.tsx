@@ -275,7 +275,7 @@ export function Header() {
               <ChevronDown className={`w-4 h-4 text-[var(--app-muted)] transition-transform hidden sm:block ${open ? 'rotate-180' : ''}`} />
             </button>
             {open && (
-              <div role="menu" className="qmp-menu absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-[16rem] sm:w-60 z-50">
+              <div role="menu" className="qmp-menu absolute right-0 mt-2 w-[min(16rem,calc(100vw-2rem))] sm:w-60 z-50">
                 <div className="px-2.5 py-2 mb-1 border-b border-[var(--app-border)]">
                   <p className="text-[0.8125rem] font-medium text-[var(--app-text)] truncate">{fullName}</p>
                   {email && <p className="text-[0.71875rem] text-[var(--app-muted)] truncate mt-0.5 break-all">{isSandboxEmail(email) ? tx('Sandbox demo') : isDemoEmail(email) ? tx('Read-only demo') : email}</p>}
@@ -300,7 +300,7 @@ export function Header() {
         </div>
       </header>
       {mobileSearchOpen && (
-        <div className="qmp-mobile-search relative sm:hidden sticky top-[3.25rem] z-20 border-b border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2 shadow-[var(--app-shadow-sm)]">
+        <div style={{ boxShadow: 'var(--app-shadow-sm)' }} className="qmp-mobile-search relative sm:hidden sticky top-[3.25rem] z-20 border-b border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2">
           <div className="flex items-center gap-2">
             <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--app-focus-border)] bg-[var(--app-input-bg)] px-3 shadow-[var(--app-inset)] ring-2 ring-[var(--app-accent-ring)]">
               <Search className="h-4 w-4 shrink-0 text-[var(--app-muted)]" />
@@ -311,7 +311,7 @@ export function Header() {
                 onChange={(e) => setMobileQuery(e.target.value)}
                 placeholder={tx('Search projects, cases, defects...')}
                 aria-label={tx('Search')}
-                className="h-9 min-w-0 flex-1 bg-transparent text-[0.8125rem] text-[var(--app-text)] outline-none placeholder:text-[var(--app-muted)]"
+                className="qmp-input-bare h-9 min-w-0 flex-1 bg-transparent text-[0.8125rem] text-[var(--app-text)] outline-none placeholder:text-[var(--app-muted)]"
               />
               {mobileQuery && (
                 <button
