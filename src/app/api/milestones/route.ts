@@ -49,14 +49,23 @@ function cleanDate(v: unknown): string | null {
 
 export async function GET(req: NextRequest) {
   const supabase = createRouteSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
   const projectId = searchParams.get('projectId') || searchParams.get('project_id');
   const trash = searchParams.get('trash') === 'true';
 
-  let q = supabase.from('releases').select('*, projects(id,name,key)').order('created_at', { ascending: false });
+  // Get user's organization IDs for org-scoped query
+  const { data: memberships, error: membershipError } = await supabase
+    .from('organization_members')
+    .select('organization_id')
+    .eq('user_id', user.id);
+  if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
+  const orgIds = [...new Set((memberships ?? []).map((m) => m.organization_id))];
+  if (!orgIds.length) return NextResponse.json({ milestones: [], releases: [] });
+
+  let q = supabase.from('releases').select('*, projects(id,name,key)').in('organization_id', orgIds).order('created_at', { ascending: false });
   if (projectId) q = q.eq('project_id', projectId);
   // Trash support - same as Projects
   // GET /api/milestones?trash=true -> only deleted_at NOT NULL
@@ -124,7 +133,8 @@ export async function POST(req: NextRequest) {
   }
 
   const projectRow = project as ProjectRow;
-  const { data: __membership } = await supabase.from('organization_members').select('role').eq('organization_id', projectRow.organization_id).eq('user_id', user.id).maybeSingle();
+  const { data: __membership, error: __membershipError } = await supabase.from('organization_members').select('role').eq('organization_id', projectRow.organization_id).eq('user_id', user.id).maybeSingle();
+  if (__membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
   if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
 
   const insertRow = {

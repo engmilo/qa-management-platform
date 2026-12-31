@@ -17,7 +17,17 @@ export async function GET(request: NextRequest) {
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const projectId = request.nextUrl.searchParams.get('projectId');
   const trash = request.nextUrl.searchParams.get('trash') === 'true';
-  let q = supabase.from('releases').select('*').order('release_date', { ascending: true });
+
+  // Get user's organization IDs for org-scoped query
+  const { data: memberships, error: membershipError } = await supabase
+    .from('organization_members')
+    .select('organization_id')
+    .eq('user_id', user.id);
+  if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
+  const orgIds = [...new Set((memberships ?? []).map((m) => m.organization_id))];
+  if (!orgIds.length) return NextResponse.json({ releases: [], milestones: [] });
+
+  let q = supabase.from('releases').select('*').in('organization_id', orgIds).order('release_date', { ascending: true });
   if (projectId) q = q.eq('project_id', projectId);
   // Trash support - same as Projects / Milestones
   if (trash) {
