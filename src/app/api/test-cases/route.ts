@@ -120,8 +120,14 @@ export async function POST(request: NextRequest) {
     const stepRows = stepsInput.map((s: StepInput, i: number) => ({ test_case_id: testCase.id, step_number: i + 1, action: s.action ?? '', expected_result: s.expected_result ?? '' }));
     const { error: stepsError } = await supabase.from('test_case_steps').insert(stepRows);
     if (stepsError) {
-      // don't fail the whole create if steps table is missing - test case itself is saved
       console.error('Could not save test case steps:', stepsError.message);
+      if (requirementIds.length) {
+        const { error: rollbackLinksErr } = await supabase.from('test_case_requirements').delete().eq('test_case_id', testCase.id);
+        if (rollbackLinksErr) console.error('Failed to roll back requirement links after steps failure:', rollbackLinksErr.message);
+      }
+      const { error: rollbackCaseErr } = await supabase.from('test_cases').delete().eq('id', testCase.id);
+      if (rollbackCaseErr) console.error('Failed to roll back test case after steps failure:', rollbackCaseErr.message);
+      return NextResponse.json({ error: 'Could not save test case steps.' }, { status: 500 });
     }
   }
 
