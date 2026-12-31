@@ -36,11 +36,16 @@ export async function POST(req: NextRequest) {
   const code = String(body.code ?? '').trim().toUpperCase();
   if (!code) return NextResponse.json({ error: 'Enter a code.' }, { status: 400 });
 
-  const { data: row } = await supabase
+  const { data: row, error: lookupError } = await supabase
     .from('user_2fa')
     .select('secret, is_enabled, recovery_codes')
     .eq('user_id', user.id)
     .maybeSingle();
+
+  if (lookupError) {
+    console.error('Could not load 2FA settings:', lookupError.message);
+    return NextResponse.json({ error: 'Could not verify 2FA status.' }, { status: 500 });
+  }
 
   const rowData = row as User2FARow | null;
 
@@ -62,7 +67,15 @@ export async function POST(req: NextRequest) {
     // Burn the code — remove it so it can be used only once
     const remaining = [...recoveryCodes];
     remaining.splice(idx, 1);
-    await supabase.from('user_2fa').update({ recovery_codes: remaining }).eq('user_id', user.id);
+    const { data: burned, error: burnError } = await supabase
+      .from('user_2fa')
+      .update({ recovery_codes: remaining })
+      .eq('user_id', user.id)
+      .select('user_id');
+    if (burnError || !burned || burned.length === 0) {
+      console.error('Could not burn recovery code:', burnError?.message ?? 'no row updated');
+      return NextResponse.json({ error: 'Could not verify recovery code.' }, { status: 500 });
+    }
     return NextResponse.json({ ok: true, method: 'recovery', remaining: remaining.length });
   }
 
