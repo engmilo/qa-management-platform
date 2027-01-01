@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isDemoUser, DEMO_BLOCKED_MESSAGE } from '@/lib/demo-account';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { isApiKeyAdminForOrganization } from '@/lib/api-key-admin';
+import { logAudit } from '@/lib/audit-log';
 
 export async function DELETE(
   _req: NextRequest,
@@ -22,7 +23,7 @@ export async function DELETE(
 
   const { data: key, error: fetchError } = await supabase
     .from('api_keys')
-    .select('id, organization_id, revoked_at, status')
+    .select('id, organization_id, revoked_at, status, name')
     .eq('id', params.id)
     .maybeSingle();
 
@@ -63,6 +64,17 @@ export async function DELETE(
   if (!data) {
     return NextResponse.json({ error: 'Key not found or already revoked.' }, { status: 404 });
   }
+
+  await logAudit(supabase, {
+    organizationId: key.organization_id,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'api_key.revoke',
+    entityType: 'api_key',
+    entityId: params.id,
+    entityName: key.name,
+    details: {},
+  });
 
   return NextResponse.json({ revoked: true });
 }

@@ -4,6 +4,7 @@ import { createHash, randomBytes } from 'crypto';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
 import { resolveApiKeyAdminOrganization } from '@/lib/api-key-admin';
 import { normalizeApiKeyScopes } from '@/lib/api-key-policy';
+import { logAudit } from '@/lib/audit-log';
 
 function hashKey(value: string): string {
   return createHash('sha256').update(value).digest('hex');
@@ -136,6 +137,17 @@ export async function POST(req: NextRequest) {
     console.error('Failed to create API key', error);
     return NextResponse.json({ error: 'Could not create API key.' }, { status: 500 });
   }
+
+  await logAudit(supabase, {
+    organizationId: resolved.organizationId,
+    userId: user.id,
+    userEmail: user.email,
+    action: 'api_key.create',
+    entityType: 'api_key',
+    entityId: data.id,
+    entityName: data.name,
+    details: { scopes: data.scopes },
+  });
 
   return NextResponse.json({ apiKey: { ...data, value }, value }, { status: 201 });
 }
