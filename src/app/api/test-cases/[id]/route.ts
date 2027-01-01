@@ -273,9 +273,15 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
   const { searchParams: __sp } = new URL(req.url);
   const __permanent = __sp.get('permanent') === 'true';
   if (!__permanent) {
-    const { data: softDeleted, error: __softError } = await supabase.from('test_cases').update({ deleted_at: new Date().toISOString() }).eq('id', params.id).select('id').maybeSingle();
+    const { data: softDeleted, error: __softError } = await supabase
+      .from('test_cases')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', params.id)
+      .is('deleted_at', null)
+      .select('id')
+      .maybeSingle();
     if (__softError) return NextResponse.json({ error: __softError.message }, { status: 500 });
-    if (!softDeleted) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
+    if (!softDeleted) return NextResponse.json({ error: 'Test case not found or already in Trash.' }, { status: 404 });
     await logAudit(supabase, {
       organizationId: testCaseRow.organization_id,
       userId: user.id,
