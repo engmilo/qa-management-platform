@@ -77,18 +77,23 @@ export async function POST(req: NextRequest) {
     crypto.createHash('sha256').update(`${user.id}:${c}`).digest('hex')
   );
 
-  const { error: updateErr } = await supabase
+  const { error: updateErr, data: updated } = await supabase
     .from('user_2fa')
     .update({
       is_enabled: true,
       recovery_codes: hashedRecoveryCodes,
       updated_at: new Date().toISOString(),
     })
-    .eq('user_id', user.id);
+    .eq('user_id', user.id)
+    .select('user_id')
+    .maybeSingle();
 
   if (updateErr) {
     console.error('[POST /api/auth/2fa/verify]', updateErr);
     return NextResponse.json({ error: updateErr.message }, { status: 500 });
+  }
+  if (!updated) {
+    return NextResponse.json({ error: '2FA record not found or update failed.' }, { status: 404 });
   }
 
   // Return recovery codes ONCE — frontend must show them and tell user to save them

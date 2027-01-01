@@ -19,7 +19,13 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized — login with password first.' }, { status: 401 });
 
   // Rate limit: 10 attempts / 15 min per user — brute-force protection for 6-digit TOTP
-  const rl = await checkRateLimit(`2fa-login-verify:${user.id}`, 10, 15 * 60 * 1000);
+  let rl;
+  try {
+    rl = await checkRateLimit(`2fa-login-verify:${user.id}`, 10, 15 * 60 * 1000);
+  } catch {
+    // Redis unavailable: fail closed to prevent rate-limit bypass
+    return NextResponse.json({ error: 'Rate limit service unavailable. Please try again later.' }, { status: 503 });
+  }
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Too many attempts. Try again in ${rl.retryAfter}s.` },
