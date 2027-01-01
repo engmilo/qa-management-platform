@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { logAudit } from '@/lib/audit-log';
 import { createRouteSupabaseClient } from '@/lib/supabase/route-client';
+import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
 
 interface ProjectRow {
   id: string;
@@ -133,9 +134,7 @@ export async function POST(req: NextRequest) {
   }
 
   const projectRow = project as ProjectRow;
-  const { data: __membership, error: __membershipError } = await supabase.from('organization_members').select('role').eq('organization_id', projectRow.organization_id).eq('user_id', user.id).maybeSingle();
-  if (__membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
-  if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
+  try { await requireOrgPermission(supabase, user.id, projectRow.organization_id, 'canCreateTestPlan'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
 
   const insertRow = {
     project_id: projectId,

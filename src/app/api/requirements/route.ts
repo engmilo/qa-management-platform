@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { logAudit } from '@/lib/audit-log';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { requireOrgPermission, permissionError } from '@/lib/auth/require-org-permission';
 
 export async function GET(request: NextRequest) {
   const __trash = new URL(request.url).searchParams.get('trash') === 'true';
@@ -110,9 +111,7 @@ export async function POST(request: NextRequest) {
   if (projectError) return NextResponse.json({ error: 'Could not load project.' }, { status: 500 });
   if (!project) return NextResponse.json({ error: 'Project not found or access denied.' }, { status: 404 });
   const projectRow = project as { id: string; organization_id: string };
-  const { data: __membership, error: membershipError } = await supabase.from('organization_members').select('role').eq('organization_id', projectRow.organization_id).eq('user_id', user.id).maybeSingle();
-  if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
-  if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
+  try { await requireOrgPermission(supabase, user.id, projectRow.organization_id, 'canCreateRequirement'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
 
   const validPriorities = ['low', 'medium', 'high', 'critical'];
   const validStatuses = ['draft', 'under_review', 'approved', 'implemented', 'verified', 'rejected'];
