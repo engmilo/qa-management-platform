@@ -117,7 +117,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const { data, error } = await serviceSupabase.from('test_suites').select('*').eq('id', id).eq('organization_id', auth.organization_id).single();
     if (error) return NextResponse.json({ error: error.message }, { status: 404 });
   if ((data as { deleted_at?: string | null } | null)?.deleted_at && !includeDeleted) return NextResponse.json({ error: 'Suite is in Trash.' }, { status: 404 });
-    const { data: links } = await serviceSupabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
+    const { data: links, error: linksError } = await serviceSupabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
+    if (linksError) return NextResponse.json({ error: 'Could not load suite cases.' }, { status: 500 });
     const cases = ((links ?? []).map((l: { test_cases: unknown }) => l.test_cases).filter(Boolean) as { case_key?: string | null }[]).sort((a, b) => String(a?.case_key ?? '').localeCompare(String(b?.case_key ?? ''), undefined, { numeric: true }));
     return NextResponse.json({ testSuite: data, testCases: cases });
   }
@@ -125,7 +126,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { data, error } = await supabase.from('test_suites').select('*').eq('id', id).single();
   if (error) return NextResponse.json({ error: error.message }, { status: 404 });
   if ((data as { deleted_at?: string | null } | null)?.deleted_at && !includeDeleted) return NextResponse.json({ error: 'Suite is in Trash.' }, { status: 404 });
-  const { data: links } = await supabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
+  const { data: links, error: linksError } = await supabase.from('test_suite_cases').select('test_case_id, test_cases(id,case_key,title,priority,test_type)').eq('test_suite_id', id);
+  if (linksError) return NextResponse.json({ error: 'Could not load suite cases.' }, { status: 500 });
   const cases = ((links ?? []).map((l: { test_cases: unknown }) => l.test_cases).filter(Boolean) as { case_key?: string | null }[]).sort((a, b) => String(a?.case_key ?? '').localeCompare(String(b?.case_key ?? ''), undefined, { numeric: true }));
   return NextResponse.json({ testSuite: data, testCases: cases });
 }

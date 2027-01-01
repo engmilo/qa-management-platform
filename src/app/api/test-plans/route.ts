@@ -44,9 +44,10 @@ export async function POST(request: NextRequest) {
     .find((v) => typeof v === 'string' && v) as string | undefined;
   let releaseId: string | null = null;
   if (rawReleaseId) {
-    const { data: release } = await supabase.from('releases').select('id')
+    const { data: release, error: releaseError } = await supabase.from('releases').select('id')
       .eq('id', rawReleaseId).eq('project_id', project.id).maybeSingle();
-    if (!release) return NextResponse.json({ error: 'Select a milestone from this project.' }, { status: 400 });
+    if (releaseError) return NextResponse.json({ error: 'Could not validate milestone.' }, { status: 500 });
+    if (!release) return NextResponse.json({ error: 'Select a milestone from this project.' }, { status: 404 });
     releaseId = release.id;
   }
 

@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
   else if (!includeDeleted) q = q.is('deleted_at', null);
   const { data, error } = await q;
   if (error) return NextResponse.json({ error: 'Could not load suites.' }, { status: 500 });
+  // Note: nested select errors are included in the main error; if test_suite_cases fails, error is returned
   return NextResponse.json({ testSuites: (data ?? []).map((s: { test_suite_cases?: Array<unknown> }) => ({ ...s, caseCount: s.test_suite_cases?.length ?? 0 })) });
 }
 export async function POST(request: NextRequest) {

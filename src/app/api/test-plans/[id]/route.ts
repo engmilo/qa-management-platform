@@ -46,8 +46,9 @@ export async function PATCH(request: NextRequest, { params: paramsPromise }: { p
   if (typeof rel === 'string') patch.release_id = rel || null;
   if (!Object.keys(patch).length) return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 });
   if (patch.release_id) {
-    const { data: rel } = await supabase.from('releases').select('id').eq('id', patch.release_id as string).eq('project_id', testPlanRow.project_id).maybeSingle();
-    if (!rel) return NextResponse.json({ error: 'Select a milestone from this project.' }, { status: 400 });
+    const { data: rel, error: relError } = await supabase.from('releases').select('id').eq('id', patch.release_id as string).eq('project_id', testPlanRow.project_id).maybeSingle();
+    if (relError) return NextResponse.json({ error: 'Could not validate milestone.' }, { status: 500 });
+    if (!rel) return NextResponse.json({ error: 'Select a milestone from this project.' }, { status: 404 });
   }
   const { data: updated, error } = await supabase.from('test_plans').update(patch).eq('id', params.id).select().single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });

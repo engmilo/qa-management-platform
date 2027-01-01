@@ -10,10 +10,11 @@ interface MembershipRow {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function verifyEntityAccess(supabase: SupabaseClient, userId: string, entityType: string, entityId: string): Promise<{ organizationId: string; role: string } | null> {
-  const { data: memberships } = await supabase
+  const { data: memberships, error: membershipError } = await supabase
     .from('organization_members')
     .select('organization_id, role')
     .eq('user_id', userId);
+  if (membershipError) return null;
 
   const roleByOrg = new Map((memberships ?? []).map((m: MembershipRow) => [m.organization_id, m.role]));
   const orgIds = [...roleByOrg.keys()].filter(Boolean);
@@ -22,12 +23,13 @@ async function verifyEntityAccess(supabase: SupabaseClient, userId: string, enti
   const table = entityType === 'test_case' ? 'test_cases' : entityType === 'defect' ? 'defects' : null;
   if (!table) return null;
 
-  const { data: item } = await supabase
+  const { data: item, error: itemError } = await supabase
     .from(table)
     .select('id, organization_id')
     .eq('id', entityId)
     .in('organization_id', orgIds)
     .maybeSingle();
+  if (itemError) return null;
   if (!item) return null;
 
   const organizationId = (item as { organization_id: string }).organization_id;
