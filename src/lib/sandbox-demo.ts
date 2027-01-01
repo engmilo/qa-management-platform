@@ -117,8 +117,10 @@ export async function createSandboxDemo(
     // Intentionally empty. The user creates the organization and project.
     return { email, password, userId, organizationId: null };
   } catch (error) {
-    await service.from('profiles').delete().eq('id', userId);
-    await service.auth.admin.deleteUser(userId);
+    const { error: profileDeleteError } = await service.from('profiles').delete().eq('id', userId);
+    if (profileDeleteError) console.error('[sandbox-demo] Rollback profile delete failed:', profileDeleteError.message);
+    const { error: userDeleteError } = await service.auth.admin.deleteUser(userId);
+    if (userDeleteError) console.error('[sandbox-demo] Rollback user delete failed:', userDeleteError.message);
     throw error;
   }
 }
