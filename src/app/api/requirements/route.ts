@@ -107,11 +107,11 @@ export async function POST(request: NextRequest) {
 
   const { data: project, error: projectError } = await supabase
     .from('projects').select('id, organization_id').eq('id', projectId).maybeSingle();
-  if (projectError || !project) {
-    return NextResponse.json({ error: 'Select a project you can access.' }, { status: 400 });
-  }
+  if (projectError) return NextResponse.json({ error: 'Could not load project.' }, { status: 500 });
+  if (!project) return NextResponse.json({ error: 'Project not found or access denied.' }, { status: 404 });
   const projectRow = project as { id: string; organization_id: string };
-  const { data: __membership } = await supabase.from('organization_members').select('role').eq('organization_id', projectRow.organization_id).eq('user_id', user.id).maybeSingle();
+  const { data: __membership, error: membershipError } = await supabase.from('organization_members').select('role').eq('organization_id', projectRow.organization_id).eq('user_id', user.id).maybeSingle();
+  if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
   if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
 
   const validPriorities = ['low', 'medium', 'high', 'critical'];

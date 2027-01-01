@@ -34,11 +34,14 @@ export async function GET(request: NextRequest) {
   }
 
   // Get user's organizations
-  const { data: memberships } = await supabase
+  const { data: memberships, error: membershipError } = await supabase
     .from('organization_members')
     .select('organization_id')
     .eq('user_id', user.id);
 
+  if (membershipError) {
+    return NextResponse.json({ error: 'Could not load organization memberships.' }, { status: 500 });
+  }
   if (!memberships?.length) {
     return NextResponse.json({ projects: [] });
   }

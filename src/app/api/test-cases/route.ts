@@ -69,8 +69,10 @@ export async function POST(request: NextRequest) {
 
   const { data: project, error: projectError } = await supabase
     .from('projects').select('id, organization_id').eq('id', projectId).maybeSingle();
-  if (projectError || !project) return NextResponse.json({ error: 'Select a project you can access.' }, { status: 400 });
-  const { data: __membership } = await supabase.from('organization_members').select('role').eq('organization_id', project.organization_id).eq('user_id', user.id).maybeSingle();
+  if (projectError) return NextResponse.json({ error: 'Could not load project.' }, { status: 500 });
+  if (!project) return NextResponse.json({ error: 'Project not found or access denied.' }, { status: 404 });
+  const { data: __membership, error: membershipError } = await supabase.from('organization_members').select('role').eq('organization_id', project.organization_id).eq('user_id', user.id).maybeSingle();
+  if (membershipError) return NextResponse.json({ error: 'Could not verify organization access.' }, { status: 500 });
   if (!__membership || __membership.role === 'viewer') return NextResponse.json({ error: 'Read-only access.' }, { status: 403 });
 
   if (requirementIds.length) {
@@ -79,7 +81,8 @@ export async function POST(request: NextRequest) {
       .select('id')
       .eq('project_id', project.id)
       .in('id', requirementIds);
-    if (requirementsError || requirements?.length !== requirementIds.length) {
+    if (requirementsError) return NextResponse.json({ error: 'Could not validate requirements.' }, { status: 500 });
+    if (requirements?.length !== requirementIds.length) {
       return NextResponse.json({ error: 'Choose requirements from the selected project.' }, { status: 400 });
     }
   }
