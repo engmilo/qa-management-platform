@@ -11,12 +11,13 @@ export async function POST(req: NextRequest, { params: paramsPromise }: { params
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { data: item } = await supabase
+  const { data: item, error: itemError } = await supabase
     .from('releases')
     .select('id, organization_id, version_name, deleted_at')
     .eq('id', params.id)
     .maybeSingle();
 
+  if (itemError) return NextResponse.json({ error: 'Could not load milestone.' }, { status: 500 });
   if (!item) return NextResponse.json({ error: 'Milestone not found.' }, { status: 404 });
 
   try {
@@ -30,10 +31,17 @@ export async function POST(req: NextRequest, { params: paramsPromise }: { params
     .from('releases')
     .update({ deleted_at: null })
     .eq('id', params.id)
+    .not('deleted_at', 'is', null)
     .select()
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    if (error.code === 'PGRST116' || error.message.includes('row-level security')) {
+      return NextResponse.json({ error: 'Insufficient permissions to restore this milestone.' }, { status: 403 });
+    }
+    return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+  if (!restored) return NextResponse.json({ error: 'Milestone not found in Trash.' }, { status: 404 });
 
   await logAudit(supabase, {
     organizationId: (item as any).organization_id,
@@ -48,4 +56,4 @@ export async function POST(req: NextRequest, { params: paramsPromise }: { params
 
   const mapped = { ...(restored as any), name: (restored as any).version_name, title: (restored as any).version_name };
   return NextResponse.json({ milestone: mapped, release: mapped });
-}
+}
