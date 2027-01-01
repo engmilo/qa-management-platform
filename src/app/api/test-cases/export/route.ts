@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
     .eq('id', projectId)
     .maybeSingle();
   if (projectError) return NextResponse.json({ error: 'Could not load project.' }, { status: 500 });
-  if (!project) return NextResponse.json({ error: 'Select a project you can access.' }, { status: 400 });
+  if (!project) return NextResponse.json({ error: 'Project not found or access denied.' }, { status: 404 });
 
   const { data: membership, error: membershipError } = await supabase
     .from('organization_members')

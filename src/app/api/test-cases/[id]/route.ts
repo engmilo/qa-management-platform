@@ -264,7 +264,8 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
-  const { data: tc } = await supabase.from('test_cases').select('id, organization_id').eq('id', params.id).maybeSingle();
+  const { data: tc, error: tcError } = await supabase.from('test_cases').select('id, organization_id, title, case_key').eq('id', params.id).maybeSingle();
+  if (tcError) return NextResponse.json({ error: 'Could not load test case.' }, { status: 500 });
   if (!tc) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
   const testCaseRow = tc as TestCaseRow;
   try { await requireOrgPermission(supabase, user.id, testCaseRow.organization_id, 'canDeleteTestCase'); } catch (e) { const pe = permissionError(e); return NextResponse.json({ error: pe.message }, { status: pe.status }); }
@@ -272,8 +273,19 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
   const { searchParams: __sp } = new URL(req.url);
   const __permanent = __sp.get('permanent') === 'true';
   if (!__permanent) {
-    const { error: __softError } = await supabase.from('test_cases').update({ deleted_at: new Date().toISOString() }).eq('id', params.id);
-    if (__softError) return NextResponse.json({ error: __softError.message }, { status: 400 });
+    const { data: softDeleted, error: __softError } = await supabase.from('test_cases').update({ deleted_at: new Date().toISOString() }).eq('id', params.id).select('id').maybeSingle();
+    if (__softError) return NextResponse.json({ error: __softError.message }, { status: 500 });
+    if (!softDeleted) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
+    await logAudit(supabase, {
+      organizationId: testCaseRow.organization_id,
+      userId: user.id,
+      userEmail: user.email,
+      action: 'test_case.trash',
+      entityType: 'test_case',
+      entityId: params.id,
+      entityName: tc.title ?? tc.case_key ?? '',
+      details: {},
+    });
     return NextResponse.json({ deleted: true, trashed: true });
   }
   // Permanent delete: remove child rows only here, never on trash.
@@ -293,9 +305,11 @@ export async function DELETE(req: NextRequest, { params: paramsPromise }: { para
     return NextResponse.json({ error: 'Could not permanently delete test case executions.' }, { status: 500 });
   }
 
-const { data: __existing } = await supabase.from('test_cases').select('*').eq('id', params.id).maybeSingle();
-  const { error } = await supabase.from('test_cases').delete().eq('id', params.id);
+  const { data: __existing, error: existingError } = await supabase.from('test_cases').select('*').eq('id', params.id).maybeSingle();
+  if (existingError) return NextResponse.json({ error: 'Could not load test case for audit.' }, { status: 500 });
+  const { data: deleted, error } = await supabase.from('test_cases').delete().eq('id', params.id).select('id').maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (!deleted) return NextResponse.json({ error: 'Test case not found.' }, { status: 404 });
   await logAudit(supabase, {
     organizationId: ( __existing as any)?.organization_id,
     userId: user.id,
